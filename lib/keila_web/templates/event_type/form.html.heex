@@ -1,0 +1,116 @@
+<% editing? = @changeset.data.id != nil %>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-2xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {if editing?,
+        do: dgettext("eventletter", "Edit event type"),
+        else: dgettext("eventletter", "New event type")}
+    </h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <button form="event-type-form" class="button button--cta button--large">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <.form
+    :let={f}
+    for={@changeset}
+    id="event-type-form"
+    action={
+      if editing?,
+        do: Routes.event_type_path(@conn, :update, @current_project.id, @changeset.data.id),
+        else: Routes.event_type_path(@conn, :create, @current_project.id)
+    }
+    method={if editing?, do: "put", else: "post"}
+    class="max-w-2xl flex flex-col gap-4"
+  >
+    <div class="form-row">
+      {label(f, :name, dgettext("eventletter", "Name"))}
+      <%= with_validation(f, :name) do %>
+        {text_input(f, :name,
+          class: "text-black",
+          placeholder: dgettext("eventletter", "Monthly meeting"),
+          autofocus: true
+        )}
+      <% end %>
+    </div>
+    <div class="form-row">
+      {label(f, :reply_mode, dgettext("eventletter", "Reply mode"))}
+      {select(f, :reply_mode, reply_mode_options(), class: "text-black")}
+    </div>
+    <div class="form-row flex items-center gap-2">
+      {checkbox(f, :allow_maybe)}
+      {label(f, :allow_maybe, dgettext("eventletter", "Allow \"maybe\" (explicit reply only)"))}
+    </div>
+    <div class="form-row">
+      {label(
+        f,
+        :reply_deadline_hours,
+        dgettext("eventletter", "Reply deadline (hours before the start, optional)")
+      )}
+      <%= with_validation(f, :reply_deadline_hours) do %>
+        {number_input(f, :reply_deadline_hours, class: "text-black", min: 0)}
+      <% end %>
+    </div>
+    <div class="form-row">
+      {label(f, :language, dgettext("eventletter", "Language of emails"))}
+      {select(f, :language, language_options(), class: "text-black")}
+    </div>
+    <div class="form-row">
+      {label(f, :sender_id, dgettext("eventletter", "Sender"))}
+      {select(f, :sender_id, sender_options(@senders), class: "text-black")}
+    </div>
+    <div class="form-row">
+      {label(f, :template_id, dgettext("eventletter", "Email template"))}
+      {select(f, :template_id, template_options(@templates), class: "text-black")}
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Optional Keila HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
+        )}
+      </p>
+    </div>
+    <div class="form-row">
+      {label(f, :signatur, dgettext("eventletter", "Signature (optional)"))}
+      <%= with_validation(f, :signatur) do %>
+        {text_input(f, :signatur, class: "text-black", autocomplete: "off")}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Short key passed to the template as {{ signatur }}, for example the name of the person who signs. Leave empty for no signature."
+        )}
+      </p>
+    </div>
+  </.form>
+
+  <%= if editing? do %>
+    <div class="mt-8">
+      {render(
+        KeilaWeb.EventView,
+        "_reminders.html",
+        KeilaWeb.EventView.type_reminder_assigns(@conn, @changeset.data, @reminder_rules)
+      )}
+      <p class="text-sm text-gray-400 max-w-2xl">
+        {dgettext(
+          "eventletter",
+          "Reminders of the type are copied into each new event of this type."
+        )}
+      </p>
+    </div>
+    <.form
+      for={%{}}
+      action={Routes.event_type_path(@conn, :delete, @current_project.id, @changeset.data.id)}
+      method="delete"
+      class="mt-8"
+    >
+      <button class="button button--text">
+        {render_icon(:trash)}
+        {dgettext("eventletter", "Delete event type")}
+      </button>
+    </.form>
+  <% end %>
+</div>

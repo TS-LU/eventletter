@@ -43,7 +43,8 @@ defmodule KeilaWeb.Endpoint do
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
   plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
+    # Multipart limit allows event attachments of up to 10 MB.
+    parsers: [:urlencoded, {:multipart, length: 12_000_000}, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library()
 

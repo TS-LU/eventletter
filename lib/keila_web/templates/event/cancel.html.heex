@@ -1,0 +1,32 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <h1 class="text-2xl sm:text-3xl">{dgettext("eventletter", "Cancel event?")}</h1>
+</div>
+<div class="container max-w-2xl">
+  <div class="p-4 ring ring-red-900 flex flex-col gap-4">
+    <p class="text-lg">{@event.title} · {format_when(@event)}</p>
+    <p>
+      {dgettext("eventletter", "Cancelled events take no more replies. This cannot be undone.")}
+    </p>
+    <.form
+      for={%{}}
+      action={Routes.event_path(@conn, :post_cancel, @current_project.id, @event.id)}
+      class="flex flex-col gap-4"
+    >
+      <%= if @event.invitations_sent_at do %>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="notify" value="true" checked />
+          {dgettext("eventletter", "Send a cancellation email to everyone who has not declined")}
+        </label>
+      <% end %>
+      <div class="flex gap-4">
+        <button class="button button--warn">{dgettext("eventletter", "Cancel event")}</button>
+        <a
+          href={Routes.event_path(@conn, :show, @current_project.id, @event.id)}
+          class="button button--text"
+        >
+          {dgettext("eventletter", "Back")}
+        </a>
+      </div>
+    </.form>
+  </div>
+</div>

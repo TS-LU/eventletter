@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Add to calendar (.ics)"
+msgstr "Zum Kalender hinzufügen (.ics)"
+
+msgid "Attached:"
+msgstr "Im Anhang:"
+
+msgid "Attending"
+msgstr "Ich nehme teil"
+
+msgid "Cancelled: %{title}"
+msgstr "Abgesagt: %{title}"
+
+msgid "Changed: %{title}"
+msgstr "Geändert: %{title}"
+
+msgid "Entry code:"
+msgstr "Eingangscode:"
+
+msgid "Event reply"
+msgstr "Antwort zur Veranstaltung"
+
+msgid "Friday"
+msgstr "Freitag"
+
+msgid "Hello %{name},"
+msgstr "Hallo %{name},"
+
+msgid "Hello,"
+msgstr "Hallo,"
+
+msgid "I will attend"
+msgstr "Ich komme"
+
+msgid "I will not attend"
+msgstr "Ich komme nicht"
+
+msgid "Invitation withdrawn"
+msgstr "Einladung zurückgezogen"
+
+msgid "Invitation: %{title}"
+msgstr "Einladung: %{title}"
+
+msgid "Link not valid"
+msgstr "Link ungültig"
+
+msgid "Maybe"
+msgstr "Vielleicht"
+
+msgid "Monday"
+msgstr "Montag"
+
+msgid "No reply yet"
+msgstr "Noch keine Antwort"
+
+msgid "Not attending"
+msgstr "Ich nehme nicht teil"
+
+msgid "On the waiting list"
+msgstr "Auf der Warteliste"
+
+msgid "Planned (you have not declined)"
+msgstr "Eingeplant (Sie haben nicht abgesagt)"
+
+msgid "Please reply by %{deadline}."
+msgstr "Bitte antworten Sie bis %{deadline}."
+
+msgid "Please wait a minute and try again."
+msgstr "Bitte warten Sie eine Minute und versuchen Sie es erneut."
+
+msgid "Reminder: %{title}"
+msgstr "Erinnerung: %{title}"
+
+msgid "Replies can no longer be changed."
+msgstr "Antworten können nicht mehr geändert werden."
+
+msgid "Reply"
+msgstr "Antworten"
+
+msgid "Reply or change your reply here:"
+msgstr "Hier antworten oder Antwort ändern:"
+
+msgid "Saturday"
+msgstr "Samstag"
+
+msgid "Sorry, this event is full."
+msgstr "Leider ist die Veranstaltung ausgebucht."
+
+msgid "Sunday"
+msgstr "Sonntag"
+
+msgid "Thank you for your reply."
+msgstr "Vielen Dank für Ihre Antwort."
+
+msgid "The following event has changed. Please check the details."
+msgstr "Die folgende Veranstaltung wurde geändert. Bitte prüfen Sie die Angaben."
+
+msgid "The reply deadline has passed."
+msgstr "Die Antwortfrist ist abgelaufen."
+
+msgid "This event does not need a reply."
+msgstr "Für diese Veranstaltung ist keine Antwort nötig."
+
+msgid "This event has been cancelled."
+msgstr "Diese Veranstaltung wurde abgesagt."
+
+msgid "This event no longer accepts replies."
+msgstr "Für diese Veranstaltung sind keine Antworten mehr möglich."
+
+msgid "This invitation has been withdrawn."
+msgstr "Diese Einladung wurde zurückgezogen."
+
+msgid "This is a reminder of the following event."
+msgstr "Wir erinnern Sie an die folgende Veranstaltung."
+
+msgid "This link is not valid or has expired. Please open the link from your most recent invitation email again, or ask the organisers for a new link."
+msgstr "Dieser Link ist ungültig oder abgelaufen. Bitte öffnen Sie den Link aus Ihrer letzten Einladungs-E-Mail erneut oder bitten Sie die Organisatoren um einen neuen Link."
+
+msgid "This link is personal. Anyone who has it can reply on your behalf."
+msgstr "Dieser Link ist persönlich. Wer ihn hat, kann in Ihrem Namen antworten."
+
+msgid "This page was opened with a personal link. Anyone who has the link can reply on behalf of the invited person. Declining an event does not unsubscribe you from newsletters."
+msgstr "Diese Seite wurde über einen persönlichen Link geöffnet. Wer den Link hat, kann im Namen der eingeladenen Person antworten. Eine Absage meldet Sie nicht vom Newsletter ab."
+
+msgid "Thursday"
+msgstr "Donnerstag"
+
+msgid "Too many requests"
+msgstr "Zu viele Anfragen"
+
+msgid "Tuesday"
+msgstr "Dienstag"
+
+msgid "Unfortunately, the following event has been cancelled."
+msgstr "Leider wurde die folgende Veranstaltung abgesagt."
+
+msgid "We would like to inform you about the following event."
+msgstr "Wir möchten Sie über die folgende Veranstaltung informieren."
+
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+msgid "When"
+msgstr "Wann"
+
+msgid "Where"
+msgstr "Wo"
+
+msgid "Where:"
+msgstr "Wo:"
+
+msgid "You are invited and planned as a participant. If you cannot come, please let us know."
+msgstr "Sie sind eingeladen und als Teilnehmer eingeplant. Falls Sie nicht kommen können, geben Sie uns bitte Bescheid."
+
+msgid "You are invited to the following event. Please let us know if you will come."
+msgstr "Sie sind zu der folgenden Veranstaltung eingeladen. Bitte geben Sie uns Bescheid, ob Sie kommen."
+
+msgid "Your reply could not be saved."
+msgstr "Ihre Antwort konnte nicht gespeichert werden."
+
+msgid "Your reply has been saved."
+msgstr "Ihre Antwort wurde gespeichert."
+
+msgid "Your reply:"
+msgstr "Ihre Antwort:"
+
+msgid "Your reply: %{title}"
+msgstr "Ihre Antwort: %{title}"

@@ -1,0 +1,20 @@
+## What and why
+
+<!-- What does this change and why is it needed? Link the issue: Fixes #123 -->
+
+## How it was tested
+
+<!-- Commands, test cases, screenshots for UI changes. -->
+
+## Checklist
+
+- [ ] Tests added or updated
+- [ ] `mix format` and `mix test` pass
+- [ ] Entry in `CHANGELOG.md` under `[Unreleased]`
+- [ ] Documentation updated if behaviour or configuration changed
+- [ ] Changes to existing Keila files are minimal and listed below
+- [ ] No personal data, credentials or real server names
+
+### Changed Keila files
+
+<!-- List existing upstream files touched by this PR, or write "none". -->

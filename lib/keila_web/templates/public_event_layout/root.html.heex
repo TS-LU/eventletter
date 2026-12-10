@@ -1,0 +1,23 @@
+<!DOCTYPE html> <% theme = theme(assigns) %>
+<html lang={Gettext.get_locale(KeilaWeb.Gettext.Backend)} style={theme_style(theme)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{dgettext("events", "Event reply")} · {theme.name}</title>
+    <link rel="stylesheet" href={Routes.static_path(@conn, "/css/app.css")} />
+    <.theme_font_faces theme={theme} />
+    <.theme_favicon theme={theme} />
+  </head>
+  <body class="flex flex-col min-h-screen p-4 md:p-8 bg-gray-200 text-gray-900">
+    <main class="w-full max-w-xl mx-auto">
+      <div :if={theme.logo_url} class="flex justify-center mb-6">
+        <.theme_logo theme={theme} class="h-16 max-w-xs" />
+      </div>
+      {@inner_content}
+      <%!-- Eventletter: brand line for instances without a theme --%>
+      <.public_brand_footer theme={theme} />
+    </main>
+  </body>
+</html>

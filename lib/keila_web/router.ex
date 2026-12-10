@@ -161,6 +161,11 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/campaigns/new", CampaignController, :post_new
     get "/projects/:project_id/campaigns/:id", CampaignController, :edit
     get "/projects/:project_id/campaigns/:id/stats", CampaignController, :stats
+
+    get "/projects/:project_id/campaigns/:id/attachments/:attachment_id",
+        CampaignAttachmentController,
+        :show
+
     get "/projects/:project_id/campaigns/:id/view", CampaignController, :view
     get "/projects/:project_id/campaigns/:id/share", CampaignController, :share
     post "/projects/:project_id/campaigns/:id/share", CampaignController, :post_share
@@ -168,8 +173,105 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/campaigns/:id/clone", CampaignController, :post_clone
     delete "/projects/:project_id/campaigns", CampaignController, :delete
 
+    # Events (ADR 0002)
+    get "/projects/:project_id/events", EventController, :index
+    get "/projects/:project_id/events/new", EventController, :new
+    post "/projects/:project_id/events", EventController, :create
+    get "/projects/:project_id/events/:id", EventController, :show
+    get "/projects/:project_id/events/:id/edit", EventController, :edit
+    put "/projects/:project_id/events/:id", EventController, :update
+    delete "/projects/:project_id/events/:id", EventController, :delete
+    get "/projects/:project_id/events/:id/invite", EventController, :invite
+    post "/projects/:project_id/events/:id/invite/preview", EventController, :preview_invite
+    post "/projects/:project_id/events/:id/participants", EventController, :add_participants
+    post "/projects/:project_id/events/:id/send", EventController, :send_invitations
+    post "/projects/:project_id/events/:id/updates", EventController, :send_updates
+    get "/projects/:project_id/events/:id/cancel", EventController, :cancel
+    post "/projects/:project_id/events/:id/cancel", EventController, :post_cancel
+    post "/projects/:project_id/events/:id/archive", EventController, :archive
+    post "/projects/:project_id/events/:id/duplicate", EventController, :duplicate
+    get "/projects/:project_id/events/:id/export", EventController, :export
+    post "/projects/:project_id/events/:id/attachments", EventController, :add_attachment
+    get "/projects/:project_id/events/:id/attachments/:file_id", EventController, :attachment
+
+    delete "/projects/:project_id/events/:id/attachments/:file_id",
+           EventController,
+           :delete_attachment
+
+    post "/projects/:project_id/events/:id/participants/:participant_id/reply",
+         EventController,
+         :reply
+
+    post "/projects/:project_id/events/:id/participants/:participant_id/revoke",
+         EventController,
+         :revoke_link
+
+    delete "/projects/:project_id/events/:id/participants/:participant_id",
+           EventController,
+           :remove_participant
+
+    post "/projects/:project_id/events/:id/reminders", EventController, :add_reminder
+
+    post "/projects/:project_id/events/:id/reminders/:rule_id/toggle",
+         EventController,
+         :toggle_reminder
+
+    delete "/projects/:project_id/events/:id/reminders/:rule_id",
+           EventController,
+           :delete_reminder
+
+    get "/projects/:project_id/events/:id/series/new", EventSeriesController, :new
+    post "/projects/:project_id/events/:id/series", EventSeriesController, :create
+    post "/projects/:project_id/events/:id/series/skip", EventSeriesController, :skip
+    post "/projects/:project_id/events/:id/series/apply", EventSeriesController, :apply
+    get "/projects/:project_id/series/:series_id", EventSeriesController, :show
+    put "/projects/:project_id/series/:series_id", EventSeriesController, :update
+
+    get "/projects/:project_id/events/:id/attendance", EventController, :attendance
+    get "/projects/:project_id/events/:id/attendance/print", EventController, :attendance_print
+
+    post "/projects/:project_id/events/:id/attendance/:participant_id",
+         EventController,
+         :set_attendance
+
+    resources "/projects/:project_id/event-types", EventTypeController,
+      only: [:index, :new, :create, :edit, :update, :delete]
+
+    post "/projects/:project_id/event-types/:id/reminders",
+         EventTypeController,
+         :add_reminder
+
+    delete "/projects/:project_id/event-types/:id/reminders/:rule_id",
+           EventTypeController,
+           :delete_reminder
+
+    # Eventletter: date polls, organiser screens (ADR 0007)
+    get "/projects/:project_id/polls", PollController, :index
+    get "/projects/:project_id/polls/new", PollController, :new
+    post "/projects/:project_id/polls", PollController, :create
+    get "/projects/:project_id/polls/:id", PollController, :show
+    get "/projects/:project_id/polls/:id/edit", PollController, :edit
+    put "/projects/:project_id/polls/:id", PollController, :update
+    delete "/projects/:project_id/polls/:id", PollController, :delete
+    post "/projects/:project_id/polls/:id/open", PollController, :open
+    post "/projects/:project_id/polls/:id/close", PollController, :close
+    post "/projects/:project_id/polls/:id/event", PollController, :create_event
+    post "/projects/:project_id/polls/:id/archive", PollController, :archive
+    get "/projects/:project_id/polls/:id/invite", PollController, :invite
+    post "/projects/:project_id/polls/:id/participants", PollController, :add_participants
+
+    delete "/projects/:project_id/polls/:id/participants/:participant_id",
+           PollController,
+           :remove_participant
+
+    # Eventletter: end of date polls
+
     resources "/projects/:project_id/api_keys", ApiKeyController,
       only: [:index, :create, :new, :delete]
+
+    get "/projects/:project_id/theme", ThemeController, :edit
+    put "/projects/:project_id/theme", ThemeController, :update
+    delete "/projects/:project_id/theme/logo", ThemeController, :delete_logo
   end
 
   # Public Routes
@@ -206,6 +308,48 @@ defmodule KeilaWeb.Router do
     get "/c/:encoded_url/:message_id/:link_id/:hmac", TrackingController, :track_click
 
     get "/archive/:id", PublicCampaignController, :show
+
+    # Eventletter: downloads of campaign files from the archive (ADR 0005)
+    get "/archive/:id/attachments/:attachment_id/:token", ArchiveFileController, :show
+  end
+
+  # Public event reply pages (ADR 0002)
+  pipeline :public_event do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_flash
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+    plug :put_root_layout, {KeilaWeb.PublicEventLayoutView, :root}
+    plug :put_layout, false
+    plug KeilaWeb.Meta.Plug
+    plug KeilaWeb.PutLocalePlug
+  end
+
+  scope "/e", KeilaWeb do
+    pipe_through [:public_event]
+
+    get "/r/:event_id", PublicEventController, :show
+    post "/r/:event_id", PublicEventController, :reply
+    get "/r/:event_id/calendar.ics", PublicEventController, :ics
+    get "/r/:event_id/files/:id", PublicEventController, :attachment
+    get "/:participant_id/:link_version/:hmac", PublicEventController, :link
+  end
+
+  # Eventletter: public answer pages of date polls (ADR 0007)
+  scope "/p", KeilaWeb do
+    pipe_through [:public_event]
+
+    get "/r/:poll_id", PublicPollController, :show
+    post "/r/:poll_id", PublicPollController, :answer
+    get "/:participant_id/:link_version/:hmac", PublicPollController, :link
+  end
+
+  # Theme logos and instance fonts (ADR 0004)
+  scope "/theme", KeilaWeb do
+    get "/logo", ThemeAssetController, :instance_logo
+    get "/projects/:project_id/logo", ThemeAssetController, :project_logo
+    get "/fonts/:kind", ThemeAssetController, :font
   end
 
   scope "/uploads", KeilaWeb do

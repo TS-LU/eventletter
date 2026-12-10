@@ -1,0 +1,208 @@
+<% editing? = @mode == :edit %>
+<% draft? = not editing? or @changeset.data.state == :draft %>
+<% rows = option_rows(@changeset) %>
+<% empty_rows = max(min(max_options() - length(rows), max(5 - length(rows), 3)), 0) %>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-2xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {if editing?, do: dgettext("polls", "Edit poll"), else: dgettext("polls", "New poll")}
+    </h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <a
+        href={
+          if editing?,
+            do: Routes.poll_path(@conn, :show, @current_project.id, @changeset.data.id),
+            else: Routes.poll_path(@conn, :index, @current_project.id)
+        }
+        class="button button--text"
+      >
+        {dgettext("polls", "Cancel")}
+      </a>
+      <button form="poll-form" class="button button--cta button--large">
+        {dgettext("polls", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:poll}
+    id="poll-form"
+    action={
+      if editing?,
+        do: Routes.poll_path(@conn, :update, @current_project.id, @changeset.data.id),
+        else: Routes.poll_path(@conn, :create, @current_project.id)
+    }
+    method={if editing?, do: "put", else: "post"}
+    class="max-w-2xl flex flex-col gap-4"
+  >
+    <div class="form-row">
+      {label(f, :title, dgettext("polls", "Title"))}
+      <%= with_validation(f, :title) do %>
+        {text_input(f, :title, class: "text-black", autofocus: true)}
+      <% end %>
+    </div>
+
+    <div class="form-row">
+      {label(f, :description, dgettext("polls", "Description"))}
+      {textarea(f, :description, class: "text-black", rows: 4)}
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :location, dgettext("polls", "Location (optional)"))}
+        <%= with_validation(f, :location) do %>
+          {text_input(f, :location, class: "text-black")}
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :time_zone, dgettext("polls", "Time zone"))}
+        <%= with_validation(f, :time_zone) do %>
+          {select(f, :time_zone, time_zone_options(), class: "text-black")}
+        <% end %>
+      </div>
+    </div>
+
+    <h2 class="text-xl mt-4">{dgettext("polls", "Dates")}</h2>
+    <p class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "polls",
+        "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it. Save to get more empty rows.",
+        count: max_options()
+      )}
+    </p>
+    <%= if options_invalid?(@changeset) do %>
+      <p class="form-errors">
+        {dgettext(
+          "polls",
+          "Please check the dates: each needs a valid day, and the end must be after the start."
+        )}
+      </p>
+    <% end %>
+    <%= if Keyword.has_key?(@changeset.errors, :options) do %>
+      <p class="form-errors">
+        {dgettext("polls", "A poll can have at most %{count} dates.", count: max_options())}
+      </p>
+    <% end %>
+
+    <div id="poll-options" class="flex flex-col gap-2">
+      <%= for {row, index} <- Enum.with_index(rows ++ List.duplicate(%{id: nil, date: nil, start: nil, end: nil, all_day: false}, empty_rows)) do %>
+        <div class="grid gap-2 grid-cols-2 sm:grid-cols-4 items-end">
+          <%= if row.id do %>
+            <input type="hidden" name={"poll[options][#{index}][id]"} value={row.id} />
+          <% end %>
+          <label class="flex flex-col text-sm text-gray-300">
+            {dgettext("polls", "Date")}
+            <input
+              type="date"
+              name={"poll[options][#{index}][date]"}
+              value={row.date}
+              class="text-black"
+            />
+          </label>
+          <label class="flex flex-col text-sm text-gray-300">
+            {dgettext("polls", "Start")}
+            <input
+              type="time"
+              name={"poll[options][#{index}][start]"}
+              value={row.start}
+              class="text-black"
+            />
+          </label>
+          <label class="flex flex-col text-sm text-gray-300">
+            {dgettext("polls", "End (optional)")}
+            <input
+              type="time"
+              name={"poll[options][#{index}][end]"}
+              value={row.end}
+              class="text-black"
+            />
+          </label>
+          <label class="flex items-center gap-2 text-sm text-gray-300 pb-2">
+            <input
+              type="checkbox"
+              name={"poll[options][#{index}][all_day]"}
+              value="true"
+              checked={row.all_day}
+            />
+            {dgettext("polls", "Whole day")}
+          </label>
+        </div>
+      <% end %>
+    </div>
+
+    <h2 class="text-xl mt-4">{dgettext("polls", "Answers")}</h2>
+
+    <div class="form-row">
+      <label for="poll_closes_at_local">{dgettext("polls", "Answers until (optional)")}</label>
+      <%= with_validation(f, :closes_at) do %>
+        <input
+          type="datetime-local"
+          name="poll[closes_at_local]"
+          id="poll_closes_at_local"
+          value={closes_at_value(@changeset)}
+          class="text-black"
+        />
+      <% end %>
+    </div>
+
+    <%= if draft? do %>
+      <div class="form-row flex items-center gap-2">
+        {checkbox(f, :anonymous)}
+        {label(f, :anonymous, dgettext("polls", "Anonymous poll"))}
+      </div>
+      <p class="text-sm text-gray-400 -mt-2">
+        {dgettext(
+          "polls",
+          "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+        )}
+      </p>
+    <% else %>
+      <p class="text-sm text-gray-400">
+        {if @changeset.data.anonymous,
+          do: dgettext("polls", "This poll is anonymous."),
+          else: dgettext("polls", "This poll is not anonymous.")}
+      </p>
+    <% end %>
+
+    <div class="form-row flex items-center gap-2">
+      {checkbox(f, :show_names)}
+      {label(f, :show_names, dgettext("polls", "Participants see the answers of the others"))}
+    </div>
+
+    <div class="form-row flex items-center gap-2">
+      {checkbox(f, :reminders_enabled)}
+      {label(f, :reminders_enabled, dgettext("polls", "Remind people who have not answered"))}
+    </div>
+
+    <h2 class="text-xl mt-4">{dgettext("polls", "Emails")}</h2>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :sender_id, dgettext("polls", "Sender"))}
+        <%= with_validation(f, :sender_id) do %>
+          {select(f, :sender_id, sender_options(@senders), class: "text-black")}
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :language, dgettext("polls", "Language of emails"))}
+        {select(f, :language, language_options(), class: "text-black")}
+      </div>
+    </div>
+
+    <div class="form-row">
+      {label(f, :template_id, dgettext("polls", "Email template"))}
+      {select(f, :template_id, template_options(@templates), class: "text-black")}
+    </div>
+
+    <div class="form-row">
+      {label(f, :signatur, dgettext("polls", "Signature (optional)"))}
+      <%= with_validation(f, :signatur) do %>
+        {text_input(f, :signatur, class: "text-black", autocomplete: "off")}
+      <% end %>
+    </div>
+  </.form>
+</div>

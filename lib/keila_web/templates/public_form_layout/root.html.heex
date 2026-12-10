@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <% assigns = Map.put(assigns, :conn_or_socket, assigns[:conn] || assigns[:socket]) %>
-<html>
+<% theme = theme(assigns) %>
+<html style={theme_style(theme)}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -13,10 +14,10 @@
         view_template(@conn),
         :title,
         gettext("Open Source Newsletter Tool")
-      ) <> " · Keila"}
+      ) <> " · " <> theme.name}
     </title>
     <meta property="og:image" content={Routes.static_url(@conn, "/images/og_image.png")} />
-    <meta property="og:description" content="Open Source Newsletters" />
+    <meta property="og:description" content="Newsletters and events" />
     <meta name="twitter:card" content="summary" />
     <link
       phx-track-static
@@ -30,6 +31,8 @@
       src={Routes.static_path(@conn_or_socket, "/js/app.js")}
     >
     </script>
+    <.theme_font_faces theme={theme} />
+    <.theme_favicon theme={theme} />
     <style>
       button, .button {
         <%= build_styles(%{"background-color" => @form.settings.submit_bg_color, "color" => @form.settings.submit_text_color}) %>;
@@ -41,7 +44,12 @@
     style={build_styles(%{"background-color" => @form.settings.body_bg_color})}
   >
     <main>
+      <div :if={theme.logo_url} class="flex justify-center mb-6">
+        <.theme_logo theme={theme} class="h-20 max-w-xs" />
+      </div>
       {@inner_content}
+      <%!-- Eventletter: brand line for instances without a theme --%>
+      <.public_brand_footer theme={theme} />
     </main>
   </body>
 </html>

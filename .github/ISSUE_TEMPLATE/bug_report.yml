@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post personal data, real email addresses, passwords or tokens.
+        Security problems: please use a private security advisory instead.
+  - type: input
+    id: version
+    attributes:
+      label: Eventletter version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run Eventletter?
+      options:
+        - Docker Compose
+        - Docker image with another orchestrator
+        - From source
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Remove personal data before pasting.
+      render: text

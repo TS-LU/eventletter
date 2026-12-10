@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang={Gettext.get_locale()}>
+<!DOCTYPE html> <% theme = theme(assigns) %>
+<html lang={Gettext.get_locale()} style={theme_style(theme)}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -12,12 +12,14 @@
         view_template(@conn),
         :title,
         gettext("Open Source Newsletter Tool")
-      ) <> " · Keila"}
+      ) <> " · " <> theme.name}
     </title>
     <meta property="og:image" content={Routes.static_url(@conn, "/images/og_image.png")} />
-    <meta property="og:description" content="Open Source Newsletters" />
+    <meta property="og:description" content="Newsletters and events" />
     <meta name="twitter:card" content="summary" />
     <link phx-track-static rel="stylesheet" href={Routes.static_path(@conn, "/css/app.css")} />
+    <.theme_font_faces theme={theme} />
+    <.theme_favicon theme={theme} />
     <script
       defer
       phx-track-static
@@ -28,17 +30,17 @@
   </head>
   <%= if @current_user do %>
     <body class="grid grid-cols-1 sm:grid-cols-[16em,1fr]">
-      {render("_menu.html", assigns)}
+      {render("_menu.html", Map.put(assigns, :theme, theme))}
       <div>
         {@inner_content}
-        {render("_footer.html", assigns)}
+        {render("_footer.html", Map.put(assigns, :theme, theme))}
       </div>
     </body>
   <% else %>
     <body class="grid grid-cols-1">
-      {render("_menu.html", assigns)}
+      {render("_menu.html", Map.put(assigns, :theme, theme))}
       {@inner_content}
-      {render("_footer.html", assigns)}
+      {render("_footer.html", Map.put(assigns, :theme, theme))}
     </body>
   <% end %>
 </html>

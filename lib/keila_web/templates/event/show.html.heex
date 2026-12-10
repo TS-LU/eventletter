@@ -1,0 +1,406 @@
+<% project_id = @current_project.id %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-4 flex flex-col">
+    <p class="text-sm text-gray-400">
+      {state_label(@event.state)} · {reply_mode_label(@event.reply_mode)}
+    </p>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{@event.title}</h1>
+    <p>
+      {format_when(@event)}
+      <%= if @event.location do %>
+        · {@event.location}
+      <% end %>
+    </p>
+  </div>
+</div>
+
+<div class="container flex flex-wrap gap-2 mb-6">
+  <%= if can_edit?(@event) do %>
+    <a href={Routes.event_path(@conn, :edit, project_id, @event.id)} class="button">
+      {render_icon(:pencil_alt)}
+      {dgettext("eventletter", "Edit")}
+    </a>
+    <a href={Routes.event_path(@conn, :invite, project_id, @event.id)} class="button">
+      {render_icon(:user_add)}
+      {dgettext("eventletter", "Add invitees")}
+    </a>
+    <.form for={%{}} action={Routes.event_path(@conn, :send_invitations, project_id, @event.id)}>
+      <button
+        class="button button--cta"
+        data-confirm={
+          dgettext(
+            "eventletter",
+            "Send invitations to all participants who have not received one yet?"
+          )
+        }
+      >
+        {render_icon(:mail)}
+        {dgettext("eventletter", "Send invitations")}
+      </button>
+    </.form>
+    <%= if @pending_update? do %>
+      <.form for={%{}} action={Routes.event_path(@conn, :send_updates, project_id, @event.id)}>
+        <button
+          class="button button--cta"
+          data-confirm={
+            dgettext(
+              "eventletter",
+              "Send an update email about the changes to all participants who have not declined?"
+            )
+          }
+        >
+          {render_icon(:refresh)}
+          {dgettext("eventletter", "Send update")}
+        </button>
+      </.form>
+    <% end %>
+    <a href={Routes.event_path(@conn, :cancel, project_id, @event.id)} class="button button--text">
+      {render_icon(:x_circle)}
+      {dgettext("eventletter", "Cancel event")}
+    </a>
+  <% end %>
+  <a
+    href={Routes.event_path(@conn, :attendance, project_id, @event.id)}
+    class="button button--text"
+  >
+    {render_icon(:clipboard_check)}
+    {dgettext("eventletter", "Attendance")}
+  </a>
+  <.form for={%{}} action={Routes.event_path(@conn, :duplicate, project_id, @event.id)}>
+    <button class="button button--text">
+      {render_icon(:duplicate)}
+      {dgettext("eventletter", "Duplicate")}
+    </button>
+  </.form>
+  <%= if @event.state != :archived do %>
+    <.form for={%{}} action={Routes.event_path(@conn, :archive, project_id, @event.id)}>
+      <button
+        class="button button--text"
+        data-confirm={
+          dgettext("eventletter", "Archive this event? It will no longer be shown in the lists.")
+        }
+      >
+        {render_icon(:archive)}
+        {dgettext("eventletter", "Archive")}
+      </button>
+    </.form>
+  <% end %>
+  <%= if @event.state == :draft and is_nil(@event.invitations_sent_at) do %>
+    <.form
+      for={%{}}
+      action={Routes.event_path(@conn, :delete, project_id, @event.id)}
+      method="delete"
+    >
+      <button
+        class="button button--text"
+        data-confirm={dgettext("eventletter", "Delete this draft?")}
+      >
+        {render_icon(:trash)}
+        {dgettext("eventletter", "Delete")}
+      </button>
+    </.form>
+  <% end %>
+</div>
+
+<div class="container mb-6" id="series">
+  <%= if @event.series_id do %>
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        href={Routes.event_series_path(@conn, :show, project_id, @event.series_id)}
+        class="button button--text"
+      >
+        {render_icon(:refresh)}
+        {dgettext("eventletter", "Part of a series")}
+      </a>
+      <%= if can_edit?(@event) do %>
+        <.form
+          for={%{}}
+          action={Routes.event_series_path(@conn, :apply, project_id, @event.id)}
+          class="flex items-center gap-2"
+        >
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="update_invited" value="true" />
+            {dgettext("eventletter", "also dates with invitations (sends update emails)")}
+          </label>
+          <button
+            class="button button--text"
+            data-confirm={
+              dgettext("eventletter", "Use this date's content and time for the following dates?")
+            }
+          >
+            {dgettext("eventletter", "Apply to following dates")}
+          </button>
+        </.form>
+        <.form for={%{}} action={Routes.event_series_path(@conn, :skip, project_id, @event.id)}>
+          <button
+            class="button button--text"
+            data-confirm={
+              dgettext(
+                "eventletter",
+                "Skip this date? A draft is deleted, a date with invitations is cancelled with a cancellation email."
+              )
+            }
+          >
+            {dgettext("eventletter", "Skip this date")}
+          </button>
+        </.form>
+      <% end %>
+    </div>
+  <% else %>
+    <%= if can_edit?(@event) do %>
+      <a
+        href={Routes.event_series_path(@conn, :new, project_id, @event.id)}
+        class="button button--text"
+      >
+        {render_icon(:refresh)}
+        {dgettext("eventletter", "Repeat")}
+      </a>
+    <% end %>
+  <% end %>
+</div>
+
+<%= if is_nil(@event.sender_id) and can_edit?(@event) do %>
+  <div class="container mb-6">
+    <p class="p-3 ring ring-yellow-700">
+      {dgettext("eventletter", "Choose a sender (Edit) before sending invitations.")}
+    </p>
+  </div>
+<% end %>
+
+<div class="container grid gap-4 md:grid-cols-4 mb-8">
+  <%= if @event.reply_mode != :info do %>
+    <div class="card bg-gray-800">
+      <p class="text-sm text-gray-400">{expected_label(@event)}</p>
+      <p class="text-3xl">
+        {@counts.expected}
+        <%= if @event.capacity do %>
+          <span class="text-lg text-gray-400">/{@event.capacity}</span>
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+  <%= for state <- visible_states(@event) do %>
+    <div class="card bg-gray-800">
+      <p class="text-sm text-gray-400">{reply_label(state)}</p>
+      <p class="text-3xl">{@counts[state]}</p>
+    </div>
+  <% end %>
+</div>
+
+<%= if @event.description do %>
+  <div class="container mb-8">
+    <p class="whitespace-pre-line max-w-2xl text-gray-200">{@event.description}</p>
+  </div>
+<% end %>
+
+<%= if @event.reply_deadline || @event.change_deadline do %>
+  <div class="container mb-6 flex flex-col gap-1 text-gray-200" id="deadlines">
+    <%= if @event.reply_deadline do %>
+      <p>
+        <span class="text-gray-400">{dgettext("eventletter", "Reply deadline")}:</span>
+        {format_deadline(@event, :reply_deadline)}
+      </p>
+    <% end %>
+    <%= if @event.change_deadline do %>
+      <p>
+        <span class="text-gray-400">{dgettext("eventletter", "Changes allowed until")}:</span>
+        {format_deadline(@event, :change_deadline)}
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
+<%= if @event.access_code do %>
+  <div class="container mb-6">
+    <p class="text-gray-200">
+      <span class="text-gray-400">{dgettext("eventletter", "Entry code")}:</span>
+      <span class="font-bold">{@event.access_code}</span>
+    </p>
+  </div>
+<% end %>
+
+<%= if @event.invitation_text do %>
+  <div class="container mb-8">
+    <h2 class="text-xl mb-2">{dgettext("eventletter", "Invitation text")}</h2>
+    <p class="whitespace-pre-line max-w-2xl text-gray-200 p-3 bg-gray-800">
+      {@event.invitation_text}
+    </p>
+  </div>
+<% end %>
+
+<div class="container">
+  {render("_reminders.html", event_reminder_assigns(@conn, @event, @reminders))}
+</div>
+
+<div class="container mb-8" id="attachments">
+  <h2 class="text-xl mb-2">{dgettext("eventletter", "Files sent with the emails")}</h2>
+  <%= if @attachments == [] do %>
+    <p class="text-gray-400 mb-2">{dgettext("eventletter", "No files yet.")}</p>
+  <% else %>
+    <ul class="mb-3 flex flex-col gap-1">
+      <%= for attachment <- @attachments do %>
+        <li class="flex flex-wrap items-center gap-3">
+          <a
+            href={Routes.event_path(@conn, :attachment, project_id, @event.id, attachment.id)}
+            class="underline"
+          >
+            {render_icon(:document_text)}
+            {attachment.filename}
+          </a>
+          <span class="text-sm text-gray-400">{format_size(attachment.byte_size)}</span>
+          <%= if can_edit?(@event) do %>
+            <.form
+              for={%{}}
+              action={
+                Routes.event_path(@conn, :delete_attachment, project_id, @event.id, attachment.id)
+              }
+              method="delete"
+            >
+              <button
+                class="button button--text button--small"
+                data-confirm={dgettext("eventletter", "Remove this file?")}
+              >
+                {dgettext("eventletter", "Remove")}
+              </button>
+            </.form>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= if can_edit?(@event) do %>
+    <.form
+      for={%{}}
+      action={Routes.event_path(@conn, :add_attachment, project_id, @event.id)}
+      multipart={true}
+      class="flex flex-wrap items-center gap-2"
+    >
+      <input type="file" name="attachment" accept="application/pdf,.pdf" required />
+      <button class="button">{render_icon(:upload)} {dgettext("eventletter", "Add PDF")}</button>
+    </.form>
+    <p class="text-sm text-gray-400 mt-1">
+      {dgettext(
+        "eventletter",
+        "PDF only, up to 5 files and 10 MB together. Files are attached to invitations, updates and reminders."
+      )}
+    </p>
+  <% end %>
+</div>
+
+<div class="container mb-8" id="participants">
+  <div class="flex flex-wrap items-center gap-4 mb-4">
+    <h2 class="text-2xl">{dgettext("eventletter", "Participants")} ({@counts.total})</h2>
+    <%= if @is_admin? and @counts.total > 0 do %>
+      <a
+        href={Routes.event_path(@conn, :export, project_id, @event.id)}
+        class="button button--text"
+      >
+        {render_icon(:download)}
+        {dgettext("eventletter", "Download CSV")}
+      </a>
+    <% end %>
+  </div>
+
+  <%= if @participants == [] do %>
+    <p class="text-gray-400">
+      {dgettext("eventletter", "No one is invited yet. Use \"Add invitees\" to choose segments.")}
+    </p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="text-gray-400 text-sm">
+            <th class="py-2 pr-4">{dgettext("eventletter", "Name")}</th>
+            <th class="py-2 pr-4">{dgettext("eventletter", "Reply")}</th>
+            <th class="py-2 pr-4">{dgettext("eventletter", "Last change")}</th>
+            <th class="py-2">{dgettext("eventletter", "Actions")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for p <- @participants do %>
+            <tr class="border-t border-gray-700 align-top">
+              <td class="py-2 pr-4">
+                {contact_name(p.contact)}
+                <%= if p.contact do %>
+                  <span class="block text-sm text-gray-400">{p.contact.email}</span>
+                <% end %>
+              </td>
+              <td class="py-2 pr-4">{reply_label(p.state)}</td>
+              <td class="py-2 pr-4 text-sm text-gray-300">
+                <%= if p.replied_at do %>
+                  {local_datetime_tag(p.replied_at)} {replied_by_label(p.replied_by)}
+                <% end %>
+              </td>
+              <td class="py-2">
+                <%= if p.contact && can_edit?(@event) && p.state != :cancelled_by_organiser do %>
+                  <div class="flex flex-wrap gap-1">
+                    <%= if @event.reply_mode != :info and @event.state == :published do %>
+                      <%= for {action, label} <- [{"accept", dgettext("eventletter", "Accept")}, {"decline", dgettext("eventletter", "Decline")}] ++ if(@event.reply_mode == :explicit and @event.allow_maybe, do: [{"maybe", dgettext("eventletter", "Maybe")}], else: []) do %>
+                        <.form
+                          for={%{}}
+                          action={Routes.event_path(@conn, :reply, project_id, @event.id, p.id)}
+                        >
+                          <input type="hidden" name="reply" value={action} />
+                          <button class="button button--text button--small text-sm">
+                            {label}
+                          </button>
+                        </.form>
+                      <% end %>
+                      <.form
+                        for={%{}}
+                        action={
+                          Routes.event_path(@conn, :revoke_link, project_id, @event.id, p.id)
+                        }
+                      >
+                        <button
+                          class="button button--text text-sm"
+                          data-confirm={
+                            dgettext(
+                              "eventletter",
+                              "Revoke the personal link of this participant? Old links stop working."
+                            )
+                          }
+                        >
+                          {dgettext("eventletter", "New link")}
+                        </button>
+                      </.form>
+                    <% end %>
+                    <.form
+                      for={%{}}
+                      action={
+                        Routes.event_path(@conn, :remove_participant, project_id, @event.id, p.id)
+                      }
+                      method="delete"
+                    >
+                      <button
+                        class="button button--text text-sm"
+                        data-confirm={dgettext("eventletter", "Remove this participant?")}
+                      >
+                        {dgettext("eventletter", "Remove")}
+                      </button>
+                    </.form>
+                  </div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
+
+<div class="container mb-8">
+  <details>
+    <summary class="cursor-pointer text-xl">{dgettext("eventletter", "Change history")}</summary>
+    <ul class="mt-4 text-sm text-gray-300 flex flex-col gap-1">
+      <%= for entry <- @audit_entries do %>
+        <li>
+          {local_datetime_tag(entry.inserted_at)} · {audit_text(entry)} · {actor_text(
+            entry.actor_type
+          )}
+        </li>
+      <% end %>
+    </ul>
+  </details>
+</div>

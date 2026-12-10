@@ -1,0 +1,78 @@
+<% editable? = Keila.Mailings.CampaignAttachments.draft?(@campaign) %>
+<% total = Enum.sum_by(@attachments, & &1.byte_size) %>
+<section class="container pb-8" id="campaign-attachments">
+  <h2 class="text-xl text-gray-100 mb-2">{dgettext("eventletter", "Attachments")}</h2>
+
+  <%= if @attachments != [] do %>
+    <ul class="flex flex-col gap-1 mb-2 text-gray-200">
+      <%= for attachment <- @attachments do %>
+        <li class="flex items-center gap-3">
+          <a
+            href={
+              Routes.campaign_attachment_path(
+                @socket,
+                :show,
+                @current_project.id,
+                @campaign.id,
+                attachment.id
+              )
+            }
+            class="underline"
+          >
+            {attachment.filename}
+          </a>
+          <span class="text-sm text-gray-400">{format_file_size(attachment.byte_size)}</span>
+          <%= if editable? do %>
+            <button
+              type="button"
+              class="button button--text button--small"
+              phx-click="remove-attachment"
+              phx-value-id={attachment.id}
+              data-confirm={dgettext("eventletter", "Remove this file?")}
+            >
+              {dgettext("eventletter", "Remove")}
+            </button>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <p class="text-sm text-gray-400 mb-2">
+      {dgettext("eventletter", "Total: %{size} of %{max}",
+        size: format_file_size(total),
+        max: format_file_size(Keila.Events.Attachment.max_byte_size())
+      )}
+    </p>
+  <% end %>
+
+  <%= if editable? do %>
+    <form
+      id="campaign-attachment-form"
+      phx-change="validate-attachment"
+      phx-submit="validate-attachment"
+    >
+      <label class="button button--small cursor-pointer inline-flex">
+        {dgettext("eventletter", "Add PDF")}
+        <.live_file_input upload={@uploads.attachment} class="hidden" />
+      </label>
+      <%= for entry <- @uploads.attachment.entries do %>
+        <span class="ml-2 text-sm text-gray-300">{entry.client_name} ({entry.progress} %)</span>
+        <%= for err <- upload_errors(@uploads.attachment, entry) do %>
+          <span class="ml-2 text-sm text-red-400">{upload_error(err)}</span>
+        <% end %>
+      <% end %>
+    </form>
+  <% end %>
+
+  <%= if @attachment_error do %>
+    <p class="mt-2 text-sm text-red-400" role="alert">{@attachment_error}</p>
+  <% end %>
+
+  <p class="mt-2 text-sm text-gray-400">
+    {dgettext(
+      "eventletter",
+      "PDF only, up to %{count} files and %{max} together. The files are sent with every email of this campaign and with test emails. Attached files make each email about a third larger than the files themselves, and many providers refuse emails above 10 to 25 MB.",
+      count: Keila.Events.Attachment.max_files(),
+      max: format_file_size(Keila.Events.Attachment.max_byte_size())
+    )}
+  </p>
+</section>

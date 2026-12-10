@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Add to calendar (.ics)"
+msgstr "An de Kalenner setzen (.ics)"
+
+msgid "Attached:"
+msgstr "Am Unhang:"
+
+msgid "Attending"
+msgstr "Ech sinn dobäi"
+
+msgid "Cancelled: %{title}"
+msgstr "Ofgesot: %{title}"
+
+msgid "Changed: %{title}"
+msgstr "Geännert: %{title}"
+
+msgid "Entry code:"
+msgstr "Code fir eran:"
+
+msgid "Event reply"
+msgstr "Äntwert op d'Invitatioun"
+
+msgid "Friday"
+msgstr "Freideg"
+
+msgid "Hello %{name},"
+msgstr "Moien %{name},"
+
+msgid "Hello,"
+msgstr "Moien,"
+
+msgid "I will attend"
+msgstr "Ech kommen"
+
+msgid "I will not attend"
+msgstr "Ech komme net"
+
+msgid "Invitation withdrawn"
+msgstr "Invitatioun zréckgezunn"
+
+msgid "Invitation: %{title}"
+msgstr "Invitatioun: %{title}"
+
+msgid "Link not valid"
+msgstr "Link net gülteg"
+
+msgid "Maybe"
+msgstr "Vläicht"
+
+msgid "Monday"
+msgstr "Méindeg"
+
+msgid "No reply yet"
+msgstr "Nach keng Äntwert"
+
+msgid "Not attending"
+msgstr "Ech sinn net dobäi"
+
+msgid "On the waiting list"
+msgstr "Op der Waardelëscht"
+
+msgid "Planned (you have not declined)"
+msgstr "Ageplangt (Däer hutt net ofgesot)"
+
+msgid "Please reply by %{deadline}."
+msgstr "Äntwert wgl. bis %{deadline}."
+
+msgid "Please wait a minute and try again."
+msgstr "Waart wgl. eng Minutt a probéiert et nach eng Kéier."
+
+msgid "Reminder: %{title}"
+msgstr "Erënnerung: %{title}"
+
+msgid "Replies can no longer be changed."
+msgstr "D'Äntwerte kënnen net méi geännert ginn."
+
+msgid "Reply"
+msgstr "Äntweren"
+
+msgid "Reply or change your reply here:"
+msgstr "Hei äntweren oder d'Äntwert änneren:"
+
+msgid "Saturday"
+msgstr "Samschdeg"
+
+msgid "Sorry, this event is full."
+msgstr "Leider ass d'Evenement komplett."
+
+msgid "Sunday"
+msgstr "Sonndeg"
+
+msgid "Thank you for your reply."
+msgstr "Merci fir Är Äntwert."
+
+msgid "The following event has changed. Please check the details."
+msgstr "Folgend Evenement gouf geännert. Kuckt wgl. d'Detailer no."
+
+msgid "The reply deadline has passed."
+msgstr "D'Äntwertfrist ass eriwwer."
+
+msgid "This event does not need a reply."
+msgstr "Fir dëst Evenement braucht Däer net ze äntweren."
+
+msgid "This event has been cancelled."
+msgstr "Dëst Evenement gouf ofgesot."
+
+msgid "This event no longer accepts replies."
+msgstr "Fir dëst Evenement kann een net méi äntweren."
+
+msgid "This invitation has been withdrawn."
+msgstr "Dës Invitatioun gouf zréckgezunn."
+
+msgid "This is a reminder of the following event."
+msgstr "Mir erënneren Äech un dëst Evenement."
+
+msgid "This link is not valid or has expired. Please open the link from your most recent invitation email again, or ask the organisers for a new link."
+msgstr "Dëse Link ass net gülteg oder ofgelaf. Maacht wgl. de Link aus Ärer leschter Invitatiouns-E-Mail nach eng Kéier op, oder frot d'Organisateuren no engem neie Link."
+
+msgid "This link is personal. Anyone who has it can reply on your behalf."
+msgstr "Dëse Link ass perséinlech. Wien en huet, kann an Ärem Numm äntweren."
+
+msgid "This page was opened with a personal link. Anyone who has the link can reply on behalf of the invited person. Declining an event does not unsubscribe you from newsletters."
+msgstr "Dës Säit gouf mat engem perséinleche Link opgemaach. Wien de Link huet, kann am Numm vun der invitéierter Persoun äntweren. Wann Däer ofsot, sidd Däer net vum Newsletter ofgemellt."
+
+msgid "Thursday"
+msgstr "Donneschdeg"
+
+msgid "Too many requests"
+msgstr "Ze vill Ufroen"
+
+msgid "Tuesday"
+msgstr "Dënschdeg"
+
+msgid "Unfortunately, the following event has been cancelled."
+msgstr "Leider gouf folgend Evenement ofgesot."
+
+msgid "We would like to inform you about the following event."
+msgstr "Mir wëllen Äech iwwer folgend Evenement informéieren."
+
+msgid "Wednesday"
+msgstr "Mëttwoch"
+
+msgid "When"
+msgstr "Wéini"
+
+msgid "Where"
+msgstr "Wou"
+
+msgid "Where:"
+msgstr "Wou:"
+
+msgid "You are invited and planned as a participant. If you cannot come, please let us know."
+msgstr "Däer sidd invitéiert an als Participant ageplangt. Wann Däer net komme kënnt, sot eis wgl. Bescheed."
+
+msgid "You are invited to the following event. Please let us know if you will come."
+msgstr "Däer sidd op folgend Evenement invitéiert. Sot eis wgl. Bescheed, ob Däer kommt."
+
+msgid "Your reply could not be saved."
+msgstr "Är Äntwert konnt net gespäichert ginn."
+
+msgid "Your reply has been saved."
+msgstr "Är Äntwert gouf gespäichert."
+
+msgid "Your reply:"
+msgstr "Är Äntwert:"
+
+msgid "Your reply: %{title}"
+msgstr "Är Äntwert: %{title}"

@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Build image and publish release
+    needs: ci
+    # Only the public repository builds the image. The development repository
+    # runs the checks for a tag and nothing else.
+    if: github.repository == 'TS-LU/eventletter'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: meta
+        name: Read version and release notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          MINOR="${VERSION%.*}"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "minor=${MINOR}" >> "${GITHUB_OUTPUT}"
+          awk -v v="${VERSION}" '/^## \[/ {p = index($0, "[" v "]") > 0; next} p' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || { echo "No CHANGELOG entry for ${VERSION}"; exit 1; }
+          grep -q "version: \"${VERSION}\"" mix.exs || { echo "mix.exs version does not match tag"; exit 1; }
+      - uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4
+      - uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@0a97817b6ade9f46837855d676c4cca3a2471fc9 # v4
+        with:
+          context: .
+          file: ./ops/Dockerfile
+          push: true
+          sbom: true
+          provenance: true
+          tags: |
+            ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.version }}
+            ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.minor }}
+          labels: |
+            org.opencontainers.image.title=Eventletter
+            org.opencontainers.image.source=https://github.com/TS-LU/eventletter
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" \
+            --verify-tag \
+            --title "Eventletter ${VERSION}" \
+            --notes-file release-notes.md

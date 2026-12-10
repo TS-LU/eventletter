@@ -57,10 +57,24 @@ defmodule Keila.Mailings.DeliveryWorker do
     |> put_cc(message.cc)
     |> put_bcc(message.bcc)
     |> put_headers(message)
-    |> then(fn email -> {:ok, email} end)
+    |> put_attachments(message)
   rescue
     _e in ArgumentError ->
       {:error, :invalid_contact}
+  end
+
+  # Files from `message_attachments` (ADR 0003), e.g. the agenda of a meeting.
+  # A missing file fails the delivery instead of sending an incomplete message.
+  defp put_attachments(email, message) do
+    case Keila.Events.message_attachments(message.id) do
+      # `Swoosh.Email.attachment/2` prepends, so add in reverse to keep the order.
+      {:ok, attachments} ->
+        {:ok,
+         attachments |> Enum.reverse() |> Enum.reduce(email, &Swoosh.Email.attachment(&2, &1))}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
   defp put_cc(email, addresses) do

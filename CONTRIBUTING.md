@@ -1,107 +1,87 @@
-# Contributing to Keila
+# Contributing to Eventletter
 
-This document describes how to contribute code or translations to the Keila
-project.
+Thank you for your interest. This guide explains how to report problems,
+suggest changes and submit code.
 
-## Development Setup
+## Questions and ideas
 
-Before you get started with developing Keila, you need to set up your development
-environment.
+Open a [discussion or issue](https://github.com/TS-LU/eventletter/issues/new/choose).
+For security problems, follow [SECURITY.md](SECURITY.md) instead.
 
-#### Option 1: Locally installed dependencies
-Start by cloning the Keila Git repository:
+## Reporting bugs
 
-```sh
-git clone https://github.com/pentacent/keila.git
-```
+Use the bug report template. Include the Eventletter version, how you run it
+(Docker image tag, reverse proxy) and the steps to reproduce.
+Do not post personal data, email addresses of real contacts, passwords or tokens.
 
-Keila requires the following tools to compile and run:
-- [Elixir](https://elixir-lang.org/install.html) (1.20+) and Erlang/OTP (29+)
-- [Node.js](https://nodejs.org/en/download/) (20+)
-- [Cmake](https://cmake.org/download/) (to compile `lexbor`/`fast_html`)
+## Pull requests
 
-If you want to work on the frontend JavaScript code, it's also recommended you install `dprint` for formatting.
+1. Open an issue first for larger changes, so we can agree on the approach.
+2. Fork the repository and create a branch from `main`.
+3. Keep changes small and focused. One topic per pull request.
+4. Add or update tests. Run the checks below before you push.
+5. Add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+6. Fill in the pull request template.
 
-You use the [asdf version manager](https://asdf-vm.com/) (`asdf install`) to install these dependencies. Cmake can be installed with your system's package manager (e.g. `apt install cmake` or `brew install cmake`).
+Pull requests are merged by the maintainers after review and green CI.
 
-In addition, you need to have an instance of [PostgreSQL](https://www.postgresql.org/) (14+) to run Keila.
+### Commit messages
 
+- English, imperative mood, at most 72 characters in the subject
+  (for example `Add reminder settings to event form`)
+- Explain the reason in the body when it is not obvious
 
-### Option 2: Setup with VS Code and [DevContainer](https://code.visualstudio.com/docs/remote/containers)
+### Code style
 
-> [!WARNING]
-> This method is not currently maintained. If you prefer working with Dev Containers, you might need to adjust the configuration.
+Eventletter follows the conventions of Keila:
 
-* Clone the repository:
-  `git clone https://github.com/pentacent/keila.git`
-* Install the [Remote Container](https://github.com/microsoft/vscode-dev-containers)
-  extension in Visual Code
-* Click on the ![Screenshot of DevContainer icon](.github/assets/devcontainer-button.png)
-  icon in the bottom left corner and select `Reopen in Container` or look for
-  `Reopen in Container` in the command panel (`Ctrl+Shift+P`)
-* Wait for the containers to build and install all the dependencies needed to
-  run Keila, including [PostgreSQL](https://www.postgresql.org/)
-  and [Elixir](https://elixir-lang.org/install.html)
-* Open a terminal from VS Code and proceed with the instructions from the
-  [Run Keila](#run-keila) section
+- `mix format` for Elixir
+- `dprint fmt` for JavaScript, TypeScript and JSON
+- New user-facing strings go through Gettext (`gettext/1`), with English as the
+  source language
 
+### Keeping close to upstream
 
-#### Compile & Run Keila
+Eventletter regularly merges new Keila releases. To keep this easy:
 
-* Install dependencies with `mix deps.get`
-* Install dependencies and set up the database with `mix setup`
-* Start Keila server with `mix phx.server`
+- Put new features in their own modules (for example `Keila.Events`,
+  `KeilaWeb.EventController`) instead of changing existing Keila modules
+- Keep changes to existing Keila files as small as possible and mention them in
+  the pull request
+- Bug fixes that also affect Keila should be proposed upstream at
+  https://github.com/pentacent/keila as well
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+## Development setup
 
+The setup is the same as for Keila. See
+[docs/development.md](docs/development.md).
 
-## Contributing Code
-Code contributions to Keila are welcome!
+## Keeping the fork easy to update
 
-If you don’t know where to start, take a look at these [Good First Issues](https://github.com/pentacent/keila/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+Eventletter merges Keila releases, so changes to Keila files must stay small.
+The rules are in [ADR 0008](docs/adr/0008-keep-the-fork-easy-to-update.md):
+new features in their own modules and tables, only small marked hooks in Keila
+files (comment `Eventletter:`), strings in our own Gettext domain, no renaming
+or reformatting of Keila code, and every touched Keila file listed in
+[docs/upstream.md](docs/upstream.md).
 
+## Translations
 
-### Contribution Guidelines
-Before you commit code to Keila, make sure to run `mix format` to ensure
-consistent formatting.
+Translation files are in `priv/gettext/<locale>/LC_MESSAGES`.
+Eventletter maintains English, German and French. Other languages from Keila
+are kept but may miss strings for new features.
 
-If you're contributing JavaScript code, please run `dprint fmt`.
+Emails and reply pages of events are also in Luxembourgish (`lb`, domain
+`events`). Address readers with the polite form and these spellings:
+"Däer" (not "Dir"), "Äech" (not "Iech"), "mir" (not "mär") and "wgl."
+(not "w.e.g.").
 
+## License of contributions
 
-### Contributor License Agreement (CLA)
-Before we can accept your contribution, please sign the Contributor License Agreement (CLA).
+By submitting a contribution, you agree that it is licensed under the
+GNU Affero General Public License v3.0 or later, like the rest of the project.
 
-Sign the CLA by running `./.cla/sign.sh` and following the instructions in the terminal.
+## Code of conduct
 
-Read here about how the CLA works: [CLA Readme](.cla/README.md)
-
-
-## Translating Keila
-Keila uses the [Gettext format](https://en.wikipedia.org/wiki/Gettext) for
-translations of the interface.
-
-Translation files are located in `priv/gettext`:
-- The `.pot` files are templates with all strings from the code.
-- The `.po` files in `priv/gettext/$LANGUAGE_CODE/LC_MESSAGES` contain the
-  actual translations for each language.
-
-### Creating a new translation
-1) Run `mix gettext.merge priv/gettext --locale $LANGUAGE_CODE`.
-   This creates the `.po` files for your language in `priv/gettext/$LANGUAGE_CODE/LC_MESSAGES`.
-
-2) Find the line `config :keila, KeilaWeb.Gettext` in `config/config.exs` and
-   add the language code of the new language to the `:locales` list.
-
-3) Find the line `def available_locales() do` in `lib/keila_web/gettext.ex` and
-   add a tuple with the native language name and the language code to the list
-   returned by the function. Languages with Latin alphabets should be sorted
-   alphabetically by their native name; languages with other writing systems
-   are added afterwars, sorted by their language code.
-
-4) Translate the strings in the new `.po` files.
-
-
-### Modifying existing translations
-You can use the editor of your choice to edit the existing `.po` files in
-`priv/gettext`. A convenient Open Source program for editing translation files
-is [Poedit](https://poedit.net).
+Everyone taking part in this project follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).

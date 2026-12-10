@@ -1,0 +1,37 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col max-w-2xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">{dgettext("eventletter", "Repeat event")}</h1>
+    <p class="text-gray-300">{@event.title} · {format_when(@event)}</p>
+  </div>
+</div>
+
+<div class="container">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:series}
+    action={Routes.event_series_path(@conn, :create, @current_project.id, @event.id)}
+    class="max-w-2xl flex flex-col gap-4"
+  >
+    {render("_rule_fields.html", f: f)}
+
+    <p class="text-sm text-gray-400">
+      {dgettext(
+        "eventletter",
+        "The following dates copy this event: content, time, deadlines and invitees. They are created as drafts; nothing is sent until you send the invitations of a date."
+      )}
+    </p>
+
+    <div class="flex gap-4">
+      <a
+        href={Routes.event_path(@conn, :show, @current_project.id, @event.id)}
+        class="button button--text button--large"
+      >
+        {dgettext("eventletter", "Cancel")}
+      </a>
+      <button class="button button--cta button--large">
+        {dgettext("eventletter", "Create series")}
+      </button>
+    </div>
+  </.form>
+</div>

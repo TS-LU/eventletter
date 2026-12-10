@@ -3,16 +3,38 @@
 @import "_inter.scss";
 @import "_header.scss";
 
+/*
+Theme (ADR 0004). The layouts set these properties inline on the root
+element from the project or instance theme. The values below are the
+neutral defaults (Tailwind's emerald palette and Inter).
+*/
+:root {
+    --accent-50: 236 253 245;
+    --accent-100: 209 250 229;
+    --accent-200: 167 243 208;
+    --accent-300: 110 231 183;
+    --accent-400: 52 211 153;
+    --accent-500: 16 185 129;
+    --accent-600: 5 150 105;
+    --accent-700: 4 120 87;
+    --accent-800: 6 95 70;
+    --accent-900: 6 78 59;
+    --accent-950: 2 44 34;
+    --accent-text: 255 255 255;
+    --font-heading: "Inter var", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter var", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
 html {
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-body);
     overflow-y: scroll;
     @apply bg-gray-950;
 }
 
-@supports (font-variation-settings: normal) {
-    html {
-        font-family: "Inter var", sans-serif;
-    }
+h1,
+h2,
+h3 {
+    font-family: var(--font-heading);
 }
 
 .container {
@@ -42,7 +64,7 @@ html {
     }
 
     &.button--cta {
-        @apply bg-emerald-700 text-white outline-none
+        @apply bg-emerald-700 text-accent outline-none
             hover:ring-2 hover:ring-emerald-400
             focus:ring-2 hover:ring-emerald-400
             active:bg-emerald-800
@@ -240,6 +262,7 @@ Block Editor Styles
     h4,
     h5 {
         margin: 0;
+        font-family: inherit;
     }
 
     .ce-block--type-image {

@@ -1,62 +1,114 @@
-![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/pentacent/keila/ci.yml?label=build&style=flat-square&branch=main)
-[![Docker Image Version (latest semver)](https://img.shields.io/docker/v/pentacent/keila?color=blue&label=docker%20image&style=flat-square)](https://hub.docker.com/r/pentacent/keila/tags)
-[![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/pentacent/keila?label=latest%20version&style=flat-square)](https://github.com/pentacent/keila/releases)
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/pentacent?color=ff69b4)](https://github.com/sponsors/pentacent)
+# Eventletter
 
-<a href="https://fosstodon.org/@keila" title="Folow Keila on Mastodon" rel="me"><img src="https://img.shields.io/mastodon/follow/109370923780670804?domain=https%3A%2F%2Ffosstodon.org&label=Follow&style=flat-square&logo=mastodon&color=blue&logoColor=white"></a>
-<a href="https://bsky.app/profile/pentacent.bsky.social" title="Folow the development of Keila on Bluesky"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpublic.api.bsky.app%2Fxrpc%2Fapp.bsky.actor.getProfile%2F%3Factor%3Dpentacent.bsky.social&query=%24.followersCount&style=flat-square&logo=bluesky&logoColor=white&label=Bluesky"></a>
+Newsletters and event invitations for clubs and associations, based on
+[Keila](https://github.com/pentacent/keila).
 
+Eventletter combines a newsletter tool with event management in one
+self-hosted application: send newsletters to members, invite them to
+meetings, collect replies through personal links that need no account, and
+keep track of who comes. Newsletters, contacts, forms and sending are Keila's;
+Eventletter adds events, reminders, recurring dates, attendance lists, date
+polls and theming, and stays close to Keila so that its updates can be taken
+over.
 
-# ![The Keila logo is a stylized elephant](.github/assets/logo.svg) Keila - An Open Source Newsletter Tool
+![Event page with replies of the invited members](docs/images/event.png)
 
-Keila is an Open Source alternative to newsletter tools like Mailchimp or
-Sendinblue.
+> **Status:** in active use by a club, version 0.3. The data model can still
+> change before 1.0; upgrades are migrated automatically. See the
+> [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
 
-With Keila you can easily send out newsletter campaigns and create sign-up
-forms.
+## Features
 
-For smaller newsletters, you can use your own email inbox to send out campaigns.
-For larger newsletter projects, AWS SES, Sendgrid, Mailgun, and Postmark are supported in addition
-to SMTP.
+**Newsletters** (from Keila)
 
-![Screenshot of the Keila campaign editor showing the WYSIWYG editor and the default template](https://www.keila.io/_astro/keila-2024-05-01.BUp8L2VZ.png)
+- Campaigns with block editor, Markdown or MJML, templates
+- Contacts with custom data, CSV import and export, segments
+- Sign-up forms with double opt-in and captcha
+- Sending through SMTP, Amazon SES, Sendgrid, Mailgun or Postmark
+- PDF attachments for campaigns; segment and number of recipients in the
+  campaign list
 
-## Give Keila a Try!
+**Events** (Eventletter)
 
-You can give a hosted version of Keila a try on [app.keila.io](https://app.keila.io/auth/register).
-More information about the pricing of Keila Cloud [here](https://www.keila.io/pricing).
+- Event types with defaults, for example "Monthly meeting"
+- Reply modes opt-in, opt-out, explicit reply and information only
+- Invitations by segment, personal reply links without an account,
+  calendar file
+- Invitation, update and cancellation emails with your own text, entry code,
+  PDF files and an optional email template
+- Reminders before the start or the reply deadline
+- Recurring events (weekly, monthly, yearly), created as drafts
+- Participant overview, change history, CSV export, attendance list for the day
 
-If you want to deploy Keila on your own server, you can use the official Docker
-image `pentacent/keila` or use the [sample Docker Compose config](ops/docker-compose.yml)
-in this repo.
+**Date polls** (Eventletter, switched off until complete)
 
-Follow the [Installation Docs](https://www.keila.io/docs/installation)
-for more details.
+- Propose up to 20 dates, collect yes / if need be / no, then create the event
+  from the chosen date
+
+**Look and languages**
+
+- Logo, colours and fonts per instance and per project
+- Interface in English, German, French and further languages from Keila;
+  reply pages and event emails also in Luxembourgish
+
+The full list with the status of every feature is in
+[docs/features.md](docs/features.md).
+
+## Screenshots
+
+All screenshots come from a demo instance with invented data.
+
+| | |
+|---|---|
+| ![Events with expected participants](docs/images/events.png) | ![Campaigns with segment and recipients](docs/images/campaigns.png) |
+| Events at a glance | Campaigns with segment and number of recipients |
+| ![Attendance list](docs/images/attendance.png) | ![Theme editor with preview](docs/images/theme.png) |
+| Attendance list for the day | Theme per project with preview |
+
+<img src="docs/images/reply.png" alt="Reply page on a phone" width="320">
+
+The reply page that invited people open from their email, without an account.
+
+## Quick start
+
+Eventletter runs as a Docker container next to PostgreSQL:
+
+```sh
+mkdir eventletter && cd eventletter
+curl -fsSLO https://raw.githubusercontent.com/TS-LU/eventletter/main/deploy/compose.yaml
+curl -fsSL https://raw.githubusercontent.com/TS-LU/eventletter/main/deploy/.env.example -o .env
+# fill in .env, then:
+docker compose up -d
+```
+
+Then put a reverse proxy with TLS in front of it. The step-by-step guide is in
+[docs/installation.md](docs/installation.md).
+
+## Documentation
+
+| For | Read |
+|---|---|
+| Administrators | [Installation](docs/installation.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
+| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Campaign attachments](docs/campaign-attachments.md) · [Theming](docs/theming.md) · [Keila docs](https://www.keila.io/docs/) |
+| Contributors | [Contributing](CONTRIBUTING.md) · [Development setup](docs/development.md) · [Architecture decisions](docs/adr/README.md) · [Working with upstream Keila](docs/upstream.md) |
+| Everyone | [Features](docs/features.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |
+
+The complete index is in [docs/README.md](docs/README.md).
 
 ## Contributing
 
-You can contribute to the Keila project with translations or code! Learn more
-about how to contribute code or translations to Keila here: [CONTRIBUTING.md](CONTRIBUTING.md)
+Bug reports, ideas and pull requests are welcome. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) first. Security issues go through
+[SECURITY.md](SECURITY.md), not through public issues.
 
+## Author
 
-## The Name
-Keila is the name of the elephant mascot of this project.
-She’s a wise and diligent elephant lady, able to remember countless email
-addresses and contact names.
-Fun fact: Keila loves going on holiday trips to the lakes of Finland.
+Eventletter is written and maintained by
+[Tom Schockmel](https://github.com/TS-LU).
 
 ## License
-Keila is free software. You can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as
-published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version.
 
-Keila is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE.
-
-For more details about the AGPL, please [read the full license here](LICENSE.md).
-
-Please note that the Keila logo and all files included in the `extra` directory are not subject to the license.
-
-For more details about the files in the `extra` directory, please refer to the [extra README](extra/README.md).
+Eventletter is free software under the
+[GNU Affero General Public License v3.0 or later](LICENSE.md).
+It is a fork of Keila by Pentacent. See [NOTICE.md](NOTICE.md) for the origin
+of the code and what is not covered by the license.

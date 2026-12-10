@@ -1,0 +1,42 @@
+name: Upstream check
+
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Look for a new Keila release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare latest Keila release with the base version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          latest="$(gh api repos/pentacent/keila/releases/latest --jq .tag_name)"
+          latest="${latest#v}"
+          base="$(sed -n 's/^- Base version: Keila \([0-9][0-9.]*\).*/\1/p' NOTICE.md | head -n 1)"
+          echo "Keila latest: ${latest}, Eventletter base: ${base}"
+          test -n "${latest}" && test -n "${base}"
+          newest="$(printf '%s\n%s\n' "${latest}" "${base}" | sort -V | tail -n 1)"
+          if [ "${latest}" = "${base}" ] || [ "${newest}" = "${base}" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+          title="Upstream Keila v${latest} available"
+          open="$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --search "\"${title}\" in:title" --json number --jq 'length')"
+          if [ "${open}" != "0" ]; then
+            echo "Issue already open."
+            exit 0
+          fi
+          body="Keila v${latest} is released (base: ${base}). Release notes: https://github.com/pentacent/keila/releases/tag/v${latest} . Merge it as described in docs/upstream.md. Security releases first."
+          gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"

@@ -1,0 +1,1139 @@
+defmodule Keila.Events do
+  @moduledoc """
+  Context for events with invitations and replies (ADR 0002).
+
+  Organisers create events in a project, invite contacts and send invitations
+  through Keila's senders. Invited people reply through a personal link that
+  needs no account. All reply state changes go through `reply/3`.
+  """
+
+  use Keila.Repo
+  import Ecto.Query
+
+  alias Keila.Contacts.Contact
+  alias Keila.Mailings.MessageAttachment
+  alias Keila.Events.{Attachment, AuditEntry, Event, EventType, Notification, Participant}
+
+  @type actor :: :participant | :system | {:user, term()}
+
+  # Reply states that count as "expected to attend", per reply mode.
+  @expected_states %{
+    opt_in: [:accepted],
+    opt_out: [:planned, :accepted],
+    explicit: [:accepted],
+    open: [:accepted],
+    info: []
+  }
+
+  # ---------------------------------------------------------------------------
+  # Event types
+  # ---------------------------------------------------------------------------
+
+  @spec get_project_types(Keila.Projects.Project.id()) :: [EventType.t()]
+  def get_project_types(project_id) do
+    from(t in EventType, where: t.project_id == ^project_id, order_by: t.name)
+    |> Repo.all()
+  end
+
+  @spec get_project_type(Keila.Projects.Project.id(), EventType.id()) :: EventType.t() | nil
+  def get_project_type(project_id, id) do
+    Repo.get_by(EventType, project_id: project_id, id: id)
+  end
+
+  @spec create_type(Keila.Projects.Project.id(), map()) ::
+          {:ok, EventType.t()} | {:error, Ecto.Changeset.t()}
+  def create_type(project_id, params) do
+    params
+    |> stringify()
+    |> Map.put("project_id", project_id)
+    |> EventType.changeset()
+    |> Repo.insert()
+  end
+
+  @spec update_type(EventType.t(), map()) :: {:ok, EventType.t()} | {:error, Ecto.Changeset.t()}
+  def update_type(%EventType{} = type, params) do
+    type |> EventType.update_changeset(params) |> Repo.update()
+  end
+
+  @spec delete_type(EventType.t()) :: {:ok, EventType.t()} | {:error, Ecto.Changeset.t()}
+  def delete_type(%EventType{} = type), do: Repo.delete(type)
+
+  # ---------------------------------------------------------------------------
+  # Events
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Lists the events of a project. Options:
+
+  - `:period` – `:upcoming` (default), `:past` or `:all`
+  - `:include_archived` – include archived events (default `false`)
+  """
+  @spec get_project_events(Keila.Projects.Project.id(), keyword()) :: [Event.t()]
+  def get_project_events(project_id, opts \\ []) do
+    now = DateTime.utc_now()
+    period = Keyword.get(opts, :period, :upcoming)
+
+    query =
+      from(e in Event, where: e.project_id == ^project_id)
+      |> then(fn q ->
+        if Keyword.get(opts, :include_archived, false),
+          do: q,
+          else: where(q, [e], e.state != :archived)
+      end)
+
+    case period do
+      :upcoming ->
+        query
+        |> where([e], coalesce(e.ends_at, e.starts_at) >= ^now)
+        |> order_by([e], asc: e.starts_at)
+
+      :past ->
+        query
+        |> where([e], coalesce(e.ends_at, e.starts_at) < ^now)
+        |> order_by([e], desc: e.starts_at)
+
+      :all ->
+        order_by(query, [e], desc: e.starts_at)
+    end
+    |> Repo.all()
+  end
+
+  @spec get_project_event(Keila.Projects.Project.id(), Event.id()) :: Event.t() | nil
+  def get_project_event(project_id, id) do
+    Repo.get_by(Event, project_id: project_id, id: id)
+  end
+
+  @spec get_event(Event.id()) :: Event.t() | nil
+  def get_event(id), do: Repo.get(Event, id)
+
+  @doc """
+  Creates an event. When `type_id` is given, the type's defaults are copied
+  into the event unless the params set them explicitly.
+  """
+  @spec create_event(Keila.Projects.Project.id(), map()) ::
+          {:ok, Event.t()} | {:error, Ecto.Changeset.t()}
+  def create_event(project_id, params) do
+    params = params |> stringify() |> Map.put("project_id", project_id)
+
+    Repo.transaction(fn ->
+      params
+      |> apply_type_defaults(project_id)
+      |> Event.creation_changeset()
+      |> Repo.insert()
+      |> case do
+        {:ok, event} ->
+          copy_type_reminders(event)
+          event
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
+  end
+
+  # Reminder rules of the type are copied into the event (ADR 0006).
+  defp copy_type_reminders(%Event{type_id: nil}), do: :ok
+
+  defp copy_type_reminders(%Event{} = event) do
+    case get_project_type(event.project_id, event.type_id) do
+      nil -> :ok
+      type -> Keila.Events.Reminders.copy_rules(type, event)
+    end
+  end
+
+  defp apply_type_defaults(%{"type_id" => type_id} = params, project_id)
+       when is_binary(type_id) and type_id != "" do
+    case get_project_type(project_id, type_id) do
+      nil ->
+        params
+
+      type ->
+        defaults =
+          %{
+            "reply_mode" => to_string(type.reply_mode),
+            "allow_maybe" => type.allow_maybe,
+            "language" => type.language,
+            "sender_id" => type.sender_id,
+            "template_id" => type.template_id,
+            "signatur" => type.signatur
+          }
+          |> maybe_put_deadline(type, params)
+
+        Map.merge(defaults, params, fn _key, default, value ->
+          if value in [nil, ""], do: default, else: value
+        end)
+    end
+  end
+
+  defp apply_type_defaults(params, _project_id), do: params
+
+  defp maybe_put_deadline(defaults, %EventType{reply_deadline_hours: hours}, params)
+       when is_integer(hours) do
+    with starts_at when is_binary(starts_at) <- params["starts_at"],
+         {:ok, starts_at, _} <- DateTime.from_iso8601(starts_at) do
+      Map.put(defaults, "reply_deadline", DateTime.add(starts_at, -hours * 3600, :second))
+    else
+      _ -> defaults
+    end
+  end
+
+  defp maybe_put_deadline(defaults, _type, _params), do: defaults
+
+  @doc """
+  Updates an event. Changes to time, place or title increase the event
+  version. Participants are only notified when the organiser calls
+  `send_updates/2`.
+  """
+  @spec update_event(Event.t(), map(), actor()) :: {:ok, Event.t()} | {:error, term()}
+  def update_event(%Event{} = event, params, actor) do
+    if event.state in [:cancelled, :archived] do
+      {:error, :event_closed}
+    else
+      changeset = Event.update_changeset(event, stringify(params))
+
+      Repo.transaction(fn ->
+        with {:ok, updated} <- Repo.update(changeset) do
+          if updated.version != event.version do
+            audit!(updated, nil, actor, "event_updated", event.version, updated.version)
+          end
+
+          updated
+        else
+          {:error, changeset} -> Repo.rollback(changeset)
+        end
+      end)
+    end
+  end
+
+  @doc """
+  Duplicates an event as a new draft without participants.
+  """
+  @spec duplicate_event(Event.t(), map()) :: {:ok, Event.t()} | {:error, Ecto.Changeset.t()}
+  def duplicate_event(%Event{} = event, overrides \\ %{}) do
+    params =
+      event
+      |> Map.take([
+        :type_id,
+        :title,
+        :description,
+        :location,
+        :external_url,
+        :invitation_text,
+        :starts_at,
+        :ends_at,
+        :time_zone,
+        :all_day,
+        :reply_mode,
+        :allow_maybe,
+        :reply_deadline,
+        :change_deadline,
+        :capacity,
+        :language,
+        :sender_id
+      ])
+      |> Map.new(fn {k, v} -> {to_string(k), v} end)
+      |> Map.merge(stringify(overrides))
+
+    Repo.transaction(fn ->
+      params
+      |> Map.put("project_id", event.project_id)
+      |> Event.creation_changeset()
+      |> Repo.insert()
+      |> case do
+        {:ok, copy} ->
+          Keila.Events.Reminders.copy_rules(event, copy)
+          copy
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
+  end
+
+  @doc """
+  Cancels an event. Participants who were invited and did not decline get a
+  cancellation email when `notify: true` (default).
+  """
+  @spec cancel_event(Event.t(), actor(), keyword()) :: {:ok, Event.t()} | {:error, term()}
+  def cancel_event(%Event{} = event, actor, opts \\ []) do
+    if event.state in [:cancelled, :archived] do
+      {:error, :event_closed}
+    else
+      now = now()
+
+      Repo.transaction(fn ->
+        event =
+          event
+          |> Ecto.Changeset.change(
+            state: :cancelled,
+            cancelled_at: now,
+            version: event.version + 1
+          )
+          |> Repo.update!()
+
+        audit!(event, nil, actor, "event_cancelled", nil, "cancelled")
+
+        if Keyword.get(opts, :notify, true) and event.invitations_sent_at do
+          event
+          |> participants_query()
+          |> where([p], p.state not in [:declined, :cancelled_by_organiser])
+          |> where([p], not is_nil(p.contact_id))
+          |> Repo.all()
+          |> Enum.each(&insert_notification!(event, &1, :cancellation))
+        end
+
+        event
+      end)
+      |> tap(fn
+        {:ok, event} -> enqueue_pending_notifications(event)
+        _ -> :ok
+      end)
+    end
+  end
+
+  @spec archive_event(Event.t(), actor()) :: {:ok, Event.t()} | {:error, Ecto.Changeset.t()}
+  def archive_event(%Event{} = event, actor) do
+    Repo.transaction(fn ->
+      event = event |> Event.state_changeset(:archived) |> Repo.update!()
+      audit!(event, nil, actor, "event_archived", nil, "archived")
+      event
+    end)
+  end
+
+  @spec delete_event(Event.t()) :: {:ok, Event.t()} | {:error, term()}
+  def delete_event(%Event{state: :draft, invitations_sent_at: nil} = event) do
+    with {:ok, event} <- Repo.delete(event) do
+      # A deleted occurrence of a series is not created again (ADR 0006).
+      Keila.Events.Recurring.remember_deleted(event)
+      {:ok, event}
+    end
+  end
+
+  def delete_event(%Event{}), do: {:error, :invitations_sent}
+
+  # ---------------------------------------------------------------------------
+  # Participants and invitations
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Returns the contacts that would be invited for the given segments and
+  contacts. Contacts that are unsubscribed or unreachable are excluded unless
+  `include_inactive: true` is given. Contacts that are already participants
+  are excluded.
+  """
+  @spec preview_invitees(Event.t(), [String.t()], [String.t()], keyword()) :: [Contact.t()]
+  def preview_invitees(%Event{} = event, segment_ids, contact_ids, opts \\ []) do
+    existing =
+      from(p in Participant,
+        where: p.event_id == ^event.id and not is_nil(p.contact_id),
+        select: p.contact_id
+      )
+      |> Repo.all()
+
+    select_contacts(event.project_id, segment_ids, contact_ids, existing, opts)
+  end
+
+  @doc """
+  Returns the contacts of a project in the given segments and with the given
+  ids, without the contacts in `exclude_ids`, sorted by name. Contacts that
+  are unsubscribed or unreachable are excluded unless `include_inactive: true`
+  is given. Shared with date polls.
+  """
+  @spec select_contacts(term(), [String.t()], [String.t()], [term()], keyword()) ::
+          [Contact.t()]
+  def select_contacts(project_id, segment_ids, contact_ids, exclude_ids, opts \\ []) do
+    segment_filters =
+      segment_ids
+      |> Enum.map(&Keila.Contacts.get_project_segment(project_id, &1))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(& &1.filter)
+
+    by_segment =
+      Enum.flat_map(segment_filters, fn filter ->
+        Keila.Contacts.get_project_contacts(project_id, filter: filter, sort: false)
+      end)
+
+    by_id =
+      if contact_ids == [] do
+        []
+      else
+        from(c in Contact, where: c.project_id == ^project_id and c.id in ^contact_ids)
+        |> Repo.all()
+      end
+
+    existing = MapSet.new(exclude_ids)
+    include_inactive? = Keyword.get(opts, :include_inactive, false)
+
+    (by_segment ++ by_id)
+    |> Enum.uniq_by(& &1.id)
+    |> Enum.reject(&MapSet.member?(existing, &1.id))
+    |> Enum.filter(&(include_inactive? or &1.status == :active))
+    |> Enum.sort_by(
+      &{String.downcase(&1.last_name || ""), String.downcase(&1.first_name || ""), &1.email}
+    )
+  end
+
+  @doc """
+  Adds the given contacts as participants (snapshot). The initial reply state
+  depends on the reply mode. Opt-out events with a capacity reject the
+  invitation if the planned participants would exceed the capacity.
+  """
+  @spec add_participants(Event.t(), [String.t()], actor()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def add_participants(%Event{} = event, contact_ids, actor) do
+    cond do
+      event.state in [:cancelled, :archived] ->
+        {:error, :event_closed}
+
+      event.reply_mode == :open ->
+        {:error, :not_supported}
+
+      true ->
+        initial_state = initial_state(event.reply_mode)
+
+        Repo.transaction(fn ->
+          event = lock_event!(event)
+
+          contact_ids =
+            from(c in Contact,
+              where: c.project_id == ^event.project_id and c.id in ^contact_ids,
+              select: c.id
+            )
+            |> Repo.all()
+
+          if event.reply_mode == :opt_out and event.capacity do
+            planned = event |> participants_query() |> Repo.aggregate(:count)
+
+            if planned + length(contact_ids) > event.capacity,
+              do: Repo.rollback(:capacity_exceeded)
+          end
+
+          now = now()
+
+          rows =
+            Enum.map(contact_ids, fn contact_id ->
+              %{
+                project_id: event.project_id,
+                event_id: event.id,
+                contact_id: contact_id,
+                state: initial_state,
+                guest_count: 0,
+                link_version: 1,
+                inserted_at: now,
+                updated_at: now
+              }
+            end)
+
+          {count, _} =
+            Repo.insert_all(Participant, rows,
+              on_conflict: :nothing,
+              conflict_target:
+                {:unsafe_fragment, "(event_id, contact_id) WHERE contact_id IS NOT NULL"}
+            )
+
+          if count > 0, do: audit!(event, nil, actor, "participants_added", nil, to_string(count))
+
+          count
+        end)
+    end
+  end
+
+  @doc """
+  Removes a participant. Before invitations were sent the row is deleted;
+  afterwards the participant is marked `cancelled_by_organiser`.
+  """
+  @spec remove_participant(Participant.t(), actor()) :: {:ok, Participant.t()} | {:error, term()}
+  def remove_participant(%Participant{} = participant, actor) do
+    event = Repo.get!(Event, participant.event_id)
+
+    if is_nil(event.invitations_sent_at) do
+      Repo.delete(participant)
+    else
+      set_state(participant, event, :cancelled_by_organiser, actor)
+    end
+  end
+
+  defp initial_state(:opt_out), do: :planned
+  defp initial_state(_mode), do: :pending
+
+  @spec get_event_participants(Event.t()) :: [Participant.t()]
+  def get_event_participants(%Event{} = event) do
+    event
+    |> participants_query()
+    |> join(:left, [p], c in assoc(p, :contact))
+    |> order_by([p, c], asc: c.last_name, asc: c.first_name, asc: c.email)
+    |> preload([p, c], contact: c)
+    |> Repo.all()
+  end
+
+  @spec get_participant(Participant.id()) :: Participant.t() | nil
+  def get_participant(id), do: Repo.get(Participant, id)
+
+  @spec get_event_participant(Event.t(), Participant.id()) :: Participant.t() | nil
+  def get_event_participant(%Event{id: event_id}, id) do
+    Repo.get_by(Participant, event_id: event_id, id: id)
+  end
+
+  defp participants_query(%Event{id: event_id}) do
+    from(p in Participant, where: p.event_id == ^event_id)
+  end
+
+  @doc """
+  Returns counts per reply state and the number of expected participants
+  (according to the reply mode). Rows whose contact was deleted are counted
+  separately as `:removed`.
+  """
+  @spec counts(Event.t()) :: %{atom() => non_neg_integer()}
+  def counts(%Event{} = event) do
+    by_state =
+      event
+      |> participants_query()
+      |> where([p], not is_nil(p.contact_id))
+      |> group_by([p], p.state)
+      |> select([p], {p.state, count(p.id)})
+      |> Repo.all()
+      |> Map.new()
+
+    removed =
+      event
+      |> participants_query()
+      |> where([p], is_nil(p.contact_id))
+      |> Repo.aggregate(:count)
+
+    base = Map.new(Participant.states(), &{&1, 0})
+    counts = Map.merge(base, by_state)
+
+    expected =
+      @expected_states |> Map.fetch!(event.reply_mode) |> Enum.map(&counts[&1]) |> Enum.sum()
+
+    counts
+    |> Map.put(:expected, expected)
+    |> Map.put(:removed, removed)
+    |> Map.put(:total, Enum.sum(Map.values(by_state)))
+  end
+
+  @doc "States that count as expected attendance for a reply mode."
+  @spec expected_states(atom()) :: [atom()]
+  def expected_states(mode), do: Map.fetch!(@expected_states, mode)
+
+  # ---------------------------------------------------------------------------
+  # Replies
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Changes the reply of a participant. `action` is `:accept`, `:decline` or
+  `:maybe`.
+
+  Checks reply mode, event state, deadlines and capacity in one transaction.
+  The event row is locked when a capacity is set. Organisers (`{:user, id}`)
+  are not bound by deadlines.
+
+  Returns `{:error, reason}` with reason one of `:event_closed`,
+  `:no_reply_possible`, `:invalid_action`, `:deadline_passed`,
+  `:change_deadline_passed`, `:full`, `:removed`.
+  """
+  @spec reply(Participant.t() | Participant.id(), atom(), keyword()) ::
+          {:ok, Participant.t()} | {:error, atom()}
+  def reply(participant, action, opts \\ [])
+
+  def reply(%Participant{} = participant, action, opts) do
+    actor = Keyword.get(opts, :actor, :participant)
+
+    Repo.transaction(fn ->
+      event = Repo.get!(Event, participant.event_id)
+      event = if event.capacity, do: lock_event!(event), else: event
+      participant = Repo.get!(Participant, participant.id)
+
+      with :ok <- check_event_open(event),
+           :ok <- check_participant(participant),
+           {:ok, new_state} <- state_for_action(event, participant, action),
+           :ok <- check_deadlines(event, participant, actor),
+           :ok <- check_capacity(event, participant, new_state) do
+        if new_state == participant.state do
+          participant
+        else
+          do_set_state(participant, event, new_state, actor)
+        end
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  def reply(participant_id, action, opts) do
+    case get_participant(participant_id) do
+      nil -> {:error, :not_found}
+      participant -> reply(participant, action, opts)
+    end
+  end
+
+  defp check_event_open(%Event{state: :published}), do: :ok
+  defp check_event_open(%Event{}), do: {:error, :event_closed}
+
+  defp check_participant(%Participant{contact_id: nil}), do: {:error, :removed}
+  defp check_participant(%Participant{state: :cancelled_by_organiser}), do: {:error, :removed}
+  defp check_participant(%Participant{}), do: :ok
+
+  defp state_for_action(%Event{reply_mode: :info}, _participant, _action),
+    do: {:error, :no_reply_possible}
+
+  defp state_for_action(%Event{}, _participant, :accept), do: {:ok, :accepted}
+  defp state_for_action(%Event{}, _participant, :decline), do: {:ok, :declined}
+
+  defp state_for_action(%Event{reply_mode: :explicit, allow_maybe: true}, _participant, :maybe),
+    do: {:ok, :maybe}
+
+  defp state_for_action(_event, _participant, _action), do: {:error, :invalid_action}
+
+  defp check_deadlines(_event, _participant, {:user, _}), do: :ok
+
+  defp check_deadlines(event, participant, _actor) do
+    now = DateTime.utc_now()
+    first_reply? = is_nil(participant.replied_at)
+
+    cond do
+      first_reply? and passed?(event.reply_deadline, now) ->
+        {:error, :deadline_passed}
+
+      not first_reply? and passed?(event.change_deadline || event.reply_deadline, now) ->
+        {:error, :change_deadline_passed}
+
+      passed?(event.starts_at, now) ->
+        {:error, :deadline_passed}
+
+      true ->
+        :ok
+    end
+  end
+
+  defp passed?(nil, _now), do: false
+  defp passed?(deadline, now), do: DateTime.compare(now, deadline) == :gt
+
+  defp check_capacity(%Event{capacity: nil}, _participant, _new_state), do: :ok
+
+  defp check_capacity(%Event{} = event, participant, new_state) do
+    expected = expected_states(event.reply_mode)
+
+    if new_state in expected and participant.state not in expected do
+      taken =
+        event
+        |> participants_query()
+        |> where([p], p.state in ^expected and p.id != ^participant.id)
+        |> Repo.aggregate(:count)
+
+      if taken >= event.capacity, do: {:error, :full}, else: :ok
+    else
+      :ok
+    end
+  end
+
+  defp set_state(participant, event, state, actor) do
+    Repo.transaction(fn -> do_set_state(participant, event, state, actor) end)
+  end
+
+  defp do_set_state(participant, event, state, actor) do
+    replied_by =
+      case actor do
+        {:user, _} -> :organiser
+        :system -> :system
+        _ -> :self
+      end
+
+    updated = participant |> Participant.reply_changeset(state, replied_by) |> Repo.update!()
+
+    audit!(
+      event,
+      participant,
+      actor,
+      "reply_changed",
+      to_string(participant.state),
+      to_string(state)
+    )
+
+    updated
+  end
+
+  # ---------------------------------------------------------------------------
+  # Personal reply links
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Returns the HMAC for a participant's reply link. It covers the participant
+  id and the link version (see `Keila.PersonalLinks`).
+  """
+  @spec reply_link_hmac(Participant.id(), integer()) :: String.t()
+  def reply_link_hmac(participant_id, link_version),
+    do: Keila.PersonalLinks.hmac("event-reply", participant_id, link_version)
+
+  @doc """
+  Checks a reply link. Returns the participant if the HMAC is valid for the
+  participant's current link version. The comparison runs in constant time.
+  """
+  @spec verify_reply_link(String.t(), String.t(), String.t()) ::
+          {:ok, Participant.t()} | :error
+  def verify_reply_link(participant_id, link_version, hmac),
+    do:
+      Keila.PersonalLinks.verify(
+        "event-reply",
+        participant_id,
+        link_version,
+        hmac,
+        &get_participant/1
+      )
+
+  @doc "Returns the personal reply URL of a participant."
+  @spec reply_url(Participant.t()) :: String.t()
+  def reply_url(%Participant{} = participant) do
+    hmac = reply_link_hmac(participant.id, participant.link_version)
+
+    KeilaWeb.Router.Helpers.public_event_url(
+      KeilaWeb.Endpoint,
+      :link,
+      participant.id,
+      participant.link_version,
+      hmac
+    )
+  end
+
+  @doc "Revokes all reply links of a participant issued so far."
+  @spec revoke_reply_link(Participant.t(), actor()) :: {:ok, Participant.t()}
+  def revoke_reply_link(%Participant{} = participant, actor) do
+    Repo.transaction(fn ->
+      updated =
+        participant
+        |> Ecto.Changeset.change(link_version: participant.link_version + 1)
+        |> Repo.update!()
+
+      event = Repo.get!(Event, participant.event_id)
+      audit!(event, participant, actor, "link_revoked", nil, nil)
+      updated
+    end)
+  end
+
+  # ---------------------------------------------------------------------------
+  # Sending
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Sends invitations to all participants who have not received one yet and
+  publishes the event. Requires a sender.
+  """
+  @spec send_invitations(Event.t(), actor()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def send_invitations(%Event{} = event, actor) do
+    cond do
+      event.state in [:cancelled, :archived] ->
+        {:error, :event_closed}
+
+      is_nil(event.sender_id) ->
+        {:error, :no_sender}
+
+      true ->
+        Repo.transaction(fn ->
+          event = lock_event!(event)
+
+          invited =
+            from(n in Notification,
+              where: n.event_id == ^event.id and n.kind == :invitation,
+              select: n.participant_id
+            )
+
+          participants =
+            event
+            |> participants_query()
+            |> where([p], not is_nil(p.contact_id) and p.state != :cancelled_by_organiser)
+            |> where([p], p.id not in subquery(invited))
+            |> Repo.all()
+
+          Enum.each(participants, &insert_notification!(event, &1, :invitation))
+
+          event
+          |> Ecto.Changeset.change(
+            state: :published,
+            invitations_sent_at: event.invitations_sent_at || now()
+          )
+          |> Repo.update!()
+
+          audit!(event, nil, actor, "invitations_sent", nil, to_string(length(participants)))
+          length(participants)
+        end)
+        |> tap(fn
+          {:ok, _} -> enqueue_pending_notifications(event)
+          _ -> :ok
+        end)
+    end
+  end
+
+  @doc """
+  Sends an update email for the current event version to all participants
+  who have not declined.
+  """
+  @spec send_updates(Event.t(), actor()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def send_updates(%Event{} = event, actor) do
+    if event.state != :published do
+      {:error, :event_closed}
+    else
+      Repo.transaction(fn ->
+        participants =
+          event
+          |> participants_query()
+          |> where([p], not is_nil(p.contact_id))
+          |> where([p], p.state not in [:declined, :cancelled_by_organiser])
+          |> Repo.all()
+
+        count =
+          Enum.count(participants, fn participant ->
+            match?(
+              {:ok, %Notification{id: id}} when not is_nil(id),
+              insert_notification(event, participant, :update)
+            )
+          end)
+
+        audit!(event, nil, actor, "updates_sent", nil, to_string(count))
+        count
+      end)
+      |> tap(fn
+        {:ok, _} -> enqueue_pending_notifications(event)
+        _ -> :ok
+      end)
+    end
+  end
+
+  defp insert_notification(event, participant, kind) do
+    %{
+      project_id: event.project_id,
+      event_id: event.id,
+      participant_id: participant.id,
+      kind: kind,
+      event_version: event.version
+    }
+    |> Notification.creation_changeset()
+    |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
+  end
+
+  defp insert_notification!(event, participant, kind) do
+    {:ok, notification} = insert_notification(event, participant, kind)
+    notification
+  end
+
+  @doc false
+  def enqueue_pending_notifications(%Event{id: event_id}) do
+    from(n in Notification, where: n.event_id == ^event_id and n.state == :pending, select: n.id)
+    |> Repo.all()
+    |> Enum.map(&Keila.Events.NotificationWorker.new(%{"notification_id" => &1}))
+    |> Oban.insert_all()
+
+    :ok
+  end
+
+  # ---------------------------------------------------------------------------
+  # Attendance (ADR 0006)
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Participants for the attendance list: everyone with a contact who was not
+  removed by the organiser, people expected to come first, then by name.
+  """
+  @spec attendance_list(Event.t()) :: [Participant.t()]
+  def attendance_list(%Event{} = event) do
+    expected = MapSet.new(expected_states(event.reply_mode))
+
+    event
+    |> get_event_participants()
+    |> Enum.reject(&(is_nil(&1.contact) or &1.state == :cancelled_by_organiser))
+    |> Enum.sort_by(fn p ->
+      {if(MapSet.member?(expected, p.state), do: 0, else: 1),
+       String.downcase(p.contact.last_name || ""), String.downcase(p.contact.first_name || ""),
+       p.contact.email}
+    end)
+  end
+
+  @doc """
+  Records the attendance of a participant (`:present`, `:absent`,
+  `:excused`, or `nil` to clear it). Separate from the reply; every change is
+  written to the audit log. Only organisers can do this.
+  """
+  @spec set_attendance(Participant.t(), atom() | nil, {:user, term()}) ::
+          {:ok, Participant.t()} | {:error, atom()}
+  def set_attendance(%Participant{} = participant, attendance, {:user, _} = actor) do
+    cond do
+      attendance not in [nil | Participant.attendance_values()] ->
+        {:error, :invalid_attendance}
+
+      is_nil(participant.contact_id) or participant.state == :cancelled_by_organiser ->
+        {:error, :removed}
+
+      participant.attendance == attendance ->
+        {:ok, participant}
+
+      true ->
+        event = Repo.get!(Event, participant.event_id)
+
+        Repo.transaction(fn ->
+          updated =
+            participant |> Participant.attendance_changeset(attendance) |> Repo.update!()
+
+          audit!(event, participant, actor, "attendance", participant.attendance, attendance)
+          updated
+        end)
+    end
+  end
+
+  @doc """
+  Counts of attendance values of an event, over the same participants as
+  `attendance_list/1`.
+  """
+  @spec attendance_counts(Event.t()) :: %{atom() => non_neg_integer()}
+  def attendance_counts(%Event{} = event) do
+    counts = event |> attendance_list() |> Enum.frequencies_by(& &1.attendance)
+    Map.new(Participant.attendance_values(), &{&1, Map.get(counts, &1, 0)})
+  end
+
+  # ---------------------------------------------------------------------------
+  # Export and audit
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Returns the participant list as CSV (header row plus one row per
+  participant). Callers must check that the user is a project admin.
+  """
+  @spec participants_csv(Event.t()) :: String.t()
+  def participants_csv(%Event{} = event) do
+    header = [
+      "email",
+      "first_name",
+      "last_name",
+      "reply",
+      "replied_at",
+      "replied_by",
+      "attendance"
+    ]
+
+    rows =
+      event
+      |> get_event_participants()
+      |> Enum.reject(&is_nil(&1.contact))
+      |> Enum.map(fn p ->
+        [
+          p.contact.email,
+          p.contact.first_name,
+          p.contact.last_name,
+          export_state(event, p.state),
+          p.replied_at && DateTime.to_iso8601(p.replied_at),
+          p.replied_by && to_string(p.replied_by),
+          p.attendance && to_string(p.attendance)
+        ]
+      end)
+
+    [header | rows]
+    |> Enum.map_join("\r\n", fn row -> Enum.map_join(row, ",", &csv_field/1) end)
+    |> Kernel.<>("\r\n")
+  end
+
+  # "planned" is never exported as "accepted".
+  defp export_state(_event, state), do: to_string(state)
+
+  defp csv_field(nil), do: ""
+
+  defp csv_field(value) do
+    value = to_string(value)
+    # Prevent formula injection in spreadsheet applications.
+    value = if String.starts_with?(value, ["=", "+", "-", "@"]), do: "'" <> value, else: value
+
+    if String.contains?(value, [",", "\"", "\n", "\r"]),
+      do: "\"" <> String.replace(value, "\"", "\"\"") <> "\"",
+      else: value
+  end
+
+  # ---------------------------------------------------------------------------
+  # Attachments
+  # ---------------------------------------------------------------------------
+
+  @max_attachments Attachment.max_files()
+
+  @doc "Lists the attachments of an event without their content."
+  @spec get_event_attachments(Event.t()) :: [Attachment.t()]
+  def get_event_attachments(%Event{id: event_id}) do
+    from(a in Attachment,
+      where: a.event_id == ^event_id,
+      order_by: [asc: a.inserted_at, asc: a.id]
+    )
+    |> Repo.all()
+  end
+
+  @doc "Returns one attachment of an event including its content, or `nil`."
+  @spec get_event_attachment(Event.t(), term()) :: Attachment.t() | nil
+  def get_event_attachment(%Event{id: event_id}, id) do
+    from(a in Attachment,
+      where: a.event_id == ^event_id and a.id == ^id,
+      select: a,
+      select_merge: %{data: a.data}
+    )
+    |> Repo.one()
+  rescue
+    Ecto.Query.CastError -> nil
+  end
+
+  @doc """
+  Adds a PDF file to an event. It is sent with invitations, updates and
+  reminders. An event can have up to #{@max_attachments} files with at most
+  10 MB together.
+
+  `upload` needs `:path` (a readable file) and `:filename`.
+  """
+  @spec add_attachment(Event.t(), %{path: Path.t(), filename: String.t()}, actor()) ::
+          {:ok, Attachment.t()}
+          | {:error,
+             :event_closed | :not_a_pdf | :too_large | :too_many_files | Ecto.Changeset.t()}
+  def add_attachment(%Event{} = event, %{path: path, filename: filename}, actor) do
+    with :ok <- check_editable(event),
+         {:ok, data} <- File.read(path),
+         :ok <- check_pdf(data) do
+      Repo.transaction(fn ->
+        event = lock_event!(event)
+        existing = get_event_attachments(event)
+        size = byte_size(data)
+
+        cond do
+          length(existing) >= @max_attachments ->
+            Repo.rollback(:too_many_files)
+
+          Enum.sum_by(existing, & &1.byte_size) + size > Attachment.max_byte_size() ->
+            Repo.rollback(:too_large)
+
+          true ->
+            %{
+              project_id: event.project_id,
+              event_id: event.id,
+              filename: Attachment.clean_filename(filename),
+              content_type: "application/pdf",
+              byte_size: size,
+              data: data
+            }
+            |> Attachment.creation_changeset()
+            |> Repo.insert()
+            |> case do
+              {:ok, attachment} ->
+                audit!(event, nil, actor, "attachment_added", nil, attachment.filename)
+                %{attachment | data: nil}
+
+              {:error, changeset} ->
+                Repo.rollback(changeset)
+            end
+        end
+      end)
+    end
+  end
+
+  @doc "Removes an attachment from an event."
+  @spec delete_attachment(Event.t(), Attachment.t(), actor()) ::
+          {:ok, Attachment.t()} | {:error, term()}
+  def delete_attachment(%Event{} = event, %Attachment{event_id: event_id} = attachment, actor)
+      when event_id == event.id do
+    with :ok <- check_editable(event) do
+      Repo.transaction(fn ->
+        deleted = Repo.delete!(attachment)
+        audit!(event, nil, actor, "attachment_removed", attachment.filename, nil)
+        deleted
+      end)
+    end
+  end
+
+  @doc """
+  Records the current files of an event as attachments of a message
+  (table `message_attachments`, ADR 0003). Called when an invitation,
+  update or reminder message is created.
+  """
+  @spec attach_event_files(Keila.Mailings.Message.t(), Event.t()) :: :ok
+  def attach_event_files(%Keila.Mailings.Message{id: message_id}, %Event{} = event) do
+    event
+    |> get_event_attachments()
+    |> Enum.with_index()
+    |> Enum.each(fn {attachment, position} ->
+      %{
+        message_id: message_id,
+        file_id: attachment.id,
+        filename: attachment.filename,
+        content_type: attachment.content_type,
+        position: position
+      }
+      |> MessageAttachment.creation_changeset()
+      |> Repo.insert!()
+    end)
+  end
+
+  @doc """
+  Returns the files attached to a message, as `Swoosh.Attachment` structs.
+
+  Returns `{:error, :attachment_missing}` when a file was deleted after the
+  message was created, so that no incomplete message is sent. Called by
+  `Keila.Mailings.DeliveryWorker` for every message.
+  """
+  @spec message_attachments(term()) ::
+          {:ok, [Swoosh.Attachment.t()]} | {:error, :attachment_missing}
+  def message_attachments(message_id) do
+    rows =
+      from(ma in MessageAttachment,
+        left_join: f in Attachment,
+        on: f.id == ma.file_id,
+        where: ma.message_id == ^message_id,
+        order_by: [asc: ma.position, asc: ma.id],
+        select: {ma.filename, ma.content_type, f.data}
+      )
+      |> Repo.all()
+
+    if Enum.any?(rows, fn {_filename, _content_type, data} -> is_nil(data) end) do
+      {:error, :attachment_missing}
+    else
+      {:ok,
+       Enum.map(rows, fn {filename, content_type, data} ->
+         Swoosh.Attachment.new({:data, data}, filename: filename, content_type: content_type)
+       end)}
+    end
+  end
+
+  defp check_editable(%Event{state: state}) when state in [:draft, :published], do: :ok
+  defp check_editable(%Event{}), do: {:error, :event_closed}
+
+  defp check_pdf(data), do: if(Attachment.pdf?(data), do: :ok, else: {:error, :not_a_pdf})
+
+  @spec get_audit_entries(Event.t()) :: [AuditEntry.t()]
+  def get_audit_entries(%Event{id: event_id}) do
+    from(a in AuditEntry,
+      where: a.event_id == ^event_id,
+      order_by: [desc: a.inserted_at, desc: a.id]
+    )
+    |> Repo.all()
+  end
+
+  defp audit!(event, participant, actor, action, old_state, new_state) do
+    {actor_type, actor_id} =
+      case actor do
+        {:user, id} -> {:user, to_string(id)}
+        :system -> {:system, nil}
+        _ -> {:participant, participant && to_string(participant.id)}
+      end
+
+    %{
+      project_id: event.project_id,
+      event_id: event.id,
+      participant_id: participant && participant.id,
+      actor_type: actor_type,
+      actor_id: actor_id,
+      action: action,
+      old_state: old_state && to_string(old_state),
+      new_state: new_state && to_string(new_state)
+    }
+    |> AuditEntry.changeset()
+    |> Repo.insert!()
+  end
+
+  defp lock_event!(%Event{id: id}) do
+    from(e in Event, where: e.id == ^id, lock: "FOR UPDATE") |> Repo.one!()
+  end
+
+  defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  defp stringify(params) when is_map(params) do
+    Map.new(params, fn {k, v} -> {to_string(k), v} end)
+  end
+end

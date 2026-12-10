@@ -1,0 +1,96 @@
+<div class="bg-white rounded p-6 md:p-8 flex flex-col gap-4">
+  <h1 class="text-2xl font-bold">{@event.title}</h1>
+
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <dt class="font-semibold">{dgettext("events", "When")}</dt>
+    <dd>{format_when(@event)}</dd>
+    <%= if @event.location do %>
+      <dt class="font-semibold">{dgettext("events", "Where")}</dt>
+      <dd>{@event.location}</dd>
+    <% end %>
+  </dl>
+
+  <%= if @event.description do %>
+    <p class="whitespace-pre-line">{@event.description}</p>
+  <% end %>
+
+  <% invited? = @participant.state != :cancelled_by_organiser and @event.state != :cancelled %>
+
+  <%= if invited? and @attachments != [] do %>
+    <ul class="flex flex-col gap-1">
+      <%= for attachment <- @attachments do %>
+        <li>
+          <a
+            href={Routes.public_event_path(@conn, :attachment, @event.id, attachment.id)}
+            class="underline"
+          >
+            {attachment.filename}
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= if invited? and is_binary(@event.access_code) and not Keila.Events.Event.ended?(@event) do %>
+    <p class="pt-3 border-t-2 border-dotted border-gray-400 text-xl font-bold">
+      {dgettext("events", "Entry code:")} {@event.access_code}
+    </p>
+  <% end %>
+
+  <%= if @event.state == :cancelled do %>
+    <p class="p-3 bg-red-100 rounded font-semibold">
+      {dgettext("events", "This event has been cancelled.")}
+    </p>
+  <% end %>
+
+  <%= if info = Phoenix.Flash.get(@flash, :info) do %>
+    <p class="p-3 bg-green-100 rounded" role="status">{info}</p>
+  <% end %>
+
+  <%= if @error do %>
+    <p class="p-3 bg-red-100 rounded" role="alert">{error_message(@error)}</p>
+  <% end %>
+
+  <%= if @event.reply_mode != :info do %>
+    <p>
+      <span class="font-semibold">{dgettext("events", "Your reply:")}</span>
+      {reply_label(@participant.state)}
+    </p>
+  <% end %>
+
+  <%= if can_reply?(@event) do %>
+    <form
+      method="post"
+      action={Routes.public_event_path(@conn, :reply, @event.id)}
+      class="flex flex-wrap gap-2"
+    >
+      <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+      <button type="submit" name="reply" value="accept" class="button button--cta">
+        {dgettext("events", "I will attend")}
+      </button>
+      <%= if @event.reply_mode == :explicit and @event.allow_maybe do %>
+        <button type="submit" name="reply" value="maybe" class="button">
+          {dgettext("events", "Maybe")}
+        </button>
+      <% end %>
+      <button type="submit" name="reply" value="decline" class="button">
+        {dgettext("events", "I will not attend")}
+      </button>
+    </form>
+  <% end %>
+
+  <%= if @event.state != :cancelled do %>
+    <p>
+      <a href={Routes.public_event_path(@conn, :ics, @event.id)} class="underline">
+        {dgettext("events", "Add to calendar (.ics)")}
+      </a>
+    </p>
+  <% end %>
+
+  <p class="text-sm text-gray-600">
+    {dgettext(
+      "events",
+      "This page was opened with a personal link. Anyone who has the link can reply on behalf of the invited person. Declining an event does not unsubscribe you from newsletters."
+    )}
+  </p>
+</div>

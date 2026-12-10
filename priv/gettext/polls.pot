@@ -1,0 +1,334 @@
+msgid ""
+msgstr ""
+
+msgid "Answers are possible until %{date}."
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "If need be"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Not answered"
+msgstr ""
+
+msgid "Please mark for each date whether you can come."
+msgstr ""
+
+msgid "Save answers"
+msgstr ""
+
+msgid "Someone"
+msgstr ""
+
+msgid "The date has been fixed:"
+msgstr ""
+
+msgid "This poll is closed."
+msgstr ""
+
+msgid "This poll no longer accepts answers."
+msgstr ""
+
+msgid "Your answers could not be saved."
+msgstr ""
+
+msgid "Your answers have been saved."
+msgstr ""
+
+msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
+msgstr ""
+
+msgid "This page was opened with a personal link. Anyone who has the link can answer on behalf of the invited person."
+msgstr ""
+
+msgid "Where"
+msgstr ""
+
+msgid "This invitation has been withdrawn."
+msgstr ""
+
+msgid "Link not valid"
+msgstr ""
+
+msgid "This link is not valid or has expired. Please open the link from your most recent invitation email again, or ask the organisers for a new link."
+msgstr ""
+
+msgid "Too many requests"
+msgstr ""
+
+msgid "Please wait a minute and try again."
+msgstr ""
+
+msgid "Draft"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Closed"
+msgstr ""
+
+msgid "Archived"
+msgstr ""
+
+msgid "Deleted contact"
+msgstr ""
+
+msgid "Add at least one date first."
+msgstr ""
+
+msgid "The poll is closed."
+msgstr ""
+
+msgid "Please choose one of the dates."
+msgstr ""
+
+msgid "Close the poll with a chosen date first."
+msgstr ""
+
+msgid "The event has already been created."
+msgstr ""
+
+msgid "People who answered cannot be removed."
+msgstr ""
+
+msgid "This is not possible in the current state of the poll."
+msgstr ""
+
+msgid "The entry was not found."
+msgstr ""
+
+msgid "The action could not be completed."
+msgstr ""
+
+msgid "Date polls"
+msgstr ""
+
+msgid "Poll saved."
+msgstr ""
+
+msgid "The poll is open for answers."
+msgstr ""
+
+msgid "Draft event created. Check it and send the invitations."
+msgstr ""
+
+msgid "Add invitees"
+msgstr ""
+
+msgid "%{count} contact added."
+msgid_plural "%{count} contacts added."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Edit poll"
+msgstr ""
+
+msgid "New poll"
+msgstr ""
+
+msgid "Anonymous"
+msgstr ""
+
+msgid "Answers until %{date}"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Open for answers"
+msgstr ""
+
+msgid "Delete this draft?"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Archive"
+msgstr ""
+
+msgid "Open event"
+msgstr ""
+
+msgid "Create event from chosen date"
+msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "No dates yet."
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "chosen"
+msgstr ""
+
+msgid "Highlighted: most yes, then most yes and if need be."
+msgstr ""
+
+msgid "Choose the date and close the poll. After closing, nobody can answer any more."
+msgstr ""
+
+msgid "Close poll"
+msgstr ""
+
+msgid "Save chosen date"
+msgstr ""
+
+msgid "%{count} invited person"
+msgid_plural "%{count} invited people"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Anonymous poll: you see who has answered, but not what."
+msgstr ""
+
+msgid "Nobody is invited yet."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "answered"
+msgstr ""
+
+msgid "open"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Location (optional)"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgid "Dates"
+msgstr ""
+
+msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it. Save to get more empty rows."
+msgstr ""
+
+msgid "Please check the dates: each needs a valid day, and the end must be after the start."
+msgstr ""
+
+msgid "A poll can have at most %{count} dates."
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "End (optional)"
+msgstr ""
+
+msgid "Whole day"
+msgstr ""
+
+msgid "Answers"
+msgstr ""
+
+msgid "Answers until (optional)"
+msgstr ""
+
+msgid "Anonymous poll"
+msgstr ""
+
+msgid "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+msgstr ""
+
+msgid "This poll is anonymous."
+msgstr ""
+
+msgid "This poll is not anonymous."
+msgstr ""
+
+msgid "Participants see the answers of the others"
+msgstr ""
+
+msgid "Remind people who have not answered"
+msgstr ""
+
+msgid "Emails"
+msgstr ""
+
+msgid "Sender"
+msgstr ""
+
+msgid "Language of emails"
+msgstr ""
+
+msgid "Email template"
+msgstr ""
+
+msgid "Signature (optional)"
+msgstr ""
+
+msgid "Create poll"
+msgstr ""
+
+msgid "Current"
+msgstr ""
+
+msgid "No polls here yet."
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "%{count} date"
+msgid_plural "%{count} dates"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{answered} of %{total} answered"
+msgstr ""
+
+msgid "Choose one or more segments:"
+msgstr ""
+
+msgid "There are no segments yet."
+msgstr ""
+
+msgid "Also include unsubscribed and unreachable contacts"
+msgstr ""
+
+msgid "Show list"
+msgstr ""
+
+msgid "%{count} contact will be added"
+msgid_plural "%{count} contacts will be added"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The list is fixed when you add it. Contacts who are already invited are not listed."
+msgstr ""
+
+msgid "Add to poll"
+msgstr ""
+
+msgid "No email is sent yet."
+msgstr ""

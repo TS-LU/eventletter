@@ -1,0 +1,150 @@
+# Configuration
+
+Eventletter is configured with environment variables. With the Compose
+example they are set in `.env` next to `compose.yaml`; variables that the
+Compose file does not pass yet must also be added to its `environment`
+section. Eventletter keeps Keila's variables and adds a few of its own
+(marked *Eventletter*). Keila's reference is
+https://www.keila.io/docs/configuration.
+
+Values such as `true` are accepted as `true`, `TRUE` or `1`.
+
+## Compose file
+
+These variables are read by `deploy/compose.yaml`, not by Eventletter itself.
+
+| Variable | Description |
+|---|---|
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.3.1`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
+| `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
+| `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |
+
+## Required
+
+| Variable | Description |
+|---|---|
+| `URL_HOST` | Public domain of the instance |
+| `SECRET_KEY_BASE` | Secret of at least 64 characters |
+| `DB_URL` | PostgreSQL connection URL (set by `compose.yaml`) |
+| `MAILER_SMTP_HOST` | SMTP server for system emails |
+| `MAILER_SMTP_FROM_EMAIL` | Sender address for system emails |
+| `MAILER_SMTP_PASSWORD` | SMTP password |
+
+## Administrator
+
+| Variable | Description |
+|---|---|
+| `KEILA_USER` | Email address of the first administrator (default `root@localhost`) |
+| `KEILA_PASSWORD` | Its password, at least 10 characters. If empty, a random password is printed on first start |
+
+## Instance
+
+| Variable | Default | Description |
+|---|---|---|
+| `URL_SCHEMA` | `https` on port 443 | `http` or `https` |
+| `URL_PORT` | `443` for https | Public port |
+| `URL_PATH` | `/` | Path if Eventletter runs in a sub-path |
+| `PORT` | `4000` | Port inside the container |
+| `DISABLE_REGISTRATION` | `false` | Set to `true` so that only the administrator can create users |
+| `POLLS_ENABLED` | `false` | *Eventletter.* Set to `true` to show date polls (ADR 0007). While off, the menu entry is hidden and poll pages answer "not found" |
+| `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
+| `SOURCE_CODE_URL` | Eventletter repository | *Eventletter.* Source code link in the footer. Set it to your own repository if you run a modified version (AGPL-3.0) |
+| `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |
+| `USER_CONTENT_BASE_URL` | none | Public URL under which another web server serves `USER_CONTENT_DIR`. When set, Eventletter no longer serves the files itself |
+| `HASHID_SALT` | derived from `SECRET_KEY_BASE` | Salt for the short public ids in links. Set it once and never change it, or existing links stop working |
+| `LOG_LEVEL` | `info` | `debug`, `info` or `error` |
+| `DISABLE_TZDATA_UPDATES` | `false` | Set to `true` on servers without internet access; time zone data is then not updated at runtime |
+
+Recommended for clubs and associations: `DISABLE_REGISTRATION=true`.
+
+## System email (SMTP)
+
+System emails are sign-in links, password resets and similar.
+
+| Variable | Default | Description |
+|---|---|---|
+| `MAILER_SMTP_PORT` | `587` | SMTP port |
+| `MAILER_SMTP_USER` | from address | SMTP user |
+| `MAILER_SMTP_TLS_MODE` | `auto` | `tls`, `starttls`, `none` or `auto` (STARTTLS required except on port 465) |
+| `MAILER_SMTP_AUTH_METHOD` | `auto` | `password`, `none` or `auto` |
+| `MAILER_SMTP_VERIFY_SSL_HOST` | `true` | Set to `false` only for a server with a self-signed certificate |
+| `MAILER_SMTP_CA_CERT` | none | PEM certificate of a private certificate authority for the SMTP server |
+| `MAILER_TYPE` | `smtp` | Only `smtp` is supported for system emails |
+
+The older variables `MAILER_ENABLE_SSL` and `MAILER_ENABLE_STARTTLS` still
+work when `MAILER_SMTP_TLS_MODE` is empty; prefer `MAILER_SMTP_TLS_MODE`.
+
+Newsletters and invitations are sent through **senders** that you set up in
+the web interface per project. A sender can use SMTP, Amazon SES, Sendgrid,
+Mailgun or Postmark.
+
+## Sending
+
+| Variable | Default | Description |
+|---|---|---|
+| `MESSAGE_RETENTION_DAYS` | `30` | Days after which the text of sent and failed messages is deleted. The message rows, counts and statistics stay |
+| `DISABLE_PRECEDENCE_HEADER` | `false` | Set to `true` to leave out the `Precedence: bulk` header |
+| `ENABLE_QUOTAS` | `false` | Sending credits per account, from Keila's hosted service. Not needed for self-hosted instances |
+
+## Sender domain
+
+Use a separate subdomain for bulk email, for example `mail.example.org`,
+so that problems with bulk email do not affect your normal mailbox.
+Set up at your DNS provider, following the instructions of your sending service:
+
+- **SPF**: allow the sending service for the subdomain
+- **DKIM**: publish the key of the sending service
+- **DMARC**: start with `p=none` and a report address, tighten later
+
+Set a reply-to address in the sender so that replies reach a real mailbox.
+
+## Spam protection for forms
+
+| Variable | Description |
+|---|---|
+| `CAPTCHA_PROVIDER` | `hcaptcha` (default) or `friendly_captcha` |
+| `CAPTCHA_SITE_KEY`, `CAPTCHA_SECRET_KEY` | Keys from the provider. Without both, forms have no captcha |
+| `CAPTCHA_VERIFY_URL` | Verification endpoint, only for a self-hosted or EU endpoint of the provider |
+| `CAPTCHA_SCRIPT_URL` | Script URL of the provider, same use |
+
+The older names `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY`, `HCAPTCHA_URL` and
+`CAPTCHA_URL` still work.
+
+## Database
+
+| Variable | Default | Description |
+|---|---|---|
+| `DB_ENABLE_SSL` | `false` | Connect to PostgreSQL over TLS |
+| `DB_VERIFY_SSL_HOST` | `true` | Check the certificate of the database server |
+| `DB_CA_CERT` | none | PEM certificate of a private certificate authority for the database |
+| `DB_SCHEMA` | `public` | PostgreSQL schema for all tables, for a shared database |
+
+## Theme
+
+*Eventletter.* Optional defaults for logo, colours, fonts and name of all projects. Projects
+can override them under **Theme**, see [Theming](theming.md). Empty or invalid
+values are ignored.
+
+| Variable | Default | Description |
+|---|---|---|
+| `THEME_NAME` | `Eventletter` | Name in the menu, footer and page titles |
+| `THEME_ACCENT_COLOR` | `#10b981` | Accent colour as `#rrggbb` |
+| `THEME_ACCENT_DARK_COLOR` | derived | Accent for text on white |
+| `THEME_ACCENT_TEXT_COLOR` | `#ffffff` | Text on accent surfaces |
+| `THEME_HEADING_FONT` | `inter` | `inter`, `system-sans`, `humanist`, `serif` or `custom-heading` |
+| `THEME_BODY_FONT` | `inter` | `inter`, `system-sans`, `humanist`, `serif` or `custom-body` |
+| `THEME_LOGO_FILE` | none | Path inside the container to a PNG or SVG logo |
+| `THEME_HEADING_FONT_FILE` | none | Path inside the container to a WOFF2 font, used with `custom-heading` |
+| `THEME_BODY_FONT_FILE` | none | Path inside the container to a WOFF2 font, used with `custom-body` |
+
+The Compose example passes the colour, font and name variables. For the file
+variables, mount the files read-only into the container and add the variables
+to the `environment` section.
+
+## Events and polls
+
+Events need no extra variables. Reminders and recurring dates run as
+background jobs inside the container. Date polls are switched on with
+`POLLS_ENABLED`, see above. Settings per event and event type are described in
+[Events](events.md).

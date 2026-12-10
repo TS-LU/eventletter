@@ -150,6 +150,24 @@
           <% end) %>
         </div>
 
+        <%!-- Eventletter: campaign files on the archive page (ADR 0005) --%>
+        <div class="form-row-checkbox">
+          <%= inputs_for(f, :settings, [skip_hidden: true], fn fs -> %>
+            {checkbox(fs, :archive_attachments)}
+            {label(
+              fs,
+              :archive_attachments,
+              dgettext("eventletter", "Make attachments downloadable in the archive")
+            )}
+          <% end) %>
+          <span class="block text-sm">
+            {dgettext(
+              "eventletter",
+              "The archive page always lists the attached files. With this option, anyone who has the public link can also download them."
+            )}
+          </span>
+        </div>
+
         <div class="form-row-checkbox">
           {checkbox(f, :public_link_enabled)}
           {label(f, :public_link_enabled, gettext("Enable public link"))}

@@ -1,0 +1,165 @@
+defmodule KeilaWeb.PublicEventController do
+  @moduledoc """
+  Public reply pages for invited participants (ADR 0002).
+
+  `GET /e/:participant_id/:link_version/:hmac` only checks the link, stores
+  the participant in a short-lived, event-scoped session entry and redirects
+  to `/e/r/:event_id`. Mail scanners that open the link cannot change a reply.
+  Replies are `POST` requests with CSRF protection and a rate limit.
+
+  Opening a link counts per participant id from the link, replying counts
+  per participant from the session, and all requests together count against
+  a global limit. Sessions, headers and limits are shared with polls, see
+  `KeilaWeb.PublicLinks`.
+  """
+  use KeilaWeb, :controller
+
+  alias Keila.Events
+  alias Keila.Events.Emails
+  alias KeilaWeb.PublicLinks
+
+  plug :put_privacy_headers
+  plug :rate_limit when action in [:link, :reply]
+
+  @spec link(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def link(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
+    case Events.verify_reply_link(id, version, hmac) do
+      {:ok, participant} ->
+        conn
+        |> PublicLinks.put_link_session(session_key(participant.event_id), participant)
+        |> redirect(to: Routes.public_event_path(conn, :show, participant.event_id))
+
+      :error ->
+        render_invalid(conn)
+    end
+  end
+
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def show(conn, %{"event_id" => event_id}) do
+    with {:ok, participant} <- session_participant(conn, event_id),
+         %{} = event <- Events.get_event(participant.event_id) do
+      render_show(conn, event, participant, nil)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  @spec reply(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def reply(conn, %{"event_id" => event_id, "reply" => action})
+      when action in ["accept", "decline", "maybe"] do
+    with {:ok, participant} <- session_participant(conn, event_id) do
+      case Events.reply(participant, String.to_existing_atom(action), actor: :participant) do
+        {:ok, participant} ->
+          event = Events.get_event(participant.event_id)
+          put_event_locale(event)
+
+          conn
+          |> put_flash(:info, dgettext("events", "Your reply has been saved."))
+          |> render_show(event, participant, nil)
+
+        {:error, reason} ->
+          event = Events.get_event(participant.event_id)
+
+          conn
+          |> put_status(422)
+          |> render_show(event, participant, reason)
+      end
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  def reply(conn, _params), do: render_invalid(conn)
+
+  @spec ics(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def ics(conn, %{"event_id" => event_id}) do
+    with {:ok, participant} <- session_participant(conn, event_id),
+         %{} = event <- Events.get_event(participant.event_id) do
+      conn
+      |> put_resp_content_type("text/calendar")
+      |> put_resp_header("content-disposition", ~s(attachment; filename="event.ics"))
+      |> send_resp(200, Keila.Events.Ics.build(event))
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  @spec attachment(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def attachment(conn, %{"event_id" => event_id, "id" => id}) do
+    with {:ok, participant} <- session_participant(conn, event_id),
+         true <- participant.state != :cancelled_by_organiser,
+         %{} = event <- Events.get_event(participant.event_id),
+         %{} = attachment <- Events.get_event_attachment(event, id) do
+      KeilaWeb.PrivateFile.send_download(conn, attachment)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  defp render_show(conn, event, participant, error) do
+    put_event_locale(event)
+
+    render(conn, "show.html",
+      event: event,
+      participant: participant,
+      attachments: Events.get_event_attachments(event),
+      error: error
+    )
+  end
+
+  defp put_event_locale(event) do
+    Gettext.put_locale(KeilaWeb.Gettext.Backend, Emails.locale(event))
+  end
+
+  defp session_participant(conn, event_id) do
+    with {:ok, participant} <-
+           PublicLinks.link_session_participant(
+             conn,
+             session_key(event_id),
+             &Events.get_participant/1
+           ),
+         true <- to_string(participant.event_id) == to_string(event_id) do
+      {:ok, participant}
+    else
+      _ -> :error
+    end
+  end
+
+  defp session_key(event_id), do: "event_reply:" <> to_string(event_id)
+
+  defp render_invalid(conn) do
+    conn
+    |> put_status(404)
+    |> render("invalid.html")
+  end
+
+  defp put_privacy_headers(conn, opts), do: PublicLinks.put_privacy_headers(conn, opts)
+
+  defp rate_limit(conn, _opts) do
+    if PublicLinks.within_limits?(participant_bucket(conn)) do
+      conn
+    else
+      conn
+      |> put_status(429)
+      |> render("rate_limited.html")
+      |> halt()
+    end
+  end
+
+  defp participant_bucket(%{params: %{"participant_id" => id}} = conn)
+       when is_binary(id) and byte_size(id) <= 64 do
+    if action_name(conn) == :link, do: "event-link:" <> id
+  end
+
+  defp participant_bucket(%{params: %{"event_id" => event_id}} = conn) do
+    case get_session(conn, session_key(event_id)) do
+      %{"participant_id" => id} -> "event-reply:" <> to_string(id)
+      _ -> nil
+    end
+  end
+
+  defp participant_bucket(_conn), do: nil
+
+  @doc false
+  def global_rate_limit_bucket, do: PublicLinks.global_bucket()
+end

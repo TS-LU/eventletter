@@ -1,0 +1,31 @@
+# Test instance without real email: adds a Mailpit SMTP sink, so no mail leaves the server.
+# Usage: docker compose -f compose.yaml -f compose.mailpit.yaml up -d
+# The Mailpit web UI listens on 127.0.0.1:8025 only. Reach it through an SSH tunnel:
+#   ssh -L 8025:127.0.0.1:8025 <server>
+# Then open http://127.0.0.1:8025 in your browser.
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    networks: [internal]
+    volumes:
+      - mailpit_data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_UI_AUTH: "${MAILPIT_UI_AUTH:?set MAILPIT_UI_AUTH (user:password) in .env}"
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
+  eventletter:
+    depends_on:
+      mailpit:
+        condition: service_started
+    environment:
+      MAILER_SMTP_HOST: mailpit
+      MAILER_SMTP_PORT: "1025"
+      MAILER_SMTP_TLS_MODE: none
+      MAILER_SMTP_AUTH_METHOD: none
+
+volumes:
+  mailpit_data: {}

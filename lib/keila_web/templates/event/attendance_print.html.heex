@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang={Gettext.get_locale(KeilaWeb.Gettext.Backend)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{dgettext("eventletter", "Attendance")}: {@event.title}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; color: #111; background: #fff; margin: 2rem; }
+      h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+      p { margin: 0 0 1rem; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #999; padding: 0.4rem 0.5rem; text-align: left; }
+      th.mark, td.mark { width: 4.5rem; text-align: center; }
+      @media print { body { margin: 0; } .no-print { display: none; } }
+    </style>
+  </head>
+  <body>
+    <h1>{@event.title}</h1>
+    <p>
+      {format_when(@event)}
+      <%= if @event.location do %>
+        · {@event.location}
+      <% end %>
+    </p>
+    <p class="no-print">
+      <button onclick="window.print()">{dgettext("eventletter", "Print")}</button>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>{dgettext("eventletter", "Name")}</th>
+          <th>{dgettext("eventletter", "Reply")}</th>
+          <th class="mark">{attendance_label(:present)}</th>
+          <th class="mark">{attendance_label(:absent)}</th>
+          <th class="mark">{attendance_label(:excused)}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <%= for p <- @participants do %>
+          <tr>
+            <td>{participant_name(p)}</td>
+            <td>{reply_label(p.state)}</td>
+            <td class="mark">{if p.attendance == :present, do: "✓"}</td>
+            <td class="mark">{if p.attendance == :absent, do: "✓"}</td>
+            <td class="mark">{if p.attendance == :excused, do: "✓"}</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </body>
+</html>

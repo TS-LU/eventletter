@@ -1,0 +1,69 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("eventletter", "Events")}</h1>
+    <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
+      <a
+        href={Routes.event_type_path(@conn, :index, @current_project.id)}
+        class="button button--text"
+      >
+        {render_icon(:template)}
+        {dgettext("eventletter", "Event types")}
+      </a>
+      <a href={Routes.event_path(@conn, :new, @current_project.id)} class="button">
+        {render_icon(:document_add)}
+        {dgettext("eventletter", "Create event")}
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container flex gap-4 mb-4">
+  <a
+    href={Routes.event_path(@conn, :index, @current_project.id)}
+    class={"button button--text " <> if(@period == :upcoming, do: "underline", else: "")}
+  >
+    {dgettext("eventletter", "Upcoming")}
+  </a>
+  <a
+    href={Routes.event_path(@conn, :index, @current_project.id, period: "past")}
+    class={"button button--text " <> if(@period == :past, do: "underline", else: "")}
+  >
+    {dgettext("eventletter", "Past")}
+  </a>
+</div>
+
+<div class="container">
+  <%= if @events == [] do %>
+    <p class="text-gray-400">{dgettext("eventletter", "No events here yet.")}</p>
+  <% end %>
+  <div class="grid gap-4 md:grid-cols-2 md:gap-8">
+    <%= for event <- @events do %>
+      <% counts = @counts[event.id] %>
+      <div class="card bg-gray-800">
+        <p class="text-sm text-gray-400">
+          {state_label(event.state)} · {reply_mode_label(event.reply_mode)}
+        </p>
+        <h2 class="font-light text-2xl mb-2">{event.title}</h2>
+        <p>{format_when(event)}</p>
+        <%= if event.location do %>
+          <p class="text-gray-300">{event.location}</p>
+        <% end %>
+        <%= if counts.total > 0 and event.reply_mode != :info do %>
+          <p class="mt-2">
+            {dgettext("eventletter", "%{expected} of %{total} expected",
+              expected: counts.expected,
+              total: counts.total
+            )}
+          </p>
+        <% end %>
+        <a
+          href={Routes.event_path(@conn, :show, @current_project.id, event.id)}
+          class="button mt-4"
+        >
+          {render_icon(:eye)}
+          {dgettext("eventletter", "Open")}
+        </a>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -478,6 +478,10 @@ defmodule Keila.Mailings do
     |> Map.put("settings", settings_params)
     |> Campaign.creation_changeset()
     |> Repo.insert()
+    |> tap(fn
+      {:ok, copy} -> Keila.Mailings.CampaignAttachments.copy(campaign, copy)
+      _error -> :ok
+    end)
   end
 
   @doc """
@@ -520,7 +524,7 @@ defmodule Keila.Mailings do
           case get_and_lock_campaign(id) do
             %Campaign{sent_at: sent_at} when not is_nil(sent_at) -> Repo.rollback(:already_sent)
             %Campaign{sender_id: nil} -> Repo.rollback(:no_sender)
-            campaign = %Campaign{} -> do_deliver_campaign(campaign)
+            campaign = %Campaign{} -> check_attachments_and_deliver(campaign)
           end
         end,
         timeout: 60_000
@@ -574,6 +578,14 @@ defmodule Keila.Mailings do
     |> Repo.one()
   end
 
+  # ADR 0005: the attachment limits are checked again when sending starts.
+  defp check_attachments_and_deliver(campaign) do
+    case Keila.Mailings.CampaignAttachments.check_before_sending(campaign) do
+      :ok -> do_deliver_campaign(campaign)
+      {:error, reason} -> Repo.rollback(reason)
+    end
+  end
+
   defp do_deliver_campaign(campaign) do
     {:ok, campaign} =
       campaign
@@ -589,6 +601,7 @@ defmodule Keila.Mailings do
       insert_messages(contacts, campaign)
     end)
     |> Enum.sum()
+    |> tap(fn _count -> Keila.Mailings.CampaignAttachments.attach_to_messages(campaign) end)
     |> tap(&maybe_consume_credits(&1, campaign))
     |> tap(&insert_rendering_job(&1, campaign))
     |> tap(&ensure_not_empty/1)
@@ -940,24 +953,32 @@ defmodule Keila.Mailings do
 
     cutoff = DateTime.utc_now() |> DateTime.add(-retention_days, :day)
 
-    from(m in Keila.Mailings.Message,
-      where:
-        m.id in subquery(
-          from(m in Message,
-            where: m.status in [:sent, :failed],
-            where: m.updated_at < ^cutoff,
-            where: not is_nil(m.html_body) or not is_nil(m.text_body),
-            select: m.id
-          )
-          |> then(fn query ->
-            case limit do
-              limit when is_integer(limit) -> limit(query, ^limit)
-              _ -> query
-            end
-          end)
-        )
-    )
-    |> Repo.update_all(set: [html_body: nil, text_body: nil])
+    ids =
+      from(m in Message,
+        where: m.status in [:sent, :failed],
+        where: m.updated_at < ^cutoff,
+        where: not is_nil(m.html_body) or not is_nil(m.text_body),
+        select: m.id
+      )
+      |> then(fn query ->
+        case limit do
+          limit when is_integer(limit) -> limit(query, ^limit)
+          _ -> query
+        end
+      end)
+      |> Repo.all()
+
+    # Attachment rows (ADR 0003) are removed together with the bodies.
+    {:ok, result} =
+      Repo.transaction(fn ->
+        from(a in Keila.Mailings.MessageAttachment, where: a.message_id in ^ids)
+        |> Repo.delete_all()
+
+        from(m in Message, where: m.id in ^ids)
+        |> Repo.update_all(set: [html_body: nil, text_body: nil])
+      end)
+
+    result
   end
 
   @doc """

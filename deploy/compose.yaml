@@ -1,0 +1,68 @@
+# Eventletter with PostgreSQL.
+# Copy deploy/.env.example to .env next to this file and fill it in.
+# Docs: https://github.com/TS-LU/eventletter/blob/main/docs/installation.md
+
+name: eventletter
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eventletter
+      POSTGRES_USER: eventletter
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventletter -d eventletter"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [internal]
+
+  eventletter:
+    image: "ghcr.io/ts-lu/eventletter:${EVENTLETTER_VERSION:?set EVENTLETTER_VERSION in .env}"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Reachable from the host only. Put a reverse proxy with TLS in front.
+      - "127.0.0.1:${HOST_PORT:-4000}:4000"
+    environment:
+      PORT: "4000"
+      URL_HOST: "${URL_HOST:?set URL_HOST in .env}"
+      URL_SCHEMA: https
+      URL_PORT: "443"
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}"
+      DB_URL: "postgres://eventletter:${POSTGRES_PASSWORD}@db/eventletter"
+      DISABLE_REGISTRATION: "${DISABLE_REGISTRATION:-true}"
+      POLLS_ENABLED: "${POLLS_ENABLED:-false}"
+      KEILA_USER: "${KEILA_USER:?set KEILA_USER in .env}"
+      KEILA_PASSWORD: "${KEILA_PASSWORD:-}"
+      USER_CONTENT_DIR: /data/uploads
+      MAILER_SMTP_FROM_EMAIL: "${MAILER_SMTP_FROM_EMAIL:?set MAILER_SMTP_FROM_EMAIL in .env}"
+      MAILER_SMTP_HOST: "${MAILER_SMTP_HOST:?set MAILER_SMTP_HOST in .env}"
+      MAILER_SMTP_PORT: "${MAILER_SMTP_PORT:-587}"
+      MAILER_SMTP_USER: "${MAILER_SMTP_USER:-}"
+      MAILER_SMTP_PASSWORD: "${MAILER_SMTP_PASSWORD:-}"
+      MAILER_SMTP_TLS_MODE: "${MAILER_SMTP_TLS_MODE:-auto}"
+      MAILER_SMTP_AUTH_METHOD: "${MAILER_SMTP_AUTH_METHOD:-auto}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      THEME_NAME: "${THEME_NAME:-}"
+      THEME_ACCENT_COLOR: "${THEME_ACCENT_COLOR:-}"
+      THEME_ACCENT_DARK_COLOR: "${THEME_ACCENT_DARK_COLOR:-}"
+      THEME_ACCENT_TEXT_COLOR: "${THEME_ACCENT_TEXT_COLOR:-}"
+      THEME_HEADING_FONT: "${THEME_HEADING_FONT:-}"
+      THEME_BODY_FONT: "${THEME_BODY_FONT:-}"
+    volumes:
+      - uploads:/data/uploads
+    networks: [internal]
+
+volumes:
+  db_data:
+  uploads:
+
+networks:
+  internal:

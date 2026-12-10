@@ -55,3 +55,6 @@ config :keila, KeilaCloud.Billing,
   enabled: false,
   # Disable paddle signature verification
   paddle_signature_verification_enabled: false
+
+# Eventletter: date polls are tested with the switch on
+config :keila, :polls_enabled, true

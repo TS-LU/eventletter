@@ -1,0 +1,136 @@
+defmodule KeilaWeb.PublicPollController do
+  @moduledoc """
+  Public answer pages of date polls (ADR 0007).
+
+  Works like the reply pages of events: `GET /p/:participant_id/:link_version/:hmac`
+  only checks the link, stores the participant in a short-lived, poll-scoped
+  session entry and redirects to `/p/r/:poll_id`. Mail scanners that open the
+  link cannot answer. Answers are `POST` requests with CSRF protection and
+  the rate limits of `KeilaWeb.PublicLinks`.
+  """
+  use KeilaWeb, :controller
+
+  plug KeilaWeb.PollsEnabledPlug
+
+  alias Keila.Polls
+  alias KeilaWeb.PublicLinks
+
+  plug :put_privacy_headers
+  plug :rate_limit when action in [:link, :answer]
+
+  @spec link(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def link(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
+    case Polls.verify_answer_link(id, version, hmac) do
+      {:ok, participant} ->
+        conn
+        |> PublicLinks.put_link_session(session_key(participant.poll_id), participant)
+        |> redirect(to: Routes.public_poll_path(conn, :show, participant.poll_id))
+
+      :error ->
+        render_invalid(conn)
+    end
+  end
+
+  @spec show(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def show(conn, %{"poll_id" => poll_id}) do
+    with {:ok, participant} <- session_participant(conn, poll_id),
+         %{} = poll <- Polls.get_poll(participant.poll_id),
+         true <- poll.state != :draft do
+      render_show(conn, poll, participant, nil)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  @spec answer(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def answer(conn, %{"poll_id" => poll_id} = params) do
+    with {:ok, participant} <- session_participant(conn, poll_id),
+         %{} = poll <- Polls.get_poll(participant.poll_id),
+         true <- poll.state != :draft do
+      case Polls.answer(participant, Map.get(params, "answers", %{})) do
+        {:ok, participant} ->
+          put_poll_locale(poll)
+
+          conn
+          |> put_flash(:info, dgettext("polls", "Your answers have been saved."))
+          |> render_show(poll, participant, nil)
+
+        {:error, reason} ->
+          conn
+          |> put_status(422)
+          |> render_show(poll, participant, reason)
+      end
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  defp render_show(conn, poll, participant, error) do
+    put_poll_locale(poll)
+    totals = Polls.totals(poll)
+
+    render(conn, "show.html",
+      poll: poll,
+      participant: participant,
+      answers: Polls.answers_of(participant),
+      totals: totals,
+      best: Polls.best_option_ids(totals),
+      people: if(poll.show_names, do: Polls.answers_by_person(poll), else: []),
+      open?: Polls.accepts_answers?(poll),
+      error: error
+    )
+  end
+
+  defp put_poll_locale(poll) do
+    locale = if poll.language in Keila.Events.Emails.languages(), do: poll.language, else: "en"
+    Gettext.put_locale(KeilaWeb.Gettext.Backend, locale)
+  end
+
+  defp session_participant(conn, poll_id) do
+    with {:ok, participant} <-
+           PublicLinks.link_session_participant(
+             conn,
+             session_key(poll_id),
+             &Polls.get_participant/1
+           ),
+         true <- to_string(participant.poll_id) == to_string(poll_id) do
+      {:ok, participant}
+    else
+      _ -> :error
+    end
+  end
+
+  defp session_key(poll_id), do: "poll_answer:" <> to_string(poll_id)
+
+  defp render_invalid(conn) do
+    conn
+    |> put_status(404)
+    |> render("invalid.html")
+  end
+
+  defp put_privacy_headers(conn, opts), do: PublicLinks.put_privacy_headers(conn, opts)
+
+  defp rate_limit(conn, _opts) do
+    if PublicLinks.within_limits?(person_bucket(conn)) do
+      conn
+    else
+      conn
+      |> put_status(429)
+      |> render("rate_limited.html")
+      |> halt()
+    end
+  end
+
+  defp person_bucket(%{params: %{"participant_id" => id}})
+       when is_binary(id) and byte_size(id) <= 64,
+       do: "poll-link:" <> id
+
+  defp person_bucket(%{params: %{"poll_id" => poll_id}} = conn) do
+    case get_session(conn, session_key(poll_id)) do
+      %{"participant_id" => id} -> "poll-answer:" <> to_string(id)
+      _ -> nil
+    end
+  end
+
+  defp person_bucket(_conn), do: nil
+end

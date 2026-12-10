@@ -3835,3 +3835,66 @@ msgstr "Sendekontingent überprüfen"
 #, elixir-autogen, elixir-format
 msgid "Your email quota is not sufficient for sending this campaign."
 msgstr "Dein E-Mail-Kontingent reicht für den Versand dieser Kampagne nicht aus."
+
+msgid "Newsletters and events"
+msgstr "Newsletter und Veranstaltungen"
+
+msgid "Source code"
+msgstr "Quellcode"
+
+msgid "Source code of this instance (AGPL-3.0)"
+msgstr "Quellcode dieser Instanz (AGPL-3.0)"
+
+msgid "Based on Keila"
+msgstr "Basiert auf Keila"
+
+msgid "Login to the mail server failed. Check the user name and password of the sender."
+msgstr "Die Anmeldung am Mailserver ist fehlgeschlagen. Prüfe Benutzername und Passwort des Absenders."
+
+msgid "One of the email addresses is not valid."
+msgstr "Eine der E-Mail-Adressen ist ungültig."
+
+msgid "The mail server did not answer in time. Please try again later."
+msgstr "Der Mailserver hat nicht rechtzeitig geantwortet. Bitte versuche es später noch einmal."
+
+msgid "The mail server did not accept the email. Check the settings of the sender."
+msgstr "Der Mailserver hat die E-Mail nicht angenommen. Prüfe die Einstellungen des Absenders."
+
+msgid "Only PDF files can be attached."
+msgstr "Es können nur PDF-Dateien angehängt werden."
+
+msgid "The files of a campaign may not be larger than 10 MB together."
+msgstr "Die Dateien einer Kampagne dürfen zusammen nicht größer als 10 MB sein."
+
+msgid "A campaign can have at most 5 files."
+msgstr "Eine Kampagne kann höchstens 5 Dateien haben."
+
+msgid "Files cannot be changed once sending has started."
+msgstr "Sobald der Versand begonnen hat, lassen sich die Dateien nicht mehr ändern."
+
+msgid "The file could not be saved."
+msgstr "Die Datei konnte nicht gespeichert werden."
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Create event"
+msgstr "Veranstaltung erstellen"
+
+msgid "Event types"
+msgstr "Veranstaltungsarten"
+
+msgid "Events"
+msgstr "Veranstaltungen"
+
+msgid "Internal Server Error"
+msgstr "Interner Serverfehler"
+
+msgid "Not Found"
+msgstr "Nicht gefunden"
+
+msgid "Sorry, this shouldn’t have happened. Please contact your administrator or check the logs."
+msgstr "Das hätte nicht passieren dürfen. Bitte wende dich an die Administration oder prüfe die Logs."
+
+msgid "The page you’re trying to access does not exist."
+msgstr "Die Seite, die du aufrufen möchtest, gibt es nicht."

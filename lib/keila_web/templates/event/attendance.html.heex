@@ -1,0 +1,82 @@
+<% project_id = @current_project.id %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-2 flex flex-col">
+    <a
+      href={Routes.event_path(@conn, :show, project_id, @event.id)}
+      class="text-sm text-gray-400 hover:underline"
+    >
+      ← {@event.title}
+    </a>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("eventletter", "Attendance")}</h1>
+    <p>{format_when(@event)}</p>
+    <p class="text-sm text-gray-400">
+      {attendance_label(:present)}: {@attendance_counts.present} · {attendance_label(:absent)}: {@attendance_counts.absent} · {attendance_label(
+        :excused
+      )}: {@attendance_counts.excused}
+    </p>
+  </div>
+  <div>
+    <a
+      href={Routes.event_path(@conn, :attendance_print, project_id, @event.id)}
+      class="button"
+      target="_blank"
+    >
+      {render_icon(:printer)}
+      {dgettext("eventletter", "Print list")}
+    </a>
+  </div>
+</div>
+
+<div class="container mb-8" x-data="{ q: '' }">
+  <input
+    type="search"
+    x-model="q"
+    placeholder={dgettext("eventletter", "Search by name")}
+    class="text-black w-full max-w-md mb-4"
+    autocomplete="off"
+    autocapitalize="none"
+    autocorrect="off"
+    spellcheck="false"
+  />
+  <ul class="flex flex-col gap-2 max-w-3xl" id="attendance-list">
+    <%= for p <- @participants do %>
+      <li
+        id={"p-#{p.id}"}
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 bg-gray-800 scroll-mt-24"
+        data-name={String.downcase(participant_name(p) <> " " <> (p.contact.email || ""))}
+        x-show="q === '' || $el.dataset.name.includes(q.toLowerCase())"
+      >
+        <div class="flex-grow min-w-[12rem]">
+          <p class="text-gray-100">{participant_name(p)}</p>
+          <p class="text-sm text-gray-400">
+            {reply_label(p.state)} · {attendance_label(p.attendance)}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <%= for value <- [:present, :absent, :excused] do %>
+            <.form
+              for={%{}}
+              action={Routes.event_path(@conn, :set_attendance, project_id, @event.id, p.id)}
+            >
+              <input
+                type="hidden"
+                name="attendance"
+                value={if p.attendance == value, do: "clear", else: to_string(value)}
+              />
+              <button class={
+                if p.attendance == value,
+                  do: "button button--cta",
+                  else: "button button--text"
+              }>
+                {attendance_label(value)}
+              </button>
+            </.form>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <%= if @participants == [] do %>
+    <p class="text-gray-400">{dgettext("eventletter", "No participants yet.")}</p>
+  <% end %>
+</div>

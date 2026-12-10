@@ -1,0 +1,46 @@
+<div class="grid gap-4 sm:grid-cols-2">
+  <div class="form-row">
+    {label(@f, :frequency, dgettext("eventletter", "Repeat"))}
+    <%= with_validation(@f, :frequency) do %>
+      {select(@f, :frequency, frequency_options(), class: "text-black")}
+    <% end %>
+  </div>
+  <div class="form-row">
+    {label(@f, :interval, dgettext("eventletter", "Every … (1 = every time)"))}
+    <%= with_validation(@f, :interval) do %>
+      {number_input(@f, :interval, class: "text-black", min: 1, max: 52)}
+    <% end %>
+  </div>
+</div>
+
+<div class="form-row">
+  {label(
+    @f,
+    :weekday_ordinal,
+    dgettext("eventletter", "Which weekday of the month (monthly on the same weekday)")
+  )}
+  <%= with_validation(@f, :weekday_ordinal) do %>
+    {select(@f, :weekday_ordinal, ordinal_options(), class: "text-black")}
+  <% end %>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-3">
+  <div class="form-row">
+    {label(@f, :until, dgettext("eventletter", "Ends on (optional)"))}
+    <%= with_validation(@f, :until) do %>
+      {date_input(@f, :until, class: "text-black")}
+    <% end %>
+  </div>
+  <div class="form-row">
+    {label(@f, :count, dgettext("eventletter", "or after … dates"))}
+    <%= with_validation(@f, :count) do %>
+      {number_input(@f, :count, class: "text-black", min: 1, max: 500)}
+    <% end %>
+  </div>
+  <div class="form-row">
+    {label(@f, :horizon_days, dgettext("eventletter", "Create dates … days ahead"))}
+    <%= with_validation(@f, :horizon_days) do %>
+      {number_input(@f, :horizon_days, class: "text-black", min: 7, max: 366)}
+    <% end %>
+  </div>
+</div>

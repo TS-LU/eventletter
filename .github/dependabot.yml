@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # Application dependencies follow Keila: version updates are taken over with
+  # upstream releases. A limit of 0 disables version updates; security updates
+  # are not affected.
+  - package-ecosystem: mix
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: npm
+    directory: /assets
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

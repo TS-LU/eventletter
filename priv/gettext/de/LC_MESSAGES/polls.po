@@ -1,0 +1,337 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Answers are possible until %{date}."
+msgstr "Antworten sind bis %{date} möglich."
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "If need be"
+msgstr "Wenn nötig"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Not answered"
+msgstr "Nicht beantwortet"
+
+msgid "Please mark for each date whether you can come."
+msgstr "Bitte geben Sie für jeden Termin an, ob Sie kommen können."
+
+msgid "Save answers"
+msgstr "Antworten speichern"
+
+msgid "Someone"
+msgstr "Jemand"
+
+msgid "The date has been fixed:"
+msgstr "Der Termin steht fest:"
+
+msgid "This poll is closed."
+msgstr "Diese Umfrage ist abgeschlossen."
+
+msgid "This poll no longer accepts answers."
+msgstr "Diese Umfrage nimmt keine Antworten mehr an."
+
+msgid "Your answers could not be saved."
+msgstr "Ihre Antworten konnten nicht gespeichert werden."
+
+msgid "Your answers have been saved."
+msgstr "Ihre Antworten wurden gespeichert."
+
+msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
+msgstr "Diese Umfrage ist anonym: Die Organisatoren sehen, wie viele Personen was geantwortet haben, aber nicht wer."
+
+msgid "This page was opened with a personal link. Anyone who has the link can answer on behalf of the invited person."
+msgstr "Diese Seite wurde mit einem persönlichen Link geöffnet. Wer den Link hat, kann im Namen der eingeladenen Person antworten."
+
+msgid "Where"
+msgstr "Wo"
+
+msgid "This invitation has been withdrawn."
+msgstr "Diese Einladung wurde zurückgezogen."
+
+msgid "Link not valid"
+msgstr "Link ungültig"
+
+msgid "This link is not valid or has expired. Please open the link from your most recent invitation email again, or ask the organisers for a new link."
+msgstr "Dieser Link ist ungültig oder abgelaufen. Bitte öffnen Sie den Link aus Ihrer letzten Einladungs-E-Mail erneut oder bitten Sie die Organisatoren um einen neuen Link."
+
+msgid "Too many requests"
+msgstr "Zu viele Anfragen"
+
+msgid "Please wait a minute and try again."
+msgstr "Bitte warten Sie eine Minute und versuchen Sie es erneut."
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Open"
+msgstr "Offen"
+
+msgid "Closed"
+msgstr "Geschlossen"
+
+msgid "Archived"
+msgstr "Archiviert"
+
+msgid "Deleted contact"
+msgstr "Gelöschter Kontakt"
+
+msgid "Add at least one date first."
+msgstr "Füge zuerst mindestens einen Termin hinzu."
+
+msgid "The poll is closed."
+msgstr "Die Umfrage ist geschlossen."
+
+msgid "Please choose one of the dates."
+msgstr "Bitte wähle einen der Termine."
+
+msgid "Close the poll with a chosen date first."
+msgstr "Schließe die Umfrage zuerst mit einem gewählten Termin."
+
+msgid "The event has already been created."
+msgstr "Das Event wurde schon erstellt."
+
+msgid "People who answered cannot be removed."
+msgstr "Personen, die geantwortet haben, können nicht entfernt werden."
+
+msgid "This is not possible in the current state of the poll."
+msgstr "Das ist im aktuellen Zustand der Umfrage nicht möglich."
+
+msgid "The entry was not found."
+msgstr "Der Eintrag wurde nicht gefunden."
+
+msgid "The action could not be completed."
+msgstr "Die Aktion konnte nicht ausgeführt werden."
+
+msgid "Date polls"
+msgstr "Terminumfragen"
+
+msgid "Poll saved."
+msgstr "Umfrage gespeichert."
+
+msgid "The poll is open for answers."
+msgstr "Die Umfrage ist für Antworten geöffnet."
+
+msgid "Draft event created. Check it and send the invitations."
+msgstr "Event-Entwurf erstellt. Prüfe ihn und verschicke die Einladungen."
+
+msgid "Add invitees"
+msgstr "Eingeladene hinzufügen"
+
+msgid "%{count} contact added."
+msgid_plural "%{count} contacts added."
+msgstr[0] "%{count} Kontakt hinzugefügt."
+msgstr[1] "%{count} Kontakte hinzugefügt."
+
+msgid "Edit poll"
+msgstr "Umfrage bearbeiten"
+
+msgid "New poll"
+msgstr "Neue Umfrage"
+
+msgid "Anonymous"
+msgstr "Anonym"
+
+msgid "Answers until %{date}"
+msgstr "Antworten bis %{date}"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Open for answers"
+msgstr "Für Antworten öffnen"
+
+msgid "Delete this draft?"
+msgstr "Diesen Entwurf löschen?"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Archive"
+msgstr "Archivieren"
+
+msgid "Open event"
+msgstr "Event öffnen"
+
+msgid "Create event from chosen date"
+msgstr "Event aus dem gewählten Termin erstellen"
+
+msgid "Results"
+msgstr "Ergebnis"
+
+msgid "No dates yet."
+msgstr "Noch keine Termine."
+
+msgid "Date"
+msgstr "Termin"
+
+msgid "chosen"
+msgstr "gewählt"
+
+msgid "Highlighted: most yes, then most yes and if need be."
+msgstr "Hervorgehoben: meiste Ja, dann meiste Ja und Wenn nötig."
+
+msgid "Choose the date and close the poll. After closing, nobody can answer any more."
+msgstr "Wähle den Termin und schließe die Umfrage. Danach kann niemand mehr antworten."
+
+msgid "Close poll"
+msgstr "Umfrage schließen"
+
+msgid "Save chosen date"
+msgstr "Gewählten Termin speichern"
+
+msgid "%{count} invited person"
+msgid_plural "%{count} invited people"
+msgstr[0] "%{count} eingeladene Person"
+msgstr[1] "%{count} eingeladene Personen"
+
+msgid "Anonymous poll: you see who has answered, but not what."
+msgstr "Anonyme Umfrage: Du siehst, wer geantwortet hat, aber nicht was."
+
+msgid "Nobody is invited yet."
+msgstr "Noch niemand ist eingeladen."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "answered"
+msgstr "geantwortet"
+
+msgid "open"
+msgstr "offen"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Location (optional)"
+msgstr "Ort (optional)"
+
+msgid "Time zone"
+msgstr "Zeitzone"
+
+msgid "Dates"
+msgstr "Termine"
+
+msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it. Save to get more empty rows."
+msgstr "Bis zu %{count} Termine. Ohne Startzeit gilt der ganze Tag. Leere das Datum einer Zeile, um sie zu entfernen. Nach dem Speichern erscheinen weitere leere Zeilen."
+
+msgid "Please check the dates: each needs a valid day, and the end must be after the start."
+msgstr "Bitte prüfe die Termine: Jeder braucht einen gültigen Tag, und das Ende muss nach dem Beginn liegen."
+
+msgid "A poll can have at most %{count} dates."
+msgstr "Eine Umfrage kann höchstens %{count} Termine haben."
+
+msgid "Start"
+msgstr "Beginn"
+
+msgid "End (optional)"
+msgstr "Ende (optional)"
+
+msgid "Whole day"
+msgstr "Ganzer Tag"
+
+msgid "Answers"
+msgstr "Antworten"
+
+msgid "Answers until (optional)"
+msgstr "Antworten bis (optional)"
+
+msgid "Anonymous poll"
+msgstr "Anonyme Umfrage"
+
+msgid "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+msgstr "Antworten werden ohne Namen gespeichert. Du siehst weiter, wer geantwortet hat, aber nicht was. Das lässt sich nach dem Öffnen nicht mehr ändern."
+
+msgid "This poll is anonymous."
+msgstr "Diese Umfrage ist anonym."
+
+msgid "This poll is not anonymous."
+msgstr "Diese Umfrage ist nicht anonym."
+
+msgid "Participants see the answers of the others"
+msgstr "Teilnehmende sehen die Antworten der anderen"
+
+msgid "Remind people who have not answered"
+msgstr "Personen ohne Antwort erinnern"
+
+msgid "Emails"
+msgstr "E-Mails"
+
+msgid "Sender"
+msgstr "Absender"
+
+msgid "Language of emails"
+msgstr "Sprache der E-Mails"
+
+msgid "Email template"
+msgstr "E-Mail-Vorlage"
+
+msgid "Signature (optional)"
+msgstr "Signatur (optional)"
+
+msgid "Create poll"
+msgstr "Umfrage erstellen"
+
+msgid "Current"
+msgstr "Aktuell"
+
+msgid "No polls here yet."
+msgstr "Hier gibt es noch keine Umfragen."
+
+msgid "View"
+msgstr "Ansehen"
+
+msgid "%{count} date"
+msgid_plural "%{count} dates"
+msgstr[0] "%{count} Termin"
+msgstr[1] "%{count} Termine"
+
+msgid "%{answered} of %{total} answered"
+msgstr "%{answered} von %{total} haben geantwortet"
+
+msgid "Choose one or more segments:"
+msgstr "Wähle ein oder mehrere Segmente:"
+
+msgid "There are no segments yet."
+msgstr "Es gibt noch keine Segmente."
+
+msgid "Also include unsubscribed and unreachable contacts"
+msgstr "Auch abgemeldete und unerreichbare Kontakte einbeziehen"
+
+msgid "Show list"
+msgstr "Liste anzeigen"
+
+msgid "%{count} contact will be added"
+msgid_plural "%{count} contacts will be added"
+msgstr[0] "%{count} Kontakt wird hinzugefügt"
+msgstr[1] "%{count} Kontakte werden hinzugefügt"
+
+msgid "The list is fixed when you add it. Contacts who are already invited are not listed."
+msgstr "Die Liste wird beim Hinzufügen festgehalten. Bereits eingeladene Kontakte erscheinen nicht."
+
+msgid "Add to poll"
+msgstr "Zur Umfrage hinzufügen"
+
+msgid "No email is sent yet."
+msgstr "Es wird noch keine E-Mail verschickt."

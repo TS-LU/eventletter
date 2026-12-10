@@ -1,0 +1,103 @@
+# Working with upstream Keila
+
+Eventletter is based on [Keila](https://github.com/pentacent/keila).
+The strategy is described in [ADR 0001](adr/0001-fork-keila-with-in-tree-events.md).
+
+## Branches
+
+| Branch | Content |
+|---|---|
+| `main` | Eventletter. Protected, changes only through pull requests |
+| `upstream` | The Keila release Eventletter is based on, unchanged |
+
+## Merging a new Keila release
+
+```sh
+git remote add upstream https://github.com/pentacent/keila.git   # once
+git fetch upstream --tags
+git switch -c chore/keila-vX.Y.Z main
+git merge vX.Y.Z
+```
+
+Conflicts usually appear in:
+
+- `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`: keep the Eventletter version;
+  the upstream changelog lives in `CHANGELOG.keila.md`
+- `extra/`, `.github/`: keep them deleted
+- Router, menu and layout templates: keep both changes
+
+Then:
+
+1. Run all tests.
+2. Update `NOTICE.md` (base version) and `CHANGELOG.md`.
+3. Open a pull request titled `Merge Keila vX.Y.Z` and merge it with
+   **Create a merge commit**, never with squash.
+4. After the merge, move the `upstream` branch forward to the new tag:
+   `git push origin vX.Y.Z:refs/heads/upstream`
+   (a fast-forward, no force push needed).
+
+Security releases of Keila are merged with priority.
+
+## Keila files we have changed
+
+The rules are in [ADR 0008](adr/0008-keep-the-fork-easy-to-update.md). Add a line
+here whenever a pull request touches another Keila file. Regenerate the file
+names with:
+
+```sh
+git diff --name-status upstream main | awk '$1=="M"{print $2}'
+```
+
+| File | Why |
+|---|---|
+| `.github/workflows/ci.yml` | CI and release workflows for Eventletter |
+| `.github/workflows/release.yml` | CI and release workflows for Eventletter |
+| `.gitignore` | Eventletter paths |
+| `CHANGELOG.md` | Eventletter changelog (Keila: CHANGELOG.keila.md) |
+| `CONTRIBUTING.md` | Eventletter contribution rules |
+| `README.md` | Eventletter readme |
+| `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004) |
+| `assets/package-lock.json` | Dependency changes for the build |
+| `assets/package.json` | Dependency changes for the build |
+| `assets/static/favicon.ico` | Eventletter name and images |
+| `assets/static/images/og_image.png` | Eventletter name and images |
+| `assets/static/images/og_image.svg` | Eventletter name and images |
+| `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004) |
+| `config/config.exs` | Oban cron entries for reminders and series |
+| `config/runtime.exs` | Theme and source-code-link settings, `POLLS_ENABLED` |
+| `config/test.exs` | Date polls switched on for tests |
+| `lib/keila/auth/emails.ex` | Eventletter name in system emails |
+| `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005) |
+| `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005) |
+| `lib/keila_web.ex` | Import of theme helpers |
+| `lib/keila_web/endpoint.ex` | Eventletter endpoint settings |
+| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005) |
+| `lib/keila_web/router.ex` | Routes for events, themes, attachments, archive downloads |
+| `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder |
+| `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open |
+| `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
+| `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
+| `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call) |
+| `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
+| `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
+| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
+| `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/public_form_layout/root.html.heex` | Theme logo, name and colours (ADR 0004); brand line without a theme |
+| `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |
+| `mix.exs` | Name and version |
+| `mix.lock` | Dependency changes |
+| `priv/gettext/de/LC_MESSAGES/default.po` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
+| `priv/gettext/default.pot` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
+| `priv/gettext/fr/LC_MESSAGES/default.po` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
+| `priv/vendor/keila-icons/logo.svg` | Eventletter mark (default logo) |
+| `test/keila/auth/system_mailer_worker_test.exs` | Tests adapted for hooks |
+| `test/support/test_sender_adapter.ex` | Tests adapted for hooks |
+
+## Monthly check
+
+The workflow `upstream-check.yml` opens an issue "Upstream Keila vX.Y.Z available"
+when Keila has released a version newer than the base version in `NOTICE.md`.
+

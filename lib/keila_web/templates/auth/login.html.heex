@@ -13,17 +13,18 @@
       {dgettext("auth", "Sign in with your email address and password here.")}
     </p>
     <div class="flex flex-col">
-      {label(f, :email, "Email")}
+      {label(f, :email, dgettext("eventletter", "Email"))}
+      <%!-- Eventletter: neutral placeholder --%>
       <%= with_validation(f, :email) do %>
         {email_input(f, :email,
-          placeholder: gettext("you@keila.io"),
+          placeholder: "name@example.org",
           class: "text-black",
           autocomplete: "email"
         )}
       <% end %>
     </div>
     <div class="flex flex-col">
-      {label(f, :password, "Password")}
+      {label(f, :password, dgettext("eventletter", "Password"))}
       <%= with_validation(f, :password) do %>
         {password_input(f, :password, class: "text-black", autocomplete: "current-password")}
       <% end %>
@@ -34,7 +35,8 @@
         {dgettext("auth", "Sign in")}
       </button>
     </div>
-    <p>
+    <%!-- Eventletter: hide the sign-up link when registration is disabled --%>
+    <p :if={!Application.get_env(:keila, :registration_disabled, false)}>
       {dgettext("auth", "Don’t have an account?")}
       <a href={Routes.auth_path(@conn, :register)} class="underline">
         {dgettext("auth", "Sign up.")}

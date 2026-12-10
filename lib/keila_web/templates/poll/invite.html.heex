@@ -1,0 +1,86 @@
+<% project_id = @current_project.id %>
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow flex flex-col gap-2">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("polls", "Add invitees")}</h1>
+    <p class="text-gray-300">{@poll.title}</p>
+  </div>
+</div>
+
+<div class="container max-w-2xl">
+  <.form
+    for={%{}}
+    method="get"
+    action={Routes.poll_path(@conn, :invite, project_id, @poll.id)}
+    class="flex flex-col gap-4"
+  >
+    <input type="hidden" name="preview" value="true" />
+    <p>{dgettext("polls", "Choose one or more segments:")}</p>
+    <%= for segment <- @segments do %>
+      <label class="flex items-center gap-2">
+        <input
+          type="checkbox"
+          name="segment_ids[]"
+          value={segment.id}
+          checked={segment.id in @selected_segments}
+        />
+        {segment.name}
+      </label>
+    <% end %>
+    <%= if @segments == [] do %>
+      <p class="text-gray-400">{dgettext("polls", "There are no segments yet.")}</p>
+    <% end %>
+    <label class="flex items-center gap-2 text-sm text-gray-300">
+      <input type="checkbox" name="include_inactive" value="true" />
+      {dgettext("polls", "Also include unsubscribed and unreachable contacts")}
+    </label>
+    <div>
+      <button class="button">{render_icon(:search)} {dgettext("polls", "Show list")}</button>
+    </div>
+  </.form>
+
+  <%= if @invitees do %>
+    <div class="mt-8">
+      <h2 class="text-xl mb-2">
+        {dngettext(
+          "polls",
+          "%{count} contact will be added",
+          "%{count} contacts will be added",
+          length(@invitees)
+        )}
+      </h2>
+      <p class="text-sm text-gray-400 mb-4">
+        {dgettext(
+          "polls",
+          "The list is fixed when you add it. Contacts who are already invited are not listed."
+        )}
+      </p>
+      <.form
+        for={%{}}
+        action={Routes.poll_path(@conn, :add_participants, project_id, @poll.id)}
+      >
+        <ul class="mb-4 max-h-96 overflow-y-auto">
+          <%= for contact <- @invitees do %>
+            <li class="flex items-center gap-2 py-1 border-b border-gray-800">
+              <input
+                type="checkbox"
+                name="contact_ids[]"
+                value={contact.id}
+                checked
+                id={"c-#{contact.id}"}
+              />
+              <label for={"c-#{contact.id}"}>
+                {contact_name(contact)} <span class="text-sm text-gray-400">{contact.email}</span>
+              </label>
+            </li>
+          <% end %>
+        </ul>
+        <%= if @invitees != [] do %>
+          <button class="button button--cta">
+            {render_icon(:user_add)} {dgettext("polls", "Add to poll")}
+          </button>
+          <p class="text-sm text-gray-400 mt-2">{dgettext("polls", "No email is sent yet.")}</p>
+        <% end %>
+      </.form>
+    </div>
+  <% end %>
+</div>

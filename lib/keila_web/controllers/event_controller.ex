@@ -1,0 +1,510 @@
+defmodule KeilaWeb.EventController do
+  use KeilaWeb, :controller
+
+  alias Keila.Events
+  alias Keila.Events.Event
+  alias KeilaWeb.EventView
+
+  plug :authorize when action not in [:index, :new, :create]
+  plug :require_admin when action in [:export]
+
+  def index(conn, params) do
+    project = current_project(conn)
+    period = if params["period"] == "past", do: :past, else: :upcoming
+    events = Events.get_project_events(project.id, period: period)
+
+    conn
+    |> assign(:events, events)
+    |> assign(:counts, Map.new(events, &{&1.id, Events.counts(&1)}))
+    |> assign(:period, period)
+    |> put_meta(:title, dgettext("eventletter", "Events"))
+    |> render("index.html")
+  end
+
+  def new(conn, params) do
+    project = current_project(conn)
+    types = Events.get_project_types(project.id)
+    type = params["type_id"] && Enum.find(types, &(&1.id == params["type_id"]))
+
+    event =
+      if type do
+        %Event{
+          type_id: type.id,
+          reply_mode: type.reply_mode,
+          allow_maybe: type.allow_maybe,
+          language: type.language,
+          sender_id: type.sender_id
+        }
+      else
+        %Event{}
+      end
+
+    render_form(conn, Ecto.Changeset.change(event), :new)
+  end
+
+  def create(conn, %{"event" => params}) do
+    project = current_project(conn)
+
+    case Events.create_event(project.id, EventView.parse_local_times(params)) do
+      {:ok, event} ->
+        redirect(conn, to: Routes.event_path(conn, :show, project.id, event.id))
+
+      {:error, changeset} ->
+        render_form(conn, changeset, :new)
+    end
+  end
+
+  def show(conn, _params) do
+    event = conn.assigns.event
+
+    conn
+    |> assign(:participants, Events.get_event_participants(event))
+    |> assign(:counts, Events.counts(event))
+    |> assign(:audit_entries, Events.get_audit_entries(event) |> Enum.take(50))
+    |> assign(:attachments, Events.get_event_attachments(event))
+    |> assign(:pending_update?, pending_update?(event))
+    |> assign(:reminders, Events.Reminders.planned(event))
+    |> put_meta(:title, event.title)
+    |> render("show.html")
+  end
+
+  def edit(conn, _params) do
+    render_form(conn, Ecto.Changeset.change(conn.assigns.event), :edit)
+  end
+
+  def update(conn, %{"event" => params}) do
+    event = conn.assigns.event
+
+    case Events.update_event(event, EventView.parse_local_times(params), actor(conn)) do
+      {:ok, updated} ->
+        conn
+        |> maybe_flash_update(event, updated)
+        |> redirect(to: show_path(conn, updated))
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        render_form(conn, changeset, :edit)
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  defp maybe_flash_update(conn, old, new) do
+    if new.version != old.version and new.invitations_sent_at do
+      put_flash(
+        conn,
+        :info,
+        dgettext(
+          "eventletter",
+          "The event has changed. Send an update email to the participants if needed."
+        )
+      )
+    else
+      put_flash(conn, :info, dgettext("eventletter", "Event saved."))
+    end
+  end
+
+  def invite(conn, _params) do
+    project = current_project(conn)
+
+    conn
+    |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
+    |> assign(:invitees, nil)
+    |> assign(:selected_segments, [])
+    |> put_meta(:title, dgettext("eventletter", "Invite"))
+    |> render("invite.html")
+  end
+
+  def preview_invite(conn, params) do
+    project = current_project(conn)
+    segment_ids = List.wrap(params["segment_ids"])
+    include_inactive? = params["include_inactive"] == "true"
+
+    invitees =
+      Events.preview_invitees(conn.assigns.event, segment_ids, [],
+        include_inactive: include_inactive?
+      )
+
+    conn
+    |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
+    |> assign(:invitees, invitees)
+    |> assign(:selected_segments, segment_ids)
+    |> put_meta(:title, dgettext("eventletter", "Invite"))
+    |> render("invite.html")
+  end
+
+  def add_participants(conn, params) do
+    event = conn.assigns.event
+    contact_ids = List.wrap(params["contact_ids"])
+
+    case Events.add_participants(event, contact_ids, actor(conn)) do
+      {:ok, count} ->
+        conn
+        |> put_flash(
+          :info,
+          dngettext("eventletter", "%{count} contact added.", "%{count} contacts added.", count)
+        )
+        |> redirect(to: show_path(conn, event))
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  def send_invitations(conn, _params) do
+    event = conn.assigns.event
+
+    case Events.send_invitations(event, actor(conn)) do
+      {:ok, count} ->
+        conn
+        |> put_flash(
+          :info,
+          dngettext(
+            "eventletter",
+            "%{count} invitation is being sent.",
+            "%{count} invitations are being sent.",
+            count
+          )
+        )
+        |> redirect(to: show_path(conn, event))
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  def send_updates(conn, _params) do
+    event = conn.assigns.event
+
+    case Events.send_updates(event, actor(conn)) do
+      {:ok, count} ->
+        conn
+        |> put_flash(
+          :info,
+          dngettext(
+            "eventletter",
+            "%{count} update is being sent.",
+            "%{count} updates are being sent.",
+            count
+          )
+        )
+        |> redirect(to: show_path(conn, event))
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  def cancel(conn, _params) do
+    conn
+    |> assign(:counts, Events.counts(conn.assigns.event))
+    |> put_meta(:title, dgettext("eventletter", "Cancel event"))
+    |> render("cancel.html")
+  end
+
+  def post_cancel(conn, params) do
+    event = conn.assigns.event
+    notify? = params["notify"] == "true"
+
+    case Events.cancel_event(event, actor(conn), notify: notify?) do
+      {:ok, _} ->
+        conn
+        |> put_flash(:info, dgettext("eventletter", "The event has been cancelled."))
+        |> redirect(to: show_path(conn, event))
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  def archive(conn, _params) do
+    event = conn.assigns.event
+    {:ok, _} = Events.archive_event(event, actor(conn))
+
+    conn
+    |> put_flash(:info, dgettext("eventletter", "The event has been archived."))
+    |> redirect(to: index_path(conn))
+  end
+
+  def duplicate(conn, _params) do
+    {:ok, copy} = Events.duplicate_event(conn.assigns.event)
+
+    conn
+    |> put_flash(:info, dgettext("eventletter", "Copy created. Check the date before inviting."))
+    |> redirect(to: Routes.event_path(conn, :edit, current_project(conn).id, copy.id))
+  end
+
+  def delete(conn, _params) do
+    event = conn.assigns.event
+
+    case Events.delete_event(event) do
+      {:ok, _} ->
+        redirect(conn, to: index_path(conn))
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  def reply(conn, %{"participant_id" => participant_id, "reply" => action})
+      when action in ["accept", "decline", "maybe"] do
+    event = conn.assigns.event
+
+    with %{} = participant <- Events.get_event_participant(event, participant_id),
+         {:ok, _} <-
+           Events.reply(participant, String.to_existing_atom(action), actor: actor(conn)) do
+      conn
+      |> put_flash(:info, dgettext("eventletter", "Reply saved."))
+      |> redirect(to: show_path(conn, event) <> "#participants")
+    else
+      nil ->
+        raise KeilaWeb.NotFoundError
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
+  def remove_participant(conn, %{"participant_id" => participant_id}) do
+    event = conn.assigns.event
+
+    case Events.get_event_participant(event, participant_id) do
+      nil ->
+        raise KeilaWeb.NotFoundError
+
+      participant ->
+        {:ok, _} = Events.remove_participant(participant, actor(conn))
+
+        conn
+        |> put_flash(:info, dgettext("eventletter", "Participant removed."))
+        |> redirect(to: show_path(conn, event) <> "#participants")
+    end
+  end
+
+  def revoke_link(conn, %{"participant_id" => participant_id}) do
+    event = conn.assigns.event
+
+    case Events.get_event_participant(event, participant_id) do
+      nil ->
+        raise KeilaWeb.NotFoundError
+
+      participant ->
+        {:ok, _} = Events.revoke_reply_link(participant, actor(conn))
+
+        conn
+        |> put_flash(
+          :info,
+          dgettext(
+            "eventletter",
+            "The old link no longer works. The next email contains a new link."
+          )
+        )
+        |> redirect(to: show_path(conn, event) <> "#participants")
+    end
+  end
+
+  def export(conn, _params) do
+    event = conn.assigns.event
+    filename = "participants_#{event.id}.csv"
+
+    conn
+    |> put_resp_content_type("text/csv")
+    |> put_resp_header("content-disposition", ~s(attachment; filename="#{filename}"))
+    |> put_resp_header("cache-control", "no-store")
+    |> send_resp(200, Events.participants_csv(event))
+  end
+
+  def add_attachment(conn, %{"attachment" => %Plug.Upload{} = upload}) do
+    event = conn.assigns.event
+
+    case Events.add_attachment(
+           event,
+           %{path: upload.path, filename: upload.filename},
+           actor(conn)
+         ) do
+      {:ok, attachment} ->
+        put_flash(
+          conn,
+          :info,
+          dgettext("eventletter", "%{file} was added.", file: attachment.filename)
+        )
+
+      {:error, reason} ->
+        put_flash(conn, :error, attachment_error(reason))
+    end
+    |> redirect(to: Routes.event_path(conn, :show, event.project_id, event.id))
+  end
+
+  def add_attachment(conn, _params) do
+    event = conn.assigns.event
+
+    conn
+    |> put_flash(:error, dgettext("eventletter", "Please choose a PDF file."))
+    |> redirect(to: Routes.event_path(conn, :show, event.project_id, event.id))
+  end
+
+  def attachment(conn, %{"file_id" => file_id}) do
+    event = conn.assigns.event
+
+    case Events.get_event_attachment(event, file_id) do
+      nil ->
+        conn |> put_status(404) |> text("Not found")
+
+      attachment ->
+        KeilaWeb.PrivateFile.send_download(conn, attachment)
+    end
+  end
+
+  def delete_attachment(conn, %{"file_id" => file_id}) do
+    event = conn.assigns.event
+
+    with %{} = attachment <- Events.get_event_attachment(event, file_id),
+         {:ok, _} <- Events.delete_attachment(event, attachment, actor(conn)) do
+      put_flash(conn, :info, dgettext("eventletter", "The file was removed."))
+    else
+      nil -> conn
+      {:error, reason} -> put_flash(conn, :error, attachment_error(reason))
+    end
+    |> redirect(to: Routes.event_path(conn, :show, event.project_id, event.id))
+  end
+
+  def add_reminder(conn, %{"reminder" => params}) do
+    event = conn.assigns.event
+
+    conn =
+      case Events.Reminders.add_rule(event, params) do
+        {:ok, _rule} -> put_flash(conn, :info, dgettext("eventletter", "Reminder added."))
+        {:error, _changeset} -> put_flash(conn, :error, EventView.reminder_error())
+      end
+
+    redirect(conn, to: show_path(conn, event) <> "#reminders")
+  end
+
+  def toggle_reminder(conn, %{"rule_id" => rule_id} = params) do
+    event = conn.assigns.event
+    Events.Reminders.set_enabled(event, rule_id, params["enabled"] == "true")
+    redirect(conn, to: show_path(conn, event) <> "#reminders")
+  end
+
+  def delete_reminder(conn, %{"rule_id" => rule_id}) do
+    event = conn.assigns.event
+    Events.Reminders.delete_rule(event, rule_id)
+    redirect(conn, to: show_path(conn, event) <> "#reminders")
+  end
+
+  def attendance(conn, _params) do
+    event = conn.assigns.event
+
+    conn
+    |> assign(:participants, Events.attendance_list(event))
+    |> assign(:attendance_counts, Events.attendance_counts(event))
+    |> put_meta(:title, dgettext("eventletter", "Attendance") <> ": " <> event.title)
+    |> render("attendance.html")
+  end
+
+  def attendance_print(conn, _params) do
+    event = conn.assigns.event
+
+    conn
+    |> assign(:participants, Events.attendance_list(event))
+    |> put_root_layout(false)
+    |> put_layout(false)
+    |> render("attendance_print.html")
+  end
+
+  def set_attendance(conn, %{"participant_id" => participant_id} = params) do
+    event = conn.assigns.event
+    attendance = EventView.parse_attendance(params["attendance"])
+
+    with %Events.Participant{} = participant <-
+           Events.get_event_participant(event, participant_id),
+         {:ok, _} <- Events.set_attendance(participant, attendance, actor(conn)) do
+      redirect(conn, to: attendance_path(conn, event) <> "#p-" <> to_string(participant.id))
+    else
+      _ ->
+        conn
+        |> put_flash(:error, dgettext("eventletter", "The attendance could not be saved."))
+        |> redirect(to: attendance_path(conn, event))
+    end
+  end
+
+  defp attendance_path(conn, event),
+    do: Routes.event_path(conn, :attendance, current_project(conn).id, event.id)
+
+  defp attachment_error(:not_a_pdf),
+    do: dgettext("eventletter", "Only PDF files can be attached.")
+
+  defp attachment_error(:too_large),
+    do: dgettext("eventletter", "The files of an event can be at most 10 MB together.")
+
+  defp attachment_error(:too_many_files),
+    do: dgettext("eventletter", "An event can have at most 5 files.")
+
+  defp attachment_error(reason), do: KeilaWeb.EventView.error_message(reason)
+
+  defp render_form(conn, changeset, mode) do
+    project = current_project(conn)
+
+    conn
+    |> assign(:changeset, changeset)
+    |> assign(:mode, mode)
+    |> assign(:types, Events.get_project_types(project.id))
+    |> assign(:senders, Keila.Mailings.get_project_senders(project.id))
+    |> assign(:templates, Keila.Templates.get_project_templates(project.id))
+    |> put_meta(
+      :title,
+      if(mode == :new,
+        do: dgettext("eventletter", "New event"),
+        else: dgettext("eventletter", "Edit event")
+      )
+    )
+    |> render("form.html")
+  end
+
+  defp pending_update?(%Event{invitations_sent_at: nil}), do: false
+
+  defp pending_update?(%Event{state: :published} = event) do
+    import Ecto.Query
+
+    not Keila.Repo.exists?(
+      from(n in Keila.Events.Notification,
+        where: n.event_id == ^event.id and n.event_version == ^event.version
+      )
+    )
+  end
+
+  defp pending_update?(_event), do: false
+
+  defp authorize(conn, _opts) do
+    case Events.get_project_event(current_project(conn).id, conn.path_params["id"]) do
+      nil -> raise KeilaWeb.NotFoundError
+      event -> assign(conn, :event, event)
+    end
+  end
+
+  defp require_admin(conn, _opts) do
+    if conn.assigns[:is_admin?], do: conn, else: raise(KeilaWeb.NotFoundError)
+  end
+
+  defp actor(conn), do: {:user, conn.assigns.current_user.id}
+
+  defp show_path(conn, event),
+    do: Routes.event_path(conn, :show, current_project(conn).id, event.id)
+
+  defp index_path(conn), do: Routes.event_path(conn, :index, current_project(conn).id)
+  defp current_project(conn), do: conn.assigns.current_project
+end

@@ -1,0 +1,85 @@
+<section id="reminders" class="mb-8">
+  <h2 class="text-xl mb-2">{dgettext("eventletter", "Reminders")}</h2>
+  <p class="text-sm text-gray-400 mb-4 max-w-2xl">
+    {dgettext(
+      "eventletter",
+      "Reminders go out automatically to invited participants who have not declined, checked every 15 minutes. They use the invitation layout with the files and the entry code."
+    )}
+  </p>
+
+  <%= if @items == [] do %>
+    <p class="text-gray-400 mb-4">{dgettext("eventletter", "No reminders.")}</p>
+  <% else %>
+    <ul class="flex flex-col gap-2 mb-4 max-w-2xl">
+      <%= for item <- @items do %>
+        <li class="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 bg-gray-800">
+          <span class={
+            if item.rule.enabled, do: "text-gray-100", else: "text-gray-500 line-through"
+          }>
+            {reminder_label(item.rule)}
+          </span>
+          <%= if @event do %>
+            <span class="text-sm text-gray-400">
+              {planned_label(item, @event)}
+            </span>
+          <% end %>
+          <span class="flex-grow"></span>
+          <%= if @toggle_path do %>
+            <.form for={%{}} action={@toggle_path.(item.rule)}>
+              <input type="hidden" name="enabled" value={to_string(!item.rule.enabled)} />
+              <button class="button button--text">
+                {if item.rule.enabled,
+                  do: dgettext("eventletter", "Switch off"),
+                  else: dgettext("eventletter", "Switch on")}
+              </button>
+            </.form>
+          <% end %>
+          <%= if @editable? do %>
+            <.form for={%{}} action={@delete_path.(item.rule)} method="delete">
+              <button
+                class="button button--text"
+                data-confirm={dgettext("eventletter", "Delete this reminder?")}
+              >
+                {render_icon(:trash)}
+                {dgettext("eventletter", "Delete")}
+              </button>
+            </.form>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= if @editable? do %>
+    <.form
+      :let={f}
+      for={%{}}
+      as={:reminder}
+      action={@add_path}
+      class="flex flex-wrap items-end gap-4 max-w-2xl"
+    >
+      <div class="form-row">
+        {label(f, :offset_hours, dgettext("eventletter", "Hours"))}
+        {number_input(f, :offset_hours,
+          class: "text-black w-24",
+          min: 1,
+          max: 8760,
+          required: true,
+          value: 48
+        )}
+      </div>
+      <div class="form-row">
+        {label(f, :kind, dgettext("eventletter", "before"))}
+        {select(f, :kind, reminder_kind_options(), class: "text-black")}
+      </div>
+      <label class="flex items-center gap-2 pb-2">
+        {checkbox(f, :only_open)}
+        {dgettext("eventletter", "Only people without a reply")}
+      </label>
+      <button class="button">
+        {render_icon(:plus)}
+        {dgettext("eventletter", "Add reminder")}
+      </button>
+    </.form>
+  <% end %>
+</section>

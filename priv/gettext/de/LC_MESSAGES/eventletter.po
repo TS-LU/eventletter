@@ -1,0 +1,909 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Files sent with this email"
+msgstr "Mit dieser E-Mail verschickte Dateien"
+
+msgid "The files are only available to the recipients of the email."
+msgstr "Die Dateien sind nur für die Empfänger der E-Mail verfügbar."
+
+msgid "Make attachments downloadable in the archive"
+msgstr "Anhänge im Archiv herunterladbar machen"
+
+msgid "The archive page always lists the attached files. With this option, anyone who has the public link can also download them."
+msgstr "Die Archivseite listet die angehängten Dateien immer auf. Mit dieser Option kann jeder, der den öffentlichen Link hat, sie auch herunterladen."
+
+msgid "All contacts"
+msgstr "Alle Kontakte"
+
+msgid "%{count} recipient"
+msgid_plural "%{count} recipients"
+msgstr[0] "%{count} Empfänger"
+msgstr[1] "%{count} Empfänger"
+
+msgid "currently %{count} recipient"
+msgid_plural "currently %{count} recipients"
+msgstr[0] "derzeit %{count} Empfänger"
+msgstr[1] "derzeit %{count} Empfänger"
+
+msgid "%{count} contact added."
+msgid_plural "%{count} contacts added."
+msgstr[0] "%{count} Kontakt hinzugefügt."
+msgstr[1] "%{count} Kontakte hinzugefügt."
+
+msgid "%{count} contact will be added"
+msgid_plural "%{count} contacts will be added"
+msgstr[0] "%{count} Kontakt wird hinzugefügt"
+msgstr[1] "%{count} Kontakte werden hinzugefügt"
+
+msgid "%{count} invitation is being sent."
+msgid_plural "%{count} invitations are being sent."
+msgstr[0] "%{count} Einladung wird verschickt."
+msgstr[1] "%{count} Einladungen werden verschickt."
+
+msgid "%{count} update is being sent."
+msgid_plural "%{count} updates are being sent."
+msgstr[0] "%{count} Aktualisierung wird verschickt."
+msgstr[1] "%{count} Aktualisierungen werden verschickt."
+
+msgid "%{date} (1 day before)"
+msgid_plural "%{date} (%{count} days before)"
+msgstr[0] "%{date} (1 Tag vorher)"
+msgstr[1] "%{date} (%{count} Tage vorher)"
+
+msgid "%{date}, currently %{count} recipients"
+msgstr "%{date}, derzeit %{count} Empfänger"
+
+msgid "%{expected} of %{total} expected"
+msgstr "%{expected} von %{total} erwartet"
+
+msgid "%{file} was added."
+msgstr "%{file} wurde hinzugefügt."
+
+msgid "1 date"
+msgid_plural "%{count} dates"
+msgstr[0] "1 Termin"
+msgstr[1] "%{count} Termine"
+
+msgid "1 date is ready to send."
+msgid_plural "%{count} dates are ready to send."
+msgstr[0] "1 Termin ist bereit zum Versand."
+msgstr[1] "%{count} Termine sind bereit zum Versand."
+
+msgid "1 following date was changed."
+msgid_plural "%{count} following dates were changed."
+msgstr[0] "1 folgender Termin wurde geändert."
+msgstr[1] "%{count} folgende Termine wurden geändert."
+
+msgid "1 hour before the reply deadline"
+msgid_plural "%{count} hours before the reply deadline"
+msgstr[0] "1 Stunde vor der Antwortfrist"
+msgstr[1] "%{count} Stunden vor der Antwortfrist"
+
+msgid "1 hour before the start"
+msgid_plural "%{count} hours before the start"
+msgstr[0] "1 Stunde vor Beginn"
+msgstr[1] "%{count} Stunden vor Beginn"
+
+msgid "A heading"
+msgstr "Eine Überschrift"
+
+msgid "Absent"
+msgstr "Abwesend"
+
+msgid "Accent"
+msgstr "Akzent"
+
+msgid "Accent colour"
+msgstr "Akzentfarbe"
+
+msgid "Accept"
+msgstr "Zusagen"
+
+msgid "Accepted"
+msgstr "Zugesagt"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Add PDF"
+msgstr "PDF hinzufügen"
+
+msgid "Add invitees"
+msgstr "Eingeladene hinzufügen"
+
+msgid "Add reminder"
+msgstr "Erinnerung hinzufügen"
+
+msgid "Add to event"
+msgstr "Zur Veranstaltung hinzufügen"
+
+msgid "All-day event"
+msgstr "Ganztägige Veranstaltung"
+
+msgid "Allow \"maybe\" (explicit reply only)"
+msgstr "„Vielleicht“ erlauben (nur bei ausdrücklicher Antwort)"
+
+msgid "Also include unsubscribed and unreachable contacts"
+msgstr "Auch abgemeldete und unerreichbare Kontakte einbeziehen"
+
+msgid "An event can have at most 5 files."
+msgstr "Eine Veranstaltung kann höchstens 5 Dateien haben."
+
+msgid "Apply to following dates"
+msgstr "Auf folgende Termine übertragen"
+
+msgid "Archive"
+msgstr "Archivieren"
+
+msgid "Archive this event? It will no longer be shown in the lists."
+msgstr "Diese Veranstaltung archivieren? Sie erscheint dann nicht mehr in den Listen."
+
+msgid "Archived"
+msgstr "Archiviert"
+
+msgid "Attachments"
+msgstr "Anhänge"
+
+msgid "Attendance"
+msgstr "Anwesenheit"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Button"
+msgstr "Button"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Cancel event"
+msgstr "Veranstaltung absagen"
+
+msgid "Cancel event?"
+msgstr "Veranstaltung absagen?"
+
+msgid "Cancelled"
+msgstr "Abgesagt"
+
+msgid "Cancelled events take no more replies. This cannot be undone."
+msgstr "Abgesagte Veranstaltungen nehmen keine Antworten mehr an. Das lässt sich nicht rückgängig machen."
+
+msgid "Change history"
+msgstr "Änderungsverlauf"
+
+msgid "Changes allowed until"
+msgstr "Änderungen möglich bis"
+
+msgid "Changes allowed until (optional)"
+msgstr "Änderungen möglich bis (optional)"
+
+msgid "Changing the rule removes future drafts that no longer match it and creates the missing dates. Dates with invitations are kept."
+msgstr "Eine geänderte Regel entfernt künftige Entwürfe, die nicht mehr passen, und legt fehlende Termine an. Termine mit Einladungen bleiben erhalten."
+
+msgid "Choose a sender"
+msgstr "Absender wählen"
+
+msgid "Choose a sender (Edit) before sending invitations."
+msgstr "Wähle unter „Bearbeiten“ einen Absender, bevor du Einladungen verschickst."
+
+msgid "Choose one or more segments:"
+msgstr "Wähle ein oder mehrere Segmente:"
+
+msgid "Colours as #rrggbb. The dark accent is used for buttons and for text on white; it needs a contrast of at least %{ratio}:1 to white and to the text on accent."
+msgstr "Farben als #rrggbb. Der dunkle Akzent wird für Schaltflächen und für Text auf Weiß verwendet; er braucht einen Kontrast von mindestens %{ratio}:1 zu Weiß und zum Text auf Akzent."
+
+msgid "Copy created. Check the date before inviting."
+msgstr "Kopie erstellt. Prüfe das Datum, bevor du einlädst."
+
+msgid "Create dates … days ahead"
+msgstr "Termine … Tage im Voraus anlegen"
+
+msgid "Create event"
+msgstr "Veranstaltung erstellen"
+
+msgid "Create event type"
+msgstr "Veranstaltungsart erstellen"
+
+msgid "Create series"
+msgstr "Serie erstellen"
+
+msgid "Dark accent"
+msgstr "Dunkler Akzent"
+
+msgid "Date skipped."
+msgstr "Termin ausgelassen."
+
+msgid "Dates"
+msgstr "Termine"
+
+msgid "Decline"
+msgstr "Absagen"
+
+msgid "Declined"
+msgstr "Abgesagt"
+
+msgid "Default (English)"
+msgstr "Standard (Englisch)"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete event type"
+msgstr "Veranstaltungsart löschen"
+
+msgid "Delete this draft?"
+msgstr "Diesen Entwurf löschen?"
+
+msgid "Delete this reminder?"
+msgstr "Diese Erinnerung löschen?"
+
+msgid "Deleted contact"
+msgstr "Gelöschter Kontakt"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Download CSV"
+msgstr "CSV herunterladen"
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Edit event"
+msgstr "Veranstaltung bearbeiten"
+
+msgid "Edit event type"
+msgstr "Veranstaltungsart bearbeiten"
+
+msgid "Email template"
+msgstr "E-Mail-Vorlage"
+
+msgid "Emails"
+msgstr "E-Mails"
+
+msgid "Empty fields below are filled from the event type."
+msgstr "Leere Felder unten werden aus der Veranstaltungsart übernommen."
+
+msgid "End (optional)"
+msgstr "Ende (optional)"
+
+msgid "Ends on (optional)"
+msgstr "Endet am (optional)"
+
+msgid "Enter a date or a number of days. With days, the deadline is at the same time as the start, that many days earlier, and moves with the event. If both are filled in, the date is used."
+msgstr "Gib ein Datum oder eine Anzahl Tage ein. Mit Tagen liegt die Frist zur selben Uhrzeit wie der Beginn, so viele Tage früher, und wandert mit der Veranstaltung mit. Sind beide ausgefüllt, gilt das Datum."
+
+msgid "Entry code"
+msgstr "Zugangscode"
+
+msgid "Entry code (optional)"
+msgstr "Zugangscode (optional)"
+
+msgid "Event saved."
+msgstr "Veranstaltung gespeichert."
+
+msgid "Event type"
+msgstr "Veranstaltungsart"
+
+msgid "Event type saved."
+msgstr "Veranstaltungsart gespeichert."
+
+msgid "Event types"
+msgstr "Veranstaltungsarten"
+
+msgid "Event types store default settings, for example for a monthly meeting. They are copied into a new event; later changes to a type do not change existing events."
+msgstr "Veranstaltungsarten speichern Standardeinstellungen, zum Beispiel für eine monatliche Sitzung. Sie werden in eine neue Veranstaltung kopiert; spätere Änderungen an einer Art ändern bestehende Veranstaltungen nicht."
+
+msgid "Events"
+msgstr "Veranstaltungen"
+
+msgid "Events with sent invitations cannot be deleted. Cancel or archive them instead."
+msgstr "Veranstaltungen mit verschickten Einladungen können nicht gelöscht werden. Sage sie stattdessen ab oder archiviere sie."
+
+msgid "Every month on day %{day}"
+msgid_plural "Every %{count} months on day %{day}"
+msgstr[0] "Jeden Monat am %{day}."
+msgstr[1] "Alle %{count} Monate am %{day}."
+
+msgid "Every month on the %{ordinal} %{weekday}"
+msgid_plural "Every %{count} months on the %{ordinal} %{weekday}"
+msgstr[0] "Jeden Monat am %{ordinal} %{weekday}"
+msgstr[1] "Alle %{count} Monate am %{ordinal} %{weekday}"
+
+msgid "Every week on %{weekday}"
+msgid_plural "Every %{count} weeks on %{weekday}"
+msgstr[0] "Jede Woche am %{weekday}"
+msgstr[1] "Alle %{count} Wochen am %{weekday}"
+
+msgid "Every year on %{date}"
+msgid_plural "Every %{count} years on %{date}"
+msgstr[0] "Jedes Jahr am %{date}"
+msgstr[1] "Alle %{count} Jahre am %{date}"
+
+msgid "Every … (1 = every time)"
+msgstr "Alle … (1 = jedes Mal)"
+
+msgid "Excused"
+msgstr "Entschuldigt"
+
+msgid "Expected (accepted)"
+msgstr "Erwartet (zugesagt)"
+
+msgid "Expected (planned or accepted)"
+msgstr "Erwartet (eingeplant oder zugesagt)"
+
+msgid "Explicit reply"
+msgstr "Ausdrückliche Antwort"
+
+msgid "Explicit: everyone is asked to accept or decline"
+msgstr "Ausdrücklich: alle werden gebeten, zu- oder abzusagen"
+
+msgid "Files sent with the emails"
+msgstr "Dateien, die mit den E-Mails verschickt werden"
+
+msgid "Font for headings"
+msgstr "Schrift für Überschriften"
+
+msgid "Font for text"
+msgstr "Schrift für Text"
+
+msgid "For example the door code of the room. It is shown at the end of the emails and on the reply page, only to invited people, until the event has ended."
+msgstr "Zum Beispiel der Türcode des Raums. Er steht am Ende der E-Mails und auf der Antwortseite, nur für Eingeladene, bis die Veranstaltung vorbei ist."
+
+msgid "Friday"
+msgstr "Freitag"
+
+msgid "Hours"
+msgstr "Stunden"
+
+msgid "Information events take no replies."
+msgstr "Informationsveranstaltungen nehmen keine Antworten an."
+
+msgid "Information only"
+msgstr "Nur Information"
+
+msgid "Information only: no reply"
+msgstr "Nur Information: keine Antwort"
+
+msgid "Instance default"
+msgstr "Standard der Instanz"
+
+msgid "Invitation text"
+msgstr "Einladungstext"
+
+msgid "Invitation text (optional)"
+msgstr "Einladungstext (optional)"
+
+msgid "Invitations sent"
+msgstr "Einladungen verschickt"
+
+msgid "Invite"
+msgstr "Einladen"
+
+msgid "Language of emails"
+msgstr "Sprache der E-Mails"
+
+msgid "Last change"
+msgstr "Letzte Änderung"
+
+msgid "Link with more information (optional)"
+msgstr "Link mit weiteren Informationen (optional)"
+
+msgid "Location"
+msgstr "Ort"
+
+msgid "Logo (PNG or SVG, at most 500 KB)"
+msgstr "Logo (PNG oder SVG, höchstens 500 KB)"
+
+msgid "Logo removed."
+msgstr "Logo entfernt."
+
+msgid "Logo, colours and fonts of the interface and of the public pages of this project (forms, unsubscribe and event reply pages). Empty fields use the instance settings. Emails use their templates and are not changed."
+msgstr "Logo, Farben und Schriften der Oberfläche und der öffentlichen Seiten dieses Projekts (Formulare, Abmelde- und Antwortseiten für Veranstaltungen). Leere Felder übernehmen die Einstellungen der Instanz. E-Mails verwenden ihre Vorlagen und ändern sich nicht."
+
+msgid "Maximum number of participants (optional)"
+msgstr "Höchstzahl der Teilnehmenden (optional)"
+
+msgid "Maybe"
+msgstr "Vielleicht"
+
+msgid "Monday"
+msgstr "Montag"
+
+msgid "Monthly meeting"
+msgstr "Monatliche Sitzung"
+
+msgid "Monthly on the same day"
+msgstr "Monatlich am selben Tag"
+
+msgid "Monthly on the same weekday"
+msgstr "Monatlich am selben Wochentag"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name shown in titles and the footer"
+msgstr "Name in Seitentiteln und in der Fußzeile"
+
+msgid "New event"
+msgstr "Neue Veranstaltung"
+
+msgid "New event type"
+msgstr "Neue Veranstaltungsart"
+
+msgid "New link"
+msgstr "Neuer Link"
+
+msgid "No email is sent yet."
+msgstr "Es wird noch keine E-Mail verschickt."
+
+msgid "No event types yet."
+msgstr "Noch keine Veranstaltungsarten."
+
+msgid "No events here yet."
+msgstr "Hier gibt es noch keine Veranstaltungen."
+
+msgid "No files yet."
+msgstr "Noch keine Dateien."
+
+msgid "No one is invited yet. Use \"Add invitees\" to choose segments."
+msgstr "Noch niemand ist eingeladen. Wähle mit „Eingeladene hinzufügen“ Segmente aus."
+
+msgid "No participants yet."
+msgstr "Noch keine Teilnehmenden."
+
+msgid "No reminders."
+msgstr "Keine Erinnerungen."
+
+msgid "No reply"
+msgstr "Keine Antwort"
+
+msgid "No template"
+msgstr "Kein Template"
+
+msgid "No type"
+msgstr "Keine Art"
+
+msgid "Not marked"
+msgstr "Nicht erfasst"
+
+msgid "Not sent: the event has no reply deadline"
+msgstr "Wird nicht gesendet: Die Veranstaltung hat keine Antwortfrist"
+
+msgid "Only PDF files can be attached."
+msgstr "Es können nur PDF-Dateien angehängt werden."
+
+msgid "Only people without a reply"
+msgstr "Nur Personen ohne Antwort"
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "Open registration"
+msgstr "Offene Anmeldung"
+
+msgid "Opt-in"
+msgstr "Anmeldung"
+
+msgid "Opt-in: invited people reply if they come"
+msgstr "Anmeldung: Eingeladene antworten, wenn sie kommen"
+
+msgid "Opt-out"
+msgstr "Abmeldung"
+
+msgid "Opt-out events with a capacity cannot have more invitations than places."
+msgstr "Bei Abmeldung mit Teilnehmerbegrenzung darf es nicht mehr Einladungen als Plätze geben."
+
+msgid "Opt-out: everyone is planned, people decline if they cannot come"
+msgstr "Abmeldung: alle sind eingeplant und sagen ab, wenn sie nicht kommen können"
+
+msgid "Optional Keila HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
+msgstr "Optionale Keila-HTML-Vorlage. Ihre Slots werden gefüllt mit: main (Begrüßung oder Einladungstext), infos (Datum, Ort, Zugangscode), dagesuerdnung (Beschreibung und Dateien), schluss (Antwort-Schaltfläche). Inhalt für einen fehlenden Slot kommt in main. Die Vorlage kann {{ signatur }} und {{ unsubscribe_link }} verwenden."
+
+msgid "PDF only, up to %{count} files and %{max} together. The files are sent with every email of this campaign and with test emails. Attached files make each email about a third larger than the files themselves, and many providers refuse emails above 10 to 25 MB."
+msgstr "Nur PDF, bis zu %{count} Dateien und zusammen %{max}. Die Dateien gehen mit jeder E-Mail dieser Kampagne und mit Testmails mit. Angehängte Dateien machen jede E-Mail etwa ein Drittel größer als die Dateien selbst, und viele Anbieter lehnen E-Mails über 10 bis 25 MB ab."
+
+msgid "PDF only, up to 5 files and 10 MB together. Files are attached to invitations, updates and reminders."
+msgstr "Nur PDF, bis zu 5 Dateien und zusammen 10 MB. Die Dateien hängen an Einladungen, Aktualisierungen und Erinnerungen."
+
+msgid "Part of a series"
+msgstr "Teil einer Serie"
+
+msgid "Participant removed."
+msgstr "Teilnehmende Person entfernt."
+
+msgid "Participants"
+msgstr "Teilnehmende"
+
+msgid "Past"
+msgstr "Vergangen"
+
+msgid "Planned"
+msgstr "Eingeplant"
+
+msgid "Please choose a PDF file."
+msgstr "Bitte wähle eine PDF-Datei."
+
+msgid "Please choose a sender for this event first."
+msgstr "Bitte wähle zuerst einen Absender für diese Veranstaltung."
+
+msgid "Present"
+msgstr "Anwesend"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "Print list"
+msgstr "Liste drucken"
+
+msgid "Reminder added."
+msgstr "Erinnerung hinzugefügt."
+
+msgid "Reminders"
+msgstr "Erinnerungen"
+
+msgid "Reminders go out automatically to invited participants who have not declined, checked every 15 minutes. They use the invitation layout with the files and the entry code."
+msgstr "Erinnerungen gehen automatisch an eingeladene Teilnehmende, die nicht abgesagt haben; geprüft wird alle 15 Minuten. Sie haben das Layout der Einladung mit den Dateien und dem Zugangscode."
+
+msgid "Reminders of the type are copied into each new event of this type."
+msgstr "Die Erinnerungen der Art werden in jede neue Veranstaltung dieser Art übernommen."
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove logo"
+msgstr "Logo entfernen"
+
+msgid "Remove this file?"
+msgstr "Diese Datei entfernen?"
+
+msgid "Remove this participant?"
+msgstr "Diese Person entfernen?"
+
+msgid "Removed"
+msgstr "Entfernt"
+
+msgid "Repeat"
+msgstr "Wiederholen"
+
+msgid "Repeat event"
+msgstr "Veranstaltung wiederholen"
+
+msgid "Replies"
+msgstr "Antworten"
+
+msgid "Reply"
+msgstr "Antwort"
+
+msgid "Reply deadline"
+msgstr "Antwortfrist"
+
+msgid "Reply deadline (hours before the start, optional)"
+msgstr "Antwortfrist (Stunden vor Beginn, optional)"
+
+msgid "Reply deadline (optional)"
+msgstr "Antwortfrist (optional)"
+
+msgid "Reply deadline: %{hours} hours before the start"
+msgstr "Antwortfrist: %{hours} Stunden vor Beginn"
+
+msgid "Reply mode"
+msgstr "Antwortmodus"
+
+msgid "Reply saved."
+msgstr "Antwort gespeichert."
+
+msgid "Revoke the personal link of this participant? Old links stop working."
+msgstr "Den persönlichen Link dieser Person sperren? Alte Links funktionieren dann nicht mehr."
+
+msgid "Rule"
+msgstr "Regel"
+
+msgid "Saturday"
+msgstr "Samstag"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Search by name"
+msgstr "Nach Namen suchen"
+
+msgid "Send a cancellation email to everyone who has not declined"
+msgstr "Eine Absage-E-Mail an alle schicken, die nicht abgesagt haben"
+
+msgid "Send an update email about the changes to all participants who have not declined?"
+msgstr "Eine E-Mail mit den Änderungen an alle Teilnehmenden schicken, die nicht abgesagt haben?"
+
+msgid "Send invitations"
+msgstr "Einladungen verschicken"
+
+msgid "Send invitations to all participants who have not received one yet?"
+msgstr "Einladungen an alle Teilnehmenden schicken, die noch keine erhalten haben?"
+
+msgid "Send update"
+msgstr "Aktualisierung verschicken"
+
+msgid "Sender"
+msgstr "Sender"
+
+msgid "Sent to 1 person"
+msgid_plural "Sent to %{count} people"
+msgstr[0] "An 1 Person gesendet"
+msgstr[1] "An %{count} Personen gesendet"
+
+msgid "Series"
+msgstr "Serie"
+
+msgid "Series created. The next dates are drafts."
+msgstr "Serie erstellt. Die nächsten Termine sind Entwürfe."
+
+msgid "Series saved."
+msgstr "Serie gespeichert."
+
+msgid "Short key passed to the template as {{ signatur }}, for example the name of the person who signs. Leave empty for no signature."
+msgstr "Kurzer Schlüssel, der der Vorlage als {{ signatur }} übergeben wird, zum Beispiel der Name der Person, die unterschreibt. Leer lassen für keine Signatur."
+
+msgid "Show list"
+msgstr "Liste anzeigen"
+
+msgid "Show the entry code in emails"
+msgstr "Zugangscode in den E-Mails anzeigen"
+
+msgid "Signature (optional)"
+msgstr "Signatur (optional)"
+
+msgid "Skip this date"
+msgstr "Termin auslassen"
+
+msgid "Skip this date? A draft is deleted, a date with invitations is cancelled with a cancellation email."
+msgstr "Diesen Termin auslassen? Ein Entwurf wird gelöscht, ein Termin mit Einladungen wird mit einer Absage-Mail abgesagt."
+
+msgid "Skipped"
+msgstr "Ausgelassen"
+
+msgid "Some text with"
+msgstr "Etwas Text mit"
+
+msgid "Start"
+msgstr "Beginn"
+
+msgid "Sunday"
+msgstr "Sonntag"
+
+msgid "Switch off"
+msgstr "Ausschalten"
+
+msgid "Switch on"
+msgstr "Einschalten"
+
+msgid "Switched off"
+msgstr "Ausgeschaltet"
+
+msgid "System fonts are loaded from the visitor's device. The instance fonts are font files provided by the operator of this installation; without them, a similar system font is used."
+msgstr "Systemschriften kommen vom Gerät der Besucher. Die Instanzschriften sind Schriftdateien, die der Betreiber dieser Installation bereitstellt; ohne sie wird eine ähnliche Systemschrift verwendet."
+
+msgid "Template for new dates"
+msgstr "Vorlage für neue Termine"
+
+msgid "Text on accent"
+msgstr "Text auf Akzent"
+
+msgid "The action could not be completed."
+msgstr "Die Aktion konnte nicht ausgeführt werden."
+
+msgid "The attendance could not be saved."
+msgstr "Die Anwesenheit konnte nicht gespeichert werden."
+
+msgid "The event has been archived."
+msgstr "Die Veranstaltung wurde archiviert."
+
+msgid "The event has been cancelled."
+msgstr "Die Veranstaltung wurde abgesagt."
+
+msgid "The event has changed. Send an update email to the participants if needed."
+msgstr "Die Veranstaltung wurde geändert. Schicke den Teilnehmenden bei Bedarf eine Aktualisierung."
+
+msgid "The event is full."
+msgstr "Die Veranstaltung ist voll."
+
+msgid "The file was removed."
+msgstr "Die Datei wurde entfernt."
+
+msgid "The files of an event can be at most 10 MB together."
+msgstr "Die Dateien einer Veranstaltung dürfen zusammen höchstens 10 MB groß sein."
+
+msgid "The following dates copy this event: content, time, deadlines and invitees. They are created as drafts; nothing is sent until you send the invitations of a date."
+msgstr "Die folgenden Termine übernehmen diese Veranstaltung: Inhalt, Uhrzeit, Fristen und Eingeladene. Sie werden als Entwürfe angelegt; es wird nichts verschickt, bis du die Einladungen eines Termins sendest."
+
+msgid "The list is fixed when you add it. Later changes to the segments do not invite anyone automatically. Contacts who are already invited are not listed."
+msgstr "Die Liste wird beim Hinzufügen festgehalten. Spätere Änderungen an den Segmenten laden niemanden automatisch ein. Bereits eingeladene Kontakte erscheinen nicht."
+
+msgid "The logo could not be saved."
+msgstr "Das Logo konnte nicht gespeichert werden."
+
+msgid "The logo is too large (at most 500 KB)."
+msgstr "Das Logo ist zu groß (höchstens 500 KB)."
+
+msgid "The logo must be a PNG or SVG file."
+msgstr "Das Logo muss eine PNG- oder SVG-Datei sein."
+
+msgid "The old link no longer works. The next email contains a new link."
+msgstr "Der alte Link funktioniert nicht mehr. Die nächste E-Mail enthält einen neuen Link."
+
+msgid "The reminder could not be added. Enter between 1 and 8760 hours."
+msgstr "Die Erinnerung konnte nicht hinzugefügt werden. Gib zwischen 1 und 8760 Stunden ein."
+
+msgid "The reply mode cannot be changed after invitations were sent."
+msgstr "Der Antwortmodus kann nach dem Versand der Einladungen nicht mehr geändert werden."
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Theme saved."
+msgstr "Design gespeichert."
+
+msgid "There are no segments yet."
+msgstr "Es gibt noch keine Segmente."
+
+msgid "This event cannot be repeated."
+msgstr "Diese Veranstaltung kann nicht wiederholt werden."
+
+msgid "This event is cancelled or archived."
+msgstr "Diese Veranstaltung ist abgesagt oder archiviert."
+
+msgid "This is not supported yet."
+msgstr "Das wird noch nicht unterstützt."
+
+msgid "This participant has been removed."
+msgstr "Diese Person wurde entfernt."
+
+msgid "This reply is not possible for this event."
+msgstr "Diese Antwort ist bei dieser Veranstaltung nicht möglich."
+
+msgid "Thursday"
+msgstr "Donnerstag"
+
+msgid "Time zone"
+msgstr "Zeitzone"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "To send"
+msgstr "Zu versenden"
+
+msgid "Total: %{size} of %{max}"
+msgstr "Gesamt: %{size} von %{max}"
+
+msgid "Tuesday"
+msgstr "Dienstag"
+
+msgid "Upcoming"
+msgstr "Bevorstehend"
+
+msgid "Use this date's content and time for the following dates?"
+msgstr "Inhalt und Uhrzeit dieses Termins für die folgenden Termine übernehmen?"
+
+msgid "Waiting list"
+msgstr "Warteliste"
+
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+msgid "Weekly"
+msgstr "Wöchentlich"
+
+msgid "Which weekday of the month (monthly on the same weekday)"
+msgstr "Welcher Wochentag im Monat (monatlich am selben Wochentag)"
+
+msgid "Yearly"
+msgstr "Jährlich"
+
+msgid "Your own salutation and text for the invitation, e.g. with the agenda. Date, time and place are added below it automatically and highlighted. Without a text, a standard text in the language of the emails is used."
+msgstr "Deine eigene Anrede und dein Text für die Einladung, z. B. mit der Tagesordnung. Datum, Uhrzeit und Ort werden darunter automatisch ergänzt und hervorgehoben. Ohne Text wird ein Standardtext in der Sprache der E-Mails verwendet."
+
+msgid "a link"
+msgstr "einem Link"
+
+msgid "also dates with invitations (sends update emails)"
+msgstr "auch Termine mit Einladungen (sendet Änderungsmails)"
+
+msgid "automatically"
+msgstr "automatisch"
+
+msgid "before"
+msgstr "vor"
+
+msgid "by an organiser"
+msgstr "durch Organisierende"
+
+msgid "by the participant"
+msgstr "durch die Person selbst"
+
+msgid "days before the start"
+msgstr "Tage vor Beginn"
+
+msgid "first"
+msgstr "ersten"
+
+msgid "fourth"
+msgstr "vierten"
+
+msgid "last"
+msgstr "letzten"
+
+msgid "only people without a reply"
+msgstr "nur Personen ohne Antwort"
+
+msgid "or"
+msgstr "oder"
+
+msgid "or after … dates"
+msgstr "oder nach … Terminen"
+
+msgid "second"
+msgstr "zweiten"
+
+msgid "the reply deadline"
+msgstr "der Antwortfrist"
+
+msgid "the start of the event"
+msgstr "dem Beginn der Veranstaltung"
+
+msgid "third"
+msgstr "dritten"
+
+msgid "until %{date}"
+msgstr "bis %{date}"
+
+msgid "Event changed"
+msgstr "Veranstaltung geändert"
+
+msgid "Event cancelled"
+msgstr "Veranstaltung abgesagt"
+
+msgid "Event archived"
+msgstr "Veranstaltung archiviert"
+
+msgid "Invitees added: %{count}"
+msgstr "Eingeladene hinzugefügt: %{count}"
+
+msgid "Personal link revoked"
+msgstr "Persönlicher Link gesperrt"
+
+msgid "Invitations sent: %{count}"
+msgstr "Einladungen verschickt: %{count}"
+
+msgid "Updates sent: %{count}"
+msgstr "Aktualisierungen verschickt: %{count}"
+
+msgid "File added: %{file}"
+msgstr "Datei hinzugefügt: %{file}"
+
+msgid "File removed: %{file}"
+msgstr "Datei entfernt: %{file}"
+
+msgid "Instance font for headings"
+msgstr "Schrift der Instanz für Überschriften"
+
+msgid "Instance font for text"
+msgstr "Schrift der Instanz für Text"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Password"
+msgstr "Passwort"

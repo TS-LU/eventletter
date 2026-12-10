@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    container: elixir:1.20-otp-29-alpine
+    services:
+      postgres:
+        image: postgres:14-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      MIX_ENV: test
+      DB_URL: postgres://postgres:postgres@postgres/keila
+    steps:
+      - name: Install system packages
+        run: apk add build-base git tar curl cmake
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            _build
+            deps
+          key: eventletter-${{ runner.os }}-1.20-otp-29-${{ hashFiles('mix.lock') }}
+      - name: Fetch dependencies
+        run: |
+          mix local.rebar --force
+          mix local.hex --force
+          mix deps.get
+      - name: Compile
+        run: mix compile --warnings-as-errors
+      - name: Check formatting
+        run: mix format --check-formatted
+      - name: Check that excluded upstream code is absent
+        run: test ! -e extra
+      - name: Migrate database
+        run: |
+          mix ecto.create
+          mix ecto.migrate
+      - name: Run tests
+        run: mix test
+
+  docker:
+    name: Build image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -f ops/Dockerfile -t eventletter:ci .

@@ -109,7 +109,9 @@ config :keila, Oban,
        {"* * * * *", Keila.Mailings.DeliverScheduledCampaignsWorker},
        {"* * * * *", Keila.Mailings.CampaignRenderRescueWorker},
        {"1 0 * * *", Keila.Instance.UpdateCronWorker},
-       {"0 0 * * *", Keila.Mailings.MessagePruner}
+       {"0 0 * * *", Keila.Mailings.MessagePruner},
+       {"*/15 * * * *", Keila.Events.ReminderWorker},
+       {"30 2 * * *", Keila.Events.SeriesWorker}
      ]}
   ]
 
@@ -132,6 +134,10 @@ config :ex_cldr,
 config(:keila, Keila.Auth.Emails, from_email: "keila@localhost")
 
 config :swoosh, :api_client, Swoosh.ApiClient.Req
+
+# Link to the source code shown in the footer (AGPL-3.0 section 13).
+# Overridden at runtime by SOURCE_CODE_URL.
+config :keila, :source_code_url, "https://github.com/TS-LU/eventletter"
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

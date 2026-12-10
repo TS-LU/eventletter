@@ -3747,3 +3747,66 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Your email quota is not sufficient for sending this campaign."
 msgstr ""
+
+msgid "Newsletters and events"
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+msgid "Source code of this instance (AGPL-3.0)"
+msgstr ""
+
+msgid "Based on Keila"
+msgstr ""
+
+msgid "Login to the mail server failed. Check the user name and password of the sender."
+msgstr ""
+
+msgid "One of the email addresses is not valid."
+msgstr ""
+
+msgid "The mail server did not answer in time. Please try again later."
+msgstr ""
+
+msgid "The mail server did not accept the email. Check the settings of the sender."
+msgstr ""
+
+msgid "Only PDF files can be attached."
+msgstr ""
+
+msgid "The files of a campaign may not be larger than 10 MB together."
+msgstr ""
+
+msgid "A campaign can have at most 5 files."
+msgstr ""
+
+msgid "Files cannot be changed once sending has started."
+msgstr ""
+
+msgid "The file could not be saved."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "Create event"
+msgstr ""
+
+msgid "Event types"
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Internal Server Error"
+msgstr ""
+
+msgid "Not Found"
+msgstr ""
+
+msgid "Sorry, this shouldn’t have happened. Please contact your administrator or check the logs."
+msgstr ""
+
+msgid "The page you’re trying to access does not exist."
+msgstr ""

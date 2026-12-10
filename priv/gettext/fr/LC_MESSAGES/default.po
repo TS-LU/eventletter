@@ -3814,3 +3814,66 @@ msgstr "Vérifiez votre quota d’envoi dès maintenant"
 #, elixir-autogen, elixir-format
 msgid "Your email quota is not sufficient for sending this campaign."
 msgstr "Votre quota d’e-mails est insuffisant pour envoyer cette campagne."
+
+msgid "Newsletters and events"
+msgstr "Newsletters et événements"
+
+msgid "Source code"
+msgstr "Code source"
+
+msgid "Source code of this instance (AGPL-3.0)"
+msgstr "Code source de cette instance (AGPL-3.0)"
+
+msgid "Based on Keila"
+msgstr "Basé sur Keila"
+
+msgid "Login to the mail server failed. Check the user name and password of the sender."
+msgstr "La connexion au serveur de messagerie a échoué. Vérifiez le nom d'utilisateur et le mot de passe de l'expéditeur."
+
+msgid "One of the email addresses is not valid."
+msgstr "L'une des adresses e-mail n'est pas valide."
+
+msgid "The mail server did not answer in time. Please try again later."
+msgstr "Le serveur de messagerie n'a pas répondu à temps. Veuillez réessayer plus tard."
+
+msgid "The mail server did not accept the email. Check the settings of the sender."
+msgstr "Le serveur de messagerie n'a pas accepté l'e-mail. Vérifiez les paramètres de l'expéditeur."
+
+msgid "Only PDF files can be attached."
+msgstr "Seuls les fichiers PDF peuvent être joints."
+
+msgid "The files of a campaign may not be larger than 10 MB together."
+msgstr "Les fichiers d'une campagne ne doivent pas dépasser 10 Mo au total."
+
+msgid "A campaign can have at most 5 files."
+msgstr "Une campagne peut avoir au maximum 5 fichiers."
+
+msgid "Files cannot be changed once sending has started."
+msgstr "Les fichiers ne peuvent plus être modifiés une fois l'envoi commencé."
+
+msgid "The file could not be saved."
+msgstr "Le fichier n'a pas pu être enregistré."
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Create event"
+msgstr "Créer un événement"
+
+msgid "Event types"
+msgstr "Types d'événements"
+
+msgid "Events"
+msgstr "Événements"
+
+msgid "Internal Server Error"
+msgstr "Erreur interne du serveur"
+
+msgid "Not Found"
+msgstr "Introuvable"
+
+msgid "Sorry, this shouldn’t have happened. Please contact your administrator or check the logs."
+msgstr "Désolé, cela n’aurait pas dû arriver. Contacte l’administrateur ou consulte les journaux."
+
+msgid "The page you’re trying to access does not exist."
+msgstr "La page que tu essaies d’ouvrir n’existe pas."

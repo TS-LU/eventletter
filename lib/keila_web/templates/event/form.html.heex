@@ -1,0 +1,278 @@
+<% editing? = @mode == :edit %>
+<% sent? = editing? and @changeset.data.invitations_sent_at != nil %>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-2xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {if editing?,
+        do: dgettext("eventletter", "Edit event"),
+        else: dgettext("eventletter", "New event")}
+    </h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <%= if editing? do %>
+        <a
+          href={Routes.event_path(@conn, :show, @current_project.id, @changeset.data.id)}
+          class="button button--text"
+        >
+          {dgettext("eventletter", "Cancel")}
+        </a>
+      <% end %>
+      <button form="event-form" class="button button--cta button--large">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:event}
+    id="event-form"
+    action={
+      if editing?,
+        do: Routes.event_path(@conn, :update, @current_project.id, @changeset.data.id),
+        else: Routes.event_path(@conn, :create, @current_project.id)
+    }
+    method={if editing?, do: "put", else: "post"}
+    class="max-w-2xl flex flex-col gap-4"
+  >
+    <%= if not editing? and @types != [] do %>
+      <div class="form-row">
+        {label(f, :type_id, dgettext("eventletter", "Event type"))}
+        {select(f, :type_id, type_options(@types), class: "text-black")}
+        <p class="text-sm text-gray-400">
+          {dgettext("eventletter", "Empty fields below are filled from the event type.")}
+        </p>
+      </div>
+    <% end %>
+
+    <div class="form-row">
+      {label(f, :title, dgettext("eventletter", "Title"))}
+      <%= with_validation(f, :title) do %>
+        {text_input(f, :title, class: "text-black", autofocus: true)}
+      <% end %>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :starts_at_local, dgettext("eventletter", "Start"))}
+        <%= with_validation(f, :starts_at) do %>
+          <input
+            type="datetime-local"
+            name="event[starts_at_local]"
+            id="event_starts_at_local"
+            value={local_value(@changeset, :starts_at)}
+            class="text-black"
+            required
+          />
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :ends_at_local, dgettext("eventletter", "End (optional)"))}
+        <%= with_validation(f, :ends_at) do %>
+          <input
+            type="datetime-local"
+            name="event[ends_at_local]"
+            id="event_ends_at_local"
+            value={local_value(@changeset, :ends_at)}
+            class="text-black"
+          />
+        <% end %>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :time_zone, dgettext("eventletter", "Time zone"))}
+        <%= with_validation(f, :time_zone) do %>
+          {select(f, :time_zone, time_zone_options(), class: "text-black")}
+        <% end %>
+      </div>
+      <div class="form-row flex items-center gap-2 sm:pt-6">
+        {checkbox(f, :all_day)}
+        {label(f, :all_day, dgettext("eventletter", "All-day event"))}
+      </div>
+    </div>
+
+    <div class="form-row">
+      {label(f, :location, dgettext("eventletter", "Location"))}
+      <%= with_validation(f, :location) do %>
+        {text_input(f, :location, class: "text-black")}
+      <% end %>
+    </div>
+
+    <div class="form-row">
+      {label(f, :access_code, dgettext("eventletter", "Entry code (optional)"))}
+      <%= with_validation(f, :access_code) do %>
+        {text_input(f, :access_code, class: "text-black", autocomplete: "off")}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "For example the door code of the room. It is shown at the end of the emails and on the reply page, only to invited people, until the event has ended."
+        )}
+      </p>
+      <label class="flex items-center gap-2 mt-2">
+        {checkbox(f, :access_code_in_emails)}
+        {dgettext("eventletter", "Show the entry code in emails")}
+      </label>
+    </div>
+
+    <div class="form-row">
+      {label(f, :description, dgettext("eventletter", "Description"))}
+      {textarea(f, :description, class: "text-black", rows: 5)}
+    </div>
+
+    <div class="form-row">
+      {label(f, :external_url, dgettext("eventletter", "Link with more information (optional)"))}
+      <%= with_validation(f, :external_url) do %>
+        {url_input(f, :external_url, class: "text-black", placeholder: "https://")}
+      <% end %>
+    </div>
+
+    <h2 class="text-xl mt-4">{dgettext("eventletter", "Replies")}</h2>
+
+    <div class="form-row">
+      {label(f, :reply_mode, dgettext("eventletter", "Reply mode"))}
+      <%= if sent? do %>
+        <p>{reply_mode_label(@changeset.data.reply_mode)}</p>
+        <p class="text-sm text-gray-400">
+          {dgettext(
+            "eventletter",
+            "The reply mode cannot be changed after invitations were sent."
+          )}
+        </p>
+      <% else %>
+        <%= with_validation(f, :reply_mode) do %>
+          {select(f, :reply_mode, reply_mode_options(), class: "text-black")}
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="form-row flex items-center gap-2">
+      {checkbox(f, :allow_maybe)}
+      {label(f, :allow_maybe, dgettext("eventletter", "Allow \"maybe\" (explicit reply only)"))}
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :reply_deadline_local, dgettext("eventletter", "Reply deadline (optional)"))}
+        <%= with_validation(f, :reply_deadline) do %>
+          <input
+            type="datetime-local"
+            name="event[reply_deadline_local]"
+            id="event_reply_deadline_local"
+            value={deadline_local_value(@changeset, :reply_deadline)}
+            class="text-black"
+          />
+        <% end %>
+        <label class="flex items-center gap-2 mt-2 text-sm text-gray-300">
+          {dgettext("eventletter", "or")}
+          <input
+            type="number"
+            min="0"
+            name="event[reply_deadline_days]"
+            id="event_reply_deadline_days"
+            value={days_value(@changeset, :reply_deadline)}
+            class="text-black w-20"
+          />
+          {dgettext("eventletter", "days before the start")}
+        </label>
+      </div>
+      <div class="form-row">
+        {label(
+          f,
+          :change_deadline_local,
+          dgettext("eventletter", "Changes allowed until (optional)")
+        )}
+        <%= with_validation(f, :change_deadline) do %>
+          <input
+            type="datetime-local"
+            name="event[change_deadline_local]"
+            id="event_change_deadline_local"
+            value={deadline_local_value(@changeset, :change_deadline)}
+            class="text-black"
+          />
+        <% end %>
+        <label class="flex items-center gap-2 mt-2 text-sm text-gray-300">
+          {dgettext("eventletter", "or")}
+          <input
+            type="number"
+            min="0"
+            name="event[change_deadline_days]"
+            id="event_change_deadline_days"
+            value={days_value(@changeset, :change_deadline)}
+            class="text-black w-20"
+          />
+          {dgettext("eventletter", "days before the start")}
+        </label>
+      </div>
+    </div>
+
+    <p class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "eventletter",
+        "Enter a date or a number of days. With days, the deadline is at the same time as the start, that many days earlier, and moves with the event. If both are filled in, the date is used."
+      )}
+    </p>
+
+    <div class="form-row">
+      {label(f, :capacity, dgettext("eventletter", "Maximum number of participants (optional)"))}
+      <%= with_validation(f, :capacity) do %>
+        {number_input(f, :capacity, class: "text-black", min: 1)}
+      <% end %>
+    </div>
+
+    <h2 class="text-xl mt-4">{dgettext("eventletter", "Emails")}</h2>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :sender_id, dgettext("eventletter", "Sender"))}
+        <%= with_validation(f, :sender_id) do %>
+          {select(f, :sender_id, sender_options(@senders), class: "text-black")}
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :language, dgettext("eventletter", "Language of emails"))}
+        {select(f, :language, language_options(), class: "text-black")}
+      </div>
+    </div>
+
+    <div class="form-row">
+      {label(f, :template_id, dgettext("eventletter", "Email template"))}
+      {select(f, :template_id, template_options(@templates), class: "text-black")}
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Optional Keila HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
+        )}
+      </p>
+    </div>
+    <div class="form-row">
+      {label(f, :signatur, dgettext("eventletter", "Signature (optional)"))}
+      <%= with_validation(f, :signatur) do %>
+        {text_input(f, :signatur, class: "text-black", autocomplete: "off")}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Short key passed to the template as {{ signatur }}, for example the name of the person who signs. Leave empty for no signature."
+        )}
+      </p>
+    </div>
+
+    <div class="form-row">
+      {label(f, :invitation_text, dgettext("eventletter", "Invitation text (optional)"))}
+      <%= with_validation(f, :invitation_text) do %>
+        {textarea(f, :invitation_text, class: "text-black", rows: 10)}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Your own salutation and text for the invitation, e.g. with the agenda. Date, time and place are added below it automatically and highlighted. Without a text, a standard text in the language of the emails is used."
+        )}
+      </p>
+    </div>
+  </.form>
+</div>

@@ -8,12 +8,21 @@ defmodule KeilaWeb.PublicCampaignController do
   def show(conn, _params) do
     case Keila.Mailings.CampaignRenderer.render_preview(conn.assigns.campaign) do
       %{valid?: true, html_body: html} when is_binary(html) ->
+        # Eventletter: campaign files on the archive page (ADR 0005)
+        campaign = conn.assigns.campaign
+        html = KeilaWeb.ArchiveFiles.add_to_html(html, campaign)
+
         conn
-        |> put_resp_header("content-security-policy", @archive_csp)
+        |> put_resp_header(
+          "content-security-policy",
+          KeilaWeb.ArchiveFiles.csp(@archive_csp, campaign)
+        )
         |> put_resp_content_type("text/html")
         |> send_resp(200, html)
 
       %{valid?: true, text_body: text} when is_binary(text) ->
+        # Eventletter: campaign files on the archive page (ADR 0005)
+        text = KeilaWeb.ArchiveFiles.add_to_text(text, conn.assigns.campaign)
         conn |> put_resp_content_type("text/plain") |> send_resp(200, text)
 
       _ ->

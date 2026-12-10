@@ -1,0 +1,16 @@
+# Architecture decision records
+
+Important technical decisions are recorded here, one file per decision.
+Copy [0000-template.md](0000-template.md) for a new record and use the next number.
+Records are not deleted. A replaced decision gets the status *Superseded by ADR NNNN*.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-fork-keila-with-in-tree-events.md) | Fork Keila and build events as an in-tree module | Accepted |
+| [0002](0002-events-module-design.md) | Design of the events module | Accepted |
+| [0003](0003-attachments-access-codes-and-polls.md) | Attachments, access codes and polls | Accepted |
+| [0004](0004-theming.md) | Theming | Accepted |
+| [0005](0005-campaign-attachments.md) | PDF attachments for campaigns | Accepted |
+| [0006](0006-series-reminders-attendance.md) | Series, reminders and attendance (0.3.0) | Accepted |
+| [0007](0007-date-polls.md) | Date polls | Accepted |
+| [0008](0008-keep-the-fork-easy-to-update.md) | Keep the fork easy to update | Accepted |

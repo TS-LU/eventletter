@@ -3,11 +3,15 @@
     <div class="container grid sm:grid-cols-3">
       <div>
         <h3 class="flex gap-2 mb-4">
-          <span class="flex h-12 w-12 text-emerald-600">
-            {render_icon(:logo)}
-          </span>
+          <.theme_logo
+            theme={@theme}
+            class="h-12 w-12 text-emerald-600"
+            img_class="h-12 w-auto max-w-[8rem]"
+          />
           <p>
-            <span class="font-bold">Keila</span> <br /> {gettext("Open Source Newsletters")}
+            <span class="font-bold">{@theme.name}</span>
+            <.based_on_keila theme={@theme} class="text-xs" />
+            <br /> {gettext("Newsletters and events")}
           </p>
         </h3>
       </div>
@@ -15,31 +19,34 @@
         <h3 class="font-bold mb-4">{gettext("Docs")}</h3>
         <ul>
           <li>
-            <a class="block hover:underline" href="https://www.keila.io/docs/senders">
+            <a
+              class="block hover:underline"
+              href="https://github.com/TS-LU/eventletter/tree/main/docs"
+            >
               {gettext("Usage")}
             </a>
           </li>
           <li>
-            <a class="block hover:underline" href="https://www.keila.io/docs/installation">
+            <a
+              class="block hover:underline"
+              href="https://github.com/TS-LU/eventletter/blob/main/docs/installation.md"
+            >
               {gettext("Self-hosting")}
             </a>
           </li>
         </ul>
       </div>
       <div>
-        <h3 class="font-bold mb-4">{gettext("Community")}</h3>
+        <h3 class="font-bold mb-4">{gettext("Source code")}</h3>
         <ul>
           <li>
-            <a class="block hover:underline" href="https://www.github.com/pentacent/keila">
-              GitHub
+            <a class="block hover:underline" href={Application.get_env(:keila, :source_code_url)}>
+              {gettext("Source code of this instance (AGPL-3.0)")}
             </a>
           </li>
           <li>
-            <a class="block hover:underline" href="https://www.twitter.com/keila_io">Twitter</a>
-          </li>
-          <li>
-            <a class="block hover:underline" href="https://app.keila.io/forms/frm_GX8qGEZd">
-              {gettext("Newsletter")}
+            <a class="block hover:underline" href="https://github.com/pentacent/keila">
+              {gettext("Based on Keila")}
             </a>
           </li>
         </ul>

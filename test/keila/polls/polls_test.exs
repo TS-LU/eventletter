@@ -1,0 +1,314 @@
+defmodule Keila.PollsTest do
+  use Keila.DataCase, async: true
+
+  alias Keila.Polls
+  alias Keila.Polls.{Poll, Vote}
+
+  setup do
+    user = insert!(:user)
+    account = insert!(:account, group: insert!(:group))
+    Keila.Accounts.set_user_account(user.id, account.id)
+    {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
+    %{project: project, user: user}
+  end
+
+  defp at(days, hour) do
+    DateTime.utc_now()
+    |> DateTime.add(days * 86_400, :second)
+    |> DateTime.truncate(:second)
+    |> Map.merge(%{hour: hour, minute: 0, second: 0})
+  end
+
+  defp poll!(project, attrs \\ %{}) do
+    {:ok, poll} =
+      Polls.create_poll(
+        project.id,
+        Map.merge(
+          %{
+            "title" => "Next board meeting",
+            "time_zone" => "Europe/Luxembourg",
+            "options" => [
+              %{"starts_at" => at(10, 18)},
+              %{"starts_at" => at(11, 18), "ends_at" => at(11, 20)},
+              %{"starts_at" => at(12, 0), "all_day" => true}
+            ]
+          },
+          attrs
+        )
+      )
+
+    poll
+  end
+
+  defp open_with!(project, n, attrs \\ %{}) do
+    poll = poll!(project, attrs)
+    contacts = insert_n!(:contact, n, fn _ -> [project_id: project.id] end)
+    {:ok, ^n} = Polls.add_participants(poll, Enum.map(contacts, & &1.id))
+    {:ok, poll} = Polls.open_poll(poll)
+    poll = Polls.get_poll(poll.id)
+    {poll, Polls.get_poll_participants(poll)}
+  end
+
+  defp ids(poll), do: Enum.map(poll.options, &to_string(&1.id))
+
+  describe "polls and options" do
+    test "options are kept in order and limited to 20", %{project: project} do
+      poll = Polls.get_poll(poll!(project).id)
+
+      assert [%{position: 0}, %{position: 1, ends_at: %DateTime{}}, %{all_day: true}] =
+               poll.options
+
+      options = for day <- 1..21, do: %{"starts_at" => at(day, 18)}
+
+      assert {:error, changeset} =
+               Polls.create_poll(project.id, %{"title" => "x", "options" => options})
+
+      assert {"can be at most %{count}", _} = changeset.errors[:options]
+    end
+
+    test "validates title, time zone, end time and language", %{project: project} do
+      assert {:error, changeset} =
+               Polls.create_poll(project.id, %{
+                 "title" => "",
+                 "time_zone" => "Mars/Base",
+                 "language" => "xx",
+                 "options" => [%{"starts_at" => at(2, 18), "ends_at" => at(2, 17)}]
+               })
+
+      assert changeset.errors[:title]
+      assert changeset.errors[:time_zone]
+      assert changeset.errors[:language]
+      [option] = changeset.changes.options
+      assert option.errors[:ends_at]
+    end
+
+    test "a poll without options cannot be opened", %{project: project} do
+      poll = poll!(project, %{"options" => []})
+      assert {:error, :no_options} = Polls.open_poll(poll)
+    end
+
+    test "anonymity can only change in drafts", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      {:ok, poll} = Polls.update_poll(poll, %{"anonymous" => true, "title" => "Renamed"})
+      assert poll.title == "Renamed"
+      refute poll.anonymous
+    end
+
+    test "polls of other projects are not returned", %{project: project, user: user} do
+      poll = poll!(project)
+      {:ok, other} = Keila.Projects.create_project(user.id, params(:project))
+      assert Polls.get_project_poll(project.id, poll.id)
+      refute Polls.get_project_poll(other.id, poll.id)
+      refute Polls.get_poll("garbage")
+    end
+
+    test "contacts of other projects are not added", %{project: project, user: user} do
+      poll = poll!(project)
+      {:ok, other} = Keila.Projects.create_project(user.id, params(:project))
+      contact = insert!(:contact, project_id: other.id)
+      assert {:ok, 0} = Polls.add_participants(poll, [contact.id])
+
+      own = insert!(:contact, project_id: project.id)
+      assert {:ok, 1} = Polls.add_participants(poll, [own.id])
+      assert {:ok, 0} = Polls.add_participants(poll, [own.id])
+    end
+  end
+
+  describe "answers" do
+    test "answering, changing and clearing answers", %{project: project} do
+      {poll, [p]} = open_with!(project, 1)
+      [a, b, c] = ids(poll)
+
+      assert {:ok, p} = Polls.answer(p, %{a => "yes", b => "maybe", c => "no"})
+      assert p.answered_at
+      assert Polls.answers_of(p) == %{a => :yes, b => :maybe, c => :no}
+
+      assert {:ok, p} = Polls.answer(p, %{a => "no", c => ""})
+      assert Polls.answers_of(p) == %{a => :no, b => :maybe}
+      assert Repo.aggregate(Vote, :count) == 2
+    end
+
+    test "unknown options and values are rejected", %{project: project} do
+      {poll, [p]} = open_with!(project, 1)
+      [a | _] = ids(poll)
+      other = Polls.get_poll(poll!(project).id) |> ids() |> hd()
+
+      assert {:error, :invalid_answer} = Polls.answer(p, %{a => "perhaps"})
+      assert {:error, :invalid_answer} = Polls.answer(p, %{other => "yes"})
+      assert Polls.answers_of(p) == %{}
+    end
+
+    test "no answers after closing, after the closing time or in drafts", %{project: project} do
+      {poll, [p]} = open_with!(project, 1)
+      [a | _] = ids(poll)
+      {:ok, _} = Polls.close_poll(poll)
+      assert {:error, :poll_closed} = Polls.answer(p, %{a => "yes"})
+
+      past = DateTime.utc_now() |> DateTime.add(-60, :second) |> DateTime.truncate(:second)
+      {poll, [p]} = open_with!(project, 1, %{"closes_at" => past})
+      assert {:error, :poll_closed} = Polls.answer(p, %{hd(ids(poll)) => "yes"})
+
+      poll = poll!(project)
+      contact = insert!(:contact, project_id: project.id)
+      {:ok, 1} = Polls.add_participants(poll, [contact.id])
+      [p] = Polls.get_poll_participants(poll)
+
+      assert {:error, :poll_closed} =
+               Polls.answer(p, %{hd(ids(Polls.get_poll(poll.id))) => "yes"})
+    end
+
+    test "deleted contacts can no longer answer", %{project: project} do
+      {poll, [p]} = open_with!(project, 1)
+      Repo.delete!(p.contact)
+      p = Polls.get_participant(p.id)
+      assert {:error, :removed} = Polls.answer(p, %{hd(ids(poll)) => "yes"})
+    end
+
+    test "totals, best option and answers by person", %{project: project} do
+      {poll, [p1, p2, p3]} = open_with!(project, 3)
+      [a, b, c] = ids(poll)
+
+      {:ok, _} = Polls.answer(p1, %{a => "yes", b => "yes", c => "no"})
+      {:ok, _} = Polls.answer(p2, %{a => "maybe", b => "yes"})
+      {:ok, _} = Polls.answer(p3, %{a => "yes", b => "maybe"})
+
+      totals = Polls.totals(poll)
+      assert totals[a] == %{yes: 2, maybe: 1, no: 0}
+      assert totals[b] == %{yes: 2, maybe: 1, no: 0}
+      assert totals[c] == %{yes: 0, maybe: 0, no: 1}
+      assert Enum.sort(Polls.best_option_ids(totals)) == Enum.sort([a, b])
+
+      people = Polls.answers_by_person(poll)
+      assert length(people) == 3
+
+      assert {_, %{^a => :yes, ^b => :yes, ^c => :no}} =
+               Enum.find(people, &(elem(&1, 0).id == p1.id))
+    end
+
+    test "no best option without yes or maybe", %{project: project} do
+      {poll, [p]} = open_with!(project, 1)
+      assert Polls.best_option_ids(Polls.totals(poll)) == []
+      {:ok, _} = Polls.answer(p, %{hd(ids(poll)) => "no"})
+      assert Polls.best_option_ids(Polls.totals(poll)) == []
+    end
+
+    test "anonymous polls do not link answers to people", %{project: project} do
+      {poll, [p1, p2]} = open_with!(project, 2, %{"anonymous" => true})
+      [a, b, _] = ids(poll)
+
+      {:ok, p1} = Polls.answer(p1, %{a => "yes"})
+      {:ok, _} = Polls.answer(p2, %{a => "no", b => "yes"})
+      {:ok, p1} = Polls.answer(p1, %{a => "maybe"})
+
+      assert p1.answered_at
+      assert Polls.answers_of(p1) == %{a => :maybe}
+      assert Polls.totals(poll)[a] == %{yes: 0, maybe: 1, no: 1}
+      assert Polls.answers_by_person(poll) == []
+
+      votes = Repo.all(Vote)
+      assert length(votes) == 3
+      assert Enum.all?(votes, &(is_nil(&1.participant_id) and is_binary(&1.ballot_key)))
+    end
+
+    test "closing with a chosen option", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a | _] = ids(poll)
+
+      assert {:error, :unknown_option} = Polls.close_poll(poll, "plo_unknown")
+      assert {:ok, %Poll{state: :closed, chosen_option_id: chosen}} = Polls.close_poll(poll, a)
+      assert to_string(chosen) == a
+      refute Polls.accepts_answers?(Polls.get_poll(poll.id))
+    end
+  end
+
+  describe "personal links" do
+    test "valid, tampered and revoked links", %{project: project} do
+      {_poll, [p]} = open_with!(project, 1)
+      hmac = Polls.answer_link_hmac(p.id, p.link_version)
+
+      assert {:ok, %{id: id}} = Polls.verify_answer_link(p.id, "1", hmac)
+      assert id == p.id
+      assert :error = Polls.verify_answer_link(p.id, "1", hmac <> "x")
+      assert :error = Polls.verify_answer_link(p.id, "2", hmac)
+      assert :error = Polls.verify_answer_link("garbage", "1", hmac)
+
+      {:ok, _} = Polls.revoke_answer_link(p)
+      assert :error = Polls.verify_answer_link(p.id, "1", hmac)
+      assert {:ok, _} = Polls.verify_answer_link(p.id, "2", Polls.answer_link_hmac(p.id, 2))
+
+      # A link for an event participant is not valid for a poll and vice versa
+      refute hmac == Keila.Events.reply_link_hmac(p.id, 1)
+      assert Polls.answer_url(p) =~ "/p/#{p.id}/1/"
+    end
+  end
+
+  describe "organiser actions" do
+    test "list hides archived polls and counts participants", %{project: project} do
+      {poll, [p1, _p2]} = open_with!(project, 2)
+      {:ok, _} = Polls.answer(p1, %{hd(ids(poll)) => "yes"})
+
+      assert [listed] = Polls.list_project_polls(project.id)
+      assert listed.id == poll.id
+      assert %{total: 2, answered: 1} = Polls.participant_counts([listed])[poll.id]
+
+      {:ok, closed} = Polls.close_poll(poll)
+      {:ok, _} = Polls.archive_poll(closed)
+      assert [] = Polls.list_project_polls(project.id)
+      assert [%Poll{state: :archived}] = Polls.list_project_polls(project.id, archived: true)
+    end
+
+    test "preview leaves out people who are already invited", %{project: project} do
+      poll = poll!(project)
+      [c1, c2] = insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+      {:ok, 1} = Polls.add_participants(poll, [c1.id])
+
+      segment = insert!(:contacts_segment, project_id: project.id, filter: %{})
+      assert [contact] = Polls.preview_invitees(poll, [segment.id])
+      assert contact.id == c2.id
+    end
+
+    test "only people without an answer can be removed", %{project: project} do
+      {poll, [p1, p2]} = open_with!(project, 2)
+      {:ok, _} = Polls.answer(p1, %{hd(ids(poll)) => "no"})
+
+      assert {:error, :answered} = Polls.remove_participant(poll, p1.id)
+      assert :ok = Polls.remove_participant(poll, p2.id)
+      assert {:error, :not_found} = Polls.remove_participant(poll, p2.id)
+      assert [%{id: id}] = Polls.get_poll_participants(poll)
+      assert id == p1.id
+    end
+
+    test "only drafts can be deleted and only closed polls archived", %{project: project} do
+      draft = poll!(project)
+      assert {:error, :invalid_state} = Polls.archive_poll(draft)
+      assert :ok = Polls.delete_poll(draft)
+      assert is_nil(Polls.get_poll(draft.id))
+
+      {open, _} = open_with!(project, 1)
+      assert {:error, :invalid_state} = Polls.delete_poll(open)
+    end
+
+    test "creates the event from the chosen date with all invitees", %{project: project} do
+      {poll, [p1, _p2]} = open_with!(project, 2, %{"location" => "Club house"})
+      [a, b | _] = ids(poll)
+      {:ok, _} = Polls.answer(p1, %{a => "no", b => "yes"})
+
+      assert {:error, :no_chosen_option} = Polls.create_event(poll, :system)
+
+      {:ok, closed} = Polls.close_poll(poll, b)
+      assert {:ok, event} = Polls.create_event(closed, :system)
+
+      option = Enum.find(poll.options, &(to_string(&1.id) == b))
+      assert event.title == poll.title
+      assert event.location == "Club house"
+      assert event.starts_at == option.starts_at
+      assert event.ends_at == option.ends_at
+      assert event.state == :draft
+      assert length(Keila.Events.get_event_participants(event)) == 2
+
+      closed = Polls.get_poll(poll.id)
+      assert closed.event_id == event.id
+      assert {:error, :event_exists} = Polls.create_event(closed, :system)
+    end
+  end
+end

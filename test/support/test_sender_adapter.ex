@@ -14,6 +14,9 @@ defmodule Keila.TestSenderAdapter do
   end
 
   @impl true
+  def to_swoosh_config(%{config: %{test_string: "deliver-auth-fail"}}),
+    do: [adapter: Keila.TestFailingSwooshAdapter]
+
   def to_swoosh_config(_struct), do: []
 
   @impl true
@@ -68,4 +71,13 @@ defmodule Keila.TestSenderAdapter do
       rate_limit -> rate_limit
     end
   end
+end
+
+defmodule Keila.TestFailingSwooshAdapter do
+  @moduledoc "Swoosh adapter that fails like an SMTP server refusing the login."
+  use Swoosh.Adapter
+
+  @impl true
+  def deliver(_email, _config),
+    do: {:error, {:no_more_hosts, {:permanent_failure, ~c"192.0.2.1", :auth_failed}}}
 end

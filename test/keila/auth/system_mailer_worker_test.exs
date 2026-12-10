@@ -38,7 +38,7 @@ defmodule Keila.Auth.SystemMailerWorkerTest do
 
     {:email, email} = assert_email_sent()
     assert email.subject == "Dein Account-Zurücksetzungs-Link"
-    assert {"Keila", "keila@localhost"} == email.from
+    assert {"Eventletter", "keila@localhost"} == email.from
     assert [{"", "peter@example.com"}] == email.to
     [_, key] = Regex.run(~r{https://example\.com/t/([^\s]+)}, email.text_body)
     refute key == "__KEILA_TOKEN__"

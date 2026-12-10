@@ -112,6 +112,7 @@ defmodule KeilaWeb do
       import KeilaWeb.PaginationHelpers
       import KeilaWeb.DeleteButtonHelpers
       import KeilaWeb.IconHelper
+      import KeilaWeb.ThemeHelpers
       import KeilaWeb.DateTimeHelpers
       import KeilaWeb.HtmlEscapeHelper
       use KeilaWeb.Gettext

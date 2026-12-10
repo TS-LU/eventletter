@@ -30,9 +30,47 @@ defmodule KeilaWeb.CampaignEditLive do
       |> assign(:subscription_required, false)
       |> assign(:onboarding_required, false)
       |> assign(:send_preview_error, nil)
+      |> assign(:attachments, Mailings.CampaignAttachments.list(campaign))
+      |> assign(:attachment_error, nil)
+      |> allow_upload(:attachment,
+        accept: [".pdf"],
+        max_entries: 1,
+        max_file_size: Keila.Events.Attachment.max_byte_size(),
+        auto_upload: true,
+        progress: &handle_attachment_progress/3
+      )
       |> put_recipient_count()
 
     {:ok, socket}
+  end
+
+  # Files of the campaign (ADR 0005). Uploads are stored as soon as they
+  # are complete, independently of saving the campaign.
+  defp handle_attachment_progress(:attachment, entry, socket) do
+    if entry.done? do
+      result =
+        consume_uploaded_entry(socket, entry, fn %{path: path} ->
+          {:ok,
+           Mailings.CampaignAttachments.add(socket.assigns.campaign, %{
+             path: path,
+             filename: entry.client_name
+           })}
+        end)
+
+      case result do
+        {:ok, _attachment} ->
+          {:noreply,
+           socket
+           |> assign(:attachment_error, nil)
+           |> assign(:attachments, Mailings.CampaignAttachments.list(socket.assigns.campaign))}
+
+        {:error, reason} ->
+          {:noreply,
+           assign(socket, :attachment_error, KeilaWeb.CampaignView.attachment_error(reason))}
+      end
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -144,12 +182,28 @@ defmodule KeilaWeb.CampaignEditLive do
          :ok <- ensure_account_has_subscription(socket.assigns.account),
          :ok <- ensure_account_active(socket.assigns.account),
          :ok <- maybe_consume_preview_credits(socket.assigns.account, contacts),
-         _ <- send_previews(socket, contacts, campaign, sender) do
+         :ok <- send_previews(socket, contacts, campaign, sender) do
       {:noreply, socket |> push_event("preview-sent", %{})}
     else
       {:error, :subscription_required} -> {:noreply, assign(socket, :subscription_required, true)}
       {:error, :onboarding_required} -> {:noreply, assign(socket, :onboarding_required, true)}
       {:error, message} -> {:noreply, assign(socket, :send_preview_error, message)}
+    end
+  end
+
+  def handle_event("validate-attachment", _params, socket), do: {:noreply, socket}
+
+  def handle_event("remove-attachment", %{"id" => id}, socket) do
+    case Mailings.CampaignAttachments.delete(socket.assigns.campaign, id) do
+      :ok ->
+        {:noreply,
+         socket
+         |> assign(:attachment_error, nil)
+         |> assign(:attachments, Mailings.CampaignAttachments.list(socket.assigns.campaign))}
+
+      {:error, reason} ->
+        {:noreply,
+         assign(socket, :attachment_error, KeilaWeb.CampaignView.attachment_error(reason))}
     end
   end
 
@@ -167,6 +221,10 @@ defmodule KeilaWeb.CampaignEditLive do
     changeset = merged_changeset(socket, params)
     {:noreply, put_changesets(socket, changeset)}
   end
+
+  # Late replies of preview tasks and other stray messages must not crash the
+  # editor.
+  def handle_info(_message, socket), do: {:noreply, socket}
 
   defp get_preview_contacts(socket, raw_emails) do
     project = socket.assigns.current_project
@@ -253,32 +311,56 @@ defmodule KeilaWeb.CampaignEditLive do
     end
   end
 
+  @preview_timeout 30_000
+
+  # Sends the previews in parallel and waits for them, so that a delivery
+  # error (for example a failed login at the mail server) is shown in the
+  # dialog instead of being lost.
   defp send_previews(socket, contacts, %Mailings.Campaign{} = campaign, sender) do
     template = current_template(socket, campaign)
     subject = gettext("[Preview] %{subject}", subject: campaign.subject)
 
-    for contact <- contacts do
+    contacts
+    |> Enum.map(fn contact ->
       Task.async(fn ->
-        campaign = %Mailings.Campaign{
-          campaign
-          | subject: subject,
-            sender: sender,
-            template: template
-        }
-
-        # TODO: Once campaign sending has been refactored, enqueue these messages to ensure
-        # rate limits are respected
-        output = Mailings.CampaignRenderer.render_preview(campaign, contact)
-
-        if output.valid? do
-          Swoosh.Email.new()
-          |> Swoosh.Email.to(contact.email)
-          |> Swoosh.Email.subject(output.subject)
-          |> Swoosh.Email.html_body(output.html_body)
-          |> Swoosh.Email.text_body(output.text_body)
-          |> Keila.Mailer.deliver_with_sender(sender)
+        try do
+          send_preview(campaign, contact, subject, sender, template)
+        rescue
+          error -> {:error, error}
         end
       end)
+    end)
+    |> Task.yield_many(@preview_timeout)
+    |> Enum.map(fn {task, result} -> result || Task.shutdown(task, :brutal_kill) || :timeout end)
+    |> Enum.find_value(:ok, fn
+      {:ok, {:error, reason}} -> {:error, KeilaWeb.CampaignView.preview_error(reason)}
+      {:ok, _} -> nil
+      {:exit, reason} -> {:error, KeilaWeb.CampaignView.preview_error(reason)}
+      :timeout -> {:error, KeilaWeb.CampaignView.preview_error(:timeout)}
+    end)
+  end
+
+  defp send_preview(%Mailings.Campaign{} = campaign, contact, subject, sender, template) do
+    campaign = %Mailings.Campaign{campaign | subject: subject, sender: sender, template: template}
+
+    # TODO: Once campaign sending has been refactored, enqueue these messages to ensure
+    # rate limits are respected
+    output = Mailings.CampaignRenderer.render_preview(campaign, contact)
+
+    if output.valid? do
+      email =
+        Swoosh.Email.new()
+        |> Swoosh.Email.to(contact.email)
+        |> Swoosh.Email.subject(output.subject)
+        |> Swoosh.Email.html_body(output.html_body)
+        |> Swoosh.Email.text_body(output.text_body)
+
+      # Test emails carry the campaign's files too (ADR 0005).
+      campaign.id
+      |> Mailings.CampaignAttachments.swoosh_attachments()
+      |> Enum.reverse()
+      |> Enum.reduce(email, &Swoosh.Email.attachment(&2, &1))
+      |> Keila.Mailer.deliver_with_sender(sender)
     end
   end
 

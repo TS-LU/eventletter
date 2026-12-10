@@ -402,10 +402,32 @@ if config_env() == :prod do
   config :keila, Keila.Accounts,
     credits_enabled: System.get_env("ENABLE_QUOTAS") in [1, "1", "true", "TRUE"]
 
-  # Enable update check
+  # Update checks compare against upstream Keila releases, which does not apply
+  # to Eventletter version numbers. They are therefore always disabled.
+  config :keila, :update_checks_enabled, false
+
+  # Instance theme (ADR 0004). Projects can override these values.
+  theme =
+    [
+      name: System.get_env("THEME_NAME"),
+      accent_color: System.get_env("THEME_ACCENT_COLOR"),
+      accent_dark_color: System.get_env("THEME_ACCENT_DARK_COLOR"),
+      accent_text_color: System.get_env("THEME_ACCENT_TEXT_COLOR"),
+      heading_font: System.get_env("THEME_HEADING_FONT"),
+      body_font: System.get_env("THEME_BODY_FONT"),
+      logo_file: System.get_env("THEME_LOGO_FILE"),
+      heading_font_file: System.get_env("THEME_HEADING_FONT_FILE"),
+      body_font_file: System.get_env("THEME_BODY_FONT_FILE")
+    ]
+    |> Enum.reject(fn {_key, value} -> value in [nil, ""] end)
+
+  config :keila, Keila.Themes, theme
+
+  # Link to the source code of this instance (AGPL-3.0 section 13).
+  # Set SOURCE_CODE_URL when you run a modified version.
   config :keila,
-         :update_checks_enabled,
-         System.get_env("DISABLE_UPDATE_CHECKS") not in [1, "1", "true", "TRUE"]
+         :source_code_url,
+         System.get_env("SOURCE_CODE_URL") || "https://github.com/TS-LU/eventletter"
 
   # Disable tz auto-update check
   if System.get_env("DISABLE_TZDATA_UPDATES") in [1, "1", "true", "TRUE"] do
@@ -442,6 +464,11 @@ if config_env() == :test do
     db_url = db_url <> "#{System.get_env("MIX_TEST_PARTITION")}"
     config(:keila, Keila.Repo, url: db_url)
   end
+end
+
+# Eventletter: date polls are hidden until POLLS_ENABLED is set (ADR 0007)
+if polls_enabled = System.get_env("POLLS_ENABLED") do
+  config :keila, :polls_enabled, polls_enabled in ["1", "true", "TRUE"]
 end
 
 Keila.if_cloud do

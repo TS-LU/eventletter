@@ -1,0 +1,167 @@
+<% theme = @preview_theme %>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-5xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">{dgettext("eventletter", "Theme")}</h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <button form="theme-form" class="button button--cta button--large">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  class="container grid gap-8 lg:grid-cols-2 max-w-5xl"
+  x-data={"{
+    accent: #{Jason.encode!(theme.accent_color)},
+    dark: #{Jason.encode!(theme.accent_dark_color)},
+    text: #{Jason.encode!(theme.accent_text_color)},
+    heading: #{Jason.encode!(theme.heading_font)},
+    body: #{Jason.encode!(theme.body_font)},
+    stacks: #{font_stacks_json()},
+    valid(c) { return /^#[0-9a-fA-F]{6}$/.test(c) }
+  }"}
+>
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:theme}
+    id="theme-form"
+    action={Routes.theme_path(@conn, :update, @current_project.id)}
+    method="put"
+    multipart
+    class="flex flex-col gap-4"
+  >
+    <p class="text-gray-300">
+      {dgettext(
+        "eventletter",
+        "Logo, colours and fonts of the interface and of the public pages of this project (forms, unsubscribe and event reply pages). Empty fields use the instance settings. Emails use their templates and are not changed."
+      )}
+    </p>
+
+    <div class="form-row">
+      {label(f, :name, dgettext("eventletter", "Name shown in titles and the footer"))}
+      <%= with_validation(f, :name) do %>
+        {text_input(f, :name, class: "text-black", placeholder: theme.name)}
+      <% end %>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="form-row">
+        {label(f, :accent_color, dgettext("eventletter", "Accent colour"))}
+        <%= with_validation(f, :accent_color) do %>
+          {text_input(f, :accent_color,
+            class: "text-black",
+            placeholder: theme.accent_color,
+            "x-on:input": "if (valid($event.target.value)) accent = $event.target.value"
+          )}
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :accent_dark_color, dgettext("eventletter", "Dark accent"))}
+        <%= with_validation(f, :accent_dark_color) do %>
+          {text_input(f, :accent_dark_color,
+            class: "text-black",
+            placeholder: theme.accent_dark_color,
+            "x-on:input": "if (valid($event.target.value)) dark = $event.target.value"
+          )}
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :accent_text_color, dgettext("eventletter", "Text on accent"))}
+        <%= with_validation(f, :accent_text_color) do %>
+          {text_input(f, :accent_text_color,
+            class: "text-black",
+            placeholder: theme.accent_text_color,
+            "x-on:input": "if (valid($event.target.value)) text = $event.target.value"
+          )}
+        <% end %>
+      </div>
+    </div>
+    <p class="text-sm text-gray-400">
+      {dgettext(
+        "eventletter",
+        "Colours as #rrggbb. The dark accent is used for buttons and for text on white; it needs a contrast of at least %{ratio}:1 to white and to the text on accent.",
+        ratio: min_contrast()
+      )}
+    </p>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="form-row">
+        {label(f, :heading_font, dgettext("eventletter", "Font for headings"))}
+        <%= with_validation(f, :heading_font) do %>
+          {select(f, :heading_font, font_options(),
+            class: "text-black",
+            "x-on:change": "heading = $event.target.value || heading"
+          )}
+        <% end %>
+      </div>
+      <div class="form-row">
+        {label(f, :body_font, dgettext("eventletter", "Font for text"))}
+        <%= with_validation(f, :body_font) do %>
+          {select(f, :body_font, font_options(),
+            class: "text-black",
+            "x-on:change": "body = $event.target.value || body"
+          )}
+        <% end %>
+      </div>
+    </div>
+    <p class="text-sm text-gray-400">
+      {dgettext(
+        "eventletter",
+        "System fonts are loaded from the visitor's device. The instance fonts are font files provided by the operator of this installation; without them, a similar system font is used."
+      )}
+    </p>
+
+    <div class="form-row">
+      {label(f, :logo, dgettext("eventletter", "Logo (PNG or SVG, at most 500 KB)"))}
+      {file_input(f, :logo, accept: "image/png,image/svg+xml", class: "text-gray-200")}
+    </div>
+  </.form>
+
+  <div class="flex flex-col gap-4">
+    <h2 class="text-xl text-gray-100">{dgettext("eventletter", "Preview")}</h2>
+    <div
+      class="rounded bg-white text-gray-900 p-6 flex flex-col gap-4"
+      x-bind:style="'font-family:' + stacks[body]"
+    >
+      <div class="flex items-center gap-3">
+        <.theme_logo theme={theme} class="h-12 w-12 text-gray-700" />
+        <span class="text-xl" x-bind:style="'font-family:' + stacks[heading]">
+          {theme.name}
+        </span>
+      </div>
+      <h3 class="text-2xl font-bold" x-bind:style="'font-family:' + stacks[heading]">
+        {dgettext("eventletter", "A heading")}
+      </h3>
+      <p>
+        {dgettext("eventletter", "Some text with")}
+        <a href="#" class="underline" x-bind:style="'color:' + dark">{dgettext("eventletter", "a link")}</a>.
+      </p>
+      <div class="flex gap-3 items-center">
+        <span
+          class="inline-block px-4 py-2 rounded font-bold"
+          x-bind:style="'background:' + dark + ';color:' + text"
+        >
+          {dgettext("eventletter", "Button")}
+        </span>
+        <span
+          class="inline-block px-4 py-2 rounded font-bold"
+          x-bind:style="'background:' + accent + ';color:' + text"
+        >
+          {dgettext("eventletter", "Accent")}
+        </span>
+      </div>
+    </div>
+
+    <%= if @changeset.data.logo_content_type do %>
+      <.form
+        for={%{}}
+        action={Routes.theme_path(@conn, :delete_logo, @current_project.id)}
+        method="delete"
+      >
+        <button class="button button--warn">{dgettext("eventletter", "Remove logo")}</button>
+      </.form>
+    <% end %>
+  </div>
+</div>

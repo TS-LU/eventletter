@@ -1,0 +1,96 @@
+# Local development and review environment for Eventletter.
+#
+# Not for production. Runs the app, PostgreSQL and a Mailpit SMTP sink.
+# Only the app (port 4000) and the Mailpit web UI (port 8025) are published,
+# and only on ${BIND_IP}. PostgreSQL and SMTP stay on the internal network.
+#
+# Usage (from the repository root):
+#   docker compose -f dev/compose.dev.yaml --env-file dev/.env up -d --build
+#
+# See dev/README.md.
+
+name: eventletter-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eventletter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in dev/.env}
+      POSTGRES_DB: eventletter
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventletter -d eventletter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+      MP_MAX_MESSAGES: "2000"
+    ports:
+      - "${BIND_IP:?set BIND_IP in dev/.env}:8025:8025"
+    networks:
+      - internal
+
+  app:
+    build:
+      context: ..
+      dockerfile: ops/Dockerfile
+    image: eventletter-dev:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: postgres://eventletter:${POSTGRES_PASSWORD}@postgres/eventletter
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE in dev/.env}
+      HASHID_SALT: ${HASHID_SALT:?set HASHID_SALT in dev/.env}
+      URL_HOST: ${DEV_HOST:?set DEV_HOST in dev/.env}
+      URL_SCHEMA: http
+      URL_PORT: "4000"
+      PORT: "4000"
+      DISABLE_REGISTRATION: "true"
+      KEILA_USER: admin@example.org
+      KEILA_PASSWORD: ${KEILA_PASSWORD:?set KEILA_PASSWORD in dev/.env}
+      MAILER_SMTP_HOST: mailpit
+      MAILER_SMTP_PORT: "1025"
+      MAILER_SMTP_TLS_MODE: none
+      MAILER_SMTP_AUTH_METHOD: none
+      MAILER_SMTP_FROM_EMAIL: noreply@example.org
+      USER_CONTENT_DIR: /opt/app/uploads
+      THEME_NAME: ${THEME_NAME:-}
+      THEME_ACCENT_COLOR: ${THEME_ACCENT_COLOR:-}
+      THEME_ACCENT_DARK_COLOR: ${THEME_ACCENT_DARK_COLOR:-}
+      THEME_ACCENT_TEXT_COLOR: ${THEME_ACCENT_TEXT_COLOR:-}
+      THEME_HEADING_FONT: ${THEME_HEADING_FONT:-}
+      THEME_BODY_FONT: ${THEME_BODY_FONT:-}
+    volumes:
+      - uploads:/opt/app/uploads
+    ports:
+      - "${BIND_IP}:4000:4000"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4000/auth/login || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  postgres-data:
+  uploads:
+
+networks:
+  internal:

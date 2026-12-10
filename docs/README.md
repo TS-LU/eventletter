@@ -1,0 +1,32 @@
+# Eventletter documentation
+
+## About the project
+
+- [Features and status](features.md): what Eventletter is, what is available, what is planned
+- [Roadmap](roadmap.md)
+
+## For administrators
+
+- [Installation](installation.md): run Eventletter with Docker Compose
+- [Configuration](configuration.md): environment variables, email sending, sender domain
+- [Upgrading](upgrading.md): update to a new version and roll back
+- [Backup and restore](backup.md)
+- [Troubleshooting](troubleshooting.md): common problems and how to fix them
+
+## For users
+
+- [Tips](tips.md): good practice for contacts, events, privacy and theming
+- [Events](events.md): create events, invite contacts and collect replies
+- [Date polls](polls.md): find a date with invited contacts (switched off by default until complete)
+- [PDF attachments for campaigns](campaign-attachments.md)
+- [Theming](theming.md): logo, colours and fonts per project
+- Newsletters, contacts and forms work as in Keila: https://www.keila.io/docs/
+
+## For contributors
+
+- [Contributing](../CONTRIBUTING.md)
+- [Development setup](development.md)
+- [Roadmap](roadmap.md)
+- [Architecture decision records](adr/README.md)
+- [Working with upstream Keila](upstream.md)
+- [Maintainer checklist](maintainers.md)

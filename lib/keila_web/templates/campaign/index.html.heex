@@ -22,6 +22,8 @@
       <h2 class="font-light text-2xl flex items-center gap-2 mb-2">
         {campaign.subject}
       </h2>
+      <%!-- Eventletter: segment and recipients (internal only) --%>
+      <KeilaWeb.CampaignAudience.line campaign={campaign} />
       <p class="text-sm flex items-center gap-2">
         {cond do
           campaign.sent_at ->

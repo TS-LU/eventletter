@@ -47,7 +47,6 @@ These variables are read by `deploy/compose.yaml`, not by Eventletter itself.
 | `URL_PATH` | `/` | Path if Eventletter runs in a sub-path |
 | `PORT` | `4000` | Port inside the container |
 | `DISABLE_REGISTRATION` | `false` | Set to `true` so that only the administrator can create users |
-| `POLLS_ENABLED` | `false` | *Eventletter.* Set to `true` to show date polls (ADR 0007). While off, the menu entry is hidden and poll pages answer "not found" |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
 | `SOURCE_CODE_URL` | Eventletter repository | *Eventletter.* Source code link in the footer. Set it to your own repository if you run a modified version (AGPL-3.0) |
 | `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |
@@ -145,6 +144,6 @@ to the `environment` section.
 ## Events and polls
 
 Events need no extra variables. Reminders and recurring dates run as
-background jobs inside the container. Date polls are switched on with
-`POLLS_ENABLED`, see above. Settings per event and event type are described in
-[Events](events.md).
+background jobs inside the container, also the invitations and reminders of
+date polls. Settings per event and event type are described in
+[Events](events.md), polls in [Date polls](polls.md).

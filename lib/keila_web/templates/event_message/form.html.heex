@@ -1,0 +1,102 @@
+<% project_id = @current_project.id %>
+<% editing? = @mode == :edit %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-2 flex flex-col">
+    <a
+      href={Routes.event_path(@conn, :show, project_id, @event.id)}
+      class="text-sm text-gray-400 hover:underline"
+    >
+      ← {@event.title}
+    </a>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("eventletter", "Message to participants")}
+    </h1>
+    <p class="text-sm text-gray-400">
+      {dgettext(
+        "eventletter",
+        "For example a new place, parking hints, the minutes or a thank-you. Each person gets their own email; nobody sees the other recipients."
+      )}
+    </p>
+  </div>
+</div>
+
+<div class="container max-w-2xl mb-8">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:message}
+    id="message-form"
+    multipart={true}
+    action={
+      if editing?,
+        do: Routes.event_message_path(@conn, :update, project_id, @event.id, @message.id),
+        else: Routes.event_message_path(@conn, :create, project_id, @event.id)
+    }
+    method={if editing?, do: "put", else: "post"}
+    class="flex flex-col gap-6"
+  >
+    <fieldset class="flex flex-col gap-2" data-test="message-groups">
+      <legend class="mb-2">{dgettext("eventletter", "Recipients")}</legend>
+      <%= for group <- Keila.Events.EventMessage.groups() do %>
+        <label class="flex items-center gap-2">
+          {radio_button(f, :group, group)}
+          {group_label(group)}
+          <span class="text-gray-400">({@group_counts[group]})</span>
+        </label>
+      <% end %>
+    </fieldset>
+
+    <div class="form-row">
+      {label(f, :subject, dgettext("eventletter", "Subject"))}
+      <%= with_validation(f, :subject) do %>
+        {text_input(f, :subject, class: "text-black", required: true, maxlength: 200)}
+      <% end %>
+    </div>
+
+    <div class="form-row">
+      {label(f, :body, dgettext("eventletter", "Text"))}
+      <%= with_validation(f, :body) do %>
+        {textarea(f, :body, class: "text-black", rows: 10, required: true)}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "The email starts with a greeting and ends with the date, time and place of the event."
+        )}
+      </p>
+    </div>
+
+    <div class="form-row">
+      <label for="message-file">{dgettext("eventletter", "PDF (optional)")}</label>
+      <%= for file <- @files do %>
+        <p class="flex flex-wrap items-center gap-4">
+          <span>{file.filename}</span>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="remove_file" value="true" />
+            {dgettext("eventletter", "Remove")}
+          </label>
+        </p>
+      <% end %>
+      <input type="file" id="message-file" name="file" accept="application/pdf,.pdf" />
+      <p class="text-sm text-gray-400">
+        {dgettext("eventletter", "One PDF up to 10 MB. A new file replaces the old one.")}
+      </p>
+    </div>
+
+    <div class="flex gap-4">
+      <button class="button button--cta">
+        {dgettext("eventletter", "Save and check")}
+      </button>
+      <a
+        href={
+          if editing?,
+            do: Routes.event_message_path(@conn, :show, project_id, @event.id, @message.id),
+            else: Routes.event_path(@conn, :show, project_id, @event.id)
+        }
+        class="button button--text"
+      >
+        {dgettext("eventletter", "Cancel")}
+      </a>
+    </div>
+  </.form>
+</div>

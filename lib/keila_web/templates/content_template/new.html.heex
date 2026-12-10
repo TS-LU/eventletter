@@ -1,0 +1,97 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <h1 class="text-2xl md:text-3xl text-gray-100">
+    {dgettext("eventletter", "New campaign template")}
+  </h1>
+</div>
+
+<div class="container">
+  <%= if @error do %>
+    <p class="bg-red-500 text-white p-4 mb-4 max-w-xl">{error_message(@error)}</p>
+  <% end %>
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:content_template}
+    action={Routes.content_template_path(@conn, :create, @current_project.id)}
+    class="max-w-xl flex flex-col gap-4"
+    x-data={"{type: #{Jason.encode!(@type)}}"}
+  >
+    <div class="flex flex-col">
+      {label(f, :name, dgettext("eventletter", "Template name"))}
+      <%= with_validation(f, :name) do %>
+        {text_input(f, :name,
+          class: "text-black",
+          required: true,
+          autofocus: true,
+          placeholder: dgettext("eventletter", "e.g. Invitation to the general meeting")
+        )}
+      <% end %>
+    </div>
+
+    <div class="flex flex-col">
+      {label(f, :description, dgettext("eventletter", "Description (optional)"))}
+      {text_input(f, :description, class: "text-black")}
+    </div>
+
+    <div class="flex flex-col">
+      <label for="content_template_subject">{gettext("Subject")}</label>
+      <input
+        type="text"
+        id="content_template_subject"
+        name="content_template[subject]"
+        value={@subject}
+        class="text-black"
+        placeholder={dgettext("eventletter", "Subject of the campaign, e.g. Invitation [DATE]")}
+      />
+    </div>
+
+    <div class="flex flex-col">
+      <label for="content_template_type">{gettext("Choose Your Editor")}</label>
+      <select
+        id="content_template_type"
+        name="content_template[type]"
+        class="text-black"
+        x-model="type"
+      >
+        <%= for type <- editor_types() do %>
+          <option value={type} selected={to_string(type) == @type}>{editor_label(type)}</option>
+        <% end %>
+      </select>
+    </div>
+
+    <%= for {types, layouts, none_label} <- [
+          {["markdown", "block"], @layouts[:hybrid] || [], gettext("Default")},
+          {["mjml"], @layouts[:mjml] || [], gettext("No template")},
+          {["text"], @layouts[:text] || [], gettext("No template")},
+          {["html"], @layouts[:html] || [], gettext("No template")}
+        ] do %>
+      <template x-if={"#{Jason.encode!(types)}.includes(type)"}>
+        <div class="flex flex-col">
+          <label for="content_template_template_id">{dgettext("eventletter", "Layout")}</label>
+          <select
+            id="content_template_template_id"
+            name="content_template[template_id]"
+            class="text-black"
+          >
+            <option value="">{none_label}</option>
+            <%= for layout <- layouts do %>
+              <option value={layout.id}>{layout.name}</option>
+            <% end %>
+          </select>
+        </div>
+      </template>
+    <% end %>
+
+    <div class="flex justify-end gap-4 mt-4">
+      <a
+        href={Routes.content_template_path(@conn, :index, @current_project.id)}
+        class="button button--text"
+      >
+        {gettext("Cancel")}
+      </a>
+      <button type="submit" class="button button--cta">
+        {dgettext("eventletter", "Create and edit")}
+      </button>
+    </div>
+  </.form>
+</div>

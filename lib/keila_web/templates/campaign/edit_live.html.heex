@@ -37,6 +37,16 @@
           {render_icon(:save)}
           {gettext("Save")}
         </button>
+        <%!-- Eventletter: save as template (ADR 0010) --%>
+        <button
+          class="button button--text button--large"
+          type="button"
+          phx-click="save-as-template"
+          @click="setUnsavedReminder(false)"
+        >
+          {render_icon(:bookmark)}
+          {dgettext("eventletter", "Save as template")}
+        </button>
         <button
           class="button button--large"
           action="button"

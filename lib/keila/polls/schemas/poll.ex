@@ -34,6 +34,7 @@ defmodule Keila.Polls.Poll do
     field(:anonymous, :boolean, default: false)
     field(:show_names, :boolean, default: false)
     field(:reminders_enabled, :boolean, default: true)
+    field(:allow_remarks, :boolean, default: false)
     field(:opened_at, :utc_datetime)
     field(:closed_at, :utc_datetime)
 
@@ -53,6 +54,7 @@ defmodule Keila.Polls.Poll do
     :closes_at,
     :show_names,
     :reminders_enabled,
+    :allow_remarks,
     :sender_id,
     :template_id
   ]

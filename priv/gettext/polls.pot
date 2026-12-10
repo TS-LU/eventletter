@@ -43,9 +43,6 @@ msgstr ""
 msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
 msgstr ""
 
-msgid "This page was opened with a personal link. Anyone who has the link can answer on behalf of the invited person."
-msgstr ""
-
 msgid "Where"
 msgstr ""
 
@@ -332,3 +329,270 @@ msgstr ""
 
 msgid "No email is sent yet."
 msgstr ""
+
+msgid "Choose dates"
+msgstr ""
+
+msgid "This link is personal. Anyone who has it can answer on your behalf."
+msgstr ""
+
+msgid "Date poll: %{title}"
+msgstr ""
+
+msgid "Reminder: date poll %{title}"
+msgstr ""
+
+msgid "Hello %{name},"
+msgstr ""
+
+msgid "Hello,"
+msgstr ""
+
+msgid "We are looking for a date. Please tell us which of these dates suit you."
+msgstr ""
+
+msgid "You have not answered the date poll yet. Please tell us which of these dates suit you."
+msgstr ""
+
+msgid "Where: %{location}"
+msgstr ""
+
+msgid "Please answer by %{date}."
+msgstr ""
+
+msgid "Invitations can only be sent while the poll is open for answers."
+msgstr ""
+
+msgid "Please choose a sender for this poll first."
+msgstr ""
+
+msgid "%{count} invitation is being sent."
+msgid_plural "%{count} invitations are being sent."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Send the invitation to %{count} person?"
+msgid_plural "Send the invitation to %{count} people?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Send invitation to %{count} person"
+msgid_plural "Send invitation to %{count} people"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "not invited yet"
+msgstr ""
+
+msgid "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
+msgstr ""
+
+msgid "Download CSV"
+msgstr ""
+
+msgid "Your answers"
+msgstr ""
+
+msgid "You can change your answers on this page until %{date}."
+msgstr ""
+
+msgid "You can change your answers on this page as long as the poll is open."
+msgstr ""
+
+msgid "All day"
+msgstr ""
+
+msgid "January"
+msgstr ""
+
+msgid "February"
+msgstr ""
+
+msgid "March"
+msgstr ""
+
+msgid "April"
+msgstr ""
+
+msgid "May"
+msgstr ""
+
+msgid "June"
+msgstr ""
+
+msgid "July"
+msgstr ""
+
+msgid "August"
+msgstr ""
+
+msgid "September"
+msgstr ""
+
+msgid "October"
+msgstr ""
+
+msgid "November"
+msgstr ""
+
+msgid "December"
+msgstr ""
+
+msgid "Best date so far"
+msgstr ""
+
+msgid "Show names"
+msgstr ""
+
+msgid "Dates without a choice:"
+msgstr ""
+
+msgid "They are saved as “No”."
+msgstr ""
+
+msgid "All answers"
+msgstr ""
+
+msgid "you"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "This page belongs to your personal invitation. Please do not forward the link."
+msgstr ""
+
+msgid "People can add a short remark"
+msgstr ""
+
+msgid "At most 200 characters, for example “only after 8 pm”. You see the remarks; participants see them only when they see the answers of the others. Not available in anonymous polls."
+msgstr ""
+
+msgid "This is not possible in an anonymous poll."
+msgstr ""
+
+msgid "Answers of %{name} saved."
+msgstr ""
+
+msgid "Enter answers"
+msgstr ""
+
+msgid "Sort dates"
+msgstr ""
+
+msgid "By date"
+msgstr ""
+
+msgid "By agreement"
+msgstr ""
+
+msgid "%{count} of %{total} invited people has not answered yet."
+msgid_plural "%{count} of %{total} invited people have not answered yet."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "best date"
+msgstr ""
+
+msgid "entered by an organiser"
+msgstr ""
+
+msgid "no answer yet"
+msgstr ""
+
+msgid "No date"
+msgstr ""
+
+msgid "Answers of %{name}"
+msgstr ""
+
+msgid "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Dates without a choice are saved as “No”."
+msgstr ""
+
+msgid "The answers could not be saved."
+msgstr ""
+
+msgid "Remark (optional)"
+msgstr ""
+
+msgid "Your remark:"
+msgstr ""
+
+msgid "Only write what the organisers need to know, for example “only after 8 pm”. The organisers and the other participants see it."
+msgstr ""
+
+msgid "Only write what the organisers need to know, for example “only after 8 pm”. Only the organisers see it."
+msgstr ""
+
+msgid "Thank you for your answers. The date has been fixed:"
+msgstr ""
+
+msgid "The calendar file attached to this email adds the date to your calendar."
+msgstr ""
+
+msgid "Date fixed: %{title}"
+msgstr ""
+
+msgid "Choose this date"
+msgstr ""
+
+msgid "The date is fixed and the poll is closed."
+msgstr ""
+
+msgid "The date is fixed and the poll is closed. %{count} person is being informed."
+msgid_plural "The date is fixed and the poll is closed. %{count} people are being informed."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{count} reminder is being sent."
+msgid_plural "%{count} reminders are being sent."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Can come"
+msgstr ""
+
+msgid "Can come if need be"
+msgstr ""
+
+msgid "Cannot come"
+msgstr ""
+
+msgid "Have not answered"
+msgstr ""
+
+msgid "Close the poll"
+msgstr ""
+
+msgid "Nobody can answer any more. This always happens."
+msgstr ""
+
+msgid "Create the draft event and open it"
+msgstr ""
+
+msgid "With all invitees of the poll. Its invitation goes out only after you check it on the event page."
+msgstr ""
+
+msgid "Tell %{count} invited person the date by email, with a calendar file"
+msgid_plural "Tell all %{count} invited people the date by email, with a calendar file"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Off by default when you create the event, because its invitation tells the date too."
+msgstr ""
+
+msgid "Nothing is sent before you click the button."
+msgstr ""
+
+msgid "Fix the date"
+msgstr ""
+
+msgid "Send a reminder to %{count} person who has not answered yet?"
+msgid_plural "Send a reminder to %{count} people who have not answered yet?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Remind %{count} person now"
+msgid_plural "Remind %{count} people now"
+msgstr[0] ""
+msgstr[1] ""

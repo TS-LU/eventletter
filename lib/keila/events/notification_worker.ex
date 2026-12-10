@@ -14,11 +14,8 @@ defmodule Keila.Events.NotificationWorker do
   import Ecto.Query
 
   alias Keila.Events
-  alias Keila.Events.{Emails, Event, Notification, Participant}
+  alias Keila.Events.{EmailMessage, Event, EventMessage, EventMessages, Notification, Participant}
   alias Keila.Mailings.TransactionalMessage
-
-  # Replaced by the real link once the message (and its id) exists.
-  @unsubscribe_placeholder "https://unsubscribe.invalid/eventletter-placeholder"
 
   @impl true
   def perform(%Oban.Job{args: %{"notification_id" => id}}) do
@@ -58,13 +55,28 @@ defmodule Keila.Events.NotificationWorker do
         :cancellation -> event.state == :cancelled
         :update -> event.state == :published and event.version == notification.event_version
         :reminder -> event.state == :published and not Event.ended?(event)
+        :message -> event.state == :published
         _ -> event.state == :published
       end
 
     participant_ok? =
       case kind do
-        :cancellation -> participant.state != :declined
-        _ -> participant.state not in [:declined, :cancelled_by_organiser]
+        :cancellation ->
+          participant.state != :declined
+
+        # ADR 0009: a message goes to whoever is still in its group.
+        :message ->
+          case event_message(notification) do
+            %EventMessage{} = message ->
+              participant.state != :cancelled_by_organiser and
+                EventMessages.in_group?(event, participant, message)
+
+            nil ->
+              false
+          end
+
+        _ ->
+          participant.state not in [:declined, :cancelled_by_organiser]
       end
 
     !!(contact_ok? && event_ok? && participant_ok? &&
@@ -72,15 +84,19 @@ defmodule Keila.Events.NotificationWorker do
   end
 
   defp deliver(notification, event, participant) do
-    attachments = Events.get_event_attachments(event)
-    template = event_template(event)
-    colors = if template, do: Emails.template_colors(template.assigns), else: %{}
-    content = Emails.build(notification.kind, event, participant, attachments, colors)
+    {kind, attachments} =
+      case notification.kind do
+        :message ->
+          message = event_message(notification)
+          {{:message, message}, EventMessages.files(message)}
 
-    case TransactionalMessage.deliver(
-           event.project_id,
-           message_params(notification.kind, event, template, participant, content)
-         ) do
+        kind ->
+          {kind, Events.get_event_attachments(event)}
+      end
+
+    {params, content} = EmailMessage.params(kind, event, participant, attachments)
+
+    case TransactionalMessage.deliver(event.project_id, params) do
       {:ok, message} ->
         # Keila derives the text part from HTML as one line; use the
         # properly formatted text version instead. The unsubscribe link
@@ -90,12 +106,25 @@ defmodule Keila.Events.NotificationWorker do
         message
         |> Ecto.Changeset.change(
           text_body: content.text_body,
-          html_body: String.replace(message.html_body, @unsubscribe_placeholder, unsubscribe_link)
+          html_body:
+            String.replace(
+              message.html_body,
+              EmailMessage.unsubscribe_placeholder(),
+              unsubscribe_link
+            )
         )
         |> Repo.update!()
 
-        if notification.kind in [:invitation, :update, :reminder],
-          do: Events.attach_event_files(message, event)
+        case kind do
+          {:message, event_message} ->
+            EventMessages.attach_files(message, event_message)
+
+          kind when kind in [:invitation, :update, :reminder] ->
+            Events.attach_event_files(message, event)
+
+          _ ->
+            :ok
+        end
 
         notification
         |> Ecto.Changeset.change(
@@ -120,85 +149,8 @@ defmodule Keila.Events.NotificationWorker do
     end
   end
 
-  # The finished texts go in as assigns, so organiser content is never
-  # parsed as Liquid (see Keila.Events.Emails). With a Keila HTML template,
-  # the content goes into its slots (see `Emails.slot_names/0`) and the
-  # template gets the assigns `signatur` and `unsubscribe_link`.
-  defp message_params(notification_kind, event, template, participant, content) do
-    base = %{
-      "type" => "html",
-      "sender_id" => event.sender_id,
-      "contact_id" => participant.contact_id,
-      "subject" => "{{ subject }}"
-    }
-
-    case template do
-      nil ->
-        Map.merge(base, %{
-          "html_body" => "{{ body }}",
-          "assigns" => %{"subject" => content.subject, "body" => content.html_body}
-        })
-
-      template ->
-        slots = template_slots(template, content)
-
-        Map.merge(base, %{
-          "template_id" => template.id,
-          "html_content" => Map.new(slots, fn {name, _} -> {name, "{{ slot_#{name} }}"} end),
-          "assigns" =>
-            slots
-            |> Map.new(fn {name, html} -> {"slot_" <> name, html} end)
-            |> Map.merge(%{
-              "subject" => content.subject,
-              "signatur" => event.signatur || "",
-              "event" => %{"access_code" => template_access_code(event, notification_kind)},
-              "unsubscribe_link" => @unsubscribe_placeholder
-            })
-        })
-    end
-  end
-
-  # ADR 0003: `{{ event.access_code }}`, unless the code is left out of emails.
-  defp template_access_code(%Event{access_code_in_emails: false}, _kind), do: nil
-  defp template_access_code(_event, :cancellation), do: nil
-  defp template_access_code(%Event{access_code: code}, _kind), do: code
-
-  defp event_template(%Event{template_id: nil}), do: nil
-
-  defp event_template(%Event{} = event) do
-    case Keila.Templates.get_project_template(event.project_id, event.template_id) do
-      %{type: :html} = template -> template
-      _other -> nil
-    end
-  end
-
-  # Content of slots the template does not declare goes into `main`. Without
-  # any of the extra slots, `main` gets the whole content in its usual order.
-  defp template_slots(template, content) do
-    declared =
-      template.html_body
-      |> Keila.Templates.ContentSlots.get_content_slots(mode: :html)
-      |> MapSet.new(& &1.name)
-
-    extra = Enum.filter(Emails.slot_names() -- ["main"], &MapSet.member?(declared, &1))
-
-    if extra == [] do
-      %{"main" => content.html_content}
-    else
-      # Declared slots without content stay empty instead of showing the
-      # template's default content.
-      own = Map.new(extra, &{&1, Map.get(content.html_slots, &1, "")})
-
-      main =
-        Emails.slot_names()
-        |> Enum.reject(&(&1 in extra))
-        |> Enum.map(&Map.get(content.html_slots, &1))
-        |> Enum.reject(&is_nil/1)
-        |> Enum.join("\n")
-
-      Map.put(own, "main", main)
-    end
-  end
+  defp event_message(%Notification{event_message_id: nil}), do: nil
+  defp event_message(%Notification{event_message_id: id}), do: Repo.get(EventMessage, id)
 
   defp mark(notification, state) do
     notification |> Ecto.Changeset.change(state: state) |> Repo.update!()

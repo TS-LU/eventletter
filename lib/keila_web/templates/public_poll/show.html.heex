@@ -16,6 +16,50 @@
     </p>
   <% end %>
 
+  <%= if info = Phoenix.Flash.get(@flash, :info) do %>
+    <p class="p-3 bg-green-100 rounded" role="status">{info}</p>
+  <% end %>
+
+  <%= if @error do %>
+    <p class="p-3 bg-red-100 rounded" role="alert">{error_message(@error)}</p>
+  <% end %>
+
+  <%= if @participant.answered_at && @answers != %{} do %>
+    <section id="poll-summary" class="p-4 rounded-lg bg-gray-100 flex flex-col gap-2">
+      <h2 class="font-semibold">{dgettext("polls", "Your answers")}</h2>
+      <ul class="flex flex-col gap-1">
+        <%= for option <- @poll.options do %>
+          <% answer = Map.get(@answers, to_string(option.id)) %>
+          <li class="flex gap-2">
+            <span class={["inline-flex w-7 justify-center rounded", answer_cell_class(answer)]}>
+              {answer_symbol(answer)}
+            </span>
+            <span>{format_option(option, @poll)}: {answer_label(answer)}</span>
+          </li>
+        <% end %>
+      </ul>
+      <%= if @participant.remark do %>
+        <p class="text-sm">
+          {dgettext("polls", "Your remark:")} <span class="italic">{@participant.remark}</span>
+        </p>
+      <% end %>
+      <%= if @open? do %>
+        <p class="text-sm">
+          <%= if @poll.closes_at do %>
+            {dgettext("polls", "You can change your answers on this page until %{date}.",
+              date: Keila.Events.Emails.format_datetime(@poll.closes_at, @poll.time_zone)
+            )}
+          <% else %>
+            {dgettext(
+              "polls",
+              "You can change your answers on this page as long as the poll is open."
+            )}
+          <% end %>
+        </p>
+      <% end %>
+    </section>
+  <% end %>
+
   <%= if @open? do %>
     <p>
       {dgettext("polls", "Please mark for each date whether you can come.")}
@@ -31,69 +75,182 @@
     </p>
   <% end %>
 
-  <%= if info = Phoenix.Flash.get(@flash, :info) do %>
-    <p class="p-3 bg-green-100 rounded" role="status">{info}</p>
-  <% end %>
-
-  <%= if @error do %>
-    <p class="p-3 bg-red-100 rounded" role="alert">{error_message(@error)}</p>
-  <% end %>
-
   <% show_totals? = not is_nil(@participant.answered_at) or not @open? %>
 
-  <form method="post" action={Routes.public_poll_path(@conn, :answer, @poll.id)}>
+  <form
+    method="post"
+    action={Routes.public_poll_path(@conn, :answer, @poll.id)}
+    class="[counter-reset:unanswered] flex flex-col gap-4"
+  >
     <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
-    <ul class="flex flex-col gap-3">
-      <%= for option <- @poll.options do %>
-        <% id = to_string(option.id) %>
-        <% totals = @totals[id] %>
-        <li class={[
-          "border-2 rounded p-3 flex flex-col gap-2",
-          if(show_totals? and id in @best, do: "border-green-600", else: "border-gray-300")
-        ]}>
-          <fieldset class="flex flex-col gap-2">
-            <legend class="font-semibold">{format_option(option, @poll)}</legend>
-            <div class="flex flex-wrap gap-4">
-              <%= for value <- answer_values() do %>
-                <label class="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name={"answers[#{id}]"}
-                    value={value}
-                    checked={Map.get(@answers, id) == value}
-                    disabled={not @open?}
-                  />
-                  {answer_label(value)}
-                </label>
-              <% end %>
-            </div>
-          </fieldset>
-          <%= if show_totals? do %>
-            <p class="text-sm text-gray-700">
-              {answer_label(:yes)}: {totals.yes} · {answer_label(:maybe)}: {totals.maybe} · {answer_label(
-                :no
-              )}: {totals.no}
-            </p>
-            <%= if @people != [] do %>
-              <% yes = names_with(@people, id, :yes) %>
-              <% maybe = names_with(@people, id, :maybe) %>
-              <%= if yes != [] do %>
-                <p class="text-sm">{answer_label(:yes)}: {Enum.join(yes, ", ")}</p>
-              <% end %>
-              <%= if maybe != [] do %>
-                <p class="text-sm">{answer_label(:maybe)}: {Enum.join(maybe, ", ")}</p>
+    <%= for {month, dates} <- calendar(@poll) do %>
+      <h2 class="text-lg font-semibold border-b border-gray-300 pb-1">{month}</h2>
+      <ul class="flex flex-col gap-3">
+        <%= for date <- dates do %>
+          <% totals = @totals[date.id] %>
+          <li
+            id={"poll-date-#{date.id}"}
+            class={[
+              "border-2 rounded-lg p-3 flex flex-col gap-3",
+              "[counter-increment:unanswered] has-[:checked]:[counter-increment:none]",
+              if(show_totals? and date.id in @best,
+                do: "border-green-600",
+                else: "border-gray-300"
+              )
+            ]}
+          >
+            <fieldset class="flex flex-col gap-3">
+              <legend class="sr-only">{date.text}</legend>
+              <div class="flex items-center gap-3" aria-hidden="true">
+                <div class="flex flex-col items-center justify-center w-14 h-14 rounded-lg bg-gray-800 text-white shrink-0">
+                  <span class="text-2xl font-bold leading-none">{date.day}</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-semibold">{date.weekday}, {date.date}</span>
+                  <span class="text-gray-700">{date.time || date.text}</span>
+                </div>
+                <%= if show_totals? and date.id in @best do %>
+                  <span class="ml-auto text-sm font-semibold text-green-800">
+                    {dgettext("polls", "Best date so far")}
+                  </span>
+                <% end %>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <%= for value <- answer_values() do %>
+                  <label class="flex">
+                    <input
+                      type="radio"
+                      name={"answers[#{date.id}]"}
+                      value={value}
+                      checked={Map.get(@answers, date.id) == value}
+                      disabled={not @open?}
+                      class="peer sr-only"
+                    />
+                    <span class={["w-full", answer_button_class(value)]}>
+                      <span aria-hidden="true">{answer_symbol(value)}</span>
+                      {answer_label(value)}
+                    </span>
+                  </label>
+                <% end %>
+              </div>
+            </fieldset>
+            <%= if show_totals? do %>
+              <p class="text-sm text-gray-700">
+                {answer_label(:yes)}: {totals.yes} · {answer_label(:maybe)}: {totals.maybe} · {answer_label(
+                  :no
+                )}: {totals.no}
+              </p>
+              <%= if @people != [] do %>
+                <details class="text-sm md:hidden">
+                  <summary class="cursor-pointer">{dgettext("polls", "Show names")}</summary>
+                  <%= for value <- answer_values() do %>
+                    <% names = names_with(@people, date.id, value) %>
+                    <%= if names != [] do %>
+                      <p>{answer_label(value)}: {Enum.join(names, ", ")}</p>
+                    <% end %>
+                  <% end %>
+                </details>
               <% end %>
             <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= if @open? and Keila.Polls.remarks?(@poll) do %>
+      <div class="flex flex-col gap-1">
+        <label for="poll-remark" class="font-semibold">
+          {dgettext("polls", "Remark (optional)")}
+        </label>
+        <textarea
+          id="poll-remark"
+          name="remark"
+          maxlength={Keila.Polls.remark_length()}
+          rows="2"
+          class="border-2 border-gray-300 rounded p-2"
+        >{@participant.remark}</textarea>
+        <p class="text-sm text-gray-600">
+          <%= if @poll.show_names do %>
+            {dgettext(
+              "polls",
+              "Only write what the organisers need to know, for example “only after 8 pm”. The organisers and the other participants see it."
+            )}
+          <% else %>
+            {dgettext(
+              "polls",
+              "Only write what the organisers need to know, for example “only after 8 pm”. Only the organisers see it."
+            )}
           <% end %>
-        </li>
-      <% end %>
-    </ul>
+        </p>
+      </div>
+    <% end %>
     <%= if @open? do %>
-      <button type="submit" class="button button--cta mt-4">
-        {dgettext("polls", "Save answers")}
-      </button>
+      <div class="flex flex-col gap-2">
+        <p class="text-sm text-gray-700">
+          {dgettext("polls", "Dates without a choice:")}
+          <span class="font-semibold before:content-[counter(unanswered)]"></span>. {dgettext(
+            "polls",
+            "They are saved as “No”."
+          )}
+        </p>
+        <button type="submit" class="button button--cta self-start">
+          {dgettext("polls", "Save answers")}
+        </button>
+      </div>
     <% end %>
   </form>
+
+  <%= if show_totals? and @people != [] do %>
+    <section id="poll-grid" class="hidden md:block overflow-x-auto">
+      <h2 class="font-semibold mb-2">{dgettext("polls", "All answers")}</h2>
+      <table class="text-sm border-collapse">
+        <thead>
+          <tr>
+            <th class="text-left p-2"></th>
+            <%= for option <- @poll.options do %>
+              <% id = to_string(option.id) %>
+              <th class={[
+                "p-2 font-semibold text-center align-bottom",
+                if(id in @best, do: "bg-green-100")
+              ]}>
+                {format_option(option, @poll)}
+              </th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for {person, answers} <- own_row_first(@people, @participant) do %>
+            <tr class="border-t border-gray-200">
+              <th class="text-left p-2 font-normal whitespace-nowrap">
+                {person_name(person)}
+                <%= if person.id == @participant.id do %>
+                  <span class="text-gray-600">({dgettext("polls", "you")})</span>
+                <% end %>
+                <%= if person.remark do %>
+                  <span class="block text-xs italic text-gray-600">“{person.remark}”</span>
+                <% end %>
+              </th>
+              <%= for option <- @poll.options do %>
+                <% answer = Map.get(answers, to_string(option.id)) %>
+                <td class={["p-2 text-center", answer_cell_class(answer)]}>
+                  <span aria-hidden="true">{answer_symbol(answer)}</span>
+                  <span class="sr-only">{answer_label(answer)}</span>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+          <tr class="border-t-2 border-gray-400 font-semibold">
+            <th class="text-left p-2">{dgettext("polls", "Total")}</th>
+            <%= for option <- @poll.options do %>
+              <% id = to_string(option.id) %>
+              <td class={["p-2 text-center", if(id in @best, do: "bg-green-100")]}>
+                {answer_symbol(:yes)} {@totals[id].yes} · {answer_symbol(:maybe)} {@totals[id].maybe}
+              </td>
+            <% end %>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  <% end %>
 
   <p class="text-sm text-gray-600">
     <%= if @poll.anonymous do %>
@@ -104,7 +261,7 @@
     <% end %>
     {dgettext(
       "polls",
-      "This page was opened with a personal link. Anyone who has the link can answer on behalf of the invited person."
+      "This page belongs to your personal invitation. Please do not forward the link."
     )}
   </p>
 </div>

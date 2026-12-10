@@ -111,7 +111,12 @@
               indent: 1
             )}
           <% end %>
-          {menu_link(@conn, :template, :index, [@current_project.id], gettext("Templates"),
+          {menu_link(
+            @conn,
+            :template,
+            :index,
+            [@current_project.id],
+            dgettext("eventletter", "Layouts"),
             icon: :color_swatch,
             exclude: [{:template, :new, [@current_project.id]}]
           )}
@@ -121,7 +126,7 @@
               :template,
               :new,
               [@current_project.id],
-              gettext("Create template"),
+              dgettext("eventletter", "Create layout"),
               exact: true,
               icon: :document_add,
               indent: 1
@@ -143,11 +148,20 @@
               indent: 1
             )}
           <% end %>
+          <%!-- Eventletter: campaign templates (ADR 0010) --%>
+          {menu_link(
+            @conn,
+            :content_template,
+            :index,
+            [@current_project.id],
+            dgettext("eventletter", "Campaign templates"),
+            icon: :bookmark
+          )}
           {menu_link(@conn, :event, :index, [@current_project.id], gettext("Events"),
             icon: :calendar,
             exclude: [{:event, :new, [@current_project.id]}]
           )}
-          <%= if String.starts_with?(@conn.request_path, Routes.event_path(@conn, :index, @current_project.id)) or String.starts_with?(@conn.request_path, Routes.event_type_path(@conn, :index, @current_project.id)) do %>
+          <%= if String.starts_with?(@conn.request_path, Routes.event_path(@conn, :index, @current_project.id)) or String.starts_with?(@conn.request_path, Routes.event_type_path(@conn, :index, @current_project.id)) or String.starts_with?(@conn.request_path, Routes.event_template_path(@conn, :index, @current_project.id)) do %>
             {menu_link(@conn, :event, :new, [@current_project.id], gettext("Create event"),
               exact: true,
               icon: :document_add,
@@ -157,18 +171,25 @@
               icon: :template,
               indent: 1
             )}
-          <% end %>
-          <%!-- Eventletter: date polls (ADR 0007), only with POLLS_ENABLED --%>
-          <%= if Keila.Polls.enabled?() do %>
             {menu_link(
               @conn,
-              :poll,
+              :event_template,
               :index,
               [@current_project.id],
-              dgettext("polls", "Date polls"),
-              icon: :chart_bar
+              dgettext("eventletter", "Event templates"),
+              icon: :bookmark,
+              indent: 1
             )}
           <% end %>
+          <%!-- Eventletter: date polls (ADR 0007) --%>
+          {menu_link(
+            @conn,
+            :poll,
+            :index,
+            [@current_project.id],
+            dgettext("polls", "Date polls"),
+            icon: :chart_bar
+          )}
           {menu_link(@conn, :api_key, :index, [@current_project.id], gettext("API Keys"),
             exact: true,
             icon: :code

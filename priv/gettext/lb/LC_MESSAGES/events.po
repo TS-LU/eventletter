@@ -116,7 +116,7 @@ msgid "This invitation has been withdrawn."
 msgstr "Dës Invitatioun gouf zréckgezunn."
 
 msgid "This is a reminder of the following event."
-msgstr "Mir erënneren Äech un dëst Evenement."
+msgstr "Mäer erënneren Äech un dëst Evenement."
 
 msgid "This link is not valid or has expired. Please open the link from your most recent invitation email again, or ask the organisers for a new link."
 msgstr "Dëse Link ass net gülteg oder ofgelaf. Maacht wgl. de Link aus Ärer leschter Invitatiouns-E-Mail nach eng Kéier op, oder frot d'Organisateuren no engem neie Link."
@@ -140,7 +140,7 @@ msgid "Unfortunately, the following event has been cancelled."
 msgstr "Leider gouf folgend Evenement ofgesot."
 
 msgid "We would like to inform you about the following event."
-msgstr "Mir wëllen Äech iwwer folgend Evenement informéieren."
+msgstr "Mäer wëllen Äech iwwer folgend Evenement informéieren."
 
 msgid "Wednesday"
 msgstr "Mëttwoch"

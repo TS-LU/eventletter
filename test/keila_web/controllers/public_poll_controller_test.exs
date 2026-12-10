@@ -76,6 +76,98 @@ defmodule KeilaWeb.PublicPollControllerTest do
     assert body =~ "Anna Test"
   end
 
+  test "dates without a choice are saved as no", %{conn: conn, poll: poll, p1: p} do
+    [a, b] = option_ids(poll)
+    conn = get(conn, link_path(p))
+
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+    assert body =~ "Dates without a choice:"
+    assert body =~ "They are saved as “No”."
+    assert body =~ ~s(class="peer sr-only")
+
+    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "maybe"}})
+    body = html_response(conn, 200)
+    assert Polls.answers_of(p) == %{a => :maybe, b => :no}
+
+    assert body =~ "Your answers"
+    assert body =~ "You can change your answers on this page as long as the poll is open."
+  end
+
+  test "the summary names the answer deadline", %{conn: conn, poll: poll, p1: p} do
+    closes_at = DateTime.utc_now() |> DateTime.add(3 * 86_400, :second)
+    {:ok, poll} = Polls.update_poll(poll, %{"closes_at" => closes_at})
+    [a, b] = option_ids(poll)
+
+    conn = get(conn, link_path(p))
+    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "yes", b => "no"}})
+    body = html_response(conn, 200)
+
+    assert body =~
+             "You can change your answers on this page until " <>
+               Keila.Events.Emails.format_datetime(poll.closes_at, poll.time_zone)
+  end
+
+  test "dates are grouped by month", %{conn: conn, poll: poll, p1: p} do
+    conn = get(conn, link_path(p))
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+
+    first = hd(poll.options).starts_at |> DateTime.shift_zone!(poll.time_zone)
+    month = Calendar.strftime(first, "%B %Y")
+    assert body =~ month
+    assert body =~ Calendar.strftime(first, "%d.%m.%Y")
+    assert body =~ "Please do not forward the link."
+    refute body =~ "can answer on behalf of"
+  end
+
+  test "the grid shows the own row first and the totals", %{
+    conn: conn,
+    poll: poll,
+    p1: p1,
+    p2: p2
+  } do
+    [a, b] = option_ids(poll)
+    {:ok, poll} = Polls.update_poll(poll, %{"show_names" => true})
+    {:ok, _} = Polls.answer(p2, %{a => "yes", b => "maybe"})
+
+    conn = get(conn, link_path(p1))
+    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "yes", b => "no"}})
+    body = html_response(conn, 200)
+
+    [_, grid] = String.split(body, ~s(id="poll-grid"), parts: 2)
+    assert grid =~ ~r/Anna Test\s*<span class="text-gray-600">\(you\)/
+    {anna, _} = :binary.match(grid, "Anna Test")
+    {ben, _} = :binary.match(grid, "Ben Test")
+    assert anna < ben
+    assert grid =~ "Total"
+    assert grid =~ "✓ 2 · ~ 0"
+    assert body =~ "Show names"
+    assert body =~ "Best date so far"
+  end
+
+  test "remarks when the poll allows them", %{conn: conn, poll: poll, p1: p1, p2: p2} do
+    [a, _b] = option_ids(poll)
+    conn = get(conn, link_path(p1))
+    refute html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200) =~ ~s(name="remark")
+
+    {:ok, poll} = Polls.update_poll(poll, %{"allow_remarks" => true, "show_names" => true})
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+    assert body =~ ~s(name="remark")
+    assert body =~ "The organisers and the other participants see it."
+
+    {:ok, _} = Polls.answer_all(p2, %{a => "yes"}, remark: "bringing cake")
+
+    conn =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "answers" => %{a => "yes"},
+        "remark" => "late"
+      })
+
+    body = html_response(conn, 200)
+    assert Polls.get_participant(p1.id).remark == "late"
+    assert body =~ "Your remark:"
+    assert body =~ "“bringing cake”"
+  end
+
   test "invalid answers and closed polls", %{conn: conn, poll: poll, p1: p} do
     [a, _] = option_ids(poll)
     conn = get(conn, link_path(p))

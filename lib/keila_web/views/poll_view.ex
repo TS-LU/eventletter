@@ -108,7 +108,7 @@ defmodule KeilaWeb.PollView do
   def state_label(:archived), do: dgettext("polls", "Archived")
 
   def answer_symbol(:yes), do: "✓"
-  def answer_symbol(:maybe), do: "(✓)"
+  def answer_symbol(:maybe), do: "~"
   def answer_symbol(:no), do: "✗"
   def answer_symbol(nil), do: "–"
 
@@ -128,6 +128,55 @@ defmodule KeilaWeb.PollView do
 
   def editable?(%Poll{state: state}), do: state in [:draft, :open]
 
+  @doc """
+  The dates in the order of the results grid: by date (the order of the
+  poll) or by agreement (most yes, then most yes and if need be).
+  """
+  def sorted_options(options, totals, "agreement") do
+    Enum.sort_by(options, &agreement(&1, totals), :desc)
+  end
+
+  def sorted_options(options, _totals, _sort), do: options
+
+  defp agreement(option, totals) do
+    t = totals[to_string(option.id)]
+    {t.yes, t.yes + t.maybe}
+  end
+
+  @doc "Classes of a cell in the results grid."
+  def answer_cell_class(:yes), do: "bg-green-700 text-white"
+  def answer_cell_class(:maybe), do: "bg-amber-500 text-gray-900"
+  def answer_cell_class(:no), do: "bg-red-800 text-white"
+  def answer_cell_class(_), do: "text-gray-500"
+
+  @doc "Classes of an answer button on the page where organisers enter answers."
+  def organiser_answer_class(:yes),
+    do: "border-green-600 peer-checked:bg-green-700 peer-checked:text-white"
+
+  def organiser_answer_class(:maybe),
+    do: "border-amber-500 peer-checked:bg-amber-500 peer-checked:text-gray-900"
+
+  def organiser_answer_class(:no),
+    do: "border-red-700 peer-checked:bg-red-800 peer-checked:text-white"
+
+  @doc "Number of invited people (with a contact) who have not answered yet."
+  def unanswered_count(participants),
+    do: Enum.count(participants, &(&1.contact && is_nil(&1.answered_at)))
+
+  @doc "Names of the people with the given answer to an option, for the phone cards."
+  def names_with(participants, answers, option, answer) do
+    id = to_string(option.id)
+
+    for p <- participants,
+        p.contact,
+        Map.get(Map.get(answers, p.id, %{}), id) == answer,
+        do: contact_name(p.contact)
+  end
+
+  @doc "Whether organisers can enter answers for invited people."
+  def can_enter_answers?(%Poll{} = poll),
+    do: not poll.anonymous and Keila.Polls.accepts_answers?(poll)
+
   def error_message(:no_options), do: dgettext("polls", "Add at least one date first.")
   def error_message(:poll_closed), do: dgettext("polls", "The poll is closed.")
   def error_message(:unknown_option), do: dgettext("polls", "Please choose one of the dates.")
@@ -144,6 +193,15 @@ defmodule KeilaWeb.PollView do
     do: dgettext("polls", "This is not possible in the current state of the poll.")
 
   def error_message(:not_found), do: dgettext("polls", "The entry was not found.")
+
+  def error_message(:poll_not_open),
+    do: dgettext("polls", "Invitations can only be sent while the poll is open for answers.")
+
+  def error_message(:anonymous),
+    do: dgettext("polls", "This is not possible in an anonymous poll.")
+
+  def error_message(:no_sender),
+    do: dgettext("polls", "Please choose a sender for this poll first.")
 
   def error_message(_), do: dgettext("polls", "The action could not be completed.")
 

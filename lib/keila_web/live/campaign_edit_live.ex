@@ -215,6 +215,10 @@ defmodule KeilaWeb.CampaignEditLive do
      |> assign(:onboarding_required, false)}
   end
 
+  # Eventletter: save the campaign's content as a template (ADR 0010)
+  def handle_event("save-as-template", _params, socket),
+    do: KeilaWeb.ContentTemplateEditLive.save_campaign_as_template(socket)
+
   # Content changed by the email editor component (e.g. merged template slots).
   @impl true
   def handle_info({:email_editor, params}, socket) do

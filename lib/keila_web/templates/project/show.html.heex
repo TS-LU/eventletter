@@ -76,14 +76,14 @@
   <div class="card bg-gray-800">
     <h2 class="font-light text-2xl flex items-center gap-2">
       <span class="inline-flex h-6 w-6">{render_icon(:color_swatch)}</span>
-      {gettext("Templates")}
+      {dgettext("eventletter", "Layouts")}
     </h2>
     <br />
     <a
       href={Routes.template_path(@conn, :index, @current_project.id)}
       class="button button--muted"
     >
-      {gettext("Manage Templates")}
+      {dgettext("eventletter", "Manage layouts")}
     </a>
   </div>
   <div class="card bg-gray-800">

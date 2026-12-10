@@ -1,0 +1,85 @@
+<% project_id = @current_project.id %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-2 flex flex-col">
+    <a
+      href={Routes.event_path(@conn, :show, project_id, @event.id)}
+      class="text-sm text-gray-400 hover:underline"
+    >
+      ← {@event.title}
+    </a>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("eventletter", "Email preview")}
+    </h1>
+    <p class="text-sm text-gray-400">{format_when(@event)}</p>
+  </div>
+</div>
+
+<div class="container flex flex-col gap-4 mb-8">
+  <nav class="flex flex-wrap gap-4 items-center" data-test="email-kinds">
+    <%= for kind <- Keila.Events.EmailPreview.kinds() do %>
+      <a
+        href={
+          Routes.event_email_path(@conn, :show, project_id, @event.id, kind: kind, width: @width)
+        }
+        class={
+          if kind == @kind, do: "underline text-white", else: "text-gray-300 hover:underline"
+        }
+        aria-current={if kind == @kind, do: "page"}
+      >
+        {kind_label(kind)}
+      </a>
+    <% end %>
+    <span class="text-gray-600">|</span>
+    <%= for width <- [:desktop, :phone] do %>
+      <a
+        href={
+          Routes.event_email_path(@conn, :show, project_id, @event.id, kind: @kind, width: width)
+        }
+        class={
+          if width == @width, do: "underline text-white", else: "text-gray-300 hover:underline"
+        }
+      >
+        {width_label(width)}
+      </a>
+    <% end %>
+  </nav>
+
+  <%= case @preview do %>
+    <% {:ok, preview} -> %>
+      <div class="flex flex-col gap-1 text-sm">
+        <p>
+          <span class="text-gray-400">{dgettext("eventletter", "Subject")}:</span>
+          <span data-test="preview-subject">{preview.subject}</span>
+        </p>
+        <p class="text-gray-400">
+          {dgettext(
+            "eventletter",
+            "Shown for %{name}. The reply link in the preview and in test emails does not work.",
+            name: preview.recipient
+          )}
+        </p>
+      </div>
+      <iframe
+        title={dgettext("eventletter", "Email preview")}
+        srcdoc={preview.html_body}
+        sandbox=""
+        class="w-full bg-white border border-gray-700"
+        style={frame_width(@width) <> "; height: 70vh"}
+      >
+      </iframe>
+      <.form
+        for={%{}}
+        action={Routes.event_email_path(@conn, :test, project_id, @event.id)}
+        class="flex flex-wrap gap-4 items-center"
+      >
+        <input type="hidden" name="kind" value={@kind} />
+        <button class="button">
+          {render_icon(:mail)}
+          {dgettext("eventletter", "Send test email to me")}
+        </button>
+        <span class="text-sm text-gray-400">{@current_user.email}</span>
+      </.form>
+    <% {:error, reason} -> %>
+      <p class="p-4 ring ring-red-900">{error_message(reason)}</p>
+  <% end %>
+</div>

@@ -44,8 +44,12 @@ defmodule Keila.Events.Emails do
 
   `html_content` is the HTML content without the surrounding document;
   `html_slots` is the same content split by slot (see `slot_names/0`).
+
+  `kind` is an email kind such as `:invitation`, or `{:message, message}`
+  for a message to a group of participants (ADR 0009).
   """
-  @spec build(atom(), Event.t(), Participant.t(), [Attachment.t()], map()) :: %Content{}
+  @spec build(atom() | {:message, struct()}, Event.t(), Participant.t(), [Attachment.t()], map()) ::
+          %Content{}
   def build(
         kind,
         %Event{} = event,
@@ -56,23 +60,37 @@ defmodule Keila.Events.Emails do
     style = style(colors)
 
     with_event_locale(event, fn ->
-      parts = parts(kind, event, participant, attachments)
-
-      html_content = html_content(parts, style)
-
-      html_slots =
-        parts
-        |> Enum.group_by(&slot_of/1)
-        |> Map.new(fn {slot, slot_parts} -> {slot, html_content(slot_parts, style)} end)
-
-      %Content{
-        subject: subject(kind, event),
-        html_body: html(html_content),
-        html_content: html_content,
-        html_slots: html_slots,
-        text_body: text(parts)
-      }
+      kind
+      |> parts(event, participant, attachments)
+      |> render_parts(subject(kind, event), style)
     end)
+  end
+
+  @doc """
+  Renders a list of email parts with the layout of event emails. Used by
+  other emails that share this layout, such as the emails of date polls
+  (ADR 0007). Besides the parts of event emails, it knows
+  `{:box, title, lines}` and `{:button, label, url, note}`.
+  """
+  @spec render(String.t(), list(), map()) :: %Content{}
+  def render(subject, parts, colors \\ %{}),
+    do: render_parts(Enum.reject(parts, &is_nil/1), subject, style(colors))
+
+  defp render_parts(parts, subject, style) do
+    html_content = html_content(parts, style)
+
+    html_slots =
+      parts
+      |> Enum.group_by(&slot_of/1)
+      |> Map.new(fn {slot, slot_parts} -> {slot, html_content(slot_parts, style)} end)
+
+    %Content{
+      subject: subject,
+      html_body: html(html_content),
+      html_content: html_content,
+      html_slots: html_slots,
+      text_body: text(parts)
+    }
   end
 
   @doc "Runs `fun` with the Gettext locale of the event."
@@ -93,11 +111,24 @@ defmodule Keila.Events.Emails do
     do: dgettext("events", "Cancelled: %{title}", title: event.title)
 
   defp subject(:reminder, event), do: dgettext("events", "Reminder: %{title}", title: event.title)
+  defp subject({:message, message}, _event), do: message.subject
 
   defp subject(:confirmation, event),
     do: dgettext("events", "Your reply: %{title}", title: event.title)
 
   # The email as a list of parts that are rendered to HTML and plain text.
+  # A message to participants (ADR 0009) has the organiser's text, the event
+  # box and its own files, but no reply button.
+  defp parts({:message, message}, event, participant, attachments) do
+    [
+      {:paragraphs, greeting(participant)},
+      {:paragraphs, message.body},
+      {:event, event},
+      if(attachments != [], do: {:attachments, Enum.map(attachments, & &1.filename)})
+    ]
+    |> Enum.reject(&is_nil/1)
+  end
+
   defp parts(kind, event, participant, attachments) do
     [
       opening(kind, event, participant),
@@ -115,6 +146,8 @@ defmodule Keila.Events.Emails do
   end
 
   defp slot_of({kind, _}) when kind in [:event, :link], do: "infos"
+  defp slot_of({:box, _title, _lines}), do: "infos"
+  defp slot_of({:button, _label, _url, _note}), do: "schluss"
   defp slot_of({:access_code, _}), do: "infos"
   defp slot_of({:attachments, _}), do: "dagesuerdnung"
   defp slot_of({:description, _}), do: "dagesuerdnung"
@@ -286,6 +319,30 @@ defmodule Keila.Events.Emails do
     """
   end
 
+  defp html_part({:box, title, lines}, style) do
+    items = Enum.map_join(lines, "\n", &~s(<p style="margin:4px 0 0;">#{escape(&1)}</p>))
+
+    """
+    <div style="margin:8px 0 24px;padding:16px;border-left:4px solid #{style.accent};background:#{style.box_background};">
+    <p style="margin:0 0 4px;font-weight:bold;">#{escape(title)}</p>
+    #{items}
+    </div>
+    """
+  end
+
+  defp html_part({:button, label, url, note}, style) do
+    note_html =
+      if note,
+        do: ~s(<p style="margin:0 0 16px;font-size:13px;color:#6b7280;">#{escape(note)}</p>)
+
+    """
+    <p style="margin:0 0 12px;">
+    <a href="#{escape(url)}" style="display:inline-block;padding:12px 20px;background:#{style.button};color:#{style.button_text};text-decoration:none;border-radius:4px;font-weight:bold;">#{escape(label)}</a>
+    </p>
+    #{note_html}
+    """
+  end
+
   defp html_part({:link, url}, style) do
     ~s(<p style="margin:0 0 16px;"><a href="#{escape(url)}" style="color:#{style.link};">#{escape(url)}</a></p>)
   end
@@ -339,6 +396,15 @@ defmodule Keila.Events.Emails do
   end
 
   defp text_part({:link, url}), do: url
+
+  defp text_part({:box, title, lines}),
+    do: Enum.join([title | Enum.map(lines, &("- " <> &1))], "\n")
+
+  defp text_part({:button, label, url, note}) do
+    [label <> ":", url, note && "", note]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join("\n")
+  end
 
   defp text_part({:attachments, filenames}) do
     Enum.join([dgettext("events", "Attached:") | Enum.map(filenames, &("- " <> &1))], "\n")

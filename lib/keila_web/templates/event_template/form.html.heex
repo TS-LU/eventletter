@@ -1,0 +1,326 @@
+<% c = @changeset %>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <h1 class="text-2xl md:text-3xl text-gray-100">
+    {if @mode == :new,
+      do: dgettext("eventletter", "New event template"),
+      else: dgettext("eventletter", "Edit event template")}
+  </h1>
+</div>
+
+<div class="container max-w-3xl">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:event_template}
+    action={
+      if @mode == :new,
+        do: Routes.event_template_path(@conn, :create, @current_project.id),
+        else:
+          Routes.event_template_path(@conn, :update, @current_project.id, @content_template.id)
+    }
+    method={if @mode == :new, do: "post", else: "put"}
+    class="flex flex-col gap-4"
+    id="event-template-form"
+  >
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="flex flex-col">
+        {label(f, :name, dgettext("eventletter", "Template name"))}
+        <%= with_validation(f, :name) do %>
+          {text_input(f, :name, class: "text-black", required: true)}
+        <% end %>
+      </div>
+      <div class="flex flex-col">
+        <label for="event_template_template_description">
+          {dgettext("eventletter", "Description (optional)")}
+        </label>
+        <input
+          type="text"
+          id="event_template_template_description"
+          name="event_template[template_description]"
+          value={Ecto.Changeset.get_field(c, :description)}
+          class="text-black"
+        />
+      </div>
+    </div>
+
+    <h2 class="text-xl text-gray-100 mt-4">{dgettext("eventletter", "Event")}</h2>
+
+    <div class="flex flex-col">
+      <label for="tpl_title">{dgettext("eventletter", "Title")}</label>
+      <input
+        type="text"
+        id="tpl_title"
+        name="event_template[payload][title]"
+        value={value(c, "title")}
+        class="text-black"
+      />
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="flex flex-col">
+        <label for="tpl_location">{dgettext("eventletter", "Location")}</label>
+        <input
+          type="text"
+          id="tpl_location"
+          name="event_template[payload][location]"
+          value={value(c, "location")}
+          class="text-black"
+        />
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_external_url">{dgettext("eventletter", "Link (e.g. video call)")}</label>
+        <input
+          type="url"
+          id="tpl_external_url"
+          name="event_template[payload][external_url]"
+          value={value(c, "external_url")}
+          class="text-black"
+        />
+      </div>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-4">
+      <div class="flex flex-col">
+        <label for="tpl_start_time">{dgettext("eventletter", "Start time")}</label>
+        <input
+          type="time"
+          id="tpl_start_time"
+          name="event_template[payload][start_time]"
+          value={value(c, "start_time")}
+          class="text-black"
+        />
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_duration">{dgettext("eventletter", "Duration (minutes)")}</label>
+        <input
+          type="number"
+          min="0"
+          id="tpl_duration"
+          name="event_template[payload][duration_minutes]"
+          value={value(c, "duration_minutes")}
+          class="text-black"
+        />
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_time_zone">{dgettext("eventletter", "Time zone")}</label>
+        <select id="tpl_time_zone" name="event_template[payload][time_zone]" class="text-black">
+          <%= for tz <- time_zones() do %>
+            <option
+              value={tz}
+              selected={
+                selected?(c, "time_zone", tz) or
+                  (value(c, "time_zone") == nil and tz == "Europe/Luxembourg")
+              }
+            >
+              {tz}
+            </option>
+          <% end %>
+        </select>
+      </div>
+      <label class="flex items-center gap-2 mt-6">
+        <input type="hidden" name="event_template[payload][all_day]" value="false" />
+        <input
+          type="checkbox"
+          name="event_template[payload][all_day]"
+          value="true"
+          checked={value(c, "all_day") == true}
+        />
+        {dgettext("eventletter", "All day")}
+      </label>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      <div class="flex flex-col">
+        <label for="tpl_reply_mode">{dgettext("eventletter", "Reply mode")}</label>
+        <select id="tpl_reply_mode" name="event_template[payload][reply_mode]" class="text-black">
+          <%= for {label, mode} <- reply_mode_options() do %>
+            <option value={mode} selected={selected?(c, "reply_mode", mode)}>{label}</option>
+          <% end %>
+        </select>
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_reply_deadline_days">
+          {dgettext("eventletter", "Reply deadline (days before)")}
+        </label>
+        <input
+          type="number"
+          min="0"
+          id="tpl_reply_deadline_days"
+          name="event_template[payload][reply_deadline_days]"
+          value={value(c, "reply_deadline_days")}
+          class="text-black"
+        />
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_capacity">{dgettext("eventletter", "Places (optional)")}</label>
+        <input
+          type="number"
+          min="0"
+          id="tpl_capacity"
+          name="event_template[payload][capacity]"
+          value={value(c, "capacity")}
+          class="text-black"
+        />
+      </div>
+    </div>
+    <label class="flex items-center gap-2">
+      <input type="hidden" name="event_template[payload][allow_maybe]" value="false" />
+      <input
+        type="checkbox"
+        name="event_template[payload][allow_maybe]"
+        value="true"
+        checked={value(c, "allow_maybe") == true}
+      />
+      {dgettext("eventletter", "Allow \"maybe\" as reply")}
+    </label>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="flex flex-col">
+        <label for="tpl_type">{dgettext("eventletter", "Event type")}</label>
+        <select id="tpl_type" name="event_template[payload][type_id]" class="text-black">
+          <option value="">{dgettext("eventletter", "None")}</option>
+          <%= for type <- @types do %>
+            <option value={type.id} selected={selected?(c, "type_id", type.id)}>
+              {type.name}
+            </option>
+          <% end %>
+        </select>
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_language">{dgettext("eventletter", "Language of emails")}</label>
+        <select id="tpl_language" name="event_template[payload][language]" class="text-black">
+          <%= for {label, lang} <- languages() do %>
+            <option value={lang} selected={selected?(c, "language", lang)}>{label}</option>
+          <% end %>
+        </select>
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_sender">{gettext("Sender")}</label>
+        <select id="tpl_sender" name="event_template[payload][sender_id]" class="text-black">
+          <option value="">{dgettext("eventletter", "None")}</option>
+          <%= for sender <- @senders do %>
+            <option value={sender.id} selected={selected?(c, "sender_id", sender.id)}>
+              {sender.name}
+            </option>
+          <% end %>
+        </select>
+      </div>
+      <div class="flex flex-col">
+        <label for="tpl_layout">{dgettext("eventletter", "Layout")}</label>
+        <select id="tpl_layout" name="event_template[payload][template_id]" class="text-black">
+          <option value="">{gettext("Default")}</option>
+          <%= for layout <- @layouts do %>
+            <option value={layout.id} selected={selected?(c, "template_id", layout.id)}>
+              {layout.name}
+            </option>
+          <% end %>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <label for="tpl_description">{dgettext("eventletter", "Description")}</label>
+      <textarea
+        id="tpl_description"
+        name="event_template[payload][description]"
+        rows="3"
+        class="text-black"
+      >{value(c, "description")}</textarea>
+    </div>
+    <div class="flex flex-col">
+      <label for="tpl_invitation_text">{dgettext("eventletter", "Invitation text")}</label>
+      <textarea
+        id="tpl_invitation_text"
+        name="event_template[payload][invitation_text]"
+        rows="6"
+        class="text-black"
+      >{value(c, "invitation_text")}</textarea>
+    </div>
+    <div class="flex flex-col">
+      <label for="tpl_signatur">{dgettext("eventletter", "Signature")}</label>
+      <textarea
+        id="tpl_signatur"
+        name="event_template[payload][signatur]"
+        rows="2"
+        class="text-black"
+      >{value(c, "signatur")}</textarea>
+    </div>
+
+    <div class="flex justify-end gap-4">
+      <a
+        href={Routes.event_template_path(@conn, :index, @current_project.id)}
+        class="button button--text"
+      >
+        {gettext("Cancel")}
+      </a>
+      <button type="submit" class="button button--cta">{gettext("Save")}</button>
+    </div>
+  </.form>
+
+  <%= if @mode == :edit do %>
+    <section class="mt-10 mb-8" id="template-files">
+      <h2 class="text-xl text-gray-100 mb-2">{dgettext("eventletter", "Attachments")}</h2>
+      <ul class="flex flex-col gap-1 mb-2 text-gray-200">
+        <%= for file <- @files do %>
+          <li class="flex items-center gap-3">
+            <a
+              href={
+                Routes.event_template_path(
+                  @conn,
+                  :file,
+                  @current_project.id,
+                  @content_template.id,
+                  file.id
+                )
+              }
+              class="underline"
+            >
+              {file.filename}
+            </a>
+            <span class="text-sm text-gray-400">
+              {KeilaWeb.CampaignView.format_file_size(file.byte_size)}
+            </span>
+            <.form
+              for={%{}}
+              action={
+                Routes.event_template_path(
+                  @conn,
+                  :delete_file,
+                  @current_project.id,
+                  @content_template.id,
+                  file.id
+                )
+              }
+              method="delete"
+            >
+              <button type="submit" class="button button--text button--small">
+                {dgettext("eventletter", "Remove")}
+              </button>
+            </.form>
+          </li>
+        <% end %>
+      </ul>
+      <.form
+        for={%{}}
+        action={
+          Routes.event_template_path(@conn, :add_file, @current_project.id, @content_template.id)
+        }
+        method="post"
+        multipart={true}
+        class="flex items-center gap-2"
+      >
+        <input type="file" name="file" accept="application/pdf,.pdf" required />
+        <button type="submit" class="button button--small">
+          {dgettext("eventletter", "Add PDF")}
+        </button>
+      </.form>
+      <p class="mt-2 text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "PDF only, up to %{count} files and %{max} together. Every new event from this template gets its own copy of the files.",
+          count: Keila.Events.Attachment.max_files(),
+          max: KeilaWeb.CampaignView.format_file_size(Keila.Events.Attachment.max_byte_size())
+        )}
+      </p>
+    </section>
+  <% end %>
+</div>

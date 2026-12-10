@@ -14,6 +14,28 @@
 
 Database migrations run automatically on start.
 
+## Notes per version
+
+Each release lists what an operator has to do. Migrations run on start and
+only add tables and columns, so they do not change existing data.
+
+### 0.3.2
+
+- **Backup first.** Five migrations run on the first start: group messages for
+  events (`events_messages`, plus a link from event files to the message),
+  notifications of date polls, campaign templates and their files, sending
+  a campaign again to more recipients, and remarks and entered answers of date
+  polls. They add tables and columns only.
+- **`POLLS_ENABLED` is gone.** Date polls are always available. Remove the
+  variable from `.env`; it is ignored.
+- No new variables are needed.
+- Optional: campaign drafts that you kept as templates can be turned into
+  campaign templates, from **Campaign templates, From drafts** or on the command
+  line, see [Campaign and event templates](content-templates.md).
+- The menu has new entries (campaign templates, event templates). Keila's
+  "Templates" are called "Layouts" in the interface; nothing is renamed in the
+  database or in the REST API.
+
 ## Rolling back
 
 Migrations can change the database in a way an older version cannot read.

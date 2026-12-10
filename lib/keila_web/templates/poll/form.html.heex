@@ -174,9 +174,26 @@
     </div>
 
     <div class="form-row flex items-center gap-2">
+      {checkbox(f, :allow_remarks)}
+      {label(f, :allow_remarks, dgettext("polls", "People can add a short remark"))}
+    </div>
+    <p class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "polls",
+        "At most 200 characters, for example “only after 8 pm”. You see the remarks; participants see them only when they see the answers of the others. Not available in anonymous polls."
+      )}
+    </p>
+
+    <div class="form-row flex items-center gap-2">
       {checkbox(f, :reminders_enabled)}
       {label(f, :reminders_enabled, dgettext("polls", "Remind people who have not answered"))}
     </div>
+    <p class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "polls",
+        "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
+      )}
+    </p>
 
     <h2 class="text-xl mt-4">{dgettext("polls", "Emails")}</h2>
 

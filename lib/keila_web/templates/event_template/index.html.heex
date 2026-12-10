@@ -1,0 +1,87 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("eventletter", "Event templates")}
+    </h1>
+    <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
+      <a href={Routes.event_template_path(@conn, :new, @current_project.id)} class="button">
+        {render_icon(:document_add)}
+        {dgettext("eventletter", "Create template")}
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <p class="text-gray-400 mb-6 max-w-3xl">
+    {dgettext(
+      "eventletter",
+      "An event template keeps everything of a recurring meeting except the date: title, texts, place, time, duration, reply mode and files. Choose a date to create a draft event; invitees are added and invitations sent from the event as usual. To keep an existing event, use \"Save as template\" on its page."
+    )}
+  </p>
+  <%= if @content_templates == [] do %>
+    <p class="text-gray-400">{dgettext("eventletter", "No templates yet.")}</p>
+  <% end %>
+  <div class="grid gap-4 md:grid-cols-2 md:gap-8">
+    <%= for template <- @content_templates do %>
+      <div class="card bg-gray-800 flex flex-col gap-2">
+        <h2 class="font-light text-2xl">{template.name}</h2>
+        <%= if template.description not in [nil, ""] do %>
+          <p class="text-gray-300">{template.description}</p>
+        <% end %>
+        <p class="text-sm text-gray-400">{summary(template)}</p>
+        <.form
+          for={%{}}
+          action={
+            Routes.event_template_path(@conn, :create_event, @current_project.id, template.id)
+          }
+          method="post"
+          class="flex flex-wrap items-end gap-2 mt-2"
+        >
+          <div class="flex flex-col">
+            <label for={"date_#{template.id}"} class="text-sm">
+              {dgettext("eventletter", "Date")}
+            </label>
+            <input type="date" id={"date_#{template.id}"} name="date" class="text-black" required />
+          </div>
+          <button class="button button--cta" type="submit">
+            {render_icon(:calendar)}
+            {dgettext("eventletter", "New event")}
+          </button>
+        </.form>
+        <div class="flex flex-wrap gap-2">
+          <a
+            href={Routes.event_template_path(@conn, :edit, @current_project.id, template.id)}
+            class="button"
+          >
+            {render_icon(:pencil_alt)}
+            {gettext("Edit")}
+          </a>
+          <.form
+            for={%{}}
+            action={
+              Routes.event_template_path(@conn, :duplicate, @current_project.id, template.id)
+            }
+            method="post"
+          >
+            <button class="button button--text" type="submit">
+              {render_icon(:duplicate)}
+              {dgettext("eventletter", "Duplicate")}
+            </button>
+          </.form>
+          <.form
+            for={%{}}
+            action={Routes.event_template_path(@conn, :delete, @current_project.id, template.id)}
+            method="delete"
+            onsubmit={"return confirm(#{Jason.encode!(dgettext("eventletter", "Delete this template? Events made from it stay as they are."))})"}
+          >
+            <button class="button button--text" type="submit">
+              {render_icon(:trash)}
+              {gettext("Delete")}
+            </button>
+          </.form>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

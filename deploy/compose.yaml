@@ -38,7 +38,6 @@ services:
       SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}"
       DB_URL: "postgres://eventletter:${POSTGRES_PASSWORD}@db/eventletter"
       DISABLE_REGISTRATION: "${DISABLE_REGISTRATION:-true}"
-      POLLS_ENABLED: "${POLLS_ENABLED:-false}"
       KEILA_USER: "${KEILA_USER:?set KEILA_USER in .env}"
       KEILA_PASSWORD: "${KEILA_PASSWORD:-}"
       USER_CONTENT_DIR: /data/uploads

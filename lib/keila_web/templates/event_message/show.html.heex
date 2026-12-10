@@ -1,0 +1,151 @@
+<% project_id = @current_project.id %>
+<% sent? = @message.state == :sent %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-2 flex flex-col">
+    <a
+      href={Routes.event_path(@conn, :show, project_id, @event.id)}
+      class="text-sm text-gray-400 hover:underline"
+    >
+      ← {@event.title}
+    </a>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{@message.subject}</h1>
+    <p class="text-sm text-gray-400">
+      {if sent?,
+        do: dgettext("eventletter", "Message to participants"),
+        else: dgettext("eventletter", "Check before sending")}
+    </p>
+  </div>
+</div>
+
+<div class="container max-w-2xl flex flex-col gap-6 mb-8">
+  <%= if sent? do %>
+    <p class="p-3 ring ring-emerald-800" data-test="message-sent">
+      {dngettext(
+        "eventletter",
+        "Sent on %{date} to %{count} person (%{group}).",
+        "Sent on %{date} to %{count} people (%{group}).",
+        @message.sent_count || 0,
+        date: Calendar.strftime(@message.sent_at, "%d.%m.%Y %H:%M") <> " UTC",
+        group: group_label(@message.group)
+      )}
+    </p>
+  <% else %>
+    <div class="flex flex-col gap-1" data-test="send-summary">
+      <p class="text-lg">{count_text(@check.count)}</p>
+      <p>{dgettext("eventletter", "Recipients")}: {group_label(@message.group)}</p>
+      <%= if @check.samples != [] do %>
+        <p>
+          {dgettext("eventletter", "For example: %{names}",
+            names: Enum.join(@check.samples, ", ")
+          )}
+        </p>
+      <% end %>
+      <p>
+        {dgettext("eventletter", "Sender: %{sender}",
+          sender: @check.sender || dgettext("eventletter", "none")
+        )}
+      </p>
+      <p>
+        {dgettext("eventletter", "Language: %{language}",
+          language: language_name(@check.language)
+        )}
+      </p>
+      <%= for file <- @files do %>
+        <p>{dgettext("eventletter", "File: %{name}", name: file.filename)}</p>
+      <% end %>
+    </div>
+
+    <ul class="flex flex-col gap-2" data-test="send-checks">
+      <%= for check <- @check.checks do %>
+        <li class="flex gap-3 items-start" data-check={check.key} data-result={check.result}>
+          <span class={["font-bold w-4", result_class(check.result)]}>
+            {result_icon(check.result)}
+          </span>
+          <span>{check_text(check, @event)}</span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+
+<div class="container flex flex-col gap-4 mb-8">
+  <%= unless sent? do %>
+    <div class="flex flex-wrap gap-4 items-center">
+      <.form
+        for={%{}}
+        action={Routes.event_message_path(@conn, :test, project_id, @event.id, @message.id)}
+      >
+        <button class="button">
+          {render_icon(:mail)}
+          {dgettext("eventletter", "Send test email to me")}
+        </button>
+      </.form>
+      <a
+        href={Routes.event_message_path(@conn, :edit, project_id, @event.id, @message.id)}
+        class="button"
+      >
+        {render_icon(:pencil_alt)}
+        {dgettext("eventletter", "Edit")}
+      </a>
+      <.form
+        for={%{}}
+        method="delete"
+        action={Routes.event_message_path(@conn, :delete, project_id, @event.id, @message.id)}
+      >
+        <button class="button button--text">
+          {render_icon(:trash)}
+          {dgettext("eventletter", "Delete draft")}
+        </button>
+      </.form>
+    </div>
+
+    <%= if Keila.Events.SendCheck.sendable?(@check) do %>
+      <.form
+        for={%{}}
+        action={
+          Routes.event_message_path(@conn, :send_message, project_id, @event.id, @message.id)
+        }
+        class="flex flex-col gap-4 max-w-2xl"
+      >
+        <%= if Keila.Events.SendCheck.warnings?(@check) do %>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="confirm_warnings" value="true" required />
+            {dgettext("eventletter", "I have read the warnings and want to send anyway.")}
+          </label>
+        <% end %>
+        <div>
+          <button class="button button--cta">
+            {render_icon(:mail)}
+            {dngettext(
+              "eventletter",
+              "Send to %{count} person",
+              "Send to %{count} people",
+              @check.count
+            )}
+          </button>
+        </div>
+      </.form>
+    <% else %>
+      <p class="p-3 ring ring-red-900 max-w-2xl">
+        {dgettext("eventletter", "Fix the points marked ✗ before sending.")}
+      </p>
+    <% end %>
+  <% end %>
+
+  <%= case @preview do %>
+    <% {:ok, preview} -> %>
+      <p class="text-sm text-gray-400">
+        {dgettext("eventletter", "Shown for %{name}.", name: preview.recipient)}
+      </p>
+      <iframe
+        title={dgettext("eventletter", "Email preview")}
+        srcdoc={preview.html_body}
+        sandbox=""
+        class="w-full max-w-3xl bg-white border border-gray-700"
+        style="height: 50vh"
+      >
+      </iframe>
+    <% {:error, reason} -> %>
+      <p class="p-4 ring ring-red-900">{KeilaWeb.EventView.error_message(reason)}</p>
+  <% end %>
+</div>

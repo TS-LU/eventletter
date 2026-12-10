@@ -64,28 +64,40 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `assets/static/images/og_image.svg` | Eventletter name and images |
 | `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004) |
 | `config/config.exs` | Oban cron entries for reminders and series |
-| `config/runtime.exs` | Theme and source-code-link settings, `POLLS_ENABLED` |
-| `config/test.exs` | Date polls switched on for tests |
+| `config/runtime.exs` | Theme and source-code-link settings |
 | `lib/keila/auth/emails.ex` | Eventletter name in system emails |
 | `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005) |
 | `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005) |
+| `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
+| `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
 | `lib/keila_web.ex` | Import of theme helpers |
+| `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/endpoint.ex` | Eventletter endpoint settings |
-| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005) |
-| `lib/keila_web/router.ex` | Routes for events, themes, attachments, archive downloads |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, campaign and event templates, new layout form, sending a campaign to more recipients |
+| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010) |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open |
 | `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
-| `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/campaign/_settings_dialog.html.heex` | "Layout" label (ADR 0010) |
+| `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010) |
+| `lib/keila_web/templates/campaign/_send_dialogs.html.heex` | Placeholder warning in the send and schedule dialogs (ADR 0010) |
 | `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call) |
-| `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns |
+| `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010) |
+| `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
 | `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
-| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
+| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; menu entries for events, date polls, campaign and event templates; "Layouts" entry (ADR 0010) |
 | `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/project/show.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/public_form_layout/root.html.heex` | Theme logo, name and colours (ADR 0004); brand line without a theme |
-| `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/template/_edit_hybrid.html.heex` | Header and logo fields of classic layouts (ADR 0010, one component call) |
+| `lib/keila_web/templates/template/_empty_state.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
+| `lib/keila_web/templates/template/clone.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
+| `lib/keila_web/templates/template/edit_live.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
+| `lib/keila_web/templates/template/index.html.heex` | Layouts instead of templates in the interface (ADR 0010); links to the new layout form |
+| `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |
 | `mix.exs` | Name and version |
 | `mix.lock` | Dependency changes |
@@ -94,6 +106,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `priv/gettext/fr/LC_MESSAGES/default.po` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
 | `priv/vendor/keila-icons/logo.svg` | Eventletter mark (default logo) |
 | `test/keila/auth/system_mailer_worker_test.exs` | Tests adapted for hooks |
+| `test/keila_web/controllers/template_controller_test.exs` | Tests adapted for hooks ("layout" headings, ADR 0010) |
 | `test/support/test_sender_adapter.ex` | Tests adapted for hooks |
 
 ## Monthly check

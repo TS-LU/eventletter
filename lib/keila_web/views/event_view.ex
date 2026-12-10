@@ -238,6 +238,35 @@ defmodule KeilaWeb.EventView do
 
   def expected_label(_event), do: dgettext("eventletter", "Expected (accepted)")
 
+  @doc """
+  The reply state to filter the participant list by (ADR 0009), if it is
+  one of the states shown for this event.
+  """
+  def parse_filter(%Event{} = event, value) when is_binary(value) do
+    Enum.find(visible_states(event), &(to_string(&1) == value))
+  end
+
+  def parse_filter(_event, _value), do: nil
+
+  @doc "Filters participants by reply state and by a part of name or email."
+  def filter_participants(participants, filter, query) do
+    query = String.downcase(query || "")
+
+    Enum.filter(participants, fn participant ->
+      (is_nil(filter) or participant.state == filter) and
+        (query == "" or String.contains?(search_text(participant), query))
+    end)
+  end
+
+  defp search_text(%{contact: nil}), do: ""
+
+  defp search_text(%{contact: contact}) do
+    [contact.first_name, contact.last_name, contact.email]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join(" ")
+    |> String.downcase()
+  end
+
   def visible_states(%Event{reply_mode: :opt_out}), do: [:planned, :accepted, :declined]
 
   def visible_states(%Event{reply_mode: :explicit, allow_maybe: true}),
@@ -385,11 +414,17 @@ defmodule KeilaWeb.EventView do
       "event_updated" ->
         dgettext("eventletter", "Event changed")
 
+      "created_from_template" ->
+        dgettext("eventletter", "Created from template: %{name}", name: new)
+
       "event_cancelled" ->
         dgettext("eventletter", "Event cancelled")
 
       "event_archived" ->
         dgettext("eventletter", "Event archived")
+
+      "participants_added" when is_binary(old) ->
+        dgettext("eventletter", "Invitees added: %{count} (%{source})", count: new, source: old)
 
       "participants_added" ->
         dgettext("eventletter", "Invitees added: %{count}", count: new)
@@ -402,6 +437,15 @@ defmodule KeilaWeb.EventView do
 
       "updates_sent" ->
         dgettext("eventletter", "Updates sent: %{count}", count: new)
+
+      "message_sent" ->
+        dgettext("eventletter", "Message sent (%{group}): %{count}",
+          group: message_group_label(old),
+          count: new
+        )
+
+      "reminders_sent" ->
+        dgettext("eventletter", "Reminders sent by hand: %{count}", count: new)
 
       "attachment_added" ->
         dgettext("eventletter", "File added: %{file}", file: new)
@@ -461,6 +505,15 @@ defmodule KeilaWeb.EventView do
     case String.trim("#{contact.first_name} #{contact.last_name}") do
       "" -> contact.email
       name -> name
+    end
+  end
+
+  defp message_group_label(group) do
+    Keila.Events.EventMessage.groups()
+    |> Enum.find(&(to_string(&1) == group))
+    |> case do
+      nil -> group
+      group -> KeilaWeb.EventMessageView.group_label(group)
     end
   end
 end

@@ -97,7 +97,7 @@
 
         <template x-if="type === 'markdown' || type === 'block'">
           <div class="form-row">
-            {label(f, :template_id, gettext("Template"))}
+            {label(f, :template_id, dgettext("eventletter", "Layout"))}
 
             <%= with_validation(f, :template_id) do %>
               {select(

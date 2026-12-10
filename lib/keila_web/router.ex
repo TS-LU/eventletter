@@ -186,6 +186,29 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/events/:id/participants", EventController, :add_participants
     post "/projects/:project_id/events/:id/send", EventController, :send_invitations
     post "/projects/:project_id/events/:id/updates", EventController, :send_updates
+    post "/projects/:project_id/events/:id/remind", EventController, :remind_now
+    get "/projects/:project_id/events/:id/messages/new", EventMessageController, :new
+    post "/projects/:project_id/events/:id/messages", EventMessageController, :create
+    get "/projects/:project_id/events/:id/messages/:message_id", EventMessageController, :show
+
+    get "/projects/:project_id/events/:id/messages/:message_id/edit",
+        EventMessageController,
+        :edit
+
+    put "/projects/:project_id/events/:id/messages/:message_id", EventMessageController, :update
+
+    delete "/projects/:project_id/events/:id/messages/:message_id",
+           EventMessageController,
+           :delete
+
+    post "/projects/:project_id/events/:id/messages/:message_id/test",
+         EventMessageController,
+         :test
+
+    post "/projects/:project_id/events/:id/messages/:message_id/send",
+         EventMessageController,
+         :send_message
+
     get "/projects/:project_id/events/:id/cancel", EventController, :cancel
     post "/projects/:project_id/events/:id/cancel", EventController, :post_cancel
     post "/projects/:project_id/events/:id/archive", EventController, :archive
@@ -227,6 +250,11 @@ defmodule KeilaWeb.Router do
     get "/projects/:project_id/series/:series_id", EventSeriesController, :show
     put "/projects/:project_id/series/:series_id", EventSeriesController, :update
 
+    # Eventletter: email preview, test email and send check (ADR 0009)
+    get "/projects/:project_id/events/:id/email-preview", EventEmailController, :show
+    post "/projects/:project_id/events/:id/email-preview/test", EventEmailController, :test
+    get "/projects/:project_id/events/:id/send", EventSendController, :new
+
     get "/projects/:project_id/events/:id/attendance", EventController, :attendance
     get "/projects/:project_id/events/:id/attendance/print", EventController, :attendance_print
 
@@ -245,6 +273,63 @@ defmodule KeilaWeb.Router do
            EventTypeController,
            :delete_reminder
 
+    # Eventletter: send a sent campaign to more recipients
+    get "/projects/:project_id/campaigns/:id/resend", CampaignResendController, :show
+    post "/projects/:project_id/campaigns/:id/resend", CampaignResendController, :create
+
+    # Eventletter: layouts without HTML (ADR 0010, part 3)
+    get "/projects/:project_id/layouts/new", LayoutWizardController, :new
+
+    # Eventletter: campaign templates (ADR 0010)
+    get "/projects/:project_id/content-templates", ContentTemplateController, :index
+    get "/projects/:project_id/content-templates/new", ContentTemplateController, :new
+    post "/projects/:project_id/content-templates", ContentTemplateController, :create
+
+    get "/projects/:project_id/content-templates/from-drafts",
+        ContentTemplateController,
+        :drafts
+
+    post "/projects/:project_id/content-templates/from-drafts",
+         ContentTemplateController,
+         :convert_drafts
+
+    get "/projects/:project_id/content-templates/:id", ContentTemplateController, :edit
+    delete "/projects/:project_id/content-templates/:id", ContentTemplateController, :delete
+
+    get "/projects/:project_id/content-templates/:id/files/:file_id",
+        ContentTemplateController,
+        :file
+
+    post "/projects/:project_id/content-templates/:id/duplicate",
+         ContentTemplateController,
+         :duplicate
+
+    post "/projects/:project_id/content-templates/:id/campaign",
+         ContentTemplateController,
+         :create_campaign
+
+    # Eventletter: event templates (ADR 0010)
+    get "/projects/:project_id/event-templates", EventTemplateController, :index
+    get "/projects/:project_id/event-templates/new", EventTemplateController, :new
+    post "/projects/:project_id/event-templates", EventTemplateController, :create
+    get "/projects/:project_id/event-templates/:id", EventTemplateController, :edit
+    put "/projects/:project_id/event-templates/:id", EventTemplateController, :update
+    delete "/projects/:project_id/event-templates/:id", EventTemplateController, :delete
+
+    post "/projects/:project_id/event-templates/:id/duplicate",
+         EventTemplateController,
+         :duplicate
+
+    post "/projects/:project_id/event-templates/:id/event", EventTemplateController, :create_event
+    post "/projects/:project_id/event-templates/:id/files", EventTemplateController, :add_file
+    get "/projects/:project_id/event-templates/:id/files/:file_id", EventTemplateController, :file
+
+    delete "/projects/:project_id/event-templates/:id/files/:file_id",
+           EventTemplateController,
+           :delete_file
+
+    post "/projects/:project_id/events/:id/template", EventTemplateController, :from_event
+
     # Eventletter: date polls, organiser screens (ADR 0007)
     get "/projects/:project_id/polls", PollController, :index
     get "/projects/:project_id/polls/new", PollController, :new
@@ -256,9 +341,22 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/polls/:id/open", PollController, :open
     post "/projects/:project_id/polls/:id/close", PollController, :close
     post "/projects/:project_id/polls/:id/event", PollController, :create_event
+    get "/projects/:project_id/polls/:id/fix", PollController, :fix
+    post "/projects/:project_id/polls/:id/fix", PollController, :post_fix
+    post "/projects/:project_id/polls/:id/remind", PollController, :remind_now
     post "/projects/:project_id/polls/:id/archive", PollController, :archive
     get "/projects/:project_id/polls/:id/invite", PollController, :invite
     post "/projects/:project_id/polls/:id/participants", PollController, :add_participants
+    post "/projects/:project_id/polls/:id/send", PollController, :send_invitations
+    get "/projects/:project_id/polls/:id/export", PollController, :export
+
+    get "/projects/:project_id/polls/:id/participants/:participant_id/answers",
+        PollController,
+        :edit_answers
+
+    post "/projects/:project_id/polls/:id/participants/:participant_id/answers",
+         PollController,
+         :save_answers
 
     delete "/projects/:project_id/polls/:id/participants/:participant_id",
            PollController,
@@ -383,6 +481,8 @@ defmodule KeilaWeb.Router do
 
     post "/campaigns/:id/actions/send", ApiCampaignController, :deliver
     post "/campaigns/:id/actions/schedule", ApiCampaignController, :schedule
+    # Eventletter: copy a campaign with its files (ADR 0010)
+    post "/campaigns/:id/actions/clone", ApiCampaignCloneController, :create
 
     resources "/forms", ApiFormController, only: [:index, :show, :create, :update, :delete]
     post "/forms/:id/actions/submit", ApiFormController, :submit

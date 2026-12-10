@@ -1,0 +1,84 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <h1 class="text-2xl md:text-3xl text-gray-100">
+    {dgettext("eventletter", "Create templates from drafts")}
+  </h1>
+</div>
+
+<div class="container max-w-3xl">
+  <p class="text-gray-300 mb-4">
+    {dgettext(
+      "eventletter",
+      "Tick the draft campaigns that you keep as reusable texts. Each one becomes a campaign template with its content and files. A prefix such as \"TEMPLATE\" is removed from name and subject."
+    )}
+  </p>
+
+  <form
+    method="get"
+    action={Routes.content_template_path(@conn, :drafts, @current_project.id)}
+    class="flex flex-wrap items-end gap-2 mb-6"
+  >
+    <div class="flex flex-col">
+      <label for="filter_prefix">
+        {dgettext("eventletter", "Prefix in the subject (optional)")}
+      </label>
+      <input
+        type="text"
+        id="filter_prefix"
+        name="prefix"
+        value={@prefix}
+        class="text-black"
+        placeholder={dgettext("eventletter", "e.g. TEMPLATE")}
+      />
+    </div>
+    <button type="submit" class="button button--text">{dgettext("eventletter", "Filter")}</button>
+  </form>
+
+  <%= if @drafts == [] do %>
+    <p class="text-gray-400">{dgettext("eventletter", "No unsent drafts found.")}</p>
+  <% else %>
+    <.form
+      for={%{}}
+      action={Routes.content_template_path(@conn, :convert_drafts, @current_project.id)}
+      method="post"
+      class="flex flex-col gap-4"
+    >
+      <input type="hidden" name="prefix" value={@prefix} />
+      <ul class="flex flex-col gap-2">
+        <%= for draft <- @drafts do %>
+          <li class="flex items-center gap-3">
+            <input
+              type="checkbox"
+              id={"draft_#{draft.id}"}
+              name="campaign_ids[]"
+              value={draft.id}
+              checked={@prefix != ""}
+            />
+            <label for={"draft_#{draft.id}"}>
+              {draft.subject}
+              <%= if @prefix != "" do %>
+                <span class="text-gray-400">
+                  → {Keila.ContentTemplates.FromDrafts.strip_prefix(draft.subject, @prefix)}
+                </span>
+              <% end %>
+            </label>
+          </li>
+        <% end %>
+      </ul>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" name="delete" value="true" />
+        {dgettext("eventletter", "Delete the drafts afterwards")}
+      </label>
+      <div class="flex justify-end gap-4">
+        <a
+          href={Routes.content_template_path(@conn, :index, @current_project.id)}
+          class="button button--text"
+        >
+          {gettext("Cancel")}
+        </a>
+        <button type="submit" class="button button--cta">
+          {dgettext("eventletter", "Create templates")}
+        </button>
+      </div>
+    </.form>
+  <% end %>
+</div>

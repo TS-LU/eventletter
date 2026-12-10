@@ -17,10 +17,12 @@
 
 - [Tips](tips.md): good practice for contacts, events, privacy and theming
 - [Events](events.md): create events, invite contacts and collect replies
-- [Date polls](polls.md): find a date with invited contacts (switched off by default until complete)
+- [Date polls](polls.md): find a date with invited contacts
+- [Sending a campaign to more recipients](campaign-resend.md)
+- [Campaign and event templates](content-templates.md): keep texts and meetings you send again and again
 - [PDF attachments for campaigns](campaign-attachments.md)
 - [Theming](theming.md): logo, colours and fonts per project
-- Newsletters, contacts and forms work as in Keila: https://www.keila.io/docs/
+- Campaign editor, contacts and forms (Keila documentation): https://www.keila.io/docs/
 
 ## For contributors
 

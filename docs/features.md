@@ -10,23 +10,185 @@ built for the next release, **Planned** = accepted for a later milestone,
 ## What Eventletter is
 
 Eventletter is a self-hosted tool for clubs, associations, local groups and
-other volunteer organisations. It combines two things that small organisations
-usually handle with separate tools or by hand:
+other volunteer organisations. It brings together what small organisations usually handle with separate
+tools or by hand:
 
-1. **Newsletters** to members and subscribers
-2. **Events with invitations and replies**: monthly meetings, general
-   assemblies, receptions, trips, external events
+1. **Events with invitations and replies**: monthly meetings, general
+   assemblies, receptions, trips, with reminders and an attendance list
+2. **Date polls** to find the date before the invitation goes out
+3. **Newsletters** to members and subscribers, with reusable templates and
+   PDF files
 
 Organisers work in one interface, with one login and one list of contacts.
 Invited people reply through a personal link in their email; they do not need
 an account.
 
-Eventletter is based on [Keila](https://github.com/pentacent/keila), an open
-source newsletter tool. All newsletter features come from Keila. Eventletter
-adds the events module and keeps close to Keila so that Keila's improvements
-and security fixes can be taken over.
+## What Eventletter adds to Keila
 
-### Who it is for
+Keila is a newsletter tool: write a campaign, choose a segment, send it.
+A club needs more than that. It invites members to meetings and wants to
+know who comes, looks for a date that suits most people, and sends the
+same kinds of emails every month. Eventletter adds exactly this, on top of
+Keila's newsletter features.
+
+| | Keila | Eventletter |
+|---|:---:|:---:|
+| Newsletters: campaign editors, email templates, contacts, segments, sign-up forms, senders, scheduling, archive, REST API | ✓ | ✓ |
+| [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |
+| [Date polls](#date-polls) with personal links and a results grid | – | ✓ |
+| [Campaign and event templates](#campaign-and-event-templates) | – | ✓ |
+| [Layouts without HTML](#layouts-without-html) | – | ✓ |
+| [PDF attachments](#pdf-attachments) for campaigns and events | – | ✓ |
+| [Preview, test email and check before sending](#preview-test-email-and-check-before-sending) for event emails | – | ✓ |
+| [Send to more recipients](#send-to-more-recipients) after a campaign went out | – | ✓ |
+| Segment and number of recipients in the campaign list | – | ✓ |
+| [Copy a campaign through the API](#copy-a-campaign-through-the-api) | – | ✓ |
+| [All screens in German and French, public pages also in Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
+| [Logo, colours, fonts and name from the configuration](#your-own-look) | – | ✓ |
+
+### Events with replies
+
+**In the club:** you invite to the monthly meeting or the general assembly
+by email and then count answers from replies, calls and chat messages.
+Until the evening itself nobody knows how many chairs are needed.
+
+**With Eventletter:** every member gets a personal link and replies with one
+click, without an account. You see at once who comes, who does not and who
+has not answered yet. Reminders go out on their own, the entry code of the
+room travels with the invitation, and on the day you print the attendance
+list.
+
+![Event page with the replies of the invited members](images/event.png)
+
+| | |
+|---|---|
+| <img src="images/reply.png" alt="Reply page on a phone" width="300"> | ![Attendance list for the day](images/attendance.png) |
+| Reply page on a phone | Attendance list for the day |
+
+Guide: [events.md](events.md). Reply modes: opt-in, opt-out (planned unless declined), explicit reply with an optional "maybe", and information only. Replies can be changed until a deadline, and every change is kept in the history.
+
+### Date polls
+
+**In the club:** finding a date for the summer party means long email
+chains, and in the end someone still counts the answers by hand.
+
+**With Eventletter:** you propose a few dates, members tick yes, if need be
+or no on their phone, again without an account. The best date is
+highlighted in one grid. Fix it with one click: everyone gets the date with
+a calendar entry, and the event is already prepared.
+
+| | |
+|---|---|
+| <img src="images/poll-answer.png" alt="Answer page of a date poll on a phone" width="300"> | ![Results grid of a date poll](images/poll-results.png) |
+| Answer page on a phone | Results grid for organisers |
+
+Guide: [polls.md](polls.md). Design: [ADR 0007](adr/0007-date-polls.md) and [ADR 0011](adr/0011-easier-date-polls.md).
+
+### Campaign and event templates
+
+**In the club:** the same emails come back every year: the monthly
+newsletter, the invitation to the general assembly with its agenda. Each
+time someone searches last year's email and copies it by hand.
+
+**With Eventletter:** keep these emails as templates, with their PDF files.
+A new campaign starts from a template with one click, and a meeting template
+only asks for the date.
+
+![Campaign and event templates](images/templates.png)
+
+Guide: [content-templates.md](content-templates.md). Design: [ADR 0010](adr/0010-content-templates.md).
+
+### Layouts without HTML
+
+**In the club:** the board changes every few years, and the new secretary
+cannot change the email design because it is written in HTML.
+
+**With Eventletter:** header, logo and signature are set in a simple form
+with a live preview. No HTML needed.
+
+![New layout without HTML](images/layout.png)
+
+Guide: [content-templates.md](content-templates.md). Keila's email templates are called layouts so they are not mixed up with the content templates.
+
+### PDF attachments
+
+**In the club:** the agenda, the minutes or the registration form have to be
+sent separately or put somewhere online.
+
+**With Eventletter:** attach the PDF files to the campaign or the invitation.
+They can also be shown in the online archive, and you can always see which
+files an email was sent with.
+
+![Campaign with PDF attachments](images/attachments.png)
+
+Guide: [campaign-attachments.md](campaign-attachments.md).
+
+### Preview, test email and check before sending
+
+**In the club:** a typo or a wrong date in an invitation reaches every
+member, and a correction email follows.
+
+**With Eventletter:** you see the invitation as on a computer and as on a
+phone, send it to yourself first, and a check tells you how many people get
+it and what looks wrong, such as a missing sender or a date in the past.
+Mistakes are found before the whole club sees them.
+
+![Email preview with test email](images/email-preview.png)
+
+Test emails carry "[Test]" in the subject and a reply link that does not work, so nobody's reply changes by accident.
+
+### Send to more recipients
+
+**In the club:** new members join a week after the newsletter went out, and
+they miss it.
+
+**With Eventletter:** send the same newsletter to them later with one click.
+Nobody gets it twice.
+
+![Send a campaign to more recipients](images/resend.png)
+
+Guide: [campaign-resend.md](campaign-resend.md). It sends to a further segment or to single addresses and points out contacts whose address changed since.
+
+### Copy a campaign through the API
+
+**In the club:** a welcome email for each new member is written again and
+again.
+
+**With Eventletter:** the membership tool can copy an existing campaign with
+its files and send it to the new member on its own.
+
+```sh
+curl -X POST https://news.example.org/api/v1/campaigns/<id>/actions/clone \
+  -H "Authorization: Bearer <project API key>" \
+  -H "Content-Type: application/json" \
+  -d '{"data": {"subject": "Welcome to the club", "segment_id": "<segment>"}}'
+```
+
+The copy is a draft with the same files; it is sent with `actions/send` or `actions/schedule` as usual. See [campaign-attachments.md](campaign-attachments.md).
+
+### Languages
+
+**In the club:** members speak Luxembourgish, German or French, and not all
+board members are at ease with English screens.
+
+**With Eventletter:** every screen is in English, German and French. The
+pages and emails members see are also in Luxembourgish.
+
+New texts always come in English, German and French; Luxembourgish texts are proofread by a native speaker.
+
+### Your own look
+
+**In the club:** emails and pages from an outside tool look foreign, and
+members do not recognise their club.
+
+**With Eventletter:** logo, colour, fonts and name are your club's, in the
+menu, on the reply pages and in the emails.
+
+![Theme settings with preview](images/theme.png)
+
+Set in the instance configuration (`THEME_*` variables) or per project. See [theming.md](theming.md); all variables are listed in [configuration.md](configuration.md).
+
+## Who it is for
 
 - Organisations with a few organisers and tens to a few thousand contacts
 - Organisers with very different IT skills: the main screens stay simple,
@@ -34,7 +196,7 @@ and security fixes can be taken over.
 - Organisations that want to keep member data on their own server, for example
   for data protection reasons
 
-### What it is not
+## What it is not
 
 - Not a membership database or CRM: contacts are imported from the
   organisation's own member list
@@ -52,25 +214,6 @@ and security fixes can be taken over.
   organiser sends them
 - **Multilingual:** English, German and French
 - **Self-hosted with Docker**, documented for plain servers and Plesk
-
-## Newsletters (from Keila)
-
-| Feature | Status |
-|---|---|
-| Campaigns with block editor, Markdown and MJML | Available |
-| Templates and styles | Available |
-| Contacts with custom data, import and export (CSV) | Available |
-| Segments (filtered contact groups) | Available |
-| Sign-up forms with double opt-in, captcha support | Available |
-| Unsubscribe links in every message | Available |
-| Scheduled sending, sending limits per sender | Available |
-| Senders: SMTP, Amazon SES, Sendgrid, Mailgun, Postmark | Available |
-| Public campaign archive | Available |
-| PDF attachments for campaigns (Eventletter, 0.2.1) | Available |
-| Campaign files on the archive page, optional download (Eventletter, 0.3.0) | Available |
-| Segment and number of recipients in the campaign list (Eventletter, 0.3.1) | Available |
-| REST API for contacts, campaigns, segments, senders | Available |
-| Interface in English, German, French and more | Available |
 
 ## Events
 
@@ -100,23 +243,60 @@ and security fixes can be taken over.
 | External events and meeting points | 0.4.0 | Planned |
 | Event block in newsletters | 0.5.0 | Planned |
 | REST API for event types and events (list, create, update) | next | Planned |
-| New email template from an existing one, edited in a form without HTML | next | Planned |
 | Calendar attachment (ICS) in emails | later | Idea |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-planned) |
 | XLSX export | later | Idea |
+| Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
 
 ## Date polls
 
-Date polls are switched off by default (`POLLS_ENABLED`) until they are complete.
-
 | Feature | Version | Status |
 |---|---|---|
-| Polls with up to 20 proposed dates, answers yes, if need be or no | 0.3.0 | Available behind the switch |
-| Personal signed answer links, optional names, anonymous polls | 0.3.0 | Available behind the switch |
-| Organiser screens: create, edit, invite segments, results, close the poll | 0.3.1 | Available behind the switch |
-| Create the event from the chosen date with the same invitees | 0.3.1 | Available behind the switch |
-| Invitation and reminder emails, CSV export | next | In progress |
+| Polls with up to 20 proposed dates, answers yes, if need be or no | 0.3.0 | Available |
+| Personal signed answer links, optional names, anonymous polls | 0.3.0 | Available |
+| Organiser screens: create, edit, invite segments, results, close the poll | 0.3.1 | Available |
+| Create the event from the chosen date with the same invitees | 0.3.1 | Available |
+| Invitation and reminder emails in four languages, CSV export, user guide | 0.3.2 | Available |
+| Answer page with large buttons, month headings, own answers after saving, grid of names; dates without a choice count as no (ADR 0011, step 1) | 0.3.2 | Available |
+| Results grid sorted by date or agreement, answers entered by organisers, remarks (ADR 0011, step 2) | 0.3.2 | Available |
+| "Remind now" and fixing the date in one step with an email to all invitees (ADR 0011, step 2) | 0.3.2 | Available |
+| Creating a poll on one page with series helper, preview and send check (ADR 0011, step 3) | next | Planned |
 | Choice polls and votes, poll block in newsletters | 0.6.0 | Planned |
+
+## Newsletters
+
+### From Keila (0.40.2)
+
+These come unchanged from Keila.
+
+| Feature | Status |
+|---|---|
+| Campaigns with block editor, Markdown and MJML | Available |
+| Email templates with styles (called "layouts" in Eventletter) | Available |
+| Copy a campaign in the interface | Available |
+| Contacts with custom data, import and export (CSV) | Available |
+| Segments (filtered contact groups) | Available |
+| Sign-up forms with double opt-in, captcha support | Available |
+| Unsubscribe links in every message | Available |
+| Scheduled sending, sending limits per sender | Available |
+| Senders: SMTP, Amazon SES, Sendgrid, Mailgun, Postmark | Available |
+| Public campaign archive | Available |
+| REST API for contacts, campaigns (send, schedule), segments, senders, forms | Available |
+| Interface in English, German, French, Spanish, Italian, Hungarian and further languages for Keila's own screens | Available |
+
+### Added by Eventletter
+
+| Feature | Status |
+|---|---|
+| PDF attachments for campaigns, also on the archive page with optional download | Available |
+| Segment and number of recipients in the campaign list | Available |
+| Send a sent campaign to more recipients, without duplicates, with a hint on changed addresses | Available |
+| Campaign templates: reusable texts and files outside the campaign list, new campaign from a template, "Save as template" | Available |
+| Layouts without HTML: header, logo and signature in a form with a live preview | Available |
+| API endpoint to copy a campaign with its files (`actions/clone`) | Available |
+| Preview, test email and check before sending for event emails | Available |
+| All Eventletter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
+| Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |
 
 ## Interface languages
 
@@ -141,6 +321,14 @@ Date polls are switched off by default (`POLLS_ENABLED`) until they are complete
 | Monthly check for new Keila releases | Available |
 | Nextcloud integration (files, calendar, contacts, login) | Planned, see [roadmap](roadmap.md#nextcloud-integration-planned) |
 | Upgrade path from an existing Keila installation | Planned (1.0.0) |
+
+## Based on Keila
+
+Eventletter is built on [Keila](https://github.com/pentacent/keila), the open
+source newsletter tool by Pentacent. The newsletter basics (campaign editors,
+contacts, segments, forms, senders, archive and API) come from Keila.
+Eventletter keeps close to it so that Keila's improvements and security fixes
+can be taken over; see [upstream.md](upstream.md).
 
 ## How decisions are made
 

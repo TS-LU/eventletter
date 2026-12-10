@@ -18,7 +18,7 @@
     <% end) %>
   </div>
   <div class="flex flex-col">
-    {label(@form, :template_id, gettext("Template"))}
+    {label(@form, :template_id, dgettext("eventletter", "Layout"))}
     <%= with_validation(@form, :template_id) do %>
       {select(@form, :template_id, template_options(@templates, @type), class: "text-black")}
     <% end %>

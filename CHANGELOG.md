@@ -10,6 +10,130 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-10
+
+Based on Keila 0.40.2.
+
+### Added
+
+- "Remind now" on an open date poll sends the reminder at once to everyone
+  invited who has not answered yet, at most once per person and day
+  (ADR 0011, step 2)
+- Fix the date of a poll in one step (ADR 0011, step 2): "Choose this date"
+  in the results opens a confirmation page with who can come. It closes the
+  poll and, as chosen, creates the draft event and tells all invitees the
+  date by email with a calendar file (`.ics`) in English, German, French and
+  Luxembourgish
+- Results grid for date polls (ADR 0011, step 2): dates as columns, people
+  as rows with coloured cells, the totals of yes and if need be on top, the
+  best date highlighted and the number of people without an answer; sorted
+  by date or by agreement, and cards per date on phones
+- Organisers can enter the answers of an invited person, for example after a
+  phone call. The answers are marked as entered by an organiser in the grid
+  and the CSV export; the person gets no email (ADR 0011)
+- Optional remark of up to 200 characters with the answers of a date poll,
+  seen by the organisers and, when the poll shows names, by the other
+  participants. The CSV export has the columns `entered_by_organiser` and
+  `remark` (ADR 0011)
+- Send a sent campaign to more recipients: choose a segment or enter
+  addresses, see who gets it and who is left out, then send the same email
+  with its files. Nobody gets it twice, also not under the same address.
+  Contacts whose address changed since sending are listed and can get it at
+  the new address. The new emails count in the campaign's statistics. Guide
+  in docs/campaign-resend.md
+- Campaign templates (ADR 0010, part 1): reusable texts kept outside the
+  campaign list. A template stores subject, preview text, content, layout,
+  sender, segment and settings, and is edited in the campaign editor.
+  "New campaign" creates an ordinary draft from it; "Save as template" in the
+  campaign editor keeps the current content of a campaign. Guide in
+  docs/content-templates.md
+- Event templates (ADR 0010, part 2): everything of a recurring meeting except
+  the date, including start time, duration, reply mode, deadlines as days
+  before and PDF files. "New event" creates a draft event on the chosen date
+  with copies of the files; the change history names the template. "Save as
+  template" on an event, also after it took place
+- PDF files on campaign templates (ADR 0010): up to 5 files and 10 MB, copied
+  to every campaign made from the template; "Save as template" and
+  "Duplicate" copy the files too
+- Layouts without HTML (ADR 0010, part 3): "New layout without HTML" starts
+  from the classic layout or an existing one and asks for name, logo,
+  header and signature (or the default texts of the content slots), with a
+  preview. Classic layouts can carry a logo and a header line above the
+  text; both can also be set in the layout editor. Guide in
+  docs/content-templates.md
+- Create campaign templates from existing drafts (ADR 0010): screen "From
+  drafts" with an optional subject prefix to remove and an option to delete
+  the drafts, and the same for operators as
+  `mix eventletter.templates.from_drafts` (dry run by default)
+- The send and schedule dialogs of a campaign warn when a placeholder such
+  as `[DATE]` is still in the subject or text
+- Easier answer page for date polls (ADR 0011, step 1): dates under month
+  headings with day, weekday and time, and three wide coloured buttons for
+  yes, if need be and no that work without JavaScript. The page counts the
+  dates without a choice; saving stores them as "no". After saving, the page
+  shows the person's own answers and until when they can be changed. With
+  "show names", a grid shows everyone's answers with the own row first and
+  the totals (on phones: names per date on demand)
+- Date poll emails (ADR 0007, step 3): "Send invitation" on an open poll
+  invites everyone not invited yet, and one reminder goes 48 hours before
+  closing to everyone without an answer (can be switched off per poll). The
+  emails come in English, German, French and Luxembourgish, with the layout,
+  template, signature and outbox of event emails
+- CSV export of date poll results for admins, with the answer per person
+  and date and the totals, and a step-by-step guide in docs/polls.md
+  (ADR 0007, step 3)
+- Email preview for events (ADR 0009): the invitation, update and reminder
+  are shown as they will be sent, at desktop or phone width, for the first
+  invited contact. "Send test email to me" sends the selected email with the
+  event's files to the signed-in organiser only; its reply link does not work
+  and no reply or outbox entry changes
+- Check before sending invitations and updates (ADR 0009): number of
+  recipients, sample names, segments, sender, language, date with weekday,
+  and checks for sender, start, deadlines and a mentioned but missing
+  attachment. Blocking points stop the sending, warnings need a confirmation,
+  and earlier sendings of the same email are shown. The segments used to add
+  invitees are kept in the change history
+- The counters on the event page filter the participant list by reply, a
+  search field filters it by name or email, and the row actions are in a
+  "More" menu (ADR 0009)
+- "Remind now" on the event page sends the reminder to everyone without a
+  reply after the check with the number of people; nobody is reminded by hand
+  twice on the same day, and the sending is listed in the change history
+  (ADR 0009)
+- Messages to participants (ADR 0009): subject, text and an optional PDF to
+  everyone who is coming, everyone without a reply, everyone who has not
+  declined, or everyone who declined, with the number of people, a preview
+  and a test email before sending. Messages go through the event outbox and
+  are listed in the change history with group and number of people
+- API endpoint `POST /api/v1/campaigns/:id/actions/clone` (ADR 0010): copies
+  a campaign with its PDF files as a draft; `subject`, `segment_id` and
+  `sender_id` can be set for the copy
+
+### Removed
+
+- The switch `POLLS_ENABLED`: date polls are complete and shown on every
+  instance. The variable can be removed from `.env`; it is ignored
+
+### Changed
+
+- README and docs/features.md describe Eventletter first: the Eventletter
+  logo, what it does for clubs, a comparison with Keila feature by feature,
+  and for each addition the problem it solves in a club, what Eventletter
+  does about it and a screenshot, and Keila
+  credited in its own "Based on Keila" section. The feature list separates
+  what comes from Keila 0.40.2 from what Eventletter adds
+- The answer page of date polls asks people not to forward their personal
+  link instead of warning that others could answer with it (ADR 0011)
+- Keila's email templates are called "Layouts" in the interface (menu,
+  headings and the layout field of campaigns), so they are not mixed up with
+  the reusable campaign and event templates (ADR 0010)
+- Luxembourgish texts use the forms "Mäer", "Äech" and "Däer" for "we" and
+  "you"; the poll texts follow the n-rule of spellchecker.lu
+- The release workflow stops when the image of a version already exists, so a
+  released version is never rebuilt
+- Dependabot opens no version update pull requests; security updates are not
+  affected
+
 ## [0.3.1] - 2026-12-10
 
 Based on Keila 0.40.2.

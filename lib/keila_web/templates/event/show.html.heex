@@ -24,41 +24,46 @@
       {render_icon(:user_add)}
       {dgettext("eventletter", "Add invitees")}
     </a>
-    <.form for={%{}} action={Routes.event_path(@conn, :send_invitations, project_id, @event.id)}>
-      <button
-        class="button button--cta"
-        data-confirm={
-          dgettext(
-            "eventletter",
-            "Send invitations to all participants who have not received one yet?"
-          )
-        }
-      >
-        {render_icon(:mail)}
-        {dgettext("eventletter", "Send invitations")}
-      </button>
-    </.form>
+    <a
+      href={Routes.event_email_path(@conn, :show, project_id, @event.id)}
+      class="button"
+    >
+      {render_icon(:eye)}
+      {dgettext("eventletter", "Preview email")}
+    </a>
+    <%!-- ADR 0009: sending goes through the send check --%>
+    <a
+      href={Routes.event_send_path(@conn, :new, project_id, @event.id, kind: :invitation)}
+      class="button button--cta"
+    >
+      {render_icon(:mail)}
+      {dgettext("eventletter", "Send invitations")}
+    </a>
     <%= if @pending_update? do %>
-      <.form for={%{}} action={Routes.event_path(@conn, :send_updates, project_id, @event.id)}>
-        <button
-          class="button button--cta"
-          data-confirm={
-            dgettext(
-              "eventletter",
-              "Send an update email about the changes to all participants who have not declined?"
-            )
-          }
-        >
-          {render_icon(:refresh)}
-          {dgettext("eventletter", "Send update")}
-        </button>
-      </.form>
+      <a
+        href={Routes.event_send_path(@conn, :new, project_id, @event.id, kind: :update)}
+        class="button button--cta"
+      >
+        {render_icon(:refresh)}
+        {dgettext("eventletter", "Send update")}
+      </a>
     <% end %>
     <a href={Routes.event_path(@conn, :cancel, project_id, @event.id)} class="button button--text">
       {render_icon(:x_circle)}
       {dgettext("eventletter", "Cancel event")}
     </a>
   <% end %>
+  <%!-- ADR 0010: keep this event as a template, also after it took place --%>
+  <.form
+    for={%{}}
+    action={Routes.event_template_path(@conn, :from_event, project_id, @event.id)}
+    method="post"
+  >
+    <button type="submit" class="button button--text">
+      {render_icon(:bookmark)}
+      {dgettext("eventletter", "Save as template")}
+    </button>
+  </.form>
   <a
     href={Routes.event_path(@conn, :attendance, project_id, @event.id)}
     class="button button--text"
@@ -179,11 +184,17 @@
       </p>
     </div>
   <% end %>
+  <%!-- ADR 0009: the counters filter the participant list --%>
   <%= for state <- visible_states(@event) do %>
-    <div class="card bg-gray-800">
+    <a
+      href={Routes.event_path(@conn, :show, project_id, @event.id, filter: state) <> "#participants"}
+      class={["card bg-gray-800 hover:ring", @filter == state && "ring ring-emerald-600"]}
+      aria-current={if @filter == state, do: "true"}
+      data-filter={state}
+    >
       <p class="text-sm text-gray-400">{reply_label(state)}</p>
       <p class="text-3xl">{@counts[state]}</p>
-    </div>
+    </a>
   <% end %>
 </div>
 
@@ -290,6 +301,26 @@
 <div class="container mb-8" id="participants">
   <div class="flex flex-wrap items-center gap-4 mb-4">
     <h2 class="text-2xl">{dgettext("eventletter", "Participants")} ({@counts.total})</h2>
+    <%!-- ADR 0009: manual reminder, through the send check --%>
+    <%= if @event.state == :published do %>
+      <a
+        href={Routes.event_send_path(@conn, :new, project_id, @event.id, kind: :reminder)}
+        class="button button--text"
+        data-test="remind-now"
+      >
+        {render_icon(:bell)}
+        {dgettext("eventletter", "Remind now")}
+      </a>
+      <%!-- ADR 0009: message to a group of participants --%>
+      <a
+        href={Routes.event_message_path(@conn, :new, project_id, @event.id)}
+        class="button button--text"
+        data-test="new-message"
+      >
+        {render_icon(:chat_alt)}
+        {dgettext("eventletter", "Message to participants")}
+      </a>
+    <% end %>
     <%= if @is_admin? and @counts.total > 0 do %>
       <a
         href={Routes.event_path(@conn, :export, project_id, @event.id)}
@@ -301,9 +332,76 @@
     <% end %>
   </div>
 
+  <%= if @messages != [] do %>
+    <ul class="flex flex-col gap-1 mb-4" data-test="messages">
+      <%= for message <- @messages do %>
+        <li>
+          <a
+            href={Routes.event_message_path(@conn, :show, project_id, @event.id, message.id)}
+            class="underline"
+          >
+            {message.subject}
+          </a>
+          <span class="text-sm text-gray-400">
+            · {KeilaWeb.EventMessageView.group_label(message.group)} · {if message.state == :sent,
+              do:
+                dgettext("eventletter", "sent on %{date}",
+                  date: Calendar.strftime(message.sent_at, "%d.%m.%Y")
+                ),
+              else: dgettext("eventletter", "draft")}
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= if @counts.total > 0 do %>
+    <form
+      method="get"
+      action={Routes.event_path(@conn, :show, project_id, @event.id) <> "#participants"}
+      class="flex flex-wrap items-center gap-2 mb-4"
+    >
+      <%= if @filter do %>
+        <input type="hidden" name="filter" value={@filter} />
+      <% end %>
+      <input
+        type="search"
+        name="q"
+        value={@query}
+        placeholder={dgettext("eventletter", "Search by name")}
+        class="text-black"
+      />
+      <button class="button button--text">{render_icon(:search)}</button>
+      <%= if @filter || @query != "" do %>
+        <span class="text-sm text-gray-400">
+          {dgettext("eventletter", "Shown: %{shown} of %{total}",
+            shown: length(@participants),
+            total: @counts.total
+          )}
+          <%= if @filter do %>
+            · {reply_label(@filter)}
+          <% end %>
+        </span>
+        <a
+          href={Routes.event_path(@conn, :show, project_id, @event.id) <> "#participants"}
+          class="text-sm underline"
+        >
+          {dgettext("eventletter", "Show all")}
+        </a>
+      <% end %>
+    </form>
+  <% end %>
+
   <%= if @participants == [] do %>
     <p class="text-gray-400">
-      {dgettext("eventletter", "No one is invited yet. Use \"Add invitees\" to choose segments.")}
+      <%= if @counts.total == 0 do %>
+        {dgettext(
+          "eventletter",
+          "No one is invited yet. Use \"Add invitees\" to choose segments."
+        )}
+      <% else %>
+        {dgettext("eventletter", "Nobody matches.")}
+      <% end %>
     </p>
   <% else %>
     <div class="overflow-x-auto">
@@ -333,53 +431,64 @@
               </td>
               <td class="py-2">
                 <%= if p.contact && can_edit?(@event) && p.state != :cancelled_by_organiser do %>
-                  <div class="flex flex-wrap gap-1">
-                    <%= if @event.reply_mode != :info and @event.state == :published do %>
-                      <%= for {action, label} <- [{"accept", dgettext("eventletter", "Accept")}, {"decline", dgettext("eventletter", "Decline")}] ++ if(@event.reply_mode == :explicit and @event.allow_maybe, do: [{"maybe", dgettext("eventletter", "Maybe")}], else: []) do %>
+                  <details class="relative">
+                    <summary class="cursor-pointer text-sm">
+                      {dgettext("eventletter", "More")}
+                    </summary>
+                    <div class="flex flex-col items-start gap-1 mt-1">
+                      <%= if @event.reply_mode != :info and @event.state == :published do %>
+                        <%= for {action, label} <- [{"accept", dgettext("eventletter", "Accept")}, {"decline", dgettext("eventletter", "Decline")}] ++ if(@event.reply_mode == :explicit and @event.allow_maybe, do: [{"maybe", dgettext("eventletter", "Maybe")}], else: []) do %>
+                          <.form
+                            for={%{}}
+                            action={Routes.event_path(@conn, :reply, project_id, @event.id, p.id)}
+                          >
+                            <input type="hidden" name="reply" value={action} />
+                            <button class="button button--text button--small text-sm">
+                              {label}
+                            </button>
+                          </.form>
+                        <% end %>
                         <.form
                           for={%{}}
-                          action={Routes.event_path(@conn, :reply, project_id, @event.id, p.id)}
+                          action={
+                            Routes.event_path(@conn, :revoke_link, project_id, @event.id, p.id)
+                          }
                         >
-                          <input type="hidden" name="reply" value={action} />
-                          <button class="button button--text button--small text-sm">
-                            {label}
+                          <button
+                            class="button button--text text-sm"
+                            data-confirm={
+                              dgettext(
+                                "eventletter",
+                                "Revoke the personal link of this participant? Old links stop working."
+                              )
+                            }
+                          >
+                            {dgettext("eventletter", "New link")}
                           </button>
                         </.form>
                       <% end %>
                       <.form
                         for={%{}}
                         action={
-                          Routes.event_path(@conn, :revoke_link, project_id, @event.id, p.id)
+                          Routes.event_path(
+                            @conn,
+                            :remove_participant,
+                            project_id,
+                            @event.id,
+                            p.id
+                          )
                         }
+                        method="delete"
                       >
                         <button
                           class="button button--text text-sm"
-                          data-confirm={
-                            dgettext(
-                              "eventletter",
-                              "Revoke the personal link of this participant? Old links stop working."
-                            )
-                          }
+                          data-confirm={dgettext("eventletter", "Remove this participant?")}
                         >
-                          {dgettext("eventletter", "New link")}
+                          {dgettext("eventletter", "Remove")}
                         </button>
                       </.form>
-                    <% end %>
-                    <.form
-                      for={%{}}
-                      action={
-                        Routes.event_path(@conn, :remove_participant, project_id, @event.id, p.id)
-                      }
-                      method="delete"
-                    >
-                      <button
-                        class="button button--text text-sm"
-                        data-confirm={dgettext("eventletter", "Remove this participant?")}
-                      >
-                        {dgettext("eventletter", "Remove")}
-                      </button>
-                    </.form>
-                  </div>
+                    </div>
+                  </details>
                 <% end %>
               </td>
             </tr>

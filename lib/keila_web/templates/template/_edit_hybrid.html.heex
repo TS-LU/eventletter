@@ -50,6 +50,13 @@
         rows: 10,
         class: "text-black text-sm"
       )}
+
+      <%!-- Eventletter: layout header and logo (ADR 0010, part 3) --%>
+      <KeilaWeb.LayoutFields.header_fields
+        name="template[assigns]"
+        header={get_field(@changeset, :assigns)[Keila.Layouts.header_key()] || ""}
+        logo_url={get_field(@changeset, :assigns)[Keila.Layouts.logo_key()] || ""}
+      />
     </div>
 
     <div class="flex flex-col gap-2 tab-content bg-gray-800" x-show="tab === 'style'">

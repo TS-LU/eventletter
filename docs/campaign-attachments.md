@@ -31,6 +31,12 @@ Test emails sent from the editor carry the same files.
 - Each message records the files it was created with (table
   `message_attachments`), like event emails.
 - Copying a campaign copies its files. Deleting a campaign deletes them.
+- The API can copy a campaign too:
+  `POST /api/v1/campaigns/:id/actions/clone` with the project API key. The
+  optional body `{"data": {"subject": "...", "segment_id": "...",
+  "sender_id": "..."}}` changes these fields of the copy, for example to send
+  the same campaign again to one contact. The copy is a draft with the same
+  files; it is sent with `actions/send` or `actions/schedule` as usual.
 - The files are stored in the database. Old message records are removed
   together with the messages.
 

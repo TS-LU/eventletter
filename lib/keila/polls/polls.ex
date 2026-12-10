@@ -29,14 +29,6 @@ defmodule Keila.Polls do
   # ---------------------------------------------------------------------------
 
   @doc """
-  True if date polls are switched on for this instance (`POLLS_ENABLED`).
-  While they are off, the menu entry is hidden and all poll pages answer
-  with "not found".
-  """
-  @spec enabled?() :: boolean()
-  def enabled?, do: Application.get_env(:keila, :polls_enabled, false) == true
-
-  @doc """
   Lists the polls of a project, newest first. Archived polls are left out
   unless `archived: true` is given; then only archived polls are returned.
   """
@@ -164,6 +156,43 @@ defmodule Keila.Polls do
   end
 
   def close_poll(%Poll{}, _), do: {:error, :invalid_state}
+
+  @doc """
+  Fixes the date of a poll in one step (ADR 0011): closes the poll with the
+  chosen option and, when asked for,
+
+    * `create_event: true` creates the draft event (see `create_event/2`),
+    * `inform: true` tells all invitees the date by email, with a calendar
+      file (see `Keila.Polls.Mailer.send_date_fixed/1`).
+
+  Returns the poll, the new event (or `nil`) and the number of emails.
+  """
+  @spec fix_date(Poll.t(), Option.id(), keyword(), Keila.Events.actor()) ::
+          {:ok, %{poll: Poll.t(), event: Keila.Events.Event.t() | nil, informed: integer()}}
+          | {:error, atom() | Ecto.Changeset.t()}
+  def fix_date(%Poll{} = poll, option_id, opts, actor) do
+    create_event? = Keyword.get(opts, :create_event, false) and is_nil(poll.event_id)
+    inform? = Keyword.get(opts, :inform, false)
+
+    cond do
+      option_id in [nil, ""] ->
+        {:error, :unknown_option}
+
+      inform? and is_nil(poll.sender_id) ->
+        {:error, :no_sender}
+
+      true ->
+        with {:ok, poll} <- close_poll(poll, option_id),
+             {:ok, event} <- if(create_event?, do: create_event(poll, actor), else: {:ok, nil}),
+             {:ok, informed} <-
+               if(inform?,
+                 do: Keila.Polls.Mailer.send_date_fixed(get_poll(poll.id)),
+                 else: {:ok, 0}
+               ) do
+          {:ok, %{poll: get_poll(poll.id), event: event, informed: informed}}
+        end
+    end
+  end
 
   @doc "Archives a closed poll. Archived polls are kept but hidden from the list."
   @spec archive_poll(Poll.t()) :: {:ok, Poll.t()} | {:error, atom()}
@@ -394,7 +423,103 @@ defmodule Keila.Polls do
   keep their answer. Unknown options and values are rejected.
   """
   @spec answer(Participant.t(), map()) :: {:ok, Participant.t()} | {:error, atom()}
-  def answer(%Participant{} = participant, answers) when is_map(answers) do
+  def answer(%Participant{} = participant, answers) when is_map(answers),
+    do: save_answers(participant, answers, %{entered_by_organiser: false})
+
+  def answer(_participant, _answers), do: {:error, :invalid_answer}
+
+  @doc """
+  Saves the answers from the answer page (ADR 0011): every date without a
+  choice is saved as `no`, so the totals have no gaps. Options:
+
+    * `:remark` - the person's remark; only kept when the poll allows
+      remarks and is not anonymous. Left unchanged when not given.
+  """
+  @spec answer_all(Participant.t(), map(), keyword()) ::
+          {:ok, Participant.t()} | {:error, atom()}
+  def answer_all(participant, answers, opts \\ [])
+
+  def answer_all(%Participant{} = participant, answers, opts) when is_map(answers) do
+    case get_poll(participant.poll_id) do
+      %Poll{} = poll ->
+        changes = put_remark(%{entered_by_organiser: false}, poll, opts)
+        save_answers(participant, fill_with_no(answers, poll), changes)
+
+      nil ->
+        {:error, :invalid_answer}
+    end
+  end
+
+  def answer_all(_participant, _answers, _opts), do: {:error, :invalid_answer}
+
+  @doc """
+  Saves answers that an organiser enters for an invited person, for example
+  after a phone call (ADR 0011). Dates without a choice are saved as `no`,
+  the answers are marked as entered by an organiser and the person gets no
+  email. Not available in anonymous polls. Takes the `:remark` option of
+  `answer_all/3`.
+  """
+  @spec enter_answers(Poll.t(), Participant.t(), map(), keyword()) ::
+          {:ok, Participant.t()} | {:error, atom()}
+  def enter_answers(poll, participant, answers, opts \\ [])
+
+  def enter_answers(%Poll{anonymous: true}, _participant, _answers, _opts),
+    do: {:error, :anonymous}
+
+  def enter_answers(%Poll{} = poll, %Participant{} = participant, answers, opts)
+      when is_map(answers) do
+    if participant.poll_id == poll.id do
+      poll = get_poll(poll.id)
+      changes = put_remark(%{entered_by_organiser: true}, poll, opts)
+      save_answers(participant, fill_with_no(answers, poll), changes)
+    else
+      {:error, :not_found}
+    end
+  end
+
+  def enter_answers(_poll, _participant, _answers, _opts), do: {:error, :invalid_answer}
+
+  @remark_length 200
+
+  @doc "Maximum length of a remark."
+  def remark_length, do: @remark_length
+
+  @doc "Whether people can add a remark to their answers in this poll."
+  @spec remarks?(Poll.t()) :: boolean()
+  def remarks?(%Poll{allow_remarks: true, anonymous: false}), do: true
+  def remarks?(%Poll{}), do: false
+
+  defp put_remark(changes, poll, opts) do
+    case Keyword.fetch(opts, :remark) do
+      {:ok, remark} when is_binary(remark) or is_nil(remark) ->
+        if remarks?(poll), do: Map.put(changes, :remark, clean_remark(remark)), else: changes
+
+      _other ->
+        changes
+    end
+  end
+
+  defp clean_remark(nil), do: nil
+
+  defp clean_remark(remark) do
+    case remark |> String.trim() |> String.slice(0, @remark_length) do
+      "" -> nil
+      remark -> remark
+    end
+  end
+
+  defp fill_with_no(answers, %Poll{options: options}) do
+    Enum.reduce(options, answers, fn option, acc ->
+      id = to_string(option.id)
+
+      case Map.get(acc, id) do
+        value when value in [nil, ""] -> Map.put(acc, id, "no")
+        _value -> acc
+      end
+    end)
+  end
+
+  defp save_answers(participant, answers, changes) do
     poll = get_poll(participant.poll_id)
     option_ids = MapSet.new(poll.options, &to_string(&1.id))
 
@@ -424,13 +549,11 @@ defmodule Keila.Polls do
         end
 
         participant
-        |> Ecto.Changeset.change(answered_at: now)
+        |> Ecto.Changeset.change(Map.put(changes, :answered_at, now))
         |> Repo.update!()
       end)
     end
   end
-
-  def answer(_participant, _answers), do: {:error, :invalid_answer}
 
   defp check_can_answer(poll, participant) do
     cond do
@@ -555,6 +678,76 @@ defmodule Keila.Polls do
     |> get_poll_participants()
     |> Enum.filter(&(&1.answered_at && &1.contact))
     |> Enum.map(&{&1, Map.new(Map.get(votes, &1.id, []))})
+  end
+
+  @doc """
+  The results as CSV for project admins: one row per invited contact with
+  email, name, invitation and answer time, whether an organiser entered the
+  answers, the remark and the answer per date
+  (`yes`, `maybe`, `no` or empty), then one row each with the totals. In an
+  anonymous poll, the rows of people stay without answers.
+  """
+  @spec results_csv(Poll.t()) :: String.t()
+  def results_csv(%Poll{} = poll) do
+    poll = Repo.preload(poll, :options)
+    option_ids = Enum.map(poll.options, &to_string(&1.id))
+    answers = Map.new(answers_by_person(poll), fn {p, a} -> {p.id, a} end)
+    totals = totals(poll)
+
+    header =
+      [
+        "email",
+        "first_name",
+        "last_name",
+        "invited_at",
+        "answered_at",
+        "entered_by_organiser",
+        "remark"
+      ] ++
+        Enum.map(poll.options, &option_label(&1, poll.time_zone))
+
+    people =
+      poll
+      |> get_poll_participants()
+      |> Enum.filter(& &1.contact)
+      |> Enum.map(fn p ->
+        person = Map.get(answers, p.id, %{})
+
+        [
+          p.contact.email,
+          p.contact.first_name,
+          p.contact.last_name,
+          p.invited_at && DateTime.to_iso8601(p.invited_at),
+          p.answered_at && DateTime.to_iso8601(p.answered_at),
+          p.answered_at && to_string(p.entered_by_organiser),
+          p.remark
+        ] ++ Enum.map(option_ids, &Map.get(person, &1))
+      end)
+
+    total_rows =
+      for answer <- Vote.answers() do
+        ["total_#{answer}", nil, nil, nil, nil, nil, nil] ++
+          Enum.map(option_ids, &get_in(totals, [&1, answer]))
+      end
+
+    Keila.Events.to_csv([header | people] ++ total_rows)
+  end
+
+  # Local date (and time) of an option, sortable, for CSV headers.
+  defp option_label(option, tz) do
+    starts = DateTime.shift_zone!(option.starts_at, tz)
+
+    cond do
+      option.all_day ->
+        Calendar.strftime(starts, "%Y-%m-%d")
+
+      option.ends_at ->
+        Calendar.strftime(starts, "%Y-%m-%d %H:%M") <>
+          "-" <> Calendar.strftime(DateTime.shift_zone!(option.ends_at, tz), "%H:%M")
+
+      true ->
+        Calendar.strftime(starts, "%Y-%m-%d %H:%M")
+    end
   end
 
   # ---------------------------------------------------------------------------

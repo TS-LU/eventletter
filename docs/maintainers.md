@@ -26,7 +26,14 @@
 
 1. Update `CHANGELOG.md`: move `[Unreleased]` to `[x.y.z] - YYYY-MM-DD`,
    name the Keila base version.
-2. Update the version in `mix.exs`.
-3. Merge, then tag `vx.y.z` on `main`.
-4. The release workflow builds and publishes `ghcr.io/ts-lu/eventletter:x.y.z`.
-5. Publish the GitHub release with the changelog section.
+2. Update the version in `mix.exs`, and add upgrade notes to
+   `docs/upgrading.md`.
+3. Merge. Releases reach this repository as one commit per version, made from
+   the maintainers' development repository, together with the tag `vx.y.z`.
+4. The release workflow checks the tag, builds and publishes
+   `ghcr.io/ts-lu/eventletter:x.y.z` and the GitHub release with the
+   changelog section.
+5. The image is built only by this workflow in this repository, never from
+   another repository. A version that exists is never rebuilt: the workflow
+   stops when `ghcr.io/ts-lu/eventletter:x.y.z` already exists. Deploy a
+   release only after the workflow has finished.

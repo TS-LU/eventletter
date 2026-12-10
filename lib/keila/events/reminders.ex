@@ -239,13 +239,102 @@ defmodule Keila.Events.Reminders do
     if rule.only_open, do: where(query, [p], is_nil(p.replied_at)), else: query
   end
 
+  # ---------------------------------------------------------------------------
+  # Manual reminders (ADR 0009, step 2)
+  # ---------------------------------------------------------------------------
+
+  @manual_prefix "reminder:manual:"
+
+  @doc """
+  Participants a manual reminder goes to at `now`: invited, still a contact,
+  not unsubscribed, without a reply, and not reminded by hand on the same
+  day (UTC). Only for published events.
+  """
+  @spec manual_recipients(Event.t(), DateTime.t()) :: [Participant.t()]
+  def manual_recipients(%Event{} = event, now \\ DateTime.utc_now()) do
+    if event.state == :published do
+      event |> manual_recipients_query(now) |> Repo.all()
+    else
+      []
+    end
+  end
+
+  @doc """
+  Writes a manual reminder for every participant from
+  `manual_recipients/2` and queues them. Returns the number of reminders.
+  """
+  @spec remind_now(Event.t(), DateTime.t()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def remind_now(%Event{} = event, now \\ DateTime.utc_now()) do
+    if event.state != :published do
+      {:error, :event_closed}
+    else
+      count =
+        event
+        |> manual_recipients(now)
+        |> Enum.count(fn participant ->
+          %{
+            project_id: event.project_id,
+            event_id: event.id,
+            participant_id: participant.id,
+            kind: :reminder,
+            event_version: event.version,
+            dedupe_key: manual_key(participant, now)
+          }
+          |> Notification.creation_changeset()
+          |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
+          |> inserted?()
+        end)
+
+      if count > 0, do: Events.enqueue_pending_notifications(event)
+      {:ok, count}
+    end
+  end
+
+  defp manual_key(participant, now),
+    do:
+      @manual_prefix <> Date.to_iso8601(DateTime.to_date(now)) <> ":" <> to_string(participant.id)
+
+  defp manual_key?(key) when is_binary(key), do: String.starts_with?(key, @manual_prefix)
+  defp manual_key?(_key), do: false
+
+  defp manual_recipients_query(%Event{id: event_id}, now) do
+    invited =
+      from(n in Notification,
+        where: n.event_id == ^event_id and n.kind == :invitation,
+        select: n.participant_id
+      )
+
+    reminded_today =
+      from(n in Notification,
+        where: n.event_id == ^event_id and n.kind == :reminder,
+        where:
+          like(n.dedupe_key, ^(@manual_prefix <> Date.to_iso8601(DateTime.to_date(now)) <> ":%")),
+        select: n.participant_id
+      )
+
+    from(p in Participant,
+      join: c in assoc(p, :contact),
+      where: p.event_id == ^event_id,
+      where: c.status == :active,
+      where: p.state not in [:declined, :cancelled_by_organiser],
+      where: is_nil(p.replied_at),
+      where: p.id in subquery(invited),
+      where: p.id not in subquery(reminded_today),
+      order_by: [asc: c.last_name, asc: c.first_name, asc: c.email],
+      preload: [contact: c]
+    )
+  end
+
   @doc """
   Checks just before sending that a reminder still applies: the rule exists
   and is enabled, and for `only_open` rules the participant has not replied.
   """
   @spec still_applies?(Notification.t(), Participant.t()) :: boolean()
   def still_applies?(%Notification{kind: kind}, _participant) when kind != :reminder, do: true
-  def still_applies?(%Notification{reminder_rule_id: nil}, _participant), do: false
+
+  def still_applies?(%Notification{reminder_rule_id: nil, dedupe_key: key}, participant) do
+    manual_key?(key) and is_nil(participant.replied_at)
+  end
 
   def still_applies?(%Notification{reminder_rule_id: rule_id}, %Participant{} = participant) do
     case Repo.get(ReminderRule, rule_id) do

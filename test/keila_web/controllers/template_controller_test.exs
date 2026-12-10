@@ -19,7 +19,7 @@ defmodule KeilaWeb.TemplateControllerTest do
     test "show empty state", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       conn = get(conn, Routes.template_path(conn, :index, project.id))
-      assert html_response(conn, 200) =~ "Create your first template"
+      assert html_response(conn, 200) =~ "Create your first layout"
     end
   end
 
@@ -28,7 +28,7 @@ defmodule KeilaWeb.TemplateControllerTest do
     test "shows creation page with name form", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       conn = get(conn, Routes.template_path(conn, :new, project.id))
-      assert html_response(conn, 200) =~ ~r{New Template\s*</h1>}
+      assert html_response(conn, 200) =~ ~r{New layout\s*</h1>}
     end
   end
 
@@ -75,7 +75,7 @@ defmodule KeilaWeb.TemplateControllerTest do
       template = insert!(:template, project_id: project.id)
       conn = get(conn, Routes.template_path(conn, :edit, project.id, template.id))
 
-      assert html_response(conn, 200) =~ ~r{Edit Template}
+      assert html_response(conn, 200) =~ ~r{Edit layout}
     end
 
     @tag :template_controller
@@ -195,7 +195,7 @@ defmodule KeilaWeb.TemplateControllerTest do
       {conn, project} = with_login_and_project(conn)
       template = insert!(:template, project_id: project.id)
       conn = get(conn, Routes.template_path(conn, :clone, project.id, template.id))
-      assert html_response(conn, 200) =~ ~r{Clone Template\s*</h1>}
+      assert html_response(conn, 200) =~ ~r{Clone layout\s*</h1>}
     end
   end
 

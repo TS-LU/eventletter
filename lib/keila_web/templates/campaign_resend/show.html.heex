@@ -1,0 +1,189 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {dgettext("eventletter", "Send to more recipients")}
+    </h1>
+    <div class="flex-grow flex justify-end">
+      <a
+        class="button button--text"
+        href={Routes.campaign_path(@conn, :stats, @current_project.id, @campaign.id)}
+      >
+        {gettext("Back")}
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container max-w-3xl flex flex-col gap-6">
+  <p class="text-gray-300">
+    {raw(
+      dgettext(
+        "eventletter",
+        "Sends <em>%{subject}</em> with its files once more, only to the contacts you choose here. Contacts that already got it, also under the same address, are left out.",
+        subject: escape(@campaign.subject)
+      )
+    )}
+  </p>
+
+  <%= if not @allowed? do %>
+    <p class="bg-yellow-200 text-black p-3 rounded" role="alert">
+      {KeilaWeb.CampaignResendView.error_message(:not_allowed)}
+    </p>
+  <% end %>
+
+  <form
+    method="get"
+    action={Routes.campaign_resend_path(@conn, :show, @current_project.id, @campaign.id)}
+    class="flex flex-col gap-4"
+  >
+    <input type="hidden" name="preview" value="true" />
+    <div class="flex flex-col">
+      <label for="resend_segment">{gettext("Segment")}</label>
+      <select id="resend_segment" name="segment_id" class="text-black">
+        <option value="">{dgettext("eventletter", "No segment")}</option>
+        <%= for segment <- @segments do %>
+          <option value={segment.id} selected={to_string(segment.id) == @segment_id}>
+            {segment.name}
+          </option>
+        <% end %>
+      </select>
+    </div>
+    <div class="flex flex-col">
+      <label for="resend_emails">
+        {dgettext("eventletter", "And/or email addresses of contacts")}
+      </label>
+      <textarea
+        id="resend_emails"
+        name="emails"
+        rows="4"
+        class="text-black"
+        placeholder="name@example.org"
+      >{@emails_text}</textarea>
+      <span class="text-sm text-gray-400">
+        {dgettext("eventletter", "One per line or separated by commas, up to %{count}.",
+          count: Keila.CampaignResends.max_addresses()
+        )}
+      </span>
+    </div>
+    <div>
+      <button type="submit" class="button">{dgettext("eventletter", "Show recipients")}</button>
+    </div>
+  </form>
+
+  <%= if @preview do %>
+    <.form
+      for={%{}}
+      action={Routes.campaign_resend_path(@conn, :create, @current_project.id, @campaign.id)}
+      method="post"
+      class="flex flex-col gap-4"
+      data-test="resend-confirm"
+    >
+      <input type="hidden" name="segment_id" value={@segment_id} />
+      <input type="hidden" name="emails" value={@emails_text} />
+
+      <section>
+        <h2 class="text-xl text-gray-100 mb-2">
+          {dngettext(
+            "eventletter",
+            "%{count} new recipient",
+            "%{count} new recipients",
+            length(@preview.recipients)
+          )}
+        </h2>
+        <ul class="text-gray-200 list-disc ml-6">
+          <%= for contact <- Enum.take(@preview.recipients, 50) do %>
+            <li>{contact_line(contact)}</li>
+          <% end %>
+        </ul>
+        <%= if length(@preview.recipients) > 50 do %>
+          <p class="text-sm text-gray-400">
+            {dgettext("eventletter", "and %{count} more", count: length(@preview.recipients) - 50)}
+          </p>
+        <% end %>
+      </section>
+
+      <%= if @preview.already != [] do %>
+        <p class="text-gray-400 text-sm">
+          {dngettext(
+            "eventletter",
+            "Left out because they already got it: %{count} contact.",
+            "Left out because they already got it: %{count} contacts.",
+            length(@preview.already)
+          )}
+        </p>
+      <% end %>
+
+      <%= if @preview.unknown != [] do %>
+        <p class="text-gray-400 text-sm">
+          {dgettext("eventletter", "Not an active contact of this project: %{list}",
+            list: Enum.join(@preview.unknown, ", ")
+          )}
+        </p>
+      <% end %>
+
+      <%= if @changed != [] do %>
+        <section class="bg-gray-800 p-4 rounded" data-test="changed-addresses">
+          <h2 class="text-lg text-gray-100 mb-1">
+            {dgettext("eventletter", "Addresses changed since sending")}
+          </h2>
+          <p class="text-sm text-gray-300 mb-2">
+            {dgettext(
+              "eventletter",
+              "These contacts got the campaign at their old address. Tick those who should get it again at the new one."
+            )}
+          </p>
+          <ul class="flex flex-col gap-1">
+            <%= for entry <- @changed do %>
+              <li class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id={"changed_#{entry.contact.id}"}
+                  name="changed_contact_ids[]"
+                  value={entry.contact.id}
+                />
+                <label for={"changed_#{entry.contact.id}"}>
+                  {entry.old_email} → <strong>{entry.new_email}</strong>
+                </label>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="button button--cta button--large"
+          disabled={not @allowed?}
+          onclick={"return confirm(#{Jason.encode!(dgettext("eventletter", "Send the campaign to the selected recipients now?"))})"}
+        >
+          {render_icon(:paper_airplane)}
+          {dgettext("eventletter", "Send now")}
+        </button>
+      </div>
+    </.form>
+  <% end %>
+
+  <%= if @resends != [] do %>
+    <section>
+      <h2 class="text-xl text-gray-100 mb-2">
+        {dgettext("eventletter", "Sent to more recipients")}
+      </h2>
+      <ul class="text-gray-300 text-sm flex flex-col gap-1">
+        <%= for resend <- @resends do %>
+          <li>
+            {Calendar.strftime(resend.inserted_at, "%Y-%m-%d %H:%M")} UTC · {dngettext(
+              "eventletter",
+              "%{count} recipient",
+              "%{count} recipients",
+              resend.recipients_count
+            )}
+            <%= if resend.segment_name do %>
+              · {resend.segment_name}
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

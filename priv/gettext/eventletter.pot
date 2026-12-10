@@ -621,14 +621,10 @@ msgstr ""
 msgid "Send a cancellation email to everyone who has not declined"
 msgstr ""
 
-msgid "Send an update email about the changes to all participants who have not declined?"
-msgstr ""
 
 msgid "Send invitations"
 msgstr ""
 
-msgid "Send invitations to all participants who have not received one yet?"
-msgstr ""
 
 msgid "Send update"
 msgstr ""
@@ -903,4 +899,572 @@ msgid "Email"
 msgstr ""
 
 msgid "Password"
+msgstr ""
+
+msgid "Email preview"
+msgstr ""
+
+msgid "Preview email"
+msgstr ""
+
+msgid "Invitation"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Reminder"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Send test email to me"
+msgstr ""
+
+msgid "A test email is being sent to %{email}."
+msgstr ""
+
+msgid "Shown for %{name}. The reply link in the preview and in test emails does not work."
+msgstr ""
+
+msgid "The invitation goes to %{count} person."
+msgid_plural "The invitation goes to %{count} people."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The update goes to %{count} person."
+msgid_plural "The update goes to %{count} people."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "There are recipients."
+msgstr ""
+
+msgid "Nobody is waiting for this email. Add invitees first."
+msgstr ""
+
+msgid "A sender is set."
+msgstr ""
+
+msgid "No sender is set. Choose one in the event form."
+msgstr ""
+
+msgid "The event starts in the future."
+msgstr ""
+
+msgid "The start of the event has passed. Check the date."
+msgstr ""
+
+msgid "Date with weekday: %{when}. Is the weekday right?"
+msgstr ""
+
+msgid "The deadlines are before the start."
+msgstr ""
+
+msgid "A deadline is after the start. Check the deadlines."
+msgstr ""
+
+msgid "No file is missing."
+msgstr ""
+
+msgid "The text mentions an attachment, but no file is attached."
+msgstr ""
+
+msgid "Check before sending"
+msgstr ""
+
+msgid "For example: %{names}"
+msgstr ""
+
+msgid "Segments: %{names}"
+msgstr ""
+
+msgid "Sender: %{sender}"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "Language: %{language}"
+msgstr ""
+
+msgid "This email was already sent on %{date} to %{count} person."
+msgid_plural "This email was already sent on %{date} to %{count} people."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Look at the email and send a test email to yourself"
+msgstr ""
+
+msgid "I have read the warnings and want to send anyway."
+msgstr ""
+
+msgid "Fix the points marked ✗ before sending."
+msgstr ""
+
+msgid "Please go through the check before sending."
+msgstr ""
+
+msgid "Invitees added: %{count} (%{source})"
+msgstr ""
+
+msgid "Shown: %{shown} of %{total}"
+msgstr ""
+
+msgid "Show all"
+msgstr ""
+
+msgid "Nobody matches."
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "Send to %{count} person"
+msgid_plural "Send to %{count} people"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Remind now"
+msgstr ""
+
+msgid "The reminder goes to %{count} person without a reply."
+msgid_plural "The reminder goes to %{count} people without a reply."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{count} reminder is being sent."
+msgid_plural "%{count} reminders are being sent."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Reminders sent by hand: %{count}"
+msgstr ""
+
+msgid "Message to participants"
+msgstr ""
+
+msgid "For example a new place, parking hints, the minutes or a thank-you. Each person gets their own email; nobody sees the other recipients."
+msgstr ""
+
+msgid "Recipients"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "The email starts with a greeting and ends with the date, time and place of the event."
+msgstr ""
+
+msgid "PDF (optional)"
+msgstr ""
+
+msgid "One PDF up to 10 MB. A new file replaces the old one."
+msgstr ""
+
+msgid "Save and check"
+msgstr ""
+
+msgid "Sent on %{date} to %{count} person (%{group})."
+msgid_plural "Sent on %{date} to %{count} people (%{group})."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "File: %{name}"
+msgstr ""
+
+msgid "Shown for %{name}."
+msgstr ""
+
+msgid "Delete draft"
+msgstr ""
+
+msgid "The draft was deleted."
+msgstr ""
+
+msgid "The message is being sent to %{count} person."
+msgid_plural "The message is being sent to %{count} people."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The file is larger than 10 MB."
+msgstr ""
+
+msgid "This message was already sent."
+msgstr ""
+
+msgid "Everyone who is coming"
+msgstr ""
+
+msgid "Everyone without a reply"
+msgstr ""
+
+msgid "Everyone who has not declined"
+msgstr ""
+
+msgid "Everyone who declined"
+msgstr ""
+
+msgid "The message goes to %{count} person."
+msgid_plural "The message goes to %{count} people."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The invitations have been sent."
+msgstr ""
+
+msgid "Messages can only be sent for events whose invitations went out and that are not cancelled."
+msgstr ""
+
+msgid "The text mentions an attachment, but no PDF is added."
+msgstr ""
+
+msgid "Message sent (%{group}): %{count}"
+msgstr ""
+
+msgid "sent on %{date}"
+msgstr ""
+
+msgid "draft"
+msgstr ""
+
+msgid "Send to more recipients"
+msgstr ""
+
+msgid "The campaign is being sent to %{count} more recipient."
+msgid_plural "The campaign is being sent to %{count} more recipients."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Nobody to send to: everyone selected already got this campaign."
+msgstr ""
+
+msgid "The campaign is still being sent. Try again when all emails are out."
+msgstr ""
+
+msgid "Not enough credits to send to more recipients."
+msgstr ""
+
+msgid "The campaign could not be sent to more recipients."
+msgstr ""
+
+msgid "Sends <em>%{subject}</em> with its files once more, only to the contacts you choose here. Contacts that already got it, also under the same address, are left out."
+msgstr ""
+
+msgid "No segment"
+msgstr ""
+
+msgid "And/or email addresses of contacts"
+msgstr ""
+
+msgid "One per line or separated by commas, up to %{count}."
+msgstr ""
+
+msgid "Show recipients"
+msgstr ""
+
+msgid "%{count} new recipient"
+msgid_plural "%{count} new recipients"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "and %{count} more"
+msgstr ""
+
+msgid "Left out because they already got it: %{count} contact."
+msgid_plural "Left out because they already got it: %{count} contacts."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Not an active contact of this project: %{list}"
+msgstr ""
+
+msgid "Addresses changed since sending"
+msgstr ""
+
+msgid "These contacts got the campaign at their old address. Tick those who should get it again at the new one."
+msgstr ""
+
+msgid "Send the campaign to the selected recipients now?"
+msgstr ""
+
+msgid "Send now"
+msgstr ""
+
+msgid "Sent to more recipients"
+msgid "A project can have up to %{count} templates."
+msgstr ""
+
+msgid "Campaign created from the template. Check the date and texts before sending."
+msgstr ""
+
+msgid "Campaign templates"
+msgstr ""
+
+msgid "Create and edit"
+msgstr ""
+
+msgid "Create template"
+msgstr ""
+
+msgid "Delete this template? Campaigns made from it stay as they are."
+msgstr ""
+
+msgid "Description (optional)"
+msgstr ""
+
+msgid "Edit campaign template"
+msgstr ""
+
+msgid "e.g. Invitation to the general meeting"
+msgstr ""
+
+msgid "Layout"
+msgstr ""
+
+msgid "%{name} (copy)"
+msgstr ""
+
+msgid "New campaign"
+msgstr ""
+
+msgid "New campaign template"
+msgstr ""
+
+msgid "New template"
+msgstr ""
+
+msgid "No templates yet."
+msgstr ""
+
+msgid "Save as template"
+msgstr ""
+
+msgid "Saved as template. The campaign is unchanged."
+msgstr ""
+
+msgid "Sending a text you have sent before?"
+msgstr ""
+
+msgid "Start from a campaign template"
+msgstr ""
+
+msgid "Subject of the campaign, e.g. Invitation [DATE]"
+msgstr ""
+
+msgid "Template deleted."
+msgstr ""
+
+msgid "Template duplicated."
+msgstr ""
+
+msgid "Template name"
+msgstr ""
+
+msgid "Template saved."
+msgstr ""
+
+msgid "Templates keep texts you send again and again. A new campaign from a template is an ordinary campaign: later changes to the template do not change it. To keep an existing campaign, use \"Save as template\" in its editor."
+msgstr ""
+
+msgid "The campaign could not be created. Open the template and check its subject."
+msgstr ""
+
+msgid "The template could not be saved."
+msgstr ""
+
+msgid "PDF only, up to %{count} files and %{max} together. Every new campaign from this template gets its own copy of the files."
+msgstr ""
+
+msgid "Create templates from drafts"
+msgstr ""
+
+msgid "%{count} template created."
+msgid_plural "%{count} templates created."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Stopped after %{count} template: %{reason}"
+msgid_plural "Stopped after %{count} templates: %{reason}"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "From drafts"
+msgstr ""
+
+msgid "Tick the draft campaigns that you keep as reusable texts. Each one becomes a campaign template with its content and files. A prefix such as \"TEMPLATE\" is removed from name and subject."
+msgstr ""
+
+msgid "Prefix in the subject (optional)"
+msgstr ""
+
+msgid "e.g. TEMPLATE"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "No unsent drafts found."
+msgstr ""
+
+msgid "Delete the drafts afterwards"
+msgstr ""
+
+msgid "Create templates"
+msgstr ""
+
+msgid "Still contains placeholders: %{list}. Replace them before sending."
+msgstr ""
+
+msgid "%{count} minute"
+msgid_plural "%{count} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "All day"
+msgstr ""
+
+msgid "Allow \"maybe\" as reply"
+msgstr ""
+
+msgid "An event template keeps everything of a recurring meeting except the date: title, texts, place, time, duration, reply mode and files. Choose a date to create a draft event; invitees are added and invitations sent from the event as usual. To keep an existing event, use \"Save as template\" on its page."
+msgstr ""
+
+msgid "Created from template: %{name}"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Delete this template? Events made from it stay as they are."
+msgstr ""
+
+msgid "Draft event created from the template. Check it, add invitees and send the invitations."
+msgstr ""
+
+msgid "Duration (minutes)"
+msgstr ""
+
+msgid "Edit event template"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Event template"
+msgstr ""
+
+msgid "Event templates"
+msgstr ""
+
+msgid "Link (e.g. video call)"
+msgstr ""
+
+msgid "New event template"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "PDF only, up to %{count} files and %{max} together. Every new event from this template gets its own copy of the files."
+msgstr ""
+
+msgid "Places (optional)"
+msgstr ""
+
+msgid "Please choose a date."
+msgstr ""
+
+msgid "Reply deadline (days before)"
+msgstr ""
+
+msgid "Saved as template. The event is unchanged."
+msgstr ""
+
+msgid "Signature"
+msgstr ""
+
+msgid "Start time"
+msgstr ""
+
+msgid "The event could not be created. Open the template and check it."
+msgstr ""
+
+msgid "Layouts"
+msgstr ""
+
+msgid "Create layout"
+msgstr ""
+
+msgid "Create a new layout"
+msgstr ""
+
+msgid "New layout"
+msgstr ""
+
+msgid "Clone layout"
+msgstr ""
+
+msgid "Edit layout"
+msgstr ""
+
+msgid "Delete layouts"
+msgstr ""
+
+msgid "Create your first layout"
+msgstr ""
+
+msgid "Manage layouts"
+msgstr ""
+
+msgid "No layout"
+msgstr ""
+
+msgid "New layout without HTML"
+msgstr ""
+
+msgid "New layout from this one"
+msgstr ""
+
+msgid "Classic layout (default)"
+msgstr ""
+
+msgid "Layout created."
+msgstr ""
+
+msgid "The logo must be a link starting with https://."
+msgstr ""
+
+msgid "Logo"
+msgstr ""
+
+msgid "Link to an image, starting with https://. It is shown centred above the text. Leave empty for no logo."
+msgstr ""
+
+msgid "Header"
+msgstr ""
+
+msgid "Text above the content of every email with this layout, for example the name of your club. Markdown works here. Leave empty for no header."
+msgstr ""
+
+msgid "Start from an existing layout and change the texts. Colours and fonts are taken from that layout; you can change them later in the layout editor."
+msgstr ""
+
+msgid "Start from"
+msgstr ""
+
+msgid "Text below every email. Markdown works here. Keep the line with {{ unsubscribe_link }} so that recipients can unsubscribe."
+msgstr ""
+
+msgid "This layout has no content slots, so there are no texts to change here. The new layout is a copy under the new name."
+msgstr ""
+
+msgid "Default texts of the content slots. A campaign with this layout starts with these texts."
 msgstr ""

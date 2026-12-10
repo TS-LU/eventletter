@@ -65,12 +65,6 @@ to `info` afterwards.
 - **The CSV export button is missing:** the export of participants is limited
   to instance administrators, because Keila has no project roles.
 
-## Date polls
-
-- **The "Polls" menu entry is missing** and poll pages answer "not found":
-  polls are off by default. Set `POLLS_ENABLED=true` and restart. Polls are
-  still being completed, see the [roadmap](roadmap.md).
-
 ## Theme
 
 - **Logo or font file is ignored:** the path in `THEME_LOGO_FILE`,

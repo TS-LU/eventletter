@@ -6,13 +6,12 @@ defmodule KeilaWeb.PollController do
   """
   use KeilaWeb, :controller
 
-  plug KeilaWeb.PollsEnabledPlug
-
   alias Keila.Polls
   alias Keila.Polls.Poll
   alias KeilaWeb.PollView
 
   plug :authorize when action not in [:index, :new, :create]
+  plug :require_admin when action in [:export]
 
   def index(conn, params) do
     archived? = params["archived"] == "true"
@@ -42,17 +41,78 @@ defmodule KeilaWeb.PollController do
     end
   end
 
-  def show(conn, _params) do
+  def show(conn, params) do
     poll = conn.assigns.poll
     totals = Polls.totals(poll)
 
     conn
     |> assign(:participants, Polls.get_poll_participants(poll))
+    |> assign(:uninvited_count, length(Polls.Mailer.uninvited(poll)))
+    |> assign(:reminder_count, length(Polls.Mailer.manual_reminder_recipients(poll)))
     |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
     |> assign(:totals, totals)
     |> assign(:best, Polls.best_option_ids(totals))
+    |> assign(:sort, if(params["sort"] == "agreement", do: "agreement", else: "date"))
     |> put_meta(:title, poll.title)
     |> render("show.html")
+  end
+
+  # Answers entered by an organiser, for example after a phone call (ADR 0011)
+  def edit_answers(conn, %{"participant_id" => participant_id}) do
+    poll = conn.assigns.poll
+
+    with %{} = participant <- poll_participant(poll, participant_id),
+         true <- PollView.can_enter_answers?(poll) do
+      render_answers_form(conn, participant, Polls.answers_of(participant), nil)
+    else
+      _ -> error_redirect(conn, poll, if(poll.anonymous, do: :anonymous, else: :poll_closed))
+    end
+  end
+
+  def save_answers(conn, %{"participant_id" => participant_id} = params) do
+    poll = conn.assigns.poll
+    answers = if is_map(params["answers"]), do: params["answers"], else: %{}
+
+    with %{} = participant <- poll_participant(poll, participant_id),
+         {:ok, participant} <-
+           Polls.enter_answers(poll, participant, answers, remark: params["remark"]) do
+      conn
+      |> put_flash(
+        :info,
+        dgettext("polls", "Answers of %{name} saved.",
+          name: PollView.contact_name(participant.contact)
+        )
+      )
+      |> redirect(to: show_path(conn, poll))
+    else
+      nil ->
+        error_redirect(conn, poll, :not_found)
+
+      {:error, :invalid_answer} ->
+        participant = poll_participant(poll, participant_id)
+
+        conn
+        |> put_status(422)
+        |> render_answers_form(participant, answers, :invalid_answer)
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
+    end
+  end
+
+  defp poll_participant(poll, participant_id) do
+    poll
+    |> Polls.get_poll_participants()
+    |> Enum.find(&(to_string(&1.id) == to_string(participant_id) and &1.contact))
+  end
+
+  defp render_answers_form(conn, participant, answers, error) do
+    conn
+    |> assign(:participant, participant)
+    |> assign(:answers, Map.new(answers, fn {k, v} -> {to_string(k), to_string(v)} end))
+    |> assign(:error, error)
+    |> put_meta(:title, dgettext("polls", "Enter answers"))
+    |> render("answers.html")
   end
 
   def edit(conn, _params) do
@@ -122,6 +182,86 @@ defmodule KeilaWeb.PollController do
     end
   end
 
+  # Fixing the date in one step (ADR 0011): a confirmation page, then one post.
+  def fix(conn, params) do
+    poll = conn.assigns.poll
+    option = Enum.find(poll.options, &(to_string(&1.id) == params["option_id"]))
+
+    if is_nil(option) or poll.state not in [:open, :closed] do
+      error_redirect(conn, poll, if(option, do: :invalid_state, else: :unknown_option))
+    else
+      conn
+      |> assign(:option, option)
+      |> assign(:participants, Polls.get_poll_participants(poll))
+      |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
+      |> assign(:totals, Polls.totals(poll))
+      |> assign(:recipient_count, length(Polls.Mailer.date_fixed_recipients(poll)))
+      |> put_meta(:title, dgettext("polls", "Choose this date"))
+      |> render("fix.html")
+    end
+  end
+
+  def post_fix(conn, params) do
+    poll = conn.assigns.poll
+
+    opts = [
+      create_event: params["create_event"] == "true",
+      inform: params["inform"] == "true"
+    ]
+
+    case Polls.fix_date(poll, params["option_id"], opts, actor(conn)) do
+      {:ok, %{event: nil, informed: informed}} ->
+        conn
+        |> put_flash(:info, fixed_message(informed))
+        |> redirect(to: show_path(conn, poll))
+
+      {:ok, %{event: event, informed: informed}} ->
+        conn
+        |> put_flash(
+          :info,
+          fixed_message(informed) <>
+            " " <> dgettext("polls", "Draft event created. Check it and send the invitations.")
+        )
+        |> redirect(to: Routes.event_path(conn, :show, poll.project_id, event.id))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
+    end
+  end
+
+  defp fixed_message(0), do: dgettext("polls", "The date is fixed and the poll is closed.")
+
+  defp fixed_message(count),
+    do:
+      dngettext(
+        "polls",
+        "The date is fixed and the poll is closed. %{count} person is being informed.",
+        "The date is fixed and the poll is closed. %{count} people are being informed.",
+        count
+      )
+
+  def remind_now(conn, _params) do
+    poll = conn.assigns.poll
+
+    case Polls.Mailer.remind_now(poll) do
+      {:ok, count} ->
+        conn
+        |> put_flash(
+          :info,
+          dngettext(
+            "polls",
+            "%{count} reminder is being sent.",
+            "%{count} reminders are being sent.",
+            count
+          )
+        )
+        |> redirect(to: show_path(conn, poll))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
+    end
+  end
+
   def archive(conn, _params) do
     poll = conn.assigns.poll
 
@@ -157,6 +297,38 @@ defmodule KeilaWeb.PollController do
     |> assign(:invitees, invitees)
     |> put_meta(:title, dgettext("polls", "Add invitees"))
     |> render("invite.html")
+  end
+
+  def export(conn, _params) do
+    poll = conn.assigns.poll
+
+    conn
+    |> put_resp_content_type("text/csv")
+    |> put_resp_header("content-disposition", ~s(attachment; filename="poll_#{poll.id}.csv"))
+    |> put_resp_header("cache-control", "no-store")
+    |> send_resp(200, Polls.results_csv(poll))
+  end
+
+  def send_invitations(conn, _params) do
+    poll = conn.assigns.poll
+
+    case Polls.Mailer.send_invitations(poll) do
+      {:ok, count} ->
+        conn
+        |> put_flash(
+          :info,
+          dngettext(
+            "polls",
+            "%{count} invitation is being sent.",
+            "%{count} invitations are being sent.",
+            count
+          )
+        )
+        |> redirect(to: show_path(conn, poll))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
+    end
   end
 
   def add_participants(conn, params) do
@@ -211,6 +383,10 @@ defmodule KeilaWeb.PollController do
       nil -> raise KeilaWeb.NotFoundError
       poll -> assign(conn, :poll, poll)
     end
+  end
+
+  defp require_admin(conn, _opts) do
+    if conn.assigns[:is_admin?], do: conn, else: raise(KeilaWeb.NotFoundError)
   end
 
   defp actor(conn), do: {:user, conn.assigns.current_user.id}

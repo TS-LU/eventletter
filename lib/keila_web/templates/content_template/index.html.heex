@@ -1,0 +1,98 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("eventletter", "Campaign templates")}
+    </h1>
+    <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
+      <a href={Routes.content_template_path(@conn, :new, @current_project.id)} class="button">
+        {render_icon(:document_add)}
+        {dgettext("eventletter", "Create template")}
+      </a>
+      <a
+        href={Routes.content_template_path(@conn, :drafts, @current_project.id)}
+        class="button button--text"
+      >
+        {dgettext("eventletter", "From drafts")}
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <p class="text-gray-400 mb-6 max-w-3xl">
+    {dgettext(
+      "eventletter",
+      "Templates keep texts you send again and again. A new campaign from a template is an ordinary campaign: later changes to the template do not change it. To keep an existing campaign, use \"Save as template\" in its editor."
+    )}
+  </p>
+  <%= if @content_templates == [] do %>
+    <p class="text-gray-400">{dgettext("eventletter", "No templates yet.")}</p>
+  <% end %>
+  <div class="grid gap-4 md:grid-cols-2 md:gap-8">
+    <%= for template <- @content_templates do %>
+      <div class="card bg-gray-800 flex flex-col gap-2">
+        <h2 class="font-light text-2xl">{template.name}</h2>
+        <%= if template.description not in [nil, ""] do %>
+          <p class="text-gray-300">{template.description}</p>
+        <% end %>
+        <p class="text-sm text-gray-400">
+          {gettext("Subject")}: {subject(template)}
+          <%= if type = editor_type(template) do %>
+            · {editor_label(type)}
+          <% end %>
+        </p>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <.form
+            for={%{}}
+            action={
+              Routes.content_template_path(
+                @conn,
+                :create_campaign,
+                @current_project.id,
+                template.id
+              )
+            }
+            method="post"
+          >
+            <button class="button button--cta" type="submit">
+              {render_icon(:document_add)}
+              {dgettext("eventletter", "New campaign")}
+            </button>
+          </.form>
+          <a
+            href={Routes.content_template_path(@conn, :edit, @current_project.id, template.id)}
+            class="button"
+          >
+            {render_icon(:pencil_alt)}
+            {gettext("Edit")}
+          </a>
+          <.form
+            for={%{}}
+            action={
+              Routes.content_template_path(@conn, :duplicate, @current_project.id, template.id)
+            }
+            method="post"
+          >
+            <button class="button button--text" type="submit">
+              {render_icon(:duplicate)}
+              {dgettext("eventletter", "Duplicate")}
+            </button>
+          </.form>
+          <.form
+            for={%{}}
+            action={
+              Routes.content_template_path(@conn, :delete, @current_project.id, template.id)
+            }
+            method="delete"
+            onsubmit={"return confirm(#{Jason.encode!(dgettext("eventletter", "Delete this template? Campaigns made from it stay as they are."))})"}
+          >
+            <button class="button button--text" type="submit">
+              {render_icon(:trash)}
+              {gettext("Delete")}
+            </button>
+          </.form>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

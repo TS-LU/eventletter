@@ -20,7 +20,11 @@ Do not post personal data, email addresses of real contacts, passwords or tokens
 2. Fork the repository and create a branch from `main`.
 3. Keep changes small and focused. One topic per pull request.
 4. Add or update tests. Run the checks below before you push.
-5. Add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+5. Add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md). Every
+   change a user or operator can notice needs one. If it adds a migration, a
+   variable or a manual step, add a note to [docs/upgrading.md](docs/upgrading.md),
+   and keep [docs/features.md](docs/features.md) and
+   [docs/roadmap.md](docs/roadmap.md) up to date.
 6. Fill in the pull request template.
 
 Pull requests are merged by the maintainers after review and green CI.

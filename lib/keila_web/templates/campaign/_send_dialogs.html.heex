@@ -26,6 +26,8 @@
         aria-labelledby="modal-headline"
       >
         <h2 class="text-3xl">Ready to send your campaign?</h2>
+        <%!-- Eventletter: placeholders left from a template (ADR 0010) --%>
+        <KeilaWeb.CampaignPlaceholders.warning changeset={@changeset} />
         <br />
         <p>
           <%= if @segment_name do %>
@@ -111,6 +113,8 @@
         phx-submit="schedule"
       >
         <h2 class="text-3xl">{gettext("Ready to schedule your campaign?")}</h2>
+        <%!-- Eventletter: placeholders left from a template (ADR 0010) --%>
+        <KeilaWeb.CampaignPlaceholders.warning changeset={@changeset} />
         <br />
         <p>
           <%= if get_field(@changeset, :scheduled_for) do %>

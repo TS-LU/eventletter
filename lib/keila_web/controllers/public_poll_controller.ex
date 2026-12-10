@@ -10,8 +10,6 @@ defmodule KeilaWeb.PublicPollController do
   """
   use KeilaWeb, :controller
 
-  plug KeilaWeb.PollsEnabledPlug
-
   alias Keila.Polls
   alias KeilaWeb.PublicLinks
 
@@ -47,7 +45,7 @@ defmodule KeilaWeb.PublicPollController do
     with {:ok, participant} <- session_participant(conn, poll_id),
          %{} = poll <- Polls.get_poll(participant.poll_id),
          true <- poll.state != :draft do
-      case Polls.answer(participant, Map.get(params, "answers", %{})) do
+      case Polls.answer_all(participant, answers_param(params), remark_opts(params)) do
         {:ok, participant} ->
           put_poll_locale(poll)
 
@@ -64,6 +62,12 @@ defmodule KeilaWeb.PublicPollController do
       _ -> render_invalid(conn)
     end
   end
+
+  defp answers_param(%{"answers" => answers}) when is_map(answers), do: answers
+  defp answers_param(_params), do: %{}
+
+  defp remark_opts(%{"remark" => remark}) when is_binary(remark), do: [remark: remark]
+  defp remark_opts(_params), do: []
 
   defp render_show(conn, poll, participant, error) do
     put_poll_locale(poll)

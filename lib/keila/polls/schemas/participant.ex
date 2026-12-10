@@ -2,7 +2,9 @@ defmodule Keila.Polls.Participant do
   @moduledoc """
   One invited contact of a poll. `link_version` is part of the personal
   link; increasing it revokes all links issued before. `answered_at` records
-  that the person answered, also in anonymous polls.
+  that the person answered, also in anonymous polls. `entered_by_organiser`
+  marks answers that an organiser entered for the person (ADR 0011), and
+  `remark` holds the optional short remark of the person.
   """
   use Keila.Schema, prefix: "plp"
 
@@ -14,6 +16,8 @@ defmodule Keila.Polls.Participant do
     field(:link_version, :integer, default: 1)
     field(:invited_at, :utc_datetime)
     field(:answered_at, :utc_datetime)
+    field(:entered_by_organiser, :boolean, default: false)
+    field(:remark, :string)
 
     timestamps()
   end

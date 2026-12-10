@@ -1,0 +1,71 @@
+<% total = Enum.sum_by(@files, & &1.byte_size) %>
+<section class="container pb-8" id="template-files">
+  <h2 class="text-xl text-gray-100 mb-2">{dgettext("eventletter", "Attachments")}</h2>
+
+  <%= if @files != [] do %>
+    <ul class="flex flex-col gap-1 mb-2 text-gray-200">
+      <%= for file <- @files do %>
+        <li class="flex items-center gap-3">
+          <a
+            href={
+              Routes.content_template_path(
+                @socket,
+                :file,
+                @current_project.id,
+                @content_template.id,
+                file.id
+              )
+            }
+            class="underline"
+          >
+            {file.filename}
+          </a>
+          <span class="text-sm text-gray-400">
+            {KeilaWeb.CampaignView.format_file_size(file.byte_size)}
+          </span>
+          <button
+            type="button"
+            class="button button--text button--small"
+            phx-click="remove-file"
+            phx-value-id={file.id}
+            data-confirm={dgettext("eventletter", "Remove this file?")}
+          >
+            {dgettext("eventletter", "Remove")}
+          </button>
+        </li>
+      <% end %>
+    </ul>
+    <p class="text-sm text-gray-400 mb-2">
+      {dgettext("eventletter", "Total: %{size} of %{max}",
+        size: KeilaWeb.CampaignView.format_file_size(total),
+        max: KeilaWeb.CampaignView.format_file_size(Keila.Events.Attachment.max_byte_size())
+      )}
+    </p>
+  <% end %>
+
+  <form id="template-file-form" phx-change="validate-attachment" phx-submit="validate-attachment">
+    <label class="button button--small cursor-pointer inline-flex">
+      {dgettext("eventletter", "Add PDF")}
+      <.live_file_input upload={@uploads.file} class="hidden" />
+    </label>
+    <%= for entry <- @uploads.file.entries do %>
+      <span class="ml-2 text-sm text-gray-300">{entry.client_name} ({entry.progress} %)</span>
+      <%= for err <- upload_errors(@uploads.file, entry) do %>
+        <span class="ml-2 text-sm text-red-400">{KeilaWeb.CampaignView.upload_error(err)}</span>
+      <% end %>
+    <% end %>
+  </form>
+
+  <%= if @file_error do %>
+    <p class="mt-2 text-sm text-red-400" role="alert">{@file_error}</p>
+  <% end %>
+
+  <p class="mt-2 text-sm text-gray-400">
+    {dgettext(
+      "eventletter",
+      "PDF only, up to %{count} files and %{max} together. Every new campaign from this template gets its own copy of the files.",
+      count: Keila.Events.Attachment.max_files(),
+      max: KeilaWeb.CampaignView.format_file_size(Keila.Events.Attachment.max_byte_size())
+    )}
+  </p>
+</section>

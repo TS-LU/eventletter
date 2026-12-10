@@ -624,14 +624,10 @@ msgstr "Rechercher par nom"
 msgid "Send a cancellation email to everyone who has not declined"
 msgstr "Envoyer un e-mail d’annulation à tous ceux qui n’ont pas refusé"
 
-msgid "Send an update email about the changes to all participants who have not declined?"
-msgstr "Envoyer un e-mail de mise à jour à tous les participants qui n’ont pas refusé ?"
 
 msgid "Send invitations"
 msgstr "Envoyer les invitations"
 
-msgid "Send invitations to all participants who have not received one yet?"
-msgstr "Envoyer les invitations à tous les participants qui n’en ont pas encore reçu ?"
 
 msgid "Send update"
 msgstr "Envoyer une mise à jour"
@@ -907,3 +903,572 @@ msgstr "E-mail"
 
 msgid "Password"
 msgstr "Mot de passe"
+
+msgid "Email preview"
+msgstr "Aperçu de l'e-mail"
+
+msgid "Preview email"
+msgstr "Voir l'e-mail"
+
+msgid "Invitation"
+msgstr "Invitation"
+
+msgid "Update"
+msgstr "Mise à jour"
+
+msgid "Reminder"
+msgstr "Rappel"
+
+msgid "Desktop"
+msgstr "Ordinateur"
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "Subject"
+msgstr "Objet"
+
+msgid "Send test email to me"
+msgstr "M'envoyer un e-mail de test"
+
+msgid "A test email is being sent to %{email}."
+msgstr "Un e-mail de test est envoyé à %{email}."
+
+msgid "Shown for %{name}. The reply link in the preview and in test emails does not work."
+msgstr "Affiché pour %{name}. Le lien de réponse de l'aperçu et des e-mails de test ne fonctionne pas."
+
+msgid "The invitation goes to %{count} person."
+msgid_plural "The invitation goes to %{count} people."
+msgstr[0] "L'invitation est envoyée à %{count} personne."
+msgstr[1] "L'invitation est envoyée à %{count} personnes."
+
+msgid "The update goes to %{count} person."
+msgid_plural "The update goes to %{count} people."
+msgstr[0] "La mise à jour est envoyée à %{count} personne."
+msgstr[1] "La mise à jour est envoyée à %{count} personnes."
+
+msgid "There are recipients."
+msgstr "Il y a des destinataires."
+
+msgid "Nobody is waiting for this email. Add invitees first."
+msgstr "Personne n'attend cet e-mail. Ajoute d'abord des invités."
+
+msgid "A sender is set."
+msgstr "Un expéditeur est défini."
+
+msgid "No sender is set. Choose one in the event form."
+msgstr "Aucun expéditeur n'est défini. Choisis-en un dans le formulaire de l'événement."
+
+msgid "The event starts in the future."
+msgstr "L'événement est à venir."
+
+msgid "The start of the event has passed. Check the date."
+msgstr "Le début de l'événement est passé. Vérifie la date."
+
+msgid "Date with weekday: %{when}. Is the weekday right?"
+msgstr "Date avec jour de la semaine : %{when}. Le jour est-il correct ?"
+
+msgid "The deadlines are before the start."
+msgstr "Les délais sont avant le début."
+
+msgid "A deadline is after the start. Check the deadlines."
+msgstr "Un délai est après le début. Vérifie les délais."
+
+msgid "No file is missing."
+msgstr "Aucun fichier ne manque."
+
+msgid "The text mentions an attachment, but no file is attached."
+msgstr "Le texte mentionne une pièce jointe, mais aucun fichier n'est joint."
+
+msgid "Check before sending"
+msgstr "Vérifier avant l'envoi"
+
+msgid "For example: %{names}"
+msgstr "Par exemple : %{names}"
+
+msgid "Segments: %{names}"
+msgstr "Segments : %{names}"
+
+msgid "Sender: %{sender}"
+msgstr "Expéditeur : %{sender}"
+
+msgid "none"
+msgstr "aucun"
+
+msgid "Language: %{language}"
+msgstr "Langue : %{language}"
+
+msgid "This email was already sent on %{date} to %{count} person."
+msgid_plural "This email was already sent on %{date} to %{count} people."
+msgstr[0] "Cet e-mail a déjà été envoyé le %{date} à %{count} personne."
+msgstr[1] "Cet e-mail a déjà été envoyé le %{date} à %{count} personnes."
+
+msgid "Look at the email and send a test email to yourself"
+msgstr "Voir l'e-mail et t'envoyer un e-mail de test"
+
+msgid "I have read the warnings and want to send anyway."
+msgstr "J'ai lu les avertissements et je veux envoyer quand même."
+
+msgid "Fix the points marked ✗ before sending."
+msgstr "Corrige les points marqués ✗ avant l'envoi."
+
+msgid "Please go through the check before sending."
+msgstr "Merci de passer par la vérification avant l'envoi."
+
+msgid "Invitees added: %{count} (%{source})"
+msgstr "Invités ajoutés : %{count} (%{source})"
+
+msgid "Shown: %{shown} of %{total}"
+msgstr "Affichés : %{shown} sur %{total}"
+
+msgid "Show all"
+msgstr "Tout afficher"
+
+msgid "Nobody matches."
+msgstr "Personne ne correspond."
+
+msgid "More"
+msgstr "Plus"
+
+msgid "Send to %{count} person"
+msgid_plural "Send to %{count} people"
+msgstr[0] "Envoyer à %{count} personne"
+msgstr[1] "Envoyer à %{count} personnes"
+
+msgid "Remind now"
+msgstr "Envoyer un rappel maintenant"
+
+msgid "The reminder goes to %{count} person without a reply."
+msgid_plural "The reminder goes to %{count} people without a reply."
+msgstr[0] "Le rappel part à %{count} personne sans réponse."
+msgstr[1] "Le rappel part à %{count} personnes sans réponse."
+
+msgid "%{count} reminder is being sent."
+msgid_plural "%{count} reminders are being sent."
+msgstr[0] "%{count} rappel est en cours d’envoi."
+msgstr[1] "%{count} rappels sont en cours d’envoi."
+
+msgid "Reminders sent by hand: %{count}"
+msgstr "Rappels envoyés manuellement : %{count}"
+
+msgid "Message to participants"
+msgstr "Message aux participants"
+
+msgid "For example a new place, parking hints, the minutes or a thank-you. Each person gets their own email; nobody sees the other recipients."
+msgstr "Par exemple un nouveau lieu, des indications pour se garer, le procès-verbal ou un remerciement. Chaque personne reçoit son propre e-mail ; personne ne voit les autres destinataires."
+
+msgid "Recipients"
+msgstr "Destinataires"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "The email starts with a greeting and ends with the date, time and place of the event."
+msgstr "L’e-mail commence par une salutation et se termine par la date, l’heure et le lieu de l’événement."
+
+msgid "PDF (optional)"
+msgstr "PDF (facultatif)"
+
+msgid "One PDF up to 10 MB. A new file replaces the old one."
+msgstr "Un PDF jusqu’à 10 Mo. Un nouveau fichier remplace l’ancien."
+
+msgid "Save and check"
+msgstr "Enregistrer et vérifier"
+
+msgid "Sent on %{date} to %{count} person (%{group})."
+msgid_plural "Sent on %{date} to %{count} people (%{group})."
+msgstr[0] "Envoyé le %{date} à %{count} personne (%{group})."
+msgstr[1] "Envoyé le %{date} à %{count} personnes (%{group})."
+
+msgid "File: %{name}"
+msgstr "Fichier : %{name}"
+
+msgid "Shown for %{name}."
+msgstr "Affiché pour %{name}."
+
+msgid "Delete draft"
+msgstr "Supprimer le brouillon"
+
+msgid "The draft was deleted."
+msgstr "Le brouillon a été supprimé."
+
+msgid "The message is being sent to %{count} person."
+msgid_plural "The message is being sent to %{count} people."
+msgstr[0] "Le message est en cours d’envoi à %{count} personne."
+msgstr[1] "Le message est en cours d’envoi à %{count} personnes."
+
+msgid "The file is larger than 10 MB."
+msgstr "Le fichier dépasse 10 Mo."
+
+msgid "This message was already sent."
+msgstr "Ce message a déjà été envoyé."
+
+msgid "Everyone who is coming"
+msgstr "Toutes les personnes qui viennent"
+
+msgid "Everyone without a reply"
+msgstr "Toutes les personnes sans réponse"
+
+msgid "Everyone who has not declined"
+msgstr "Toutes les personnes qui n’ont pas refusé"
+
+msgid "Everyone who declined"
+msgstr "Toutes les personnes qui ont refusé"
+
+msgid "The message goes to %{count} person."
+msgid_plural "The message goes to %{count} people."
+msgstr[0] "Le message part à %{count} personne."
+msgstr[1] "Le message part à %{count} personnes."
+
+msgid "The invitations have been sent."
+msgstr "Les invitations ont été envoyées."
+
+msgid "Messages can only be sent for events whose invitations went out and that are not cancelled."
+msgstr "Les messages ne peuvent être envoyés que pour des événements dont les invitations sont parties et qui ne sont pas annulés."
+
+msgid "The text mentions an attachment, but no PDF is added."
+msgstr "Le texte mentionne une pièce jointe, mais aucun PDF n’est ajouté."
+
+msgid "Message sent (%{group}): %{count}"
+msgstr "Message envoyé (%{group}) : %{count}"
+
+msgid "sent on %{date}"
+msgstr "envoyé le %{date}"
+
+msgid "draft"
+msgstr "brouillon"
+
+msgid "Send to more recipients"
+msgstr "Envoyer à d’autres destinataires"
+
+msgid "The campaign is being sent to %{count} more recipient."
+msgid_plural "The campaign is being sent to %{count} more recipients."
+msgstr[0] "La campagne est envoyée à %{count} destinataire de plus."
+msgstr[1] "La campagne est envoyée à %{count} destinataires de plus."
+
+msgid "Nobody to send to: everyone selected already got this campaign."
+msgstr "Personne à qui envoyer : toutes les personnes choisies ont déjà reçu cette campagne."
+
+msgid "The campaign is still being sent. Try again when all emails are out."
+msgstr "La campagne est encore en cours d’envoi. Réessaie quand tous les e-mails sont partis."
+
+msgid "Not enough credits to send to more recipients."
+msgstr "Pas assez de crédits pour envoyer à d’autres destinataires."
+
+msgid "The campaign could not be sent to more recipients."
+msgstr "La campagne n’a pas pu être envoyée à d’autres destinataires."
+
+msgid "Sends <em>%{subject}</em> with its files once more, only to the contacts you choose here. Contacts that already got it, also under the same address, are left out."
+msgstr "Envoie <em>%{subject}</em> avec ses fichiers encore une fois, uniquement aux contacts que tu choisis ici. Les contacts qui l’ont déjà reçue, y compris à la même adresse, sont exclus."
+
+msgid "No segment"
+msgstr "Aucun segment"
+
+msgid "And/or email addresses of contacts"
+msgstr "Et/ou adresses e-mail de contacts"
+
+msgid "One per line or separated by commas, up to %{count}."
+msgstr "Une par ligne ou séparées par des virgules, jusqu’à %{count}."
+
+msgid "Show recipients"
+msgstr "Afficher les destinataires"
+
+msgid "%{count} new recipient"
+msgid_plural "%{count} new recipients"
+msgstr[0] "%{count} nouveau destinataire"
+msgstr[1] "%{count} nouveaux destinataires"
+
+msgid "and %{count} more"
+msgstr "et %{count} de plus"
+
+msgid "Left out because they already got it: %{count} contact."
+msgid_plural "Left out because they already got it: %{count} contacts."
+msgstr[0] "Exclu car déjà reçu : %{count} contact."
+msgstr[1] "Exclus car déjà reçu : %{count} contacts."
+
+msgid "Not an active contact of this project: %{list}"
+msgstr "Pas un contact actif de ce projet : %{list}"
+
+msgid "Addresses changed since sending"
+msgstr "Adresses modifiées depuis l’envoi"
+
+msgid "These contacts got the campaign at their old address. Tick those who should get it again at the new one."
+msgstr "Ces contacts ont reçu la campagne à leur ancienne adresse. Coche ceux qui doivent la recevoir à nouveau à la nouvelle."
+
+msgid "Send the campaign to the selected recipients now?"
+msgstr "Envoyer maintenant la campagne aux destinataires choisis ?"
+
+msgid "Send now"
+msgstr "Envoyer maintenant"
+
+msgid "Sent to more recipients"
+msgstr "Envoyé à d’autres destinataires"
+msgid "A project can have up to %{count} templates."
+msgstr "Un projet peut avoir jusqu’à %{count} modèles."
+
+msgid "Campaign created from the template. Check the date and texts before sending."
+msgstr "Campagne créée à partir du modèle. Vérifie la date et les textes avant l’envoi."
+
+msgid "Campaign templates"
+msgstr "Modèles de campagne"
+
+msgid "Create and edit"
+msgstr "Créer et modifier"
+
+msgid "Create template"
+msgstr "Créer un modèle"
+
+msgid "Delete this template? Campaigns made from it stay as they are."
+msgstr "Supprimer ce modèle ? Les campagnes créées à partir de celui-ci restent inchangées."
+
+msgid "Description (optional)"
+msgstr "Description (facultatif)"
+
+msgid "Edit campaign template"
+msgstr "Modifier le modèle de campagne"
+
+msgid "e.g. Invitation to the general meeting"
+msgstr "p. ex. Invitation à l’assemblée générale"
+
+msgid "Layout"
+msgstr "Mise en page"
+
+msgid "%{name} (copy)"
+msgstr "%{name} (copie)"
+
+msgid "New campaign"
+msgstr "Nouvelle campagne"
+
+msgid "New campaign template"
+msgstr "Nouveau modèle de campagne"
+
+msgid "New template"
+msgstr "Nouveau modèle"
+
+msgid "No templates yet."
+msgstr "Pas encore de modèles."
+
+msgid "Save as template"
+msgstr "Enregistrer comme modèle"
+
+msgid "Saved as template. The campaign is unchanged."
+msgstr "Enregistré comme modèle. La campagne reste inchangée."
+
+msgid "Sending a text you have sent before?"
+msgstr "Tu envoies un texte que tu as déjà envoyé ?"
+
+msgid "Start from a campaign template"
+msgstr "Partir d’un modèle de campagne"
+
+msgid "Subject of the campaign, e.g. Invitation [DATE]"
+msgstr "Objet de la campagne, p. ex. Invitation [DATE]"
+
+msgid "Template deleted."
+msgstr "Modèle supprimé."
+
+msgid "Template duplicated."
+msgstr "Modèle dupliqué."
+
+msgid "Template name"
+msgstr "Nom du modèle"
+
+msgid "Template saved."
+msgstr "Modèle enregistré."
+
+msgid "Templates keep texts you send again and again. A new campaign from a template is an ordinary campaign: later changes to the template do not change it. To keep an existing campaign, use \"Save as template\" in its editor."
+msgstr "Les modèles gardent les textes que tu envoies régulièrement. Une nouvelle campagne créée à partir d’un modèle est une campagne ordinaire : les modifications ultérieures du modèle ne la changent pas. Pour garder une campagne existante, utilise « Enregistrer comme modèle » dans son éditeur."
+
+msgid "The campaign could not be created. Open the template and check its subject."
+msgstr "La campagne n’a pas pu être créée. Ouvre le modèle et vérifie son objet."
+
+msgid "The template could not be saved."
+msgstr "Le modèle n’a pas pu être enregistré."
+
+msgid "PDF only, up to %{count} files and %{max} together. Every new campaign from this template gets its own copy of the files."
+msgstr "PDF uniquement, jusqu’à %{count} fichiers et %{max} au total. Chaque nouvelle campagne créée à partir de ce modèle reçoit sa propre copie des fichiers."
+
+msgid "Create templates from drafts"
+msgstr "Créer des modèles à partir de brouillons"
+
+msgid "%{count} template created."
+msgid_plural "%{count} templates created."
+msgstr[0] "%{count} modèle créé."
+msgstr[1] "%{count} modèles créés."
+
+msgid "Stopped after %{count} template: %{reason}"
+msgid_plural "Stopped after %{count} templates: %{reason}"
+msgstr[0] "Arrêté après %{count} modèle : %{reason}"
+msgstr[1] "Arrêté après %{count} modèles : %{reason}"
+
+msgid "From drafts"
+msgstr "À partir de brouillons"
+
+msgid "Tick the draft campaigns that you keep as reusable texts. Each one becomes a campaign template with its content and files. A prefix such as \"TEMPLATE\" is removed from name and subject."
+msgstr "Coche les brouillons de campagne que tu gardes comme textes réutilisables. Chacun devient un modèle de campagne avec son contenu et ses fichiers. Un préfixe comme « MODÈLE » est retiré du nom et de l’objet."
+
+msgid "Prefix in the subject (optional)"
+msgstr "Préfixe dans l’objet (facultatif)"
+
+msgid "e.g. TEMPLATE"
+msgstr "p. ex. MODÈLE"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "No unsent drafts found."
+msgstr "Aucun brouillon non envoyé trouvé."
+
+msgid "Delete the drafts afterwards"
+msgstr "Supprimer ensuite les brouillons"
+
+msgid "Create templates"
+msgstr "Créer les modèles"
+
+msgid "Still contains placeholders: %{list}. Replace them before sending."
+msgstr "Contient encore des espaces réservés : %{list}. Remplace-les avant l’envoi."
+
+msgid "%{count} minute"
+msgid_plural "%{count} minutes"
+msgstr[0] "%{count} minute"
+msgstr[1] "%{count} minutes"
+
+msgid "All day"
+msgstr "Toute la journée"
+
+msgid "Allow \"maybe\" as reply"
+msgstr "Autoriser « peut-être » comme réponse"
+
+msgid "An event template keeps everything of a recurring meeting except the date: title, texts, place, time, duration, reply mode and files. Choose a date to create a draft event; invitees are added and invitations sent from the event as usual. To keep an existing event, use \"Save as template\" on its page."
+msgstr "Un modèle d’événement garde tout d’une réunion récurrente sauf la date : titre, textes, lieu, heure, durée, mode de réponse et fichiers. Choisis une date pour créer un brouillon d’événement ; tu ajoutes les invités et envoies les invitations depuis l’événement comme d’habitude. Pour garder un événement existant, utilise « Enregistrer comme modèle » sur sa page."
+
+msgid "Created from template: %{name}"
+msgstr "Créé à partir du modèle : %{name}"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Delete this template? Events made from it stay as they are."
+msgstr "Supprimer ce modèle ? Les événements créés à partir de celui-ci restent inchangés."
+
+msgid "Draft event created from the template. Check it, add invitees and send the invitations."
+msgstr "Brouillon d’événement créé à partir du modèle. Vérifie-le, ajoute les invités et envoie les invitations."
+
+msgid "Duration (minutes)"
+msgstr "Durée (minutes)"
+
+msgid "Edit event template"
+msgstr "Modifier le modèle d’événement"
+
+msgid "Event"
+msgstr "Événement"
+
+msgid "Event template"
+msgstr "Modèle d’événement"
+
+msgid "Event templates"
+msgstr "Modèles d’événement"
+
+msgid "Link (e.g. video call)"
+msgstr "Lien (p. ex. visioconférence)"
+
+msgid "New event template"
+msgstr "Nouveau modèle d’événement"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "PDF only, up to %{count} files and %{max} together. Every new event from this template gets its own copy of the files."
+msgstr "PDF uniquement, jusqu’à %{count} fichiers et %{max} au total. Chaque nouvel événement créé à partir de ce modèle reçoit sa propre copie des fichiers."
+
+msgid "Places (optional)"
+msgstr "Places (facultatif)"
+
+msgid "Please choose a date."
+msgstr "Choisis une date."
+
+msgid "Reply deadline (days before)"
+msgstr "Délai de réponse (jours avant)"
+
+msgid "Saved as template. The event is unchanged."
+msgstr "Enregistré comme modèle. L’événement reste inchangé."
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "Start time"
+msgstr "Heure de début"
+
+msgid "The event could not be created. Open the template and check it."
+msgstr "L’événement n’a pas pu être créé. Ouvre le modèle et vérifie-le."
+
+msgid "Layouts"
+msgstr "Mises en page"
+
+msgid "Create layout"
+msgstr "Créer une mise en page"
+
+msgid "Create a new layout"
+msgstr "Créer une nouvelle mise en page"
+
+msgid "New layout"
+msgstr "Nouvelle mise en page"
+
+msgid "Clone layout"
+msgstr "Copier la mise en page"
+
+msgid "Edit layout"
+msgstr "Modifier la mise en page"
+
+msgid "Delete layouts"
+msgstr "Supprimer des mises en page"
+
+msgid "Create your first layout"
+msgstr "Créer la première mise en page"
+
+msgid "Manage layouts"
+msgstr "Gérer les mises en page"
+
+msgid "No layout"
+msgstr "Aucune mise en page"
+
+msgid "New layout without HTML"
+msgstr "Nouvelle mise en page sans HTML"
+
+msgid "New layout from this one"
+msgstr "Nouvelle mise en page à partir de celle-ci"
+
+msgid "Classic layout (default)"
+msgstr "Mise en page classique (par défaut)"
+
+msgid "Layout created."
+msgstr "Mise en page créée."
+
+msgid "The logo must be a link starting with https://."
+msgstr "Le logo doit être un lien commençant par https://."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Link to an image, starting with https://. It is shown centred above the text. Leave empty for no logo."
+msgstr "Lien vers une image, commençant par https://. Elle s’affiche centrée au-dessus du texte. Laisse vide pour ne pas afficher de logo."
+
+msgid "Header"
+msgstr "En-tête"
+
+msgid "Text above the content of every email with this layout, for example the name of your club. Markdown works here. Leave empty for no header."
+msgstr "Texte au-dessus du contenu de chaque e-mail avec cette mise en page, par exemple le nom de ton association. Le Markdown fonctionne ici. Laisse vide pour ne pas afficher d’en-tête."
+
+msgid "Start from an existing layout and change the texts. Colours and fonts are taken from that layout; you can change them later in the layout editor."
+msgstr "Pars d’une mise en page existante et modifie les textes. Les couleurs et polices viennent de cette mise en page ; tu peux les modifier ensuite dans l’éditeur."
+
+msgid "Start from"
+msgstr "Point de départ"
+
+msgid "Text below every email. Markdown works here. Keep the line with {{ unsubscribe_link }} so that recipients can unsubscribe."
+msgstr "Texte sous chaque e-mail. Le Markdown fonctionne ici. Garde la ligne avec {{ unsubscribe_link }} pour que les destinataires puissent se désabonner."
+
+msgid "This layout has no content slots, so there are no texts to change here. The new layout is a copy under the new name."
+msgstr "Cette mise en page n’a pas de zones de contenu, il n’y a donc pas de texte à modifier ici. La nouvelle mise en page est une copie sous le nouveau nom."
+
+msgid "Default texts of the content slots. A campaign with this layout starts with these texts."
+msgstr "Textes par défaut des zones de contenu. Une campagne avec cette mise en page commence avec ces textes."

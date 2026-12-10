@@ -101,6 +101,74 @@ Links can be revoked and reissued.
   ADR 0003, which planned to store them with Keila's uploads.
 - Every person receives a separate email; recipients do not see each other.
 
+## Preview and test email
+
+**Preview email** on the event page shows the invitation, the update and the
+reminder exactly as they will be sent, in the language of the event, at
+desktop or phone width (ADR 0009).
+
+- The preview uses the name of the first invited contact, or an invented name
+  while nobody is invited yet.
+- **Send test email to me** sends the selected email to your own address
+  only, through the sender of the event, with "[Test]" in front of the
+  subject and with the files of the event.
+- The reply link in the preview and in test emails does not work, so a test
+  can never change a reply. Nobody else receives anything, and no reply or
+  outbox entry is changed.
+
+## Check before sending
+
+**Send invitations** and **Send update** open a check page first (ADR 0009):
+
+- how many people get the email, three of their names, the segments they
+  were added from, the sender address and the language;
+- the date with its weekday, to spot a wrong day;
+- checks with a result each: recipients, sender, start in the future,
+  deadlines before the start, and a warning when the text mentions an
+  attachment but no file is attached;
+- a note if the same kind of email was already sent for this event, with date
+  and number of people.
+
+Points marked ✗ stop the sending until they are fixed. Warnings can be
+confirmed with a checkbox. Sending again is never blocked. The server runs the
+same check again when the button is pressed.
+
+## Participant list
+
+The counters above the list (for example **Accepted** or **No reply**) filter
+the participant list; **Show all** removes the filter. The search field
+filters by a part of the name or the email address. The actions of a row
+(reply on behalf, new link, remove) are in its **More** menu.
+
+**Remind now** (next to the heading of a published event) sends the reminder
+email at once to everyone who was invited and has not replied yet. It first
+shows the check from "Check before sending" with the number of people, and
+the reminder can be previewed there. Nobody gets a second reminder by hand on
+the same day (UTC); the planned reminders are not affected. The sending is
+listed in the change history.
+
+## Message to participants
+
+**Message to participants** (next to the heading of a published event)
+sends a free message, for example a new place, parking hints, the minutes
+or a thank-you:
+
+1. Choose the recipients: everyone who is coming, everyone without a reply,
+   everyone who has not declined, or everyone who declined. The form shows
+   how many people each group has.
+2. Write subject and text, and add a PDF if needed (one file, up to 10 MB).
+3. **Save and check** shows the number of people, sample names, sender and
+   language, the checks, and the email as it will be sent. **Send test email
+   to me** sends it to your own address only.
+4. **Send** writes one email per person into the event outbox. A draft can be
+   edited or deleted until it is sent; a sent message cannot be changed.
+
+The email starts with a greeting, then your text, the date, time and place
+of the event and the file. It has no reply button. Someone who left the
+group before the email goes out (for example by declining) does not get it.
+Messages are listed on the event page, and each sending is in the change
+history with group and number of people.
+
 ## Email templates and signature
 
 An event type or an event can use a Keila template of type HTML. The email

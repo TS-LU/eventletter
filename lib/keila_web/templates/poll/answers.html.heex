@@ -1,0 +1,77 @@
+<% project_id = @current_project.id %>
+<% poll = @poll %>
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-2 flex flex-col">
+    <p class="text-sm text-gray-400">{poll.title}</p>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("polls", "Answers of %{name}", name: contact_name(@participant.contact))}
+    </h1>
+    <p class="text-gray-300">
+      {dgettext(
+        "polls",
+        "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Dates without a choice are saved as “No”."
+      )}
+    </p>
+  </div>
+</div>
+
+<div class="container max-w-3xl">
+  <%= if @error do %>
+    <p class="p-3 mb-4 rounded bg-red-900 text-white" role="alert">
+      {dgettext("polls", "The answers could not be saved.")}
+    </p>
+  <% end %>
+
+  <.form
+    for={%{}}
+    id="poll-enter-answers"
+    action={Routes.poll_path(@conn, :save_answers, project_id, poll.id, @participant.id)}
+    class="flex flex-col gap-4"
+  >
+    <%= for option <- poll.options do %>
+      <% id = to_string(option.id) %>
+      <fieldset class="flex flex-col gap-2 p-3 rounded bg-gray-800">
+        <legend class="font-semibold">{format_option(option, poll)}</legend>
+        <div class="grid grid-cols-3 gap-2">
+          <%= for value <- [:yes, :maybe, :no] do %>
+            <label class="flex">
+              <input
+                type="radio"
+                name={"answers[#{id}]"}
+                value={value}
+                checked={Map.get(@answers, id) == to_string(value)}
+                class="peer sr-only"
+              />
+              <span class={[
+                "w-full p-2 rounded border-2 text-center cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-white",
+                organiser_answer_class(value)
+              ]}>
+                <span aria-hidden="true">{answer_symbol(value)}</span> {answer_label(value)}
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+
+    <%= if Keila.Polls.remarks?(poll) do %>
+      <div class="flex flex-col gap-1">
+        <label for="poll-remark">{dgettext("polls", "Remark (optional)")}</label>
+        <textarea
+          id="poll-remark"
+          name="remark"
+          maxlength={Keila.Polls.remark_length()}
+          rows="2"
+          class="text-black"
+        >{@participant.remark}</textarea>
+      </div>
+    <% end %>
+
+    <div class="flex gap-4">
+      <button class="button button--cta">{dgettext("polls", "Save answers")}</button>
+      <a href={Routes.poll_path(@conn, :show, project_id, poll.id)} class="button button--text">
+        {dgettext("polls", "Cancel")}
+      </a>
+    </div>
+  </.form>
+</div>

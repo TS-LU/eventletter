@@ -47,6 +47,23 @@
           </button>
         </.form>
       <% end %>
+      <%= if Keila.Polls.accepts_answers?(poll) and @uninvited_count > 0 do %>
+        <.form
+          for={%{}}
+          action={Routes.poll_path(@conn, :send_invitations, project_id, poll.id)}
+          onsubmit={"return confirm('#{dngettext("polls", "Send the invitation to %{count} person?", "Send the invitation to %{count} people?", @uninvited_count)}')"}
+        >
+          <button class="button button--cta" data-test="send-poll-invitations">
+            {render_icon(:mail)}
+            {dngettext(
+              "polls",
+              "Send invitation to %{count} person",
+              "Send invitation to %{count} people",
+              @uninvited_count
+            )}
+          </button>
+        </.form>
+      <% end %>
       <%= if poll.state == :closed do %>
         <.form for={%{}} action={Routes.poll_path(@conn, :archive, project_id, poll.id)}>
           <button class="button button--text">
@@ -78,175 +95,335 @@
     <p class="whitespace-pre-line text-gray-300">{poll.description}</p>
   <% end %>
 
-  <section>
-    <h2 class="text-xl mb-2">{dgettext("polls", "Results")}</h2>
+  <section id="poll-results-section" class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-4">
+      <h2 class="text-xl">{dgettext("polls", "Results")}</h2>
+      <%= if options != [] do %>
+        <nav class="flex gap-2 text-sm" aria-label={dgettext("polls", "Sort dates")}>
+          <a
+            href={Routes.poll_path(@conn, :show, project_id, poll.id)}
+            class={[
+              "button button--text button--small",
+              if(@sort != "agreement", do: "underline")
+            ]}
+          >
+            {dgettext("polls", "By date")}
+          </a>
+          <a
+            href={Routes.poll_path(@conn, :show, project_id, poll.id, sort: "agreement")}
+            class={[
+              "button button--text button--small",
+              if(@sort == "agreement", do: "underline")
+            ]}
+          >
+            {dgettext("polls", "By agreement")}
+          </a>
+        </nav>
+      <% end %>
+      <%= if @is_admin? and @participants != [] do %>
+        <a
+          href={Routes.poll_path(@conn, :export, project_id, poll.id)}
+          class="button button--text"
+          data-test="poll-export"
+        >
+          {render_icon(:download)}
+          {dgettext("polls", "Download CSV")}
+        </a>
+      <% end %>
+    </div>
+
     <%= if options == [] do %>
       <p class="text-gray-400">{dgettext("polls", "No dates yet.")}</p>
     <% else %>
-      <.form
-        for={%{}}
-        id="poll-close"
-        action={Routes.poll_path(@conn, :close, project_id, poll.id)}
-      >
-        <table class="w-full text-left" id="poll-results">
+      <% sorted = sorted_options(options, @totals, @sort) %>
+      <% people = Enum.filter(@participants, & &1.contact) %>
+      <p class="text-sm text-gray-300" id="poll-unanswered">
+        {dngettext(
+          "polls",
+          "%{count} of %{total} invited people has not answered yet.",
+          "%{count} of %{total} invited people have not answered yet.",
+          unanswered_count(@participants),
+          total: length(people)
+        )}
+        <%= if poll.anonymous do %>
+          {dgettext("polls", "Anonymous poll: you see who has answered, but not what.")}
+        <% end %>
+      </p>
+      <%= if @reminder_count > 0 and Keila.Polls.accepts_answers?(poll) and poll.sender_id do %>
+        <.form
+          for={%{}}
+          id="poll-remind-now"
+          action={Routes.poll_path(@conn, :remind_now, project_id, poll.id)}
+        >
+          <button
+            class="button button--text"
+            data-confirm={
+              dngettext(
+                "polls",
+                "Send a reminder to %{count} person who has not answered yet?",
+                "Send a reminder to %{count} people who have not answered yet?",
+                @reminder_count
+              )
+            }
+          >
+            {render_icon(:mail)}
+            {dngettext(
+              "polls",
+              "Remind %{count} person now",
+              "Remind %{count} people now",
+              @reminder_count
+            )}
+          </button>
+        </.form>
+      <% end %>
+
+      <div class="hidden md:block overflow-x-auto">
+        <table class="text-left text-sm border-collapse" id="poll-results">
           <thead>
-            <tr class="text-sm text-gray-400">
-              <%= if poll.state in [:open, :closed] do %>
-                <th class="p-2"></th>
-              <% end %>
-              <th class="p-2">{dgettext("polls", "Date")}</th>
-              <th class="p-2">{answer_label(:yes)}</th>
-              <th class="p-2">{answer_label(:maybe)}</th>
-              <th class="p-2">{answer_label(:no)}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <%= for option <- options do %>
-              <% id = to_string(option.id) %>
-              <% t = @totals[id] %>
-              <tr class={
-                "border-t border-gray-800 " <>
-                  if(id in @best, do: "bg-green-900 bg-opacity-40", else: "")
-              }>
-                <%= if poll.state in [:open, :closed] do %>
-                  <td class="p-2">
-                    <input
-                      type="radio"
-                      name="option_id"
-                      value={id}
-                      checked={poll.chosen_option_id == option.id}
-                      aria-label={format_option(option, poll)}
-                    />
-                  </td>
-                <% end %>
-                <td class="p-2">
+            <tr class="text-gray-300 align-bottom">
+              <th class="p-2 min-w-[12rem]"></th>
+              <%= for option <- sorted do %>
+                <% id = to_string(option.id) %>
+                <th class={[
+                  "p-2 font-semibold text-center min-w-[8rem]",
+                  if(id in @best, do: "bg-green-900 bg-opacity-60")
+                ]}>
                   {format_option(option, poll)}
                   <%= if poll.chosen_option_id == option.id do %>
-                    <span class="text-sm text-green-400">· {dgettext("polls", "chosen")}</span>
+                    <span class="block text-green-400">{dgettext("polls", "chosen")}</span>
                   <% end %>
-                </td>
-                <td class="p-2">{t.yes}</td>
-                <td class="p-2">{t.maybe}</td>
-                <td class="p-2">{t.no}</td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-        <%= if @best != [] do %>
-          <p class="text-sm text-gray-400 mt-2">
-            {dgettext("polls", "Highlighted: most yes, then most yes and if need be.")}
-          </p>
-        <% end %>
-        <%= if poll.state in [:open, :closed] do %>
-          <div class="mt-4 flex flex-col gap-2">
-            <p class="text-sm text-gray-400">
-              {dgettext(
-                "polls",
-                "Choose the date and close the poll. After closing, nobody can answer any more."
-              )}
-            </p>
-            <div>
-              <button class="button button--cta">
-                {render_icon(:lock_closed)}
-                {if poll.state == :open,
-                  do: dgettext("polls", "Close poll"),
-                  else: dgettext("polls", "Save chosen date")}
-              </button>
-            </div>
-          </div>
-        <% end %>
-      </.form>
-    <% end %>
-  </section>
-
-  <section>
-    <h2 class="text-xl mb-2">
-      {dngettext(
-        "polls",
-        "%{count} invited person",
-        "%{count} invited people",
-        length(@participants)
-      )}
-    </h2>
-    <%= if poll.anonymous do %>
-      <p class="text-sm text-gray-400 mb-2">
-        {dgettext("polls", "Anonymous poll: you see who has answered, but not what.")}
-      </p>
-    <% end %>
-    <%= if @participants == [] do %>
-      <p class="text-gray-400">{dgettext("polls", "Nobody is invited yet.")}</p>
-    <% else %>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left" id="poll-participants">
-          <thead>
-            <tr class="text-sm text-gray-400">
-              <th class="p-2">{dgettext("polls", "Name")}</th>
-              <%= if not poll.anonymous do %>
-                <%= for {option, index} <- Enum.with_index(options, 1) do %>
-                  <th class="p-2" title={format_option(option, poll)}>{index}</th>
-                <% end %>
+                  <%= if id in @best do %>
+                    <span class="block text-green-300">{dgettext("polls", "best date")}</span>
+                  <% end %>
+                  <%= if poll.state in [:open, :closed] do %>
+                    <a
+                      href={
+                        Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)
+                      }
+                      class="block mt-1 text-sm font-normal underline"
+                      data-test="poll-fix-link"
+                    >
+                      {dgettext("polls", "Choose this date")}
+                    </a>
+                  <% end %>
+                </th>
               <% end %>
-              <th class="p-2">{dgettext("polls", "Status")}</th>
               <th class="p-2"></th>
             </tr>
           </thead>
           <tbody>
-            <%= for participant <- @participants do %>
+            <%= for answer <- [:yes, :maybe] do %>
+              <tr class="border-t border-gray-700 font-semibold">
+                <th class="p-2">{answer_symbol(answer)} {answer_label(answer)}</th>
+                <%= for option <- sorted do %>
+                  <% id = to_string(option.id) %>
+                  <td class={[
+                    "p-2 text-center",
+                    if(id in @best, do: "bg-green-900 bg-opacity-60")
+                  ]}>
+                    {@totals[id][answer]}
+                  </td>
+                <% end %>
+                <td></td>
+              </tr>
+            <% end %>
+            <%= for participant <- people do %>
               <% person_answers = Map.get(@answers, participant.id, %{}) %>
-              <tr class="border-t border-gray-800">
-                <td class="p-2">
+              <tr class="border-t border-gray-800" id={"poll-person-#{participant.id}"}>
+                <th class="p-2 font-normal">
                   {contact_name(participant.contact)}
-                  <%= if participant.contact do %>
-                    <span class="block text-sm text-gray-400">{participant.contact.email}</span>
+                  <span class="block text-gray-400">{participant.contact.email}</span>
+                  <%= cond do %>
+                    <% participant.answered_at && participant.entered_by_organiser -> %>
+                      <span class="block text-xs text-amber-300">
+                        {dgettext("polls", "entered by an organiser")}
+                      </span>
+                    <% participant.answered_at -> %>
+                    <% participant.invited_at -> %>
+                      <span class="block text-xs text-gray-400">
+                        {dgettext("polls", "no answer yet")}
+                      </span>
+                    <% true -> %>
+                      <span class="block text-xs text-gray-400">
+                        {dgettext("polls", "not invited yet")}
+                      </span>
                   <% end %>
-                </td>
-                <%= if not poll.anonymous do %>
-                  <%= for option <- options do %>
+                  <%= if participant.remark do %>
+                    <span class="block text-xs italic text-gray-300">“{participant.remark}”</span>
+                  <% end %>
+                </th>
+                <%= if poll.anonymous do %>
+                  <td class="p-2 text-center text-gray-300" colspan={length(sorted)}>
+                    {if participant.answered_at,
+                      do: dgettext("polls", "answered"),
+                      else: "–"}
+                  </td>
+                <% else %>
+                  <%= for option <- sorted do %>
                     <% answer = Map.get(person_answers, to_string(option.id)) %>
-                    <td class="p-2" title={answer_label(answer)}>{answer_symbol(answer)}</td>
+                    <td class={["p-2 text-center", answer_cell_class(answer)]}>
+                      <span aria-hidden="true">{answer_symbol(answer)}</span>
+                      <span class="sr-only">{answer_label(answer)}</span>
+                    </td>
                   <% end %>
                 <% end %>
-                <td class="p-2 text-sm">
-                  {if participant.answered_at,
-                    do: dgettext("polls", "answered"),
-                    else: dgettext("polls", "open")}
-                </td>
-                <td class="p-2">
-                  <%= if is_nil(participant.answered_at) and editable?(poll) do %>
-                    <.form
-                      for={%{}}
-                      method="delete"
-                      action={
-                        Routes.poll_path(
-                          @conn,
-                          :remove_participant,
-                          project_id,
-                          poll.id,
-                          participant.id
-                        )
-                      }
-                    >
-                      <button
+                <td class="p-2 whitespace-nowrap">
+                  <div class="flex gap-1">
+                    <%= if can_enter_answers?(poll) do %>
+                      <a
+                        href={
+                          Routes.poll_path(
+                            @conn,
+                            :edit_answers,
+                            project_id,
+                            poll.id,
+                            participant.id
+                          )
+                        }
                         class="button button--text button--small"
-                        title={dgettext("polls", "Remove")}
+                        title={dgettext("polls", "Enter answers")}
                       >
-                        {render_icon(:x)}
-                      </button>
-                    </.form>
-                  <% end %>
+                        {render_icon(:pencil_alt)}
+                        <span class="sr-only">{dgettext("polls", "Enter answers")}</span>
+                      </a>
+                    <% end %>
+                    <%= if is_nil(participant.answered_at) and editable?(poll) do %>
+                      <.form
+                        for={%{}}
+                        method="delete"
+                        action={
+                          Routes.poll_path(
+                            @conn,
+                            :remove_participant,
+                            project_id,
+                            poll.id,
+                            participant.id
+                          )
+                        }
+                      >
+                        <button
+                          class="button button--text button--small"
+                          title={dgettext("polls", "Remove")}
+                        >
+                          {render_icon(:x)}
+                        </button>
+                      </.form>
+                    <% end %>
+                  </div>
                 </td>
               </tr>
             <% end %>
           </tbody>
         </table>
       </div>
-      <%= if not poll.anonymous and options != [] do %>
-        <ol class="text-sm text-gray-400 mt-2 list-decimal list-inside">
-          <%= for option <- options do %>
-            <li>{format_option(option, poll)}</li>
-          <% end %>
-        </ol>
+
+      <ul class="md:hidden flex flex-col gap-3" id="poll-result-cards">
+        <%= for option <- sorted_options(options, @totals, "agreement") do %>
+          <% id = to_string(option.id) %>
+          <% t = @totals[id] %>
+          <li class={[
+            "p-3 rounded border",
+            if(id in @best, do: "border-green-500", else: "border-gray-700")
+          ]}>
+            <p class="font-semibold">
+              {format_option(option, poll)}
+              <%= if id in @best do %>
+                <span class="text-sm text-green-300">· {dgettext("polls", "best date")}</span>
+              <% end %>
+            </p>
+            <p class="text-sm text-gray-300">
+              {answer_symbol(:yes)} {t.yes} · {answer_symbol(:maybe)} {t.maybe} · {answer_symbol(
+                :no
+              )} {t.no}
+            </p>
+            <%= if poll.state in [:open, :closed] do %>
+              <a
+                href={Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)}
+                class="text-sm underline"
+              >
+                {dgettext("polls", "Choose this date")}
+              </a>
+            <% end %>
+            <%= if not poll.anonymous do %>
+              <details class="text-sm">
+                <summary class="cursor-pointer">{dgettext("polls", "Show names")}</summary>
+                <%= for answer <- [:yes, :maybe, :no] do %>
+                  <% names = names_with(@participants, @answers, option, answer) %>
+                  <%= if names != [] do %>
+                    <p>{answer_label(answer)}: {Enum.join(names, ", ")}</p>
+                  <% end %>
+                <% end %>
+              </details>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+
+      <%= if @best != [] do %>
+        <p class="text-sm text-gray-400">
+          {dgettext("polls", "Highlighted: most yes, then most yes and if need be.")}
+        </p>
+      <% end %>
+
+      <%= if poll.state in [:open, :closed] do %>
+        <.form
+          for={%{}}
+          id="poll-close"
+          action={Routes.poll_path(@conn, :close, project_id, poll.id)}
+          class="flex flex-col gap-2"
+        >
+          <p class="text-sm text-gray-400">
+            {dgettext(
+              "polls",
+              "Choose the date and close the poll. After closing, nobody can answer any more."
+            )}
+          </p>
+          <div class="flex flex-wrap gap-2 items-center">
+            <label for="poll-close-option" class="sr-only">{dgettext("polls", "Date")}</label>
+            <select id="poll-close-option" name="option_id" class="text-black">
+              <option value="">{dgettext("polls", "No date")}</option>
+              <%= for option <- options do %>
+                <option
+                  value={option.id}
+                  selected={
+                    poll.chosen_option_id == option.id or
+                      (is_nil(poll.chosen_option_id) and to_string(option.id) == List.first(@best))
+                  }
+                >
+                  {format_option(option, poll)}
+                </option>
+              <% end %>
+            </select>
+            <button class="button button--cta">
+              {render_icon(:lock_closed)}
+              {if poll.state == :open,
+                do: dgettext("polls", "Close poll"),
+                else: dgettext("polls", "Save chosen date")}
+            </button>
+          </div>
+        </.form>
       <% end %>
     <% end %>
   </section>
+
+  <%= if @participants == [] do %>
+    <p class="text-gray-400">{dgettext("polls", "Nobody is invited yet.")}</p>
+  <% end %>
+  <%= if options == [] and @participants != [] do %>
+    <section>
+      <h2 class="text-xl mb-2">
+        {dngettext(
+          "polls",
+          "%{count} invited person",
+          "%{count} invited people",
+          length(@participants)
+        )}
+      </h2>
+      <ul class="flex flex-col gap-1" id="poll-participants">
+        <%= for participant <- @participants do %>
+          <li>{contact_name(participant.contact)}</li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 </div>

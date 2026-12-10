@@ -12,6 +12,8 @@ defmodule Keila.Mailings.Renderer.BodyRenderer.Block do
   def render(output, %Input{} = input, assigns) do
     {output, assigns} = put_signature(output, assigns)
     {output, body_blocks} = get_body_blocks(output, input.json_body, assigns)
+    # Eventletter: layout header (ADR 0010, part 3)
+    body_blocks = Keila.Layouts.prepend_header(body_blocks, assigns)
 
     styles = HybridTemplate.merge_styles(input.template)
 

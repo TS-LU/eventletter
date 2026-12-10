@@ -46,9 +46,6 @@ msgstr "Ihre Antworten wurden gespeichert."
 msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
 msgstr "Diese Umfrage ist anonym: Die Organisatoren sehen, wie viele Personen was geantwortet haben, aber nicht wer."
 
-msgid "This page was opened with a personal link. Anyone who has the link can answer on behalf of the invited person."
-msgstr "Diese Seite wurde mit einem persönlichen Link geöffnet. Wer den Link hat, kann im Namen der eingeladenen Person antworten."
-
 msgid "Where"
 msgstr "Wo"
 
@@ -335,3 +332,270 @@ msgstr "Zur Umfrage hinzufügen"
 
 msgid "No email is sent yet."
 msgstr "Es wird noch keine E-Mail verschickt."
+
+msgid "Choose dates"
+msgstr "Termine auswählen"
+
+msgid "This link is personal. Anyone who has it can answer on your behalf."
+msgstr "Dieser Link ist persönlich. Wer ihn hat, kann in Ihrem Namen antworten."
+
+msgid "Date poll: %{title}"
+msgstr "Terminumfrage: %{title}"
+
+msgid "Reminder: date poll %{title}"
+msgstr "Erinnerung: Terminumfrage %{title}"
+
+msgid "Hello %{name},"
+msgstr "Hallo %{name},"
+
+msgid "Hello,"
+msgstr "Hallo,"
+
+msgid "We are looking for a date. Please tell us which of these dates suit you."
+msgstr "Wir suchen einen Termin. Bitte teilen Sie uns mit, welche dieser Termine Ihnen passen."
+
+msgid "You have not answered the date poll yet. Please tell us which of these dates suit you."
+msgstr "Sie haben bei der Terminumfrage noch nicht geantwortet. Bitte teilen Sie uns mit, welche dieser Termine Ihnen passen."
+
+msgid "Where: %{location}"
+msgstr "Ort: %{location}"
+
+msgid "Please answer by %{date}."
+msgstr "Bitte antworten Sie bis %{date}."
+
+msgid "Invitations can only be sent while the poll is open for answers."
+msgstr "Einladungen gehen nur, solange die Umfrage für Antworten offen ist."
+
+msgid "Please choose a sender for this poll first."
+msgstr "Wähle zuerst einen Absender für diese Umfrage."
+
+msgid "%{count} invitation is being sent."
+msgid_plural "%{count} invitations are being sent."
+msgstr[0] "%{count} Einladung wird gesendet."
+msgstr[1] "%{count} Einladungen werden gesendet."
+
+msgid "Send the invitation to %{count} person?"
+msgid_plural "Send the invitation to %{count} people?"
+msgstr[0] "Die Einladung an %{count} Person senden?"
+msgstr[1] "Die Einladung an %{count} Personen senden?"
+
+msgid "Send invitation to %{count} person"
+msgid_plural "Send invitation to %{count} people"
+msgstr[0] "Einladung an %{count} Person senden"
+msgstr[1] "Einladung an %{count} Personen senden"
+
+msgid "not invited yet"
+msgstr "noch nicht eingeladen"
+
+msgid "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
+msgstr "Die Erinnerung geht einmal 48 Stunden vor Ende der Umfrage an alle, die noch nicht geantwortet haben. Dafür braucht die Umfrage ein Ende."
+
+msgid "Download CSV"
+msgstr "CSV herunterladen"
+
+msgid "Your answers"
+msgstr "Ihre Antworten"
+
+msgid "You can change your answers on this page until %{date}."
+msgstr "Sie können Ihre Antworten auf dieser Seite bis %{date} ändern."
+
+msgid "You can change your answers on this page as long as the poll is open."
+msgstr "Sie können Ihre Antworten auf dieser Seite ändern, solange die Umfrage läuft."
+
+msgid "All day"
+msgstr "Ganztägig"
+
+msgid "January"
+msgstr "Januar"
+
+msgid "February"
+msgstr "Februar"
+
+msgid "March"
+msgstr "März"
+
+msgid "April"
+msgstr "April"
+
+msgid "May"
+msgstr "Mai"
+
+msgid "June"
+msgstr "Juni"
+
+msgid "July"
+msgstr "Juli"
+
+msgid "August"
+msgstr "August"
+
+msgid "September"
+msgstr "September"
+
+msgid "October"
+msgstr "Oktober"
+
+msgid "November"
+msgstr "November"
+
+msgid "December"
+msgstr "Dezember"
+
+msgid "Best date so far"
+msgstr "Bisher bester Termin"
+
+msgid "Show names"
+msgstr "Namen anzeigen"
+
+msgid "Dates without a choice:"
+msgstr "Termine ohne Auswahl:"
+
+msgid "They are saved as “No”."
+msgstr "Sie werden als „Nein“ gespeichert."
+
+msgid "All answers"
+msgstr "Alle Antworten"
+
+msgid "you"
+msgstr "Sie"
+
+msgid "Total"
+msgstr "Summe"
+
+msgid "This page belongs to your personal invitation. Please do not forward the link."
+msgstr "Diese Seite gehört zu Ihrer persönlichen Einladung. Bitte leiten Sie den Link nicht weiter."
+
+msgid "People can add a short remark"
+msgstr "Teilnehmende können eine kurze Bemerkung hinzufügen"
+
+msgid "At most 200 characters, for example “only after 8 pm”. You see the remarks; participants see them only when they see the answers of the others. Not available in anonymous polls."
+msgstr "Höchstens 200 Zeichen, zum Beispiel „erst ab 20 Uhr“. Du siehst die Bemerkungen; Teilnehmende sehen sie nur, wenn sie die Antworten der anderen sehen. Nicht in anonymen Umfragen."
+
+msgid "This is not possible in an anonymous poll."
+msgstr "Das geht in einer anonymen Umfrage nicht."
+
+msgid "Answers of %{name} saved."
+msgstr "Antworten von %{name} gespeichert."
+
+msgid "Enter answers"
+msgstr "Antworten eintragen"
+
+msgid "Sort dates"
+msgstr "Termine sortieren"
+
+msgid "By date"
+msgstr "Nach Datum"
+
+msgid "By agreement"
+msgstr "Nach Zustimmung"
+
+msgid "%{count} of %{total} invited people has not answered yet."
+msgid_plural "%{count} of %{total} invited people have not answered yet."
+msgstr[0] "%{count} von %{total} Eingeladenen hat noch nicht geantwortet."
+msgstr[1] "%{count} von %{total} Eingeladenen haben noch nicht geantwortet."
+
+msgid "best date"
+msgstr "bester Termin"
+
+msgid "entered by an organiser"
+msgstr "von der Organisation eingetragen"
+
+msgid "no answer yet"
+msgstr "noch keine Antwort"
+
+msgid "No date"
+msgstr "Kein Termin"
+
+msgid "Answers of %{name}"
+msgstr "Antworten von %{name}"
+
+msgid "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Dates without a choice are saved as “No”."
+msgstr "Zum Beispiel nach einem Anruf. Die Antworten werden als „von der Organisation eingetragen“ markiert, und die Person bekommt keine E-Mail. Termine ohne Auswahl werden als „Nein“ gespeichert."
+
+msgid "The answers could not be saved."
+msgstr "Die Antworten konnten nicht gespeichert werden."
+
+msgid "Remark (optional)"
+msgstr "Bemerkung (freiwillig)"
+
+msgid "Your remark:"
+msgstr "Ihre Bemerkung:"
+
+msgid "Only write what the organisers need to know, for example “only after 8 pm”. The organisers and the other participants see it."
+msgstr "Schreiben Sie nur, was die Organisation wissen muss, zum Beispiel „erst ab 20 Uhr“. Die Organisation und die anderen Teilnehmenden sehen es."
+
+msgid "Only write what the organisers need to know, for example “only after 8 pm”. Only the organisers see it."
+msgstr "Schreiben Sie nur, was die Organisation wissen muss, zum Beispiel „erst ab 20 Uhr“. Nur die Organisation sieht es."
+
+msgid "Thank you for your answers. The date has been fixed:"
+msgstr "Vielen Dank für Ihre Antworten. Der Termin steht fest:"
+
+msgid "The calendar file attached to this email adds the date to your calendar."
+msgstr "Mit der angehängten Kalenderdatei tragen Sie den Termin in Ihren Kalender ein."
+
+msgid "Date fixed: %{title}"
+msgstr "Termin steht fest: %{title}"
+
+msgid "Choose this date"
+msgstr "Diesen Termin wählen"
+
+msgid "The date is fixed and the poll is closed."
+msgstr "Der Termin steht fest und die Umfrage ist geschlossen."
+
+msgid "The date is fixed and the poll is closed. %{count} person is being informed."
+msgid_plural "The date is fixed and the poll is closed. %{count} people are being informed."
+msgstr[0] "Der Termin steht fest und die Umfrage ist geschlossen. %{count} Person wird informiert."
+msgstr[1] "Der Termin steht fest und die Umfrage ist geschlossen. %{count} Personen werden informiert."
+
+msgid "%{count} reminder is being sent."
+msgid_plural "%{count} reminders are being sent."
+msgstr[0] "%{count} Erinnerung wird gesendet."
+msgstr[1] "%{count} Erinnerungen werden gesendet."
+
+msgid "Can come"
+msgstr "Können kommen"
+
+msgid "Can come if need be"
+msgstr "Können notfalls kommen"
+
+msgid "Cannot come"
+msgstr "Können nicht kommen"
+
+msgid "Have not answered"
+msgstr "Haben nicht geantwortet"
+
+msgid "Close the poll"
+msgstr "Umfrage schließen"
+
+msgid "Nobody can answer any more. This always happens."
+msgstr "Danach kann niemand mehr antworten. Das passiert immer."
+
+msgid "Create the draft event and open it"
+msgstr "Event-Entwurf erstellen und öffnen"
+
+msgid "With all invitees of the poll. Its invitation goes out only after you check it on the event page."
+msgstr "Mit allen Eingeladenen der Umfrage. Die Einladung geht erst raus, wenn du sie auf der Event-Seite geprüft hast."
+
+msgid "Tell %{count} invited person the date by email, with a calendar file"
+msgid_plural "Tell all %{count} invited people the date by email, with a calendar file"
+msgstr[0] "%{count} eingeladener Person den Termin per E-Mail mitteilen, mit Kalenderdatei"
+msgstr[1] "Allen %{count} Eingeladenen den Termin per E-Mail mitteilen, mit Kalenderdatei"
+
+msgid "Off by default when you create the event, because its invitation tells the date too."
+msgstr "Aus, wenn du das Event erstellst, weil dessen Einladung den Termin ebenfalls nennt."
+
+msgid "Nothing is sent before you click the button."
+msgstr "Bevor du auf den Knopf klickst, wird nichts gesendet."
+
+msgid "Fix the date"
+msgstr "Termin festlegen"
+
+msgid "Send a reminder to %{count} person who has not answered yet?"
+msgid_plural "Send a reminder to %{count} people who have not answered yet?"
+msgstr[0] "Eine Erinnerung an %{count} Person senden, die noch nicht geantwortet hat?"
+msgstr[1] "Eine Erinnerung an %{count} Personen senden, die noch nicht geantwortet haben?"
+
+msgid "Remind %{count} person now"
+msgid_plural "Remind %{count} people now"
+msgstr[0] "%{count} Person jetzt erinnern"
+msgstr[1] "%{count} Personen jetzt erinnern"

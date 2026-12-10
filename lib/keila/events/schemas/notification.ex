@@ -8,7 +8,14 @@ defmodule Keila.Events.Notification do
   """
   use Keila.Schema, prefix: "evn"
 
-  @kinds Enum.with_index([:invitation, :update, :cancellation, :reminder, :confirmation])
+  @kinds Enum.with_index([
+           :invitation,
+           :update,
+           :cancellation,
+           :reminder,
+           :confirmation,
+           :message
+         ])
   @states Enum.with_index([:pending, :sent, :skipped, :failed])
 
   schema "events_notifications" do
@@ -17,6 +24,7 @@ defmodule Keila.Events.Notification do
     belongs_to(:participant, Keila.Events.Participant, type: Keila.Events.Participant.Id)
     belongs_to(:message, Keila.Mailings.Message, type: Keila.Mailings.Message.Id)
     belongs_to(:reminder_rule, Keila.Events.ReminderRule, type: Keila.Events.ReminderRule.Id)
+    belongs_to(:event_message, Keila.Events.EventMessage, type: Keila.Events.EventMessage.Id)
 
     field(:kind, Ecto.Enum, values: @kinds)
     field(:event_version, :integer)
@@ -37,7 +45,9 @@ defmodule Keila.Events.Notification do
       :participant_id,
       :kind,
       :event_version,
-      :reminder_rule_id
+      :reminder_rule_id,
+      :event_message_id,
+      :dedupe_key
     ])
     |> validate_required([:project_id, :event_id, :participant_id, :kind, :event_version])
     |> put_dedupe_key()
@@ -45,13 +55,17 @@ defmodule Keila.Events.Notification do
   end
 
   # A reminder is sent once per rule and participant (ADR 0006), even when
-  # the event changes in between.
+  # the event changes in between. A key given by the caller, such as the one
+  # of a manual reminder (ADR 0009), is kept.
   defp put_dedupe_key(changeset) do
-    case get_field(changeset, :reminder_rule_id) do
-      nil ->
+    case {get_field(changeset, :dedupe_key), get_field(changeset, :reminder_rule_id)} do
+      {key, _rule_id} when is_binary(key) ->
+        changeset
+
+      {nil, nil} ->
         put_change(changeset, :dedupe_key, version_key(changeset))
 
-      rule_id ->
+      {nil, rule_id} ->
         put_change(
           changeset,
           :dedupe_key,

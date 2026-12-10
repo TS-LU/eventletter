@@ -54,16 +54,26 @@ defmodule KeilaWeb.EventController do
     end
   end
 
-  def show(conn, _params) do
+  def show(conn, params) do
     event = conn.assigns.event
+    filter = EventView.parse_filter(event, params["filter"])
+    query = String.trim(params["q"] || "")
+
+    participants =
+      event
+      |> Events.get_event_participants()
+      |> EventView.filter_participants(filter, query)
 
     conn
-    |> assign(:participants, Events.get_event_participants(event))
+    |> assign(:participants, participants)
+    |> assign(:filter, filter)
+    |> assign(:query, query)
     |> assign(:counts, Events.counts(event))
     |> assign(:audit_entries, Events.get_audit_entries(event) |> Enum.take(50))
     |> assign(:attachments, Events.get_event_attachments(event))
     |> assign(:pending_update?, pending_update?(event))
     |> assign(:reminders, Events.Reminders.planned(event))
+    |> assign(:messages, Events.EventMessages.list_messages(event))
     |> put_meta(:title, event.title)
     |> render("show.html")
   end
@@ -139,7 +149,16 @@ defmodule KeilaWeb.EventController do
     event = conn.assigns.event
     contact_ids = List.wrap(params["contact_ids"])
 
-    case Events.add_participants(event, contact_ids, actor(conn)) do
+    source =
+      conn
+      |> current_project()
+      |> then(&Keila.Contacts.get_project_segments(&1.id))
+      |> Enum.filter(&(&1.id in List.wrap(params["segment_ids"])))
+      |> Enum.map_join(", ", & &1.name)
+
+    case Events.add_participants(event, contact_ids, actor(conn),
+           source: if(source != "", do: source)
+         ) do
       {:ok, count} ->
         conn
         |> put_flash(
@@ -155,9 +174,15 @@ defmodule KeilaWeb.EventController do
     end
   end
 
-  def send_invitations(conn, _params) do
+  def send_invitations(conn, params) do
     event = conn.assigns.event
 
+    with_send_check(conn, :invitation, params, fn ->
+      do_send_invitations(conn, event)
+    end)
+  end
+
+  defp do_send_invitations(conn, event) do
     case Events.send_invitations(event, actor(conn)) do
       {:ok, count} ->
         conn
@@ -179,9 +204,41 @@ defmodule KeilaWeb.EventController do
     end
   end
 
-  def send_updates(conn, _params) do
+  def send_updates(conn, params) do
     event = conn.assigns.event
 
+    with_send_check(conn, :update, params, fn ->
+      do_send_updates(conn, event)
+    end)
+  end
+
+  def remind_now(conn, params) do
+    event = conn.assigns.event
+
+    with_send_check(conn, :reminder, params, fn ->
+      case Events.remind_now(event, actor(conn)) do
+        {:ok, count} ->
+          conn
+          |> put_flash(
+            :info,
+            dngettext(
+              "eventletter",
+              "%{count} reminder is being sent.",
+              "%{count} reminders are being sent.",
+              count
+            )
+          )
+          |> redirect(to: show_path(conn, event))
+
+        {:error, reason} ->
+          conn
+          |> put_flash(:error, EventView.error_message(reason))
+          |> redirect(to: show_path(conn, event))
+      end
+    end)
+  end
+
+  defp do_send_updates(conn, event) do
     case Events.send_updates(event, actor(conn)) do
       {:ok, count} ->
         conn
@@ -498,6 +555,24 @@ defmodule KeilaWeb.EventController do
 
   defp require_admin(conn, _opts) do
     if conn.assigns[:is_admin?], do: conn, else: raise(KeilaWeb.NotFoundError)
+  end
+
+  # ADR 0009: the send check runs again on the server; blocking checks stop
+  # the sending and warnings must have been confirmed.
+  defp with_send_check(conn, kind, params, fun) do
+    check = Keila.Events.SendCheck.build(conn.assigns.event, kind)
+
+    if Keila.Events.SendCheck.allowed?(check, params["confirm_warnings"] == "true") do
+      fun.()
+    else
+      event = conn.assigns.event
+
+      conn
+      |> put_flash(:error, dgettext("eventletter", "Please go through the check before sending."))
+      |> redirect(
+        to: Routes.event_send_path(conn, :new, current_project(conn).id, event.id, kind: kind)
+      )
+    end
   end
 
   defp actor(conn), do: {:user, conn.assigns.current_user.id}

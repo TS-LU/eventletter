@@ -466,11 +466,6 @@ if config_env() == :test do
   end
 end
 
-# Eventletter: date polls are hidden until POLLS_ENABLED is set (ADR 0007)
-if polls_enabled = System.get_env("POLLS_ENABLED") do
-  config :keila, :polls_enabled, polls_enabled in ["1", "true", "TRUE"]
-end
-
 Keila.if_cloud do
   use KeilaCloud.RuntimeConfig
 end

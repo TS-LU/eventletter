@@ -1,0 +1,105 @@
+<% project_id = @current_project.id %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-2 flex flex-col">
+    <a
+      href={Routes.event_path(@conn, :show, project_id, @event.id)}
+      class="text-sm text-gray-400 hover:underline"
+    >
+      ← {@event.title}
+    </a>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{title(@kind)}</h1>
+    <p class="text-sm text-gray-400">{dgettext("eventletter", "Check before sending")}</p>
+  </div>
+</div>
+
+<div class="container max-w-2xl flex flex-col gap-6 mb-8">
+  <div class="flex flex-col gap-1" data-test="send-summary">
+    <p class="text-lg">{count_text(@kind, @check.count)}</p>
+    <%= if @check.samples != [] do %>
+      <p>
+        {dgettext("eventletter", "For example: %{names}", names: Enum.join(@check.samples, ", "))}
+      </p>
+    <% end %>
+    <%= if @check.sources != [] do %>
+      <p>
+        {dgettext("eventletter", "Segments: %{names}", names: Enum.join(@check.sources, ", "))}
+      </p>
+    <% end %>
+    <p>
+      {dgettext("eventletter", "Sender: %{sender}",
+        sender: @check.sender || dgettext("eventletter", "none")
+      )}
+    </p>
+    <p>
+      {dgettext("eventletter", "Language: %{language}", language: language_name(@check.language))}
+    </p>
+  </div>
+
+  <%= if @check.previous do %>
+    <p class="p-3 ring ring-amber-700" data-test="send-previous">
+      {dngettext(
+        "eventletter",
+        "This email was already sent on %{date} to %{count} person.",
+        "This email was already sent on %{date} to %{count} people.",
+        @check.previous.count,
+        date: Calendar.strftime(@check.previous.at, "%d.%m.%Y %H:%M") <> " UTC"
+      )}
+    </p>
+  <% end %>
+
+  <ul class="flex flex-col gap-2" data-test="send-checks">
+    <%= for check <- @check.checks do %>
+      <li class="flex gap-3 items-start" data-check={check.key} data-result={check.result}>
+        <span class={["font-bold w-4", result_class(check.result)]}>
+          {result_icon(check.result)}
+        </span>
+        <span>{check_text(check, @event)}</span>
+      </li>
+    <% end %>
+  </ul>
+
+  <p>
+    <a
+      href={Routes.event_email_path(@conn, :show, project_id, @event.id, kind: @kind)}
+      class="underline"
+    >
+      {dgettext("eventletter", "Look at the email and send a test email to yourself")}
+    </a>
+  </p>
+
+  <%= if Keila.Events.SendCheck.sendable?(@check) do %>
+    <.form
+      for={%{}}
+      action={Routes.event_path(@conn, send_action(@kind), project_id, @event.id)}
+      class="flex flex-col gap-4"
+    >
+      <%= if Keila.Events.SendCheck.warnings?(@check) do %>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="confirm_warnings" value="true" required />
+          {dgettext("eventletter", "I have read the warnings and want to send anyway.")}
+        </label>
+      <% end %>
+      <div class="flex gap-4">
+        <button class="button button--cta">
+          {render_icon(:mail)}
+          {dngettext(
+            "eventletter",
+            "Send to %{count} person",
+            "Send to %{count} people",
+            @check.count
+          )}
+        </button>
+        <a
+          href={Routes.event_path(@conn, :show, project_id, @event.id)}
+          class="button button--text"
+        >
+          {dgettext("eventletter", "Back")}
+        </a>
+      </div>
+    </.form>
+  <% else %>
+    <p class="p-3 ring ring-red-900">
+      {dgettext("eventletter", "Fix the points marked ✗ before sending.")}
+    </p>
+  <% end %>
+</div>

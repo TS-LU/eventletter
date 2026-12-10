@@ -377,10 +377,13 @@ defmodule Keila.Events do
   Adds the given contacts as participants (snapshot). The initial reply state
   depends on the reply mode. Opt-out events with a capacity reject the
   invitation if the planned participants would exceed the capacity.
+
+  Option `:source` describes where the contacts came from, for example the
+  names of the segments; it is kept in the change history.
   """
-  @spec add_participants(Event.t(), [String.t()], actor()) ::
+  @spec add_participants(Event.t(), [String.t()], actor(), keyword()) ::
           {:ok, non_neg_integer()} | {:error, term()}
-  def add_participants(%Event{} = event, contact_ids, actor) do
+  def add_participants(%Event{} = event, contact_ids, actor, opts \\ []) do
     cond do
       event.state in [:cancelled, :archived] ->
         {:error, :event_closed}
@@ -431,7 +434,10 @@ defmodule Keila.Events do
                 {:unsafe_fragment, "(event_id, contact_id) WHERE contact_id IS NOT NULL"}
             )
 
-          if count > 0, do: audit!(event, nil, actor, "participants_added", nil, to_string(count))
+          # The source (for example the segment names) is kept for the send
+          # check (ADR 0009).
+          if count > 0,
+            do: audit!(event, nil, actor, "participants_added", opts[:source], to_string(count))
 
           count
         end)
@@ -798,6 +804,19 @@ defmodule Keila.Events do
     end
   end
 
+  @doc """
+  Sends the reminder now to everyone without a reply (ADR 0009, step 2) and
+  records it in the change history. See `Keila.Events.Reminders.remind_now/2`.
+  """
+  @spec remind_now(Event.t(), actor(), DateTime.t()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def remind_now(%Event{} = event, actor, now \\ DateTime.utc_now()) do
+    with {:ok, count} <- Keila.Events.Reminders.remind_now(event, now) do
+      audit!(event, nil, actor, "reminders_sent", nil, to_string(count))
+      {:ok, count}
+    end
+  end
+
   defp insert_notification(event, participant, kind) do
     %{
       project_id: event.project_id,
@@ -924,7 +943,16 @@ defmodule Keila.Events do
         ]
       end)
 
-    [header | rows]
+    to_csv([header | rows])
+  end
+
+  @doc """
+  Encodes rows as CSV with CRLF line ends. Values that start like a formula
+  are prefixed with `'` (also used by the export of date polls).
+  """
+  @spec to_csv([[term()]]) :: String.t()
+  def to_csv(rows) do
+    rows
     |> Enum.map_join("\r\n", fn row -> Enum.map_join(row, ",", &csv_field/1) end)
     |> Kernel.<>("\r\n")
   end
@@ -1077,7 +1105,7 @@ defmodule Keila.Events do
         on: f.id == ma.file_id,
         where: ma.message_id == ^message_id,
         order_by: [asc: ma.position, asc: ma.id],
-        select: {ma.filename, ma.content_type, f.data}
+        select: {ma.filename, ma.content_type, coalesce(ma.data, f.data)}
       )
       |> Repo.all()
 
@@ -1104,6 +1132,11 @@ defmodule Keila.Events do
     )
     |> Repo.all()
   end
+
+  @doc false
+  # Change history entry for event features in their own modules.
+  def audit(event, participant, actor, action, old_state, new_state),
+    do: audit!(event, participant, actor, action, old_state, new_state)
 
   defp audit!(event, participant, actor, action, old_state, new_state) do
     {actor_type, actor_id} =

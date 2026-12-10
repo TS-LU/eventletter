@@ -5,14 +5,26 @@ invited contacts mark each one with **Yes**, **If need be** or **No**, and the
 organisers then fix the date and create the event. The design is described in
 [ADR 0007](adr/0007-date-polls.md).
 
-Date polls are being built in three steps for version 0.3.1. This page
-describes what is available so far; the emails, reminders and the CSV
-export follow.
+## In five steps
 
-## Switching polls on
-
-Date polls are off by default. Set `POLLS_ENABLED=true` to show the menu entry
-and the poll pages; while it is off, all poll pages answer "not found".
+1. **Create the poll.** Menu **Date polls**, **New poll**: title, an
+   optional description and place, the proposed dates (up to 20), a closing
+   time, the language of the emails and the sender.
+2. **Add invitees.** **Add invitees** on the poll page, choose one or more
+   segments, check the preview and add them.
+3. **Open and invite.** **Open for answers**, then **Send invitation to …
+   people**. Everyone gets an email with a personal link. If the poll has a
+   closing time, people who have not answered get one reminder 48 hours
+   before it.
+4. **Watch the results.** The poll page shows the totals per date and the
+   best dates, and who has answered. **Remind … people now** sends a
+   reminder to everyone who has not answered yet. Admins can download the
+   results as CSV.
+5. **Fix the date.** **Choose this date** above the date in the results.
+   The confirmation page shows who can come, closes the poll and, as you
+   choose, creates the draft event and tells all invitees the date by email
+   with a calendar file. Check the draft event and send its invitations from
+   the event page.
 
 ## Polls and dates
 
@@ -36,13 +48,47 @@ and the poll pages; while it is off, all poll pages answer "not found".
   person then needs a new one.
 - The same rate limits as for event links apply.
 
+## Invitations and reminders
+
+- Once a poll is open, **Send invitation to … people** on the poll page sends
+  the invitation to every invitee who has not been invited yet. Contacts
+  added later get their own invitation with the next click; nobody gets the
+  invitation twice. The list of invitees shows who is not invited yet.
+- The poll needs a sender. The emails use the poll's language (English,
+  German, French or Luxembourgish), its template and signature, and the same
+  layout as event emails: a greeting, the description, a box with the place,
+  the dates and the closing time, and a button to the personal answer page.
+- With **Remind people who have not answered** (on by default) and a closing
+  time, one reminder goes out 48 hours before closing to everyone who was
+  invited before that time and has not answered. People who answer in the
+  meantime are skipped.
+- **Remind … people now** on the poll page sends the reminder at once to
+  everyone who was invited and has not answered yet. The page asks before
+  sending. A person gets at most one such reminder per day.
+- When the date is fixed with **Tell all … invited people the date**, every
+  invited person gets an email with the date and the place and a calendar
+  file (`date.ics`) to add it to their calendar. If the date is changed
+  later and the email is sent again, emails for the old date that are still
+  waiting in the outbox are skipped.
+- The emails go through an outbox like event emails, with the sender's rate
+  limits, one email per person and no email to unsubscribed contacts.
+
 ## What participants see
 
-- Before answering, the page shows the dates and the answer buttons.
-- After answering, it shows the totals per date (yes, if need be, no) and
-  marks the best dates: most yes, then most yes and if need be.
+- The dates are listed like a calendar: a heading for each month, and for
+  each date the day, weekday, date and time.
+- Each date has three wide buttons: **yes**, **if need be** and **no**, each
+  with its own colour and symbol. The page works without JavaScript.
+- Above the save button, the page counts the dates without a choice. Saving
+  stores them as **no**, so the totals have no gaps.
+- After saving, the page shows the person's own answers and until when they
+  can be changed, the totals per date (yes, if need be, no) and the best
+  dates so far: most yes, then most yes and if need be.
 - Names of other people are only shown when the organisers choose
-  "show names" for the poll.
+  "show names" for the poll. On a computer they appear in a grid with the
+  dates as columns, the person's own row first and a row with the totals; on
+  a phone each date has a **Show names** link.
+- The page asks people not to forward their personal link.
 
 ## Anonymous polls
 
@@ -65,9 +111,33 @@ on a second tab.
   edited.
 - **Invitees.** Contacts are added from one or more segments, with a preview
   like for events. People who have not answered can be removed again.
-- **Results.** The page shows the totals per date and highlights the best
-  dates. In polls that are not anonymous it also shows each person's answers;
-  in anonymous polls only whether a person has answered.
+- **Results.** One grid with the dates as columns and the invited people as
+  rows. The rows **Yes** and **If need be** at the top hold the totals, the
+  best dates are highlighted, and a line above the grid says how many people
+  have not answered yet. The dates can be sorted by date or by agreement. On
+  a phone, each date is a card with its totals, sorted by agreement, and a
+  **Show names** link. In anonymous polls, the rows only say whether a person
+  has answered.
+- **Enter answers for someone.** The pencil in a person's row opens their
+  answers, for example after a phone call. Dates without a choice are saved
+  as **no**. The answers are marked "entered by an organiser" in the grid
+  and in the CSV export, and the person gets no email. When the person later
+  answers through their link, the mark goes away. Not available in anonymous
+  polls.
+- **Remarks.** With **People can add a short remark**, participants can add
+  up to 200 characters to their answers, for example "only after 8 pm".
+  Organisers see the remark under the name; other participants see it only
+  when the poll shows names. The field asks people to write only what the
+  organisers need to know. Not available in anonymous polls.
+- **Fix the date.** **Choose this date** above each date in the grid (on a
+  phone, on each card) opens a confirmation page. It lists who can come, who
+  can come if need be, who cannot and who has not answered (in anonymous
+  polls only the numbers). The poll is always closed. Two choices are
+  offered: **Create the draft event and open it** (on when the poll has no
+  event yet) and **Tell all … invited people the date by email** (off when
+  the event is created, because its invitation tells the date too; needs a
+  sender). Nothing is sent before the button is clicked. A closed poll can
+  get a different date the same way.
 - **Close.** Choose a date and close the poll. A closed poll can still get a
   different chosen date; nobody can answer any more.
 - **Create the event.** From a closed poll with a chosen date, one click
@@ -76,3 +146,14 @@ on a second tab.
   and all invited contacts. Nothing is sent: check the event and send the
   invitations from there. The poll then links to the event.
 - **Archive and delete.** Closed polls can be archived. Drafts can be deleted.
+
+## CSV export
+
+Instance admins see **Download CSV** next to the results. The file has one
+row per invited contact with email, first and last name, the time of the
+invitation and of the answer, whether an organiser entered the answers
+(`true` or `false`), the remark, and one column per date (local date and time
+in the poll's time zone) with `yes`, `maybe`, `no` or empty. Three rows at
+the end (`total_yes`, `total_maybe`, `total_no`) hold the totals per date.
+In an anonymous poll, the rows of people have no answers, only the totals.
+Values that start like a spreadsheet formula are prefixed with `'`.

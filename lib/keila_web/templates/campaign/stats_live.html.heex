@@ -26,6 +26,16 @@
       >
         {gettext("Back")}
       </a>
+      <%!-- Eventletter: send to more recipients --%>
+      <%= if @stats.status == :sent do %>
+        <a
+          class="button button--large"
+          href={Routes.campaign_resend_path(@socket, :show, @current_project.id, @campaign.id)}
+        >
+          {render_icon(:user_add)}
+          {dgettext("eventletter", "Send to more recipients")}
+        </a>
+      <% end %>
       <%= if @stats.status in [:insufficient_credits, :account_not_active, :sent] do %>
         <.delete_form
           struct={@campaign}

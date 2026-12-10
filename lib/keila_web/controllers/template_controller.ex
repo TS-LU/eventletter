@@ -21,7 +21,7 @@ defmodule KeilaWeb.TemplateController do
 
     conn
     |> assign(:templates, templates)
-    |> put_meta(:title, gettext("Templates"))
+    |> put_meta(:title, dgettext("eventletter", "Layouts"))
     |> render("index.html")
   end
 
@@ -55,7 +55,7 @@ defmodule KeilaWeb.TemplateController do
   defp render_new(conn, status \\ 200, changeset) do
     conn
     |> put_status(status)
-    |> put_meta(:title, gettext("New Template"))
+    |> put_meta(:title, dgettext("eventletter", "New layout"))
     |> assign(:changeset, changeset)
     |> render("new.html")
   end
@@ -83,7 +83,7 @@ defmodule KeilaWeb.TemplateController do
   defp render_clone(conn, status \\ 200, changeset) do
     conn
     |> put_status(status)
-    |> put_meta(:title, gettext("Clone Template"))
+    |> put_meta(:title, dgettext("eventletter", "Clone layout"))
     |> assign(:changeset, changeset)
     |> render("clone.html")
   end
@@ -160,7 +160,7 @@ defmodule KeilaWeb.TemplateController do
       |> Enum.filter(&(&1.id in ids))
 
     conn
-    |> put_meta(:title, gettext("Confirm Template Deletion"))
+    |> put_meta(:title, dgettext("eventletter", "Delete layouts"))
     |> assign(:templates, templates)
     |> render("delete.html")
   end

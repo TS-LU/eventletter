@@ -128,6 +128,68 @@ defmodule Keila.PollsTest do
       assert Repo.aggregate(Vote, :count) == 2
     end
 
+    test "answering all dates saves dates without a choice as no", %{project: project} do
+      {poll, [p]} = open_with!(project, 1)
+      [a, b, c] = ids(poll)
+
+      assert {:ok, p} = Polls.answer_all(p, %{a => "yes", b => ""})
+      assert Polls.answers_of(p) == %{a => :yes, b => :no, c => :no}
+
+      assert {:error, :invalid_answer} = Polls.answer_all(p, %{a => "perhaps"})
+      assert {:error, :invalid_answer} = Polls.answer_all(p, nil)
+    end
+
+    test "organisers enter answers for someone", %{project: project} do
+      {poll, [p1, p2]} = open_with!(project, 2, %{"allow_remarks" => true})
+      [a, b, c] = ids(poll)
+
+      assert {:ok, p1} = Polls.enter_answers(poll, p1, %{a => "yes"}, remark: " after 8 pm ")
+      assert p1.entered_by_organiser
+      assert p1.answered_at
+      assert p1.remark == "after 8 pm"
+      assert Polls.answers_of(p1) == %{a => :yes, b => :no, c => :no}
+
+      # The person's own answer removes the mark
+      assert {:ok, p1} = Polls.answer_all(p1, %{a => "maybe"})
+      refute p1.entered_by_organiser
+      assert p1.remark == "after 8 pm"
+
+      {other, [foreign]} = open_with!(project, 1)
+      assert {:error, :not_found} = Polls.enter_answers(poll, foreign, %{})
+      assert {:error, :not_found} = Polls.enter_answers(other, p2, %{})
+      {:ok, _} = Polls.close_poll(poll)
+      assert {:error, :poll_closed} = Polls.enter_answers(poll, p2, %{a => "yes"})
+    end
+
+    test "no answers entered by organisers in anonymous polls", %{project: project} do
+      {poll, [p]} = open_with!(project, 1, %{"anonymous" => true})
+      assert {:error, :anonymous} = Polls.enter_answers(poll, p, %{})
+    end
+
+    test "remarks are kept only when allowed", %{project: project} do
+      {poll, [p]} = open_with!(project, 1, %{"allow_remarks" => true})
+      [a | _] = ids(poll)
+      long = String.duplicate("x", 250)
+
+      assert {:ok, p} = Polls.answer_all(p, %{a => "yes"}, remark: long)
+      assert String.length(p.remark) == Polls.remark_length()
+
+      assert {:ok, p} = Polls.answer_all(p, %{a => "yes"})
+      assert String.length(p.remark) == Polls.remark_length()
+
+      assert {:ok, p} = Polls.answer_all(p, %{a => "yes"}, remark: "  ")
+      assert is_nil(p.remark)
+
+      {poll2, [p2]} = open_with!(project, 1)
+      assert {:ok, p2} = Polls.answer_all(p2, %{hd(ids(poll2)) => "yes"}, remark: "hello")
+      assert is_nil(p2.remark)
+
+      {poll3, [p3]} = open_with!(project, 1, %{"anonymous" => true, "allow_remarks" => true})
+      refute Polls.remarks?(poll3)
+      assert {:ok, p3} = Polls.answer_all(p3, %{hd(ids(poll3)) => "yes"}, remark: "hello")
+      assert is_nil(p3.remark)
+    end
+
     test "unknown options and values are rejected", %{project: project} do
       {poll, [p]} = open_with!(project, 1)
       [a | _] = ids(poll)
@@ -309,6 +371,50 @@ defmodule Keila.PollsTest do
       closed = Polls.get_poll(poll.id)
       assert closed.event_id == event.id
       assert {:error, :event_exists} = Polls.create_event(closed, :system)
+    end
+  end
+
+  describe "fixing the date" do
+    test "closes the poll, creates the event and informs the invitees", %{project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+      {poll, _} = open_with!(project, 2, %{"sender_id" => sender.id})
+      {:ok, 2} = Keila.Polls.Mailer.send_invitations(poll)
+      [_, b | _] = ids(poll)
+
+      assert {:ok, %{poll: fixed, event: event, informed: 2}} =
+               Polls.fix_date(poll, b, [create_event: true, inform: true], :system)
+
+      assert fixed.state == :closed
+      assert to_string(fixed.chosen_option_id) == b
+      assert fixed.event_id == event.id
+      assert event.state == :draft
+
+      kinds =
+        from(n in Keila.Polls.Notification,
+          where: n.poll_id == ^poll.id and n.kind != :invitation,
+          select: n.kind
+        )
+        |> Keila.Repo.all()
+
+      assert kinds == [:date_fixed, :date_fixed]
+    end
+
+    test "only closes the poll when nothing else is asked for", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a | _] = ids(poll)
+
+      assert {:ok, %{event: nil, informed: 0, poll: fixed}} = Polls.fix_date(poll, a, [], :system)
+      assert fixed.state == :closed
+      assert is_nil(fixed.event_id)
+    end
+
+    test "needs a known date and a sender to inform", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a | _] = ids(poll)
+
+      assert {:error, :unknown_option} = Polls.fix_date(poll, "", [], :system)
+      assert {:error, :no_sender} = Polls.fix_date(poll, a, [inform: true], :system)
+      assert Polls.get_poll(poll.id).state == :open
     end
   end
 end

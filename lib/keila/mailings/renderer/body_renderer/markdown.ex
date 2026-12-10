@@ -18,6 +18,8 @@ defmodule Keila.Mailings.Renderer.BodyRenderer.Markdown do
 
     with {:ok, assigns} <- render_signature_to_assigns(assigns, signature),
          {:ok, assigns} <- render_main_content_to_assigns(assigns, main_content),
+         # Eventletter: layout header (ADR 0010, part 3)
+         {:ok, assigns} <- Keila.Layouts.put_header(assigns),
          {:ok, html_body} <- render_body(assigns) do
       html_body = apply_styles!(html_body, styles)
       text_body = build_text_body(assigns)

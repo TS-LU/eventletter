@@ -31,8 +31,15 @@
         </a>
       <% end %>
       <%= if poll.state == :draft do %>
+        <a
+          href={Routes.poll_path(@conn, :preview, project_id, poll.id)}
+          class="button button--cta"
+          data-test="poll-preview-and-invite"
+        >
+          {render_icon(:mail)} {dgettext("polls", "Preview and invite")}
+        </a>
         <.form for={%{}} action={Routes.poll_path(@conn, :open, project_id, poll.id)}>
-          <button class="button button--cta">
+          <button class="button button--text">
             {render_icon(:check)} {dgettext("polls", "Open for answers")}
           </button>
         </.form>
@@ -40,9 +47,11 @@
           for={%{}}
           method="delete"
           action={Routes.poll_path(@conn, :delete, project_id, poll.id)}
-          onsubmit={"return confirm('#{dgettext("polls", "Delete this draft?")}')"}
         >
-          <button class="button button--text">
+          <button
+            class="button button--text"
+            data-confirm={dgettext("polls", "Delete this draft?")}
+          >
             {render_icon(:trash)} {dgettext("polls", "Delete")}
           </button>
         </.form>
@@ -51,9 +60,19 @@
         <.form
           for={%{}}
           action={Routes.poll_path(@conn, :send_invitations, project_id, poll.id)}
-          onsubmit={"return confirm('#{dngettext("polls", "Send the invitation to %{count} person?", "Send the invitation to %{count} people?", @uninvited_count)}')"}
         >
-          <button class="button button--cta" data-test="send-poll-invitations">
+          <button
+            class="button button--cta"
+            data-test="send-poll-invitations"
+            data-confirm={
+              dngettext(
+                "polls",
+                "Send the invitation to %{count} person?",
+                "Send the invitation to %{count} people?",
+                @uninvited_count
+              )
+            }
+          >
             {render_icon(:mail)}
             {dngettext(
               "polls",
@@ -63,11 +82,24 @@
             )}
           </button>
         </.form>
+        <a
+          href={Routes.poll_path(@conn, :preview, project_id, poll.id)}
+          class="button button--text"
+        >
+          {render_icon(:eye)} {dgettext("polls", "Email preview")}
+        </a>
       <% end %>
       <%= if poll.state == :closed do %>
         <.form for={%{}} action={Routes.poll_path(@conn, :archive, project_id, poll.id)}>
           <button class="button button--text">
             {render_icon(:archive)} {dgettext("polls", "Archive")}
+          </button>
+        </.form>
+      <% end %>
+      <%= if poll.state != :draft do %>
+        <.form for={%{}} action={Routes.poll_path(@conn, :copy, project_id, poll.id)}>
+          <button class="button button--text" data-test="poll-copy">
+            {render_icon(:duplicate)} {dgettext("polls", "Use as new poll")}
           </button>
         </.form>
       <% end %>

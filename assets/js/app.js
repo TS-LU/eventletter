@@ -23,6 +23,7 @@ import { FileManager } from "./hooks/file_manager"
 import { FormFieldKey } from "./hooks/form-field-key"
 import { RememberUnsaved } from "./hooks/remember-unsaved"
 import { Sortable } from "./hooks/sortable"
+import "./hooks/poll-dates" // Eventletter: date rows of the date poll form (ADR 0011)
 
 const Hooks = {
   ...DateTimeHooks,

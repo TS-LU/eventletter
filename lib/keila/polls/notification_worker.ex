@@ -73,7 +73,7 @@ defmodule Keila.Polls.NotificationWorker do
         )
         |> Repo.update!()
 
-        if notification.kind == :date_fixed, do: attach_calendar(message, poll)
+        if notification.kind in [:date_fixed, :date_changed], do: attach_calendar(message, poll)
 
         notification
         |> Ecto.Changeset.change(

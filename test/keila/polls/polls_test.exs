@@ -408,6 +408,41 @@ defmodule Keila.PollsTest do
       assert is_nil(fixed.event_id)
     end
 
+    test "a different date moves the draft event", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a, b | _] = ids(poll)
+
+      {:ok, %{event: event}} = Polls.fix_date(poll, a, [create_event: true], :system)
+      closed = Polls.get_poll(poll.id)
+      assert Polls.changes_date?(closed, b)
+      refute Polls.changes_date?(closed, a)
+
+      assert {:ok, %{moved_event: true, event: nil}} = Polls.fix_date(closed, b, [], :system)
+      option = Enum.find(closed.options, &(to_string(&1.id) == b))
+      moved = Keila.Events.get_event(event.id)
+      assert moved.starts_at == option.starts_at
+      assert moved.ends_at == option.ends_at
+    end
+
+    test "after the event invitation the date is changed on the event", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a, b | _] = ids(poll)
+
+      {:ok, %{event: event}} = Polls.fix_date(poll, a, [create_event: true], :system)
+
+      event
+      |> Ecto.Changeset.change(
+        invitations_sent_at: DateTime.truncate(DateTime.utc_now(), :second)
+      )
+      |> Keila.Repo.update!()
+
+      closed = Polls.get_poll(poll.id)
+      assert Polls.invited_event(closed).id == event.id
+      assert {:error, :event_invited} = Polls.fix_date(closed, b, [inform: false], :system)
+      assert to_string(Polls.get_poll(poll.id).chosen_option_id) == a
+      assert {:ok, %{moved_event: false}} = Polls.fix_date(closed, a, [], :system)
+    end
+
     test "needs a known date and a sender to inform", %{project: project} do
       {poll, _} = open_with!(project, 1)
       [a | _] = ids(poll)
@@ -415,6 +450,138 @@ defmodule Keila.PollsTest do
       assert {:error, :unknown_option} = Polls.fix_date(poll, "", [], :system)
       assert {:error, :no_sender} = Polls.fix_date(poll, a, [inform: true], :system)
       assert Polls.get_poll(poll.id).state == :open
+    end
+  end
+
+  describe "creating a poll on one page" do
+    test "a new poll takes the settings of the last poll", %{project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+      now = ~U[2026-12-10 10:20:30Z]
+
+      fresh = Polls.new_poll(project.id, now)
+      assert fresh.time_zone == "Europe/Luxembourg"
+      assert is_nil(fresh.sender_id)
+      assert fresh.closes_at == ~U[2026-12-17 10:00:00Z]
+
+      poll!(project, %{
+        "sender_id" => sender.id,
+        "language" => "fr",
+        "time_zone" => "Europe/Paris"
+      })
+
+      defaults = Polls.new_poll(project.id, now)
+      assert defaults.sender_id == sender.id
+      assert defaults.language == "fr"
+      assert defaults.time_zone == "Europe/Paris"
+      assert defaults.options == []
+    end
+
+    test "without polls the settings come from the last event", %{project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+
+      {:ok, _event} =
+        Keila.Events.create_event(project.id, %{
+          "title" => "Meeting",
+          "starts_at" => DateTime.utc_now() |> DateTime.add(86_400, :second),
+          "time_zone" => "Europe/Paris",
+          "sender_id" => sender.id,
+          "language" => "de"
+        })
+
+      defaults = Polls.new_poll(project.id)
+      assert defaults.time_zone == "Europe/Paris"
+      assert defaults.sender_id == sender.id
+      assert defaults.language == "de"
+    end
+
+    test "the poll is created with the contacts of the chosen segments", %{project: project} do
+      insert_n!(:contact, 3, fn _ -> [project_id: project.id] end)
+
+      {:ok, segment} =
+        Keila.Contacts.create_segment(project.id, %{"name" => "All", "filter" => %{}})
+
+      params = %{
+        "title" => "Board meeting",
+        "options" => [%{"starts_at" => at(10, 18)}]
+      }
+
+      assert {:ok, poll} = Polls.create_poll_with_invitees(project.id, params, [segment.id])
+      assert length(Polls.get_poll_participants(poll)) == 3
+
+      assert {:ok, other} = Polls.create_poll_with_invitees(project.id, params, [""])
+      assert Polls.get_poll_participants(other) == []
+
+      assert {:error, %Ecto.Changeset{}} =
+               Polls.create_poll_with_invitees(project.id, %{"title" => ""}, [segment.id])
+    end
+  end
+
+  describe "use as new poll" do
+    test "copies texts, settings and invitees without dates and answers", %{project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+
+      {poll, [p | _] = participants} =
+        open_with!(project, 3, %{
+          "description" => "Please answer soon.",
+          "location" => "Club house",
+          "sender_id" => sender.id,
+          "language" => "fr",
+          "show_names" => true,
+          "allow_remarks" => true
+        })
+
+      [a | _] = ids(poll)
+      {:ok, _} = Polls.answer(p, %{a => "yes"})
+      {:ok, poll} = Polls.close_poll(poll, a)
+
+      now = ~U[2026-12-10 10:20:30Z]
+      assert {:ok, copy} = Polls.copy_poll(poll, now)
+      copy = Polls.get_poll(copy.id)
+
+      assert copy.id != poll.id
+      assert copy.state == :draft
+      assert copy.title == poll.title
+      assert copy.description == "Please answer soon."
+      assert copy.location == "Club house"
+      assert copy.sender_id == sender.id
+      assert copy.language == "fr"
+      assert copy.show_names
+      assert copy.allow_remarks
+      assert copy.options == []
+      assert is_nil(copy.chosen_option_id)
+      assert is_nil(copy.event_id)
+      assert copy.closes_at == ~U[2026-12-17 10:00:00Z]
+
+      copied = Polls.get_poll_participants(copy)
+
+      assert Enum.sort(Enum.map(copied, & &1.contact_id)) ==
+               Enum.sort(Enum.map(participants, & &1.contact_id))
+
+      assert Enum.all?(copied, &(Polls.answers_of(&1) == %{}))
+    end
+  end
+
+  describe "poll list" do
+    test "drafts come first, then the newest polls", %{project: project} do
+      {open, _} = open_with!(project, 1, %{"title" => "Open"})
+      draft = poll!(project, %{"title" => "Draft"})
+      {newer_open, _} = open_with!(project, 1, %{"title" => "Newer open"})
+
+      assert Enum.map(Polls.list_project_polls(project.id), & &1.id) ==
+               [draft.id, newer_open.id, open.id]
+    end
+
+    test "best options so far per poll", %{project: project} do
+      {poll, [p1, p2]} = open_with!(project, 2)
+      [a, b, c] = ids(poll)
+      empty = poll!(project)
+
+      {:ok, _} = Polls.answer(p1, %{a => "yes", b => "yes", c => "no"})
+      {:ok, _} = Polls.answer(p2, %{a => "maybe", b => "yes", c => "no"})
+
+      best = Polls.best_options([poll, empty])
+      assert best[poll.id] == [b]
+      assert best[empty.id] == []
     end
   end
 end

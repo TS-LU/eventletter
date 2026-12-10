@@ -2,6 +2,7 @@
 <% poll = @poll %>
 <% id = to_string(@option.id) %>
 <% can_create? = is_nil(poll.event_id) %>
+<% inform? = (not can_create? or @changes_date?) and not is_nil(poll.sender_id) %>
 <div class="container flex py-8 sm:py-11 mb-4">
   <div class="flex-grow gap-2 flex flex-col">
     <p class="text-sm text-gray-400">{poll.title}</p>
@@ -9,6 +10,11 @@
       {dgettext("polls", "Choose this date")}
     </h1>
     <p class="text-xl text-gray-200">{format_option(@option, poll)}</p>
+    <%= if @changes_date? and @previous_option do %>
+      <p class="text-gray-300" data-test="poll-fix-previous">
+        {dgettext("polls", "Instead of %{date}", date: format_option(@previous_option, poll))}
+      </p>
+    <% end %>
   </div>
 </div>
 
@@ -46,89 +52,126 @@
     <% end %>
   </section>
 
-  <.form
-    for={%{}}
-    id="poll-fix"
-    action={Routes.poll_path(@conn, :post_fix, project_id, poll.id)}
-    class="flex flex-col gap-4"
-    x-data={"{ create: #{can_create?}, inform: #{not can_create? and not is_nil(poll.sender_id)} }"}
-  >
-    <input type="hidden" name="option_id" value={id} />
+  <%= if @invited_event do %>
+    <section
+      class="p-4 rounded bg-gray-800 flex flex-col gap-3"
+      data-test="poll-fix-event-invited"
+    >
+      <p>
+        {dgettext(
+          "polls",
+          "The invitation of the event has already gone out. Change the date on the event page: it tells the invited people about the change."
+        )}
+      </p>
+      <div class="flex gap-4">
+        <a
+          href={Routes.event_path(@conn, :edit, project_id, @invited_event.id)}
+          class="button button--cta"
+        >
+          {render_icon(:calendar)} {dgettext("polls", "Change the date of the event")}
+        </a>
+        <a href={Routes.poll_path(@conn, :show, project_id, poll.id)} class="button button--text">
+          {dgettext("polls", "Cancel")}
+        </a>
+      </div>
+    </section>
+  <% else %>
+    <.form
+      for={%{}}
+      id="poll-fix"
+      action={Routes.poll_path(@conn, :post_fix, project_id, poll.id)}
+      class="flex flex-col gap-4"
+      x-data={"{ create: #{can_create?}, inform: #{inform?} }"}
+    >
+      <input type="hidden" name="option_id" value={id} />
 
-    <label class="flex gap-2 items-start">
-      <input type="checkbox" checked disabled class="mt-1" />
-      <span>
-        {dgettext("polls", "Close the poll")}
-        <span class="block text-sm text-gray-400">
-          {dgettext("polls", "Nobody can answer any more. This always happens.")}
-        </span>
-      </span>
-    </label>
-
-    <%= if can_create? do %>
       <label class="flex gap-2 items-start">
-        <input
-          type="checkbox"
-          name="create_event"
-          value="true"
-          checked
-          class="mt-1"
-          x-model="create"
-          @change={if poll.sender_id, do: "inform = !create"}
-        />
+        <input type="checkbox" checked disabled class="mt-1" />
         <span>
-          {dgettext("polls", "Create the draft event and open it")}
+          {dgettext("polls", "Close the poll")}
           <span class="block text-sm text-gray-400">
-            {dgettext(
-              "polls",
-              "With all invitees of the poll. Its invitation goes out only after you check it on the event page."
-            )}
+            {dgettext("polls", "Nobody can answer any more. This always happens.")}
           </span>
         </span>
       </label>
-    <% end %>
 
-    <label class="flex gap-2 items-start">
-      <input
-        type="checkbox"
-        name="inform"
-        value="true"
-        checked={not can_create? and not is_nil(poll.sender_id)}
-        disabled={is_nil(poll.sender_id)}
-        class="mt-1"
-        x-model="inform"
-      />
-      <span>
-        {dngettext(
-          "polls",
-          "Tell %{count} invited person the date by email, with a calendar file",
-          "Tell all %{count} invited people the date by email, with a calendar file",
-          @recipient_count
-        )}
-        <span class="block text-sm text-gray-400">
-          <%= if is_nil(poll.sender_id) do %>
-            {dgettext("polls", "Please choose a sender for this poll first.")}
-          <% else %>
-            {dgettext(
-              "polls",
-              "Off by default when you create the event, because its invitation tells the date too."
-            )}
-          <% end %>
+      <%= if can_create? do %>
+        <label class="flex gap-2 items-start">
+          <input
+            type="checkbox"
+            name="create_event"
+            value="true"
+            checked
+            class="mt-1"
+            x-model="create"
+            @change={if poll.sender_id, do: "inform = !create"}
+          />
+          <span>
+            {dgettext("polls", "Create the draft event and open it")}
+            <span class="block text-sm text-gray-400">
+              {dgettext(
+                "polls",
+                "With all invitees of the poll. Its invitation goes out only after you check it on the event page."
+              )}
+            </span>
+          </span>
+        </label>
+      <% end %>
+
+      <label class="flex gap-2 items-start">
+        <input
+          type="checkbox"
+          name="inform"
+          value="true"
+          checked={inform?}
+          disabled={is_nil(poll.sender_id)}
+          class="mt-1"
+          x-model="inform"
+        />
+        <span>
+          {dngettext(
+            "polls",
+            "Tell %{count} invited person the date by email, with a calendar file",
+            "Tell all %{count} invited people the date by email, with a calendar file",
+            @recipient_count
+          )}
+          <span class="block text-sm text-gray-400">
+            <%= cond do %>
+              <% is_nil(poll.sender_id) -> %>
+                {dgettext("polls", "Please choose a sender for this poll first.")}
+              <% @changes_date? -> %>
+                {dgettext(
+                  "polls",
+                  "People who were told the earlier date get an email that the date has changed."
+                )}
+              <% true -> %>
+                {dgettext(
+                  "polls",
+                  "Off by default when you create the event, because its invitation tells the date too."
+                )}
+            <% end %>
+          </span>
         </span>
-      </span>
-    </label>
+      </label>
 
-    <p class="text-sm text-gray-400">
-      {dgettext("polls", "Nothing is sent before you click the button.")}
-    </p>
+      <%= if @changes_date? and not can_create? do %>
+        <p class="text-sm text-gray-300" data-test="poll-fix-moves-event">
+          {dgettext("polls", "The draft event moves to the new date.")}
+        </p>
+      <% end %>
 
-    <div class="flex gap-4">
-      <button class="button button--cta">
-        {render_icon(:check)} {dgettext("polls", "Fix the date")}
-      </button>
-      <a href={Routes.poll_path(@conn, :show, project_id, poll.id)} class="button button--text">
-        {dgettext("polls", "Cancel")}
-      </a>
-    </div>
-  </.form>
+      <p class="text-sm text-gray-400">
+        {dgettext("polls", "Nothing is sent before you click the button.")}
+      </p>
+
+      <div class="flex gap-4">
+        <button class="button button--cta">
+          {render_icon(:check)} {dgettext("polls", "Fix the date")}
+        </button>
+        <a href={Routes.poll_path(@conn, :show, project_id, poll.id)} class="button button--text">
+          {dgettext("polls", "Cancel")}
+        </a>
+      </div>
+    </.form>
+  <% end %>
 </div>

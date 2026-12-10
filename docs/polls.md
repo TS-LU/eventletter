@@ -5,22 +5,25 @@ invited contacts mark each one with **Yes**, **If need be** or **No**, and the
 organisers then fix the date and create the event. The design is described in
 [ADR 0007](adr/0007-date-polls.md).
 
-## In five steps
+## In four steps
 
-1. **Create the poll.** Menu **Date polls**, **New poll**: title, an
-   optional description and place, the proposed dates (up to 20), a closing
-   time, the language of the emails and the sender.
-2. **Add invitees.** **Add invitees** on the poll page, choose one or more
-   segments, check the preview and add them.
-3. **Open and invite.** **Open for answers**, then **Send invitation to …
-   people**. Everyone gets an email with a personal link. If the poll has a
-   closing time, people who have not answered get one reminder 48 hours
-   before it.
-4. **Watch the results.** The poll page shows the totals per date and the
+1. **Create the poll.** Menu **Date polls**, **New poll**. One page in
+   three parts: what (title, place, text), the dates, and who and until when
+   (segments to invite, the closing time, seven days ahead by default, and
+   the reminder). Sender, language, time zone, template and signature are
+   under **More options** and taken over from the project's last poll or
+   event.
+2. **Preview and invite.** **Preview and invite** shows the invitation as
+   on a computer and on a phone, sends you a test email and checks the poll
+   before sending. **Start the poll and invite … people** opens the poll and
+   sends the invitations with one click. Everyone gets an email with a
+   personal link. If the poll has a closing time, people who have not
+   answered get one reminder 48 hours before it.
+3. **Watch the results.** The poll page shows the totals per date and the
    best dates, and who has answered. **Remind … people now** sends a
    reminder to everyone who has not answered yet. Admins can download the
    results as CSV.
-5. **Fix the date.** **Choose this date** above the date in the results.
+4. **Fix the date.** **Choose this date** above the date in the results.
    The confirmation page shows who can come, closes the poll and, as you
    choose, creates the draft event and tells all invitees the date by email
    with a calendar file. Check the draft event and send its invitations from
@@ -68,8 +71,10 @@ organisers then fix the date and create the event. The design is described in
 - When the date is fixed with **Tell all … invited people the date**, every
   invited person gets an email with the date and the place and a calendar
   file (`date.ics`) to add it to their calendar. If the date is changed
-  later and the email is sent again, emails for the old date that are still
-  waiting in the outbox are skipped.
+  later and the email is sent again, people who got the old date receive an
+  email that the date has changed, and the calendar file moves the entry in
+  their calendar. Emails for the old date that are still waiting in the
+  outbox are skipped.
 - The emails go through an outbox like event emails, with the sender's rate
   limits, one email per person and no email to unsubscribed contacts.
 
@@ -100,15 +105,29 @@ answered what. Anonymity can only be changed while the poll is a draft.
 
 ## Screens for organisers
 
-The menu entry **Date polls** lists the current polls; archived polls are
-on a second tab.
+The menu entry **Date polls** lists the current polls, drafts first;
+archived polls are on a second tab. Each card shows how many of the invited
+people answered, the closing time, and the best date so far or the chosen
+date.
 
-- **Create and edit.** The form has the title, description, location, time
-  zone, the dates and the settings for answers and emails. Each date row has a
-  day, a start time and an optional end time; without a start time the date
-  covers the whole day. Clearing the day of a row removes that date. Dates
-  that are kept keep their answers. Closed and archived polls cannot be
-  edited.
+- **Create and edit.** The form has three parts: what, dates, and who and
+  until when; rarely changed settings are under **More options**. Each date
+  row has a day, a start time and an optional end time; without a start time
+  the date covers the whole day. The weekday shows next to the day.
+  **Add date**, **Copy row**, **Use this time for all rows** and **Remove**
+  change the rows without reloading, and a warning appears for a date that
+  is listed twice or lies in the past. **Add a series of dates** fills in
+  rows such as "every Tuesday from 3 March, 4 times, 19:30". Without
+  JavaScript the form shows a few empty rows instead; clearing the day of a
+  row removes that date. Dates that are kept keep their answers. Closed and
+  archived polls cannot be edited.
+- **Preview and invite.** Shows the invitation and the reminder for the
+  first invitee (or an invented person), as on a computer and on a phone,
+  and sends a test email to you. The check lists how many people get the
+  invitation and what prevents sending (no dates, no sender, nobody to
+  invite, closing time passed), with notes on dates in the past, a missing
+  closing time and unsubscribed invitees. The answer link in previews and
+  test emails does not work. The interface calls an open poll "running".
 - **Invitees.** Contacts are added from one or more segments, with a preview
   like for events. People who have not answered can be removed again.
 - **Results.** One grid with the dates as columns and the invited people as
@@ -137,7 +156,11 @@ on a second tab.
   event yet) and **Tell all … invited people the date by email** (off when
   the event is created, because its invitation tells the date too; needs a
   sender). Nothing is sent before the button is clicked. A closed poll can
-  get a different date the same way.
+  get a different date the same way: the page shows the earlier date, the
+  email is on by default, and a draft event made from the poll moves to the
+  new date. Once the invitation of that event has gone out, the page points
+  to the event instead, where the date is changed and the invited people
+  are told.
 - **Close.** Choose a date and close the poll. A closed poll can still get a
   different chosen date; nobody can answer any more.
 - **Create the event.** From a closed poll with a chosen date, one click
@@ -146,6 +169,10 @@ on a second tab.
   and all invited contacts. Nothing is sent: check the event and send the
   invitations from there. The poll then links to the event.
 - **Archive and delete.** Closed polls can be archived. Drafts can be deleted.
+- **Use as new poll.** Running, closed and archived polls can be copied into
+  a new draft for the next round: title, description, location, settings and
+  the invited people are taken over, the dates and answers are not. The
+  draft opens in the form, with answers until seven days from now.
 
 ## CSV export
 

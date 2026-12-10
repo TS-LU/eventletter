@@ -227,9 +227,6 @@ msgstr ""
 msgid "Dates"
 msgstr ""
 
-msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it. Save to get more empty rows."
-msgstr ""
-
 msgid "Please check the dates: each needs a valid day, and the end must be after the start."
 msgstr ""
 
@@ -596,3 +593,182 @@ msgid "Remind %{count} person now"
 msgid_plural "Remind %{count} people now"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Preview and invite"
+msgstr ""
+
+msgid "A test email is being sent to %{email}."
+msgstr ""
+
+msgid "The poll is running. %{count} invitation is being sent."
+msgid_plural "The poll is running. %{count} invitations are being sent."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Save draft"
+msgstr ""
+
+msgid "What"
+msgstr ""
+
+msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it."
+msgstr ""
+
+msgid "This date is already in the list."
+msgstr ""
+
+msgid "This date is in the past."
+msgstr ""
+
+msgid "Add date"
+msgstr ""
+
+msgid "Add a series of dates"
+msgstr ""
+
+msgid "Every"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "Number of dates"
+msgstr ""
+
+msgid "Add dates"
+msgstr ""
+
+msgid "Who and until when"
+msgstr ""
+
+msgid "Invitees are added on the poll page with “Add invitees”."
+msgstr ""
+
+msgid "Invite these segments"
+msgstr ""
+
+msgid "No segments yet. You can add invitees later on the poll page."
+msgstr ""
+
+msgid "Unsubscribed contacts are left out. Nothing is sent yet: the next step shows the email first."
+msgstr ""
+
+msgid "More options"
+msgstr ""
+
+msgid "Taken over from the last poll or event of this project."
+msgstr ""
+
+msgid "Check the email, send yourself a test, then start the poll and invite everyone with one click."
+msgstr ""
+
+msgid "Email preview"
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Shown for %{name}. The answer link in the preview and in test emails does not work."
+msgstr ""
+
+msgid "Send test email to me"
+msgstr ""
+
+msgid "Check before sending"
+msgstr ""
+
+msgid "%{count} person gets the invitation."
+msgid_plural "%{count} people get the invitation."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Start the poll and invite %{count} person"
+msgid_plural "Start the poll and invite %{count} people"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Copy row"
+msgstr ""
+
+msgid "Use this time for all rows"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Nobody is waiting for an invitation. Add invitees first."
+msgstr ""
+
+msgid "The closing time has passed. Choose a later one first."
+msgstr ""
+
+msgid "The email could not be rendered. Please check the template."
+msgstr ""
+
+msgid "There is no closing time, so no reminder goes out."
+msgstr ""
+
+msgid "Some dates are in the past."
+msgstr ""
+
+msgid "Unsubscribed or unreachable invitees get no email."
+msgstr ""
+
+msgid "Invitation"
+msgstr ""
+
+msgid "Reminder"
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Use as new poll"
+msgstr ""
+
+msgid "New draft created from this poll. Add the dates and check the settings."
+msgstr ""
+
+msgid "Chosen date: %{date}"
+msgstr ""
+
+msgid "Best date so far: %{date}"
+msgstr ""
+
+msgid "(and %{count} more equally good)"
+msgid_plural "(and %{count} more equally good)"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New date: %{title}"
+msgstr ""
+
+msgid "Please note that the date has changed. The new date is:"
+msgstr ""
+
+msgid "The calendar file attached to this email moves the date in your calendar."
+msgstr ""
+
+msgid "The draft event has moved to the new date."
+msgstr ""
+
+msgid "The draft event moves to the new date."
+msgstr ""
+
+msgid "The invitation of the event has already gone out. Change the date on the event page."
+msgstr ""
+
+msgid "The invitation of the event has already gone out. Change the date on the event page: it tells the invited people about the change."
+msgstr ""
+
+msgid "Change the date of the event"
+msgstr ""
+
+msgid "Instead of %{date}"
+msgstr ""
+
+msgid "People who were told the earlier date get an email that the date has changed."
+msgstr ""

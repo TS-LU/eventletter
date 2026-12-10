@@ -1,0 +1,167 @@
+<% project_id = @current_project.id %>
+<% poll = @poll %>
+<div class="container flex py-8 sm:py-11 mb-2">
+  <div class="flex-grow gap-2 flex flex-col">
+    <a
+      href={Routes.poll_path(@conn, :show, project_id, poll.id)}
+      class="text-sm text-gray-400 hover:underline"
+    >
+      ← {poll.title}
+    </a>
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("polls", "Preview and invite")}
+    </h1>
+    <p class="text-sm text-gray-400">
+      {dgettext(
+        "polls",
+        "Check the email, send yourself a test, then start the poll and invite everyone with one click."
+      )}
+    </p>
+  </div>
+</div>
+
+<div class="container flex flex-col gap-8 mb-8">
+  <section class="flex flex-col gap-4" id="poll-email-preview">
+    <h2 class="text-xl">1. {dgettext("polls", "Email preview")}</h2>
+    <nav class="flex flex-wrap gap-4 items-center">
+      <%= for kind <- Keila.Polls.EmailPreview.kinds() do %>
+        <a
+          href={Routes.poll_path(@conn, :preview, project_id, poll.id, kind: kind, width: @width)}
+          class={
+            if kind == @kind, do: "underline text-white", else: "text-gray-300 hover:underline"
+          }
+          aria-current={if kind == @kind, do: "page"}
+        >
+          {kind_label(kind)}
+        </a>
+      <% end %>
+      <span class="text-gray-600">|</span>
+      <%= for width <- [:desktop, :phone] do %>
+        <a
+          href={Routes.poll_path(@conn, :preview, project_id, poll.id, kind: @kind, width: width)}
+          class={
+            if width == @width, do: "underline text-white", else: "text-gray-300 hover:underline"
+          }
+        >
+          {width_label(width)}
+        </a>
+      <% end %>
+    </nav>
+
+    <%= case @preview do %>
+      <% {:ok, preview} -> %>
+        <div class="flex flex-col gap-1 text-sm">
+          <p>
+            <span class="text-gray-400">{dgettext("polls", "Subject")}:</span>
+            <span data-test="preview-subject">{preview.subject}</span>
+          </p>
+          <p class="text-gray-400">
+            {dgettext(
+              "polls",
+              "Shown for %{name}. The answer link in the preview and in test emails does not work.",
+              name: preview.recipient
+            )}
+          </p>
+        </div>
+        <iframe
+          title={dgettext("polls", "Email preview")}
+          srcdoc={preview.html_body}
+          sandbox=""
+          class="w-full bg-white border border-gray-700"
+          style={frame_width(@width) <> "; height: 60vh"}
+        >
+        </iframe>
+        <.form
+          for={%{}}
+          action={Routes.poll_path(@conn, :test_email, project_id, poll.id)}
+          class="flex flex-wrap gap-4 items-center"
+        >
+          <input type="hidden" name="kind" value={@kind} />
+          <button class="button">
+            {render_icon(:mail)} {dgettext("polls", "Send test email to me")}
+          </button>
+          <span class="text-sm text-gray-400">{@current_user.email}</span>
+        </.form>
+      <% {:error, reason} -> %>
+        <p class="p-4 ring ring-red-900">{error_message(reason)}</p>
+    <% end %>
+  </section>
+
+  <section class="flex flex-col gap-3" id="poll-send-check">
+    <h2 class="text-xl">2. {dgettext("polls", "Check before sending")}</h2>
+    <ul class="flex flex-col gap-1">
+      <%= for problem <- @check.problems do %>
+        <li class="text-red-300">✗ {error_message(problem)}</li>
+      <% end %>
+      <%= for note <- @check.notes do %>
+        <li class="text-amber-300">! {check_note(note)}</li>
+      <% end %>
+      <%= if @check.problems == [] do %>
+        <li class="text-green-300">
+          ✓ {dngettext(
+            "polls",
+            "%{count} person gets the invitation.",
+            "%{count} people get the invitation.",
+            @check.recipients
+          )}
+        </li>
+        <%= if poll.closes_at do %>
+          <li class="text-green-300">
+            ✓ {dgettext("polls", "Answers until %{date}",
+              date: format_datetime(poll.closes_at, poll)
+            )}
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+    <div class="flex flex-wrap gap-4">
+      <%= if @check.problems == [] do %>
+        <.form
+          for={%{}}
+          id="poll-start"
+          action={Routes.poll_path(@conn, :start, project_id, poll.id)}
+        >
+          <button
+            class="button button--cta button--large"
+            data-confirm={
+              dngettext(
+                "polls",
+                "Send the invitation to %{count} person?",
+                "Send the invitation to %{count} people?",
+                @check.recipients
+              )
+            }
+          >
+            {render_icon(:mail)}
+            {if poll.state == :draft,
+              do:
+                dngettext(
+                  "polls",
+                  "Start the poll and invite %{count} person",
+                  "Start the poll and invite %{count} people",
+                  @check.recipients
+                ),
+              else:
+                dngettext(
+                  "polls",
+                  "Send invitation to %{count} person",
+                  "Send invitation to %{count} people",
+                  @check.recipients
+                )}
+          </button>
+        </.form>
+      <% end %>
+      <%= if editable?(poll) do %>
+        <a href={Routes.poll_path(@conn, :edit, project_id, poll.id)} class="button button--text">
+          {render_icon(:pencil_alt)} {dgettext("polls", "Edit")}
+        </a>
+        <a
+          href={Routes.poll_path(@conn, :invite, project_id, poll.id)}
+          class="button button--text"
+        >
+          {render_icon(:user_add)} {dgettext("polls", "Add invitees")}
+        </a>
+      <% end %>
+    </div>
+  </section>
+</div>

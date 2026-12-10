@@ -5,7 +5,9 @@ suggest changes and submit code.
 
 ## Questions and ideas
 
-Open a [discussion or issue](https://github.com/TS-LU/eventletter/issues/new/choose).
+Ask questions and share ideas in
+[Discussions](https://github.com/TS-LU/eventletter/discussions). Use
+[issues](https://github.com/TS-LU/eventletter/issues/new/choose) for bugs.
 For security problems, follow [SECURITY.md](SECURITY.md) instead.
 
 ## Reporting bugs
@@ -27,7 +29,11 @@ Do not post personal data, email addresses of real contacts, passwords or tokens
    [docs/roadmap.md](docs/roadmap.md) up to date.
 6. Fill in the pull request template.
 
-Pull requests are merged by the maintainers after review and green CI.
+Pull requests are not merged here directly. Each release is published as
+one commit that replaces the state of `main`, so a change merged in between
+would be lost. After review and green CI, the maintainers take your change
+over into the next release, name you in [CHANGELOG.md](CHANGELOG.md) and
+close the pull request with a link to the release that contains it.
 
 ### Commit messages
 

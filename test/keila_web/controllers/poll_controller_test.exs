@@ -352,6 +352,88 @@ defmodule KeilaWeb.PollControllerTest do
     assert Repo.aggregate(Keila.Polls.Notification, :count) == 4
   end
 
+  test "creating a poll with invitees leads to the preview", %{
+    conn: conn,
+    project: project,
+    sender: sender
+  } do
+    insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+
+    {:ok, segment} =
+      Keila.Contacts.create_segment(project.id, %{"name" => "Members", "filter" => %{}})
+
+    body = conn |> get(Routes.poll_path(conn, :new, project.id)) |> html_response(200)
+    assert body =~ "Members"
+    assert body =~ "More options"
+    assert body =~ "data-poll-row-template"
+    assert body =~ ~s(name="poll[closes_at_local]")
+
+    params = %{
+      "title" => "Summer party",
+      "time_zone" => "Europe/Luxembourg",
+      "sender_id" => sender.id,
+      "closes_at_local" => "2099-02-20T12:00",
+      "segment_ids" => [segment.id],
+      "options" => %{"0" => %{"date" => "2099-03-02", "start" => "19:30"}}
+    }
+
+    conn2 =
+      post(conn, Routes.poll_path(conn, :create, project.id), %{
+        "poll" => params,
+        "next" => "preview"
+      })
+
+    assert "/projects/" <> _ = path = redirected_to(conn2)
+    assert path =~ "/preview"
+    [poll] = Polls.list_project_polls(project.id)
+    assert length(Polls.get_poll_participants(poll)) == 2
+
+    body = conn |> get(path) |> html_response(200)
+    assert body =~ "Date poll: Summer party"
+    assert body =~ "2 people get the invitation."
+    assert body =~ "Start the poll and invite 2 people"
+
+    test_path = Routes.poll_path(conn, :test_email, project.id, poll.id)
+    conn3 = post(conn, test_path, %{"kind" => "invitation"})
+    assert Phoenix.Flash.get(conn3.assigns.flash, :info) =~ "A test email is being sent"
+
+    conn4 = post(conn, Routes.poll_path(conn, :start, project.id, poll.id))
+    assert redirected_to(conn4) == Routes.poll_path(conn, :show, project.id, poll.id)
+    assert Phoenix.Flash.get(conn4.assigns.flash, :info) =~ "2 invitations are being sent"
+    assert Polls.get_poll(poll.id).state == :open
+    assert Repo.aggregate(Keila.Polls.Notification, :count) == 2
+
+    body = conn |> get(Routes.poll_path(conn, :show, project.id, poll.id)) |> html_response(200)
+    assert body =~ "Running"
+  end
+
+  test "the poll does not start while the check finds a problem", %{
+    conn: conn,
+    project: project
+  } do
+    poll = create_poll(conn, project)
+    preview = Routes.poll_path(conn, :preview, project.id, poll.id)
+
+    body = conn |> get(preview) |> html_response(200)
+    assert body =~ "Nobody is waiting for an invitation"
+    refute body =~ ~s(id="poll-start")
+
+    conn2 = post(conn, Routes.poll_path(conn, :start, project.id, poll.id))
+    assert redirected_to(conn2) == preview
+    assert Polls.get_poll(poll.id).state == :draft
+  end
+
+  test "confirmations use data-confirm instead of inline scripts", %{
+    conn: conn,
+    project: project
+  } do
+    poll = create_poll(conn, project)
+    body = conn |> get(Routes.poll_path(conn, :show, project.id, poll.id)) |> html_response(200)
+    assert body =~ ~s(data-confirm="Delete this draft?")
+    refute body =~ "onsubmit"
+    assert body =~ "Preview and invite"
+  end
+
   test "CSV export with answers and totals", %{conn: conn, project: project, sender: sender} do
     poll = create_poll(conn, project, %{"sender_id" => sender.id})
     contact = insert!(:contact, project_id: project.id, email: "anna@example.org")
@@ -387,6 +469,79 @@ defmodule KeilaWeb.PollControllerTest do
     assert_raise KeilaWeb.NotFoundError, fn ->
       get(conn, Routes.poll_path(conn, :export, project.id, poll.id))
     end
+  end
+
+  test "use as new poll", %{conn: conn, project: project} do
+    poll = create_poll(conn, project)
+    body = conn |> get(Routes.poll_path(conn, :show, project.id, poll.id)) |> html_response(200)
+    refute body =~ ~s(data-test="poll-copy")
+
+    {:ok, poll} = Polls.open_poll(poll)
+    {:ok, poll} = Polls.close_poll(poll)
+    body = conn |> get(Routes.poll_path(conn, :show, project.id, poll.id)) |> html_response(200)
+    assert body =~ ~s(data-test="poll-copy")
+
+    conn = post(conn, Routes.poll_path(conn, :copy, project.id, poll.id))
+    assert "/projects/" <> _ = path = redirected_to(conn)
+    assert path =~ "/edit"
+    copy_id = path |> String.split("/") |> Enum.at(-2)
+    copy = Polls.get_project_poll(project.id, copy_id)
+    assert copy.state == :draft
+    assert copy.title == "Next board meeting"
+    assert copy.options == []
+  end
+
+  test "poll cards show the deadline and the best date so far", %{conn: conn, project: project} do
+    poll = create_poll(conn, project)
+    contact = insert!(:contact, project_id: project.id)
+    {:ok, 1} = Polls.add_participants(poll, [contact.id])
+    {:ok, poll} = Polls.open_poll(poll)
+    [participant] = Polls.get_poll_participants(poll)
+    [first, second] = poll.options
+    {:ok, _} = Polls.answer(participant, %{to_string(second.id) => "yes"})
+
+    body = conn |> get(Routes.poll_path(conn, :index, project.id)) |> html_response(200)
+    assert body =~ "1 of 1 answered"
+    assert body =~ ~s(data-test="poll-card-deadline")
+    assert body =~ "Best date so far: " <> format(second, poll)
+
+    {:ok, _} = Polls.close_poll(poll, first.id)
+    body = conn |> get(Routes.poll_path(conn, :index, project.id)) |> html_response(200)
+    refute body =~ ~s(data-test="poll-card-deadline")
+    assert body =~ "Chosen date: " <> format(first, poll)
+  end
+
+  test "choosing a different date after the event invitation points to the event", %{
+    conn: conn,
+    project: project
+  } do
+    poll = create_poll(conn, project)
+    {:ok, poll} = Polls.open_poll(poll)
+    [first, second] = poll.options
+    {:ok, %{event: event}} = Polls.fix_date(poll, first.id, [create_event: true], :system)
+
+    path = Routes.poll_path(conn, :fix, project.id, poll.id, option_id: second.id)
+    body = conn |> get(path) |> html_response(200)
+    assert body =~ ~s(data-test="poll-fix-previous")
+    assert body =~ ~s(data-test="poll-fix-moves-event")
+    refute body =~ ~s(data-test="poll-fix-event-invited")
+
+    event
+    |> Ecto.Changeset.change(invitations_sent_at: DateTime.truncate(DateTime.utc_now(), :second))
+    |> Repo.update!()
+
+    body = conn |> get(path) |> html_response(200)
+    assert body =~ ~s(data-test="poll-fix-event-invited")
+    assert body =~ Routes.event_path(conn, :edit, project.id, event.id)
+    refute body =~ ~s(id="poll-fix")
+
+    conn =
+      post(conn, Routes.poll_path(conn, :post_fix, project.id, poll.id), %{
+        "option_id" => second.id
+      })
+
+    assert redirected_to(conn) == Routes.poll_path(conn, :show, project.id, poll.id)
+    assert to_string(Polls.get_poll(poll.id).chosen_option_id) == to_string(first.id)
   end
 
   test "deleting a draft", %{conn: conn, project: project} do

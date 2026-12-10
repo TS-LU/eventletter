@@ -5,6 +5,12 @@
 <h1 align="center">Eventletter</h1>
 
 <p align="center">
+  <a href="https://github.com/TS-LU/eventletter/releases/latest"><img src="https://img.shields.io/github/v/release/TS-LU/eventletter" alt="Latest release"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/github/license/TS-LU/eventletter" alt="License: AGPL-3.0"></a>
+  <a href="https://github.com/TS-LU/eventletter/pkgs/container/eventletter"><img src="https://img.shields.io/badge/image-ghcr.io%2Fts--lu%2Feventletter-blue?logo=docker&logoColor=white" alt="Container image on ghcr.io"></a>
+</p>
+
+<p align="center">
   <strong>Invite members, collect replies, find dates and send the newsletter, in one self-hosted tool for clubs and associations.</strong>
 </p>
 
@@ -12,6 +18,16 @@ Eventletter is made for volunteer organisations: monthly meetings, general
 assemblies, trips and the club newsletter, with one contact list and one
 login. Members reply through a personal link in their email and never need an
 account. Everything runs on your own server.
+
+**Deutsch:** Eventletter verschickt Einladungen, sammelt Zusagen, findet
+Termine und versendet den Newsletter für Vereine. Die Oberfläche gibt es auf
+Deutsch, die Seiten für Mitglieder auch auf Luxemburgisch. Die Anleitungen in
+[docs](docs/README.md) sind auf Englisch.
+
+**Français :** Eventletter envoie les invitations, recueille les réponses,
+trouve des dates et envoie la newsletter des associations. L’interface existe
+en français, les pages pour les membres aussi en luxembourgeois. Les guides
+dans [docs](docs/README.md) sont en anglais.
 
 > **Status:** in active use by a club, version 0.3. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the

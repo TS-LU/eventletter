@@ -10,6 +10,55 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Added
+
+- "Use as new poll" copies a running, closed or archived date poll into a
+  new draft with its texts, settings and invitees, without dates and
+  answers (ADR 0011, step 4)
+- The cards in the list of date polls show the closing time and the best
+  date so far, or the chosen date (ADR 0011, step 4)
+- Choosing a different date for a date poll tells the people who got the
+  old date that it has changed, with a calendar file that moves the entry,
+  and moves the draft event made from the poll. Once the event invitation
+  went out, the page points to the event instead (ADR 0011, step 4)
+- Create a date poll on one page (ADR 0011, step 3): what, dates, and who
+  and until when with the segments to invite and a closing time seven days
+  ahead; sender, language, time zone, template and signature under "More
+  options", taken over from the project's last poll or event
+- Date rows without reloading: add, copy and remove rows, one time for all
+  rows, the weekday next to each date, warnings for duplicate dates and
+  dates in the past, and a series helper ("every Tuesday from …, 4 times,
+  19:30"). Without JavaScript the empty rows remain
+- "Preview and invite" for date polls: invitation and reminder as on a
+  computer and a phone, a test email and a check before sending, then the
+  poll starts and the invitations go out with one click
+
+### Changed
+
+- Pull requests in the public repository are reviewed and then taken over
+  into the next release, with the contributor named in the changelog,
+  instead of being merged directly (CONTRIBUTING.md)
+- Publishing a release stops when the public `main` contains changes made
+  after the last release, so they are not overwritten
+- Questions and ideas go to GitHub Discussions; issues are for bugs. The
+  issue chooser links to Discussions
+- The README starts with badges for the latest release, the licence and the
+  container image, and a short paragraph in German and French
+- The list of date polls shows drafts first (ADR 0011, step 4)
+
+### Security
+
+- Update JavaScript packages with known vulnerabilities to fixed versions
+  within their existing version ranges: in the editors DOMPurify 3.5.1,
+  markdown-it 14.3.3 and prosemirror-view 1.44.3 (with prosemirror-model
+  1.25.13); in the build tools cross-spawn 7.1.2, terser 5.51.4,
+  postcss-selector-parser 6.1.6, fast-uri 3.1.9, source-map-js 1.3.0 and
+  brace-expansion 2.1.8
+
 ## [0.3.2] - 2026-12-10
 
 Based on Keila 0.40.2.
@@ -291,7 +340,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.1...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.2...main
+[0.3.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.2
 [0.3.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.1
 [0.3.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.0
 [0.2.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.2.1

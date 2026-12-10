@@ -345,9 +345,13 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/polls/:id/fix", PollController, :post_fix
     post "/projects/:project_id/polls/:id/remind", PollController, :remind_now
     post "/projects/:project_id/polls/:id/archive", PollController, :archive
+    post "/projects/:project_id/polls/:id/copy", PollController, :copy
     get "/projects/:project_id/polls/:id/invite", PollController, :invite
     post "/projects/:project_id/polls/:id/participants", PollController, :add_participants
     post "/projects/:project_id/polls/:id/send", PollController, :send_invitations
+    get "/projects/:project_id/polls/:id/preview", PollController, :preview
+    post "/projects/:project_id/polls/:id/preview/test", PollController, :test_email
+    post "/projects/:project_id/polls/:id/start", PollController, :start
     get "/projects/:project_id/polls/:id/export", PollController, :export
 
     get "/projects/:project_id/polls/:id/participants/:participant_id/answers",

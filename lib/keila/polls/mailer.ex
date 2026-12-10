@@ -171,8 +171,9 @@ defmodule Keila.Polls.Mailer do
 
   @doc """
   Tells all invitees the chosen date of a closed poll, with a calendar file.
-  Each person gets the email once per chosen date. Returns the number of
-  emails.
+  Each person gets the email once per chosen date. People who were told an
+  earlier date get the email that says the date has changed. Returns the
+  number of emails.
   """
   @spec send_date_fixed(Poll.t()) :: {:ok, non_neg_integer()} | {:error, atom()}
   def send_date_fixed(%Poll{} = poll) do
@@ -184,12 +185,16 @@ defmodule Keila.Polls.Mailer do
         {:error, :no_sender}
 
       true ->
-        key = "date_fixed:#{poll.chosen_option_id}:"
+        key = date_fixed_prefix(poll)
+        told = told_other_date(poll, key)
 
         count =
           poll
           |> date_fixed_recipients()
-          |> Enum.count(&insert_notification(poll, &1, :date_fixed, key <> to_string(&1.id)))
+          |> Enum.count(fn participant ->
+            kind = if participant.id in told, do: :date_changed, else: :date_fixed
+            insert_notification(poll, participant, kind, key <> to_string(participant.id))
+          end)
 
         if count > 0, do: enqueue_pending(poll)
         {:ok, count}
@@ -211,13 +216,57 @@ defmodule Keila.Polls.Mailer do
   def still_applies?(%Notification{kind: :manual_reminder}, poll, participant),
     do: Polls.accepts_answers?(poll) and is_nil(participant.answered_at)
 
-  # The email is only sent for the date that is still the chosen one.
-  def still_applies?(%Notification{kind: :date_fixed, dedupe_key: key}, poll, _participant),
-    do:
-      not is_nil(poll.chosen_option_id) and
-        String.starts_with?(key, "date_fixed:#{poll.chosen_option_id}:")
+  # The email is only sent for the date that is still the chosen one, and only
+  # from the latest time it was chosen.
+  def still_applies?(%Notification{kind: kind, dedupe_key: key}, poll, _participant)
+      when kind in [:date_fixed, :date_changed],
+      do: not is_nil(poll.chosen_option_id) and String.starts_with?(key, date_fixed_prefix(poll))
 
-  # Participants with an active contact.
+  # Key prefix of the date emails: `date_fixed:<option>:r<round>:`. A round
+  # starts each time a different date is chosen, so going from A to B and back
+  # to A sends A again, while sending twice for the same choice sends nothing
+  # new. Keys without a round (before rounds existed) count as round 0.
+  defp date_fixed_prefix(%Poll{id: poll_id, chosen_option_id: option_id}) do
+    latest =
+      from(n in Notification,
+        where: n.poll_id == ^poll_id and n.kind in [:date_fixed, :date_changed],
+        select: n.dedupe_key
+      )
+      |> Repo.all()
+      |> Enum.map(&parse_date_key/1)
+      |> Enum.max_by(&elem(&1, 0), fn -> nil end)
+
+    round =
+      case latest do
+        nil -> 1
+        {round, option} -> if option == to_string(option_id), do: round, else: round + 1
+      end
+
+    "date_fixed:#{option_id}:r#{round}:"
+  end
+
+  defp parse_date_key(key) do
+    case String.split(key, ":") do
+      ["date_fixed", option, "r" <> round, _participant] -> {String.to_integer(round), option}
+      ["date_fixed", option, _participant] -> {0, option}
+    end
+  end
+
+  # Participants who were sent a different date. An email for an earlier
+  # date that is still pending is skipped by the worker, so it does not count.
+  defp told_other_date(%Poll{id: poll_id}, current_key) do
+    pattern = current_key <> "%"
+
+    from(n in Notification,
+      where:
+        n.poll_id == ^poll_id and n.kind in [:date_fixed, :date_changed] and
+          n.state == :sent and not like(n.dedupe_key, ^pattern),
+      select: n.participant_id,
+      distinct: true
+    )
+    |> Repo.all()
+  end
+
   defp sendable_query(%Poll{id: poll_id}) do
     from(p in Participant,
       join: c in assoc(p, :contact),

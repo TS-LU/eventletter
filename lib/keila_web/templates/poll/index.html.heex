@@ -51,6 +51,34 @@
             )}
           </p>
         <% end %>
+        <%= if poll.closes_at && poll.state in [:draft, :open] do %>
+          <p class="text-gray-300" data-test="poll-card-deadline">
+            {dgettext("polls", "Answers until %{date}",
+              date: format_datetime(poll.closes_at, poll)
+            )}
+          </p>
+        <% end %>
+        <%= case card_date(poll, @best[poll.id]) do %>
+          <% {:chosen, option} -> %>
+            <p class="text-green-300" data-test="poll-card-date">
+              {dgettext("polls", "Chosen date: %{date}", date: format_option(option, poll))}
+            </p>
+          <% {:best, option, others} -> %>
+            <p class="text-gray-300" data-test="poll-card-date">
+              {dgettext("polls", "Best date so far: %{date}", date: format_option(option, poll))}
+              <%= if others > 0 do %>
+                <span class="text-gray-400">
+                  {dngettext(
+                    "polls",
+                    "(and %{count} more equally good)",
+                    "(and %{count} more equally good)",
+                    others
+                  )}
+                </span>
+              <% end %>
+            </p>
+          <% nil -> %>
+        <% end %>
         <a href={Routes.poll_path(@conn, :show, @current_project.id, poll.id)} class="button mt-4">
           {render_icon(:eye)}
           {dgettext("polls", "View")}

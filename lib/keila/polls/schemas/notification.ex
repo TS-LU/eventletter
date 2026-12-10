@@ -2,13 +2,14 @@ defmodule Keila.Polls.Notification do
   @moduledoc """
   Outbox row for a date poll email to one participant (ADR 0007, step 3):
   the invitation or a reminder, and since ADR 0011 a reminder sent by hand
-  and the email that announces the chosen date. Works like
+  and the email that announces the chosen date (`date_fixed`, or
+  `date_changed` for people who were told an earlier date). Works like
   `Keila.Events.Notification`; the `dedupe_key` (by default
   `<kind>:<participant>`) keeps every email from going out twice.
   """
   use Keila.Schema, prefix: "pln"
 
-  @kinds Enum.with_index([:invitation, :reminder, :manual_reminder, :date_fixed])
+  @kinds Enum.with_index([:invitation, :reminder, :manual_reminder, :date_fixed, :date_changed])
   @states Enum.with_index([:pending, :sent, :skipped, :failed])
 
   schema "poll_notifications" do

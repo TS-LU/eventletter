@@ -230,9 +230,6 @@ msgstr "Fuseau horaire"
 msgid "Dates"
 msgstr "Dates"
 
-msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it. Save to get more empty rows."
-msgstr "Jusqu’à %{count} dates. Sans heure de début, la journée entière compte. Vide la date d’une ligne pour la retirer. Enregistre pour obtenir d’autres lignes vides."
-
 msgid "Please check the dates: each needs a valid day, and the end must be after the start."
 msgstr "Vérifie les dates : chacune doit avoir un jour valide et la fin doit être après le début."
 
@@ -599,3 +596,182 @@ msgid "Remind %{count} person now"
 msgid_plural "Remind %{count} people now"
 msgstr[0] "Relancer %{count} personne maintenant"
 msgstr[1] "Relancer %{count} personnes maintenant"
+
+msgid "Preview and invite"
+msgstr "Aperçu et invitation"
+
+msgid "A test email is being sent to %{email}."
+msgstr "Un e-mail de test est envoyé à %{email}."
+
+msgid "The poll is running. %{count} invitation is being sent."
+msgid_plural "The poll is running. %{count} invitations are being sent."
+msgstr[0] "Le sondage est en cours. %{count} invitation est en cours d’envoi."
+msgstr[1] "Le sondage est en cours. %{count} invitations sont en cours d’envoi."
+
+msgid "Save draft"
+msgstr "Enregistrer le brouillon"
+
+msgid "What"
+msgstr "De quoi s’agit-il"
+
+msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it."
+msgstr "Jusqu’à %{count} dates. Sans heure de début, la date couvre toute la journée. Vide la date d’une ligne pour la supprimer."
+
+msgid "This date is already in the list."
+msgstr "Cette date figure déjà dans la liste."
+
+msgid "This date is in the past."
+msgstr "Cette date est passée."
+
+msgid "Add date"
+msgstr "Ajouter une date"
+
+msgid "Add a series of dates"
+msgstr "Ajouter une série de dates"
+
+msgid "Every"
+msgstr "Chaque"
+
+msgid "From"
+msgstr "À partir du"
+
+msgid "Number of dates"
+msgstr "Nombre de dates"
+
+msgid "Add dates"
+msgstr "Ajouter les dates"
+
+msgid "Who and until when"
+msgstr "Qui et jusqu’à quand"
+
+msgid "Invitees are added on the poll page with “Add invitees”."
+msgstr "Tu ajoutes les invités sur la page du sondage avec « Ajouter des invités »."
+
+msgid "Invite these segments"
+msgstr "Inviter ces segments"
+
+msgid "No segments yet. You can add invitees later on the poll page."
+msgstr "Pas encore de segments. Tu pourras ajouter des personnes invitées plus tard sur la page du sondage."
+
+msgid "Unsubscribed contacts are left out. Nothing is sent yet: the next step shows the email first."
+msgstr "Les contacts désinscrits sont exclus. Rien n’est encore envoyé : l’étape suivante montre d’abord l’e-mail."
+
+msgid "More options"
+msgstr "Plus d’options"
+
+msgid "Taken over from the last poll or event of this project."
+msgstr "Repris du dernier sondage ou du dernier événement de ce projet."
+
+msgid "Check the email, send yourself a test, then start the poll and invite everyone with one click."
+msgstr "Vérifie l’e-mail, envoie-toi un test, puis lance le sondage et invite tout le monde en un clic."
+
+msgid "Email preview"
+msgstr "Aperçu de l’e-mail"
+
+msgid "Subject"
+msgstr "Objet"
+
+msgid "Shown for %{name}. The answer link in the preview and in test emails does not work."
+msgstr "Affiché pour %{name}. Le lien de réponse ne fonctionne pas dans l’aperçu ni dans les e-mails de test."
+
+msgid "Send test email to me"
+msgstr "M’envoyer un e-mail de test"
+
+msgid "Check before sending"
+msgstr "Vérification avant l’envoi"
+
+msgid "%{count} person gets the invitation."
+msgid_plural "%{count} people get the invitation."
+msgstr[0] "%{count} personne reçoit l’invitation."
+msgstr[1] "%{count} personnes reçoivent l’invitation."
+
+msgid "Start the poll and invite %{count} person"
+msgid_plural "Start the poll and invite %{count} people"
+msgstr[0] "Lancer le sondage et inviter %{count} personne"
+msgstr[1] "Lancer le sondage et inviter %{count} personnes"
+
+msgid "Copy row"
+msgstr "Copier la ligne"
+
+msgid "Use this time for all rows"
+msgstr "Utiliser cette heure pour toutes les lignes"
+
+msgid "Running"
+msgstr "En cours"
+
+msgid "Nobody is waiting for an invitation. Add invitees first."
+msgstr "Personne n’attend d’invitation. Ajoute d’abord des personnes invitées."
+
+msgid "The closing time has passed. Choose a later one first."
+msgstr "La date limite est passée. Choisis-en d’abord une plus tardive."
+
+msgid "The email could not be rendered. Please check the template."
+msgstr "L’e-mail n’a pas pu être généré. Vérifie le modèle."
+
+msgid "There is no closing time, so no reminder goes out."
+msgstr "Il n’y a pas de date limite, donc aucun rappel ne part."
+
+msgid "Some dates are in the past."
+msgstr "Certaines dates sont passées."
+
+msgid "Unsubscribed or unreachable invitees get no email."
+msgstr "Les personnes invitées désinscrites ou injoignables ne reçoivent pas d’e-mail."
+
+msgid "Invitation"
+msgstr "Invitation"
+
+msgid "Reminder"
+msgstr "Rappel"
+
+msgid "Computer"
+msgstr "Ordinateur"
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "Use as new poll"
+msgstr "Réutiliser pour un nouveau sondage"
+
+msgid "New draft created from this poll. Add the dates and check the settings."
+msgstr "Nouveau brouillon créé à partir de ce sondage. Ajoute les dates et vérifie les paramètres."
+
+msgid "Chosen date: %{date}"
+msgstr "Date choisie : %{date}"
+
+msgid "Best date so far: %{date}"
+msgstr "Meilleure date pour l’instant : %{date}"
+
+msgid "(and %{count} more equally good)"
+msgid_plural "(and %{count} more equally good)"
+msgstr[0] "(et %{count} autre tout aussi bonne)"
+msgstr[1] "(et %{count} autres tout aussi bonnes)"
+
+msgid "New date: %{title}"
+msgstr "Nouvelle date : %{title}"
+
+msgid "Please note that the date has changed. The new date is:"
+msgstr "Veuillez noter que la date a changé. La nouvelle date est :"
+
+msgid "The calendar file attached to this email moves the date in your calendar."
+msgstr "Le fichier de calendrier joint déplace la date dans votre agenda."
+
+msgid "The draft event has moved to the new date."
+msgstr "Le brouillon d’événement a été déplacé à la nouvelle date."
+
+msgid "The draft event moves to the new date."
+msgstr "Le brouillon d’événement est déplacé à la nouvelle date."
+
+msgid "The invitation of the event has already gone out. Change the date on the event page."
+msgstr "L’invitation à l’événement est déjà partie. Change la date sur la page de l’événement."
+
+msgid "The invitation of the event has already gone out. Change the date on the event page: it tells the invited people about the change."
+msgstr "L’invitation à l’événement est déjà partie. Change la date sur la page de l’événement : les invités y sont informés du changement."
+
+msgid "Change the date of the event"
+msgstr "Changer la date de l’événement"
+
+msgid "Instead of %{date}"
+msgstr "Au lieu du %{date}"
+
+msgid "People who were told the earlier date get an email that the date has changed."
+msgstr "Les personnes informées de l’ancienne date reçoivent un e-mail indiquant que la date a changé."

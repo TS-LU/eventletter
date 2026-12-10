@@ -7,7 +7,7 @@ defmodule KeilaWeb.PollController do
   use KeilaWeb, :controller
 
   alias Keila.Polls
-  alias Keila.Polls.Poll
+  alias Keila.Polls.EmailPreview
   alias KeilaWeb.PollView
 
   plug :authorize when action not in [:index, :new, :create]
@@ -20,24 +20,99 @@ defmodule KeilaWeb.PollController do
     conn
     |> assign(:polls, polls)
     |> assign(:counts, Polls.participant_counts(polls))
+    |> assign(:best, Polls.best_options(polls))
     |> assign(:archived?, archived?)
     |> put_meta(:title, dgettext("polls", "Date polls"))
     |> render("index.html")
   end
 
   def new(conn, _params) do
-    render_form(conn, Ecto.Changeset.change(%Poll{options: []}), :new)
+    poll = Polls.new_poll(current_project(conn).id)
+    render_form(conn, Ecto.Changeset.change(poll), :new)
   end
 
-  def create(conn, %{"poll" => params}) do
+  def create(conn, %{"poll" => params} = all_params) do
     project = current_project(conn)
+    segment_ids = List.wrap(params["segment_ids"])
 
-    case Polls.create_poll(project.id, PollView.parse_params(params)) do
+    case Polls.create_poll_with_invitees(project.id, PollView.parse_params(params), segment_ids) do
       {:ok, poll} ->
-        redirect(conn, to: Routes.poll_path(conn, :show, project.id, poll.id))
+        to =
+          if all_params["next"] == "preview",
+            do: Routes.poll_path(conn, :preview, project.id, poll.id),
+            else: Routes.poll_path(conn, :show, project.id, poll.id)
+
+        redirect(conn, to: to)
 
       {:error, changeset} ->
-        render_form(conn, changeset, :new)
+        conn
+        |> assign(:selected_segments, segment_ids)
+        |> render_form(changeset, :new)
+    end
+  end
+
+  # Preview and invite (ADR 0011, step 3): email preview, test email and the
+  # check before sending, then opening and inviting with one click.
+  def preview(conn, params) do
+    poll = conn.assigns.poll
+    kind = EmailPreview.parse_kind(params["kind"])
+    width = if params["width"] == "phone", do: :phone, else: :desktop
+
+    conn
+    |> assign(:kind, kind)
+    |> assign(:width, width)
+    |> assign(:preview, EmailPreview.render(poll, kind))
+    |> assign(:check, EmailPreview.send_check(poll))
+    |> put_meta(:title, dgettext("polls", "Preview and invite"))
+    |> render("preview.html")
+  end
+
+  def test_email(conn, params) do
+    poll = conn.assigns.poll
+    kind = EmailPreview.parse_kind(params["kind"])
+    email = conn.assigns.current_user.email
+    back = Routes.poll_path(conn, :preview, poll.project_id, poll.id, kind: kind)
+
+    case EmailPreview.send_test(poll, kind, email) do
+      :ok ->
+        conn
+        |> put_flash(
+          :info,
+          dgettext("polls", "A test email is being sent to %{email}.", email: email)
+        )
+        |> redirect(to: back)
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, PollView.error_message(reason))
+        |> redirect(to: back)
+    end
+  end
+
+  def start(conn, _params) do
+    poll = conn.assigns.poll
+    back = Routes.poll_path(conn, :preview, poll.project_id, poll.id)
+
+    with [] <- EmailPreview.send_check(poll).problems,
+         {:ok, poll} <- if(poll.state == :draft, do: Polls.open_poll(poll), else: {:ok, poll}),
+         {:ok, count} <- Polls.Mailer.send_invitations(poll) do
+      conn
+      |> put_flash(
+        :info,
+        dngettext(
+          "polls",
+          "The poll is running. %{count} invitation is being sent.",
+          "The poll is running. %{count} invitations are being sent.",
+          count
+        )
+      )
+      |> redirect(to: show_path(conn, poll))
+    else
+      [problem | _] ->
+        conn |> put_flash(:error, PollView.error_message(problem)) |> redirect(to: back)
+
+      {:error, reason} ->
+        conn |> put_flash(:error, PollView.error_message(reason)) |> redirect(to: back)
     end
   end
 
@@ -190,8 +265,13 @@ defmodule KeilaWeb.PollController do
     if is_nil(option) or poll.state not in [:open, :closed] do
       error_redirect(conn, poll, if(option, do: :invalid_state, else: :unknown_option))
     else
+      changes? = Polls.changes_date?(poll, option.id)
+
       conn
       |> assign(:option, option)
+      |> assign(:changes_date?, changes?)
+      |> assign(:previous_option, Enum.find(poll.options, &(&1.id == poll.chosen_option_id)))
+      |> assign(:invited_event, if(changes?, do: Polls.invited_event(poll)))
       |> assign(:participants, Polls.get_poll_participants(poll))
       |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
       |> assign(:totals, Polls.totals(poll))
@@ -210,6 +290,15 @@ defmodule KeilaWeb.PollController do
     ]
 
     case Polls.fix_date(poll, params["option_id"], opts, actor(conn)) do
+      {:ok, %{event: nil, moved_event: true, informed: informed}} ->
+        conn
+        |> put_flash(
+          :info,
+          fixed_message(informed) <>
+            " " <> dgettext("polls", "The draft event has moved to the new date.")
+        )
+        |> redirect(to: show_path(conn, poll))
+
       {:ok, %{event: nil, informed: informed}} ->
         conn
         |> put_flash(:info, fixed_message(informed))
@@ -256,6 +345,26 @@ defmodule KeilaWeb.PollController do
           )
         )
         |> redirect(to: show_path(conn, poll))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
+    end
+  end
+
+  def copy(conn, _params) do
+    poll = conn.assigns.poll
+
+    case Polls.copy_poll(poll) do
+      {:ok, copy} ->
+        conn
+        |> put_flash(
+          :info,
+          dgettext(
+            "polls",
+            "New draft created from this poll. Add the dates and check the settings."
+          )
+        )
+        |> redirect(to: Routes.poll_path(conn, :edit, copy.project_id, copy.id))
 
       {:error, reason} ->
         error_redirect(conn, poll, reason)
@@ -365,6 +474,8 @@ defmodule KeilaWeb.PollController do
     |> assign(:mode, mode)
     |> assign(:senders, Keila.Mailings.get_project_senders(project.id))
     |> assign(:templates, Keila.Templates.get_project_templates(project.id))
+    |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
+    |> assign(:selected_segments, conn.assigns[:selected_segments] || [])
     |> put_meta(
       :title,
       if(mode == :edit, do: dgettext("polls", "Edit poll"), else: dgettext("polls", "New poll"))

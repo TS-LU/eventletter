@@ -67,7 +67,7 @@ defmodule KeilaWeb.PublicPollView do
       option: option,
       id: to_string(option.id),
       month: month(starts.month) <> " " <> to_string(starts.year),
-      weekday: starts |> Date.day_of_week() |> weekday() |> capitalize_first(),
+      weekday: starts |> Date.day_of_week() |> weekday_name(),
       day: to_string(starts.day),
       date: Calendar.strftime(starts, "%d.%m.%Y"),
       time: time_text(option, starts, ends),
@@ -96,6 +96,9 @@ defmodule KeilaWeb.PublicPollView do
 
   defp capitalize_first(<<first::utf8, rest::binary>>), do: String.upcase(<<first::utf8>>) <> rest
   defp capitalize_first(text), do: text
+
+  @doc "Name of the weekday (1 = Monday), with a capital first letter."
+  def weekday_name(day), do: day |> weekday() |> capitalize_first()
 
   defp weekday(1), do: dgettext("events", "Monday")
   defp weekday(2), do: dgettext("events", "Tuesday")

@@ -56,6 +56,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `CHANGELOG.md` | Eventletter changelog (Keila: CHANGELOG.keila.md) |
 | `CONTRIBUTING.md` | Eventletter contribution rules |
 | `README.md` | Eventletter readme |
+| `assets/js/app.js` | One marked import of the date row script of date polls (ADR 0011) |
 | `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004) |
 | `assets/package-lock.json` | Dependency changes for the build |
 | `assets/package.json` | Dependency changes for the build |

@@ -19,6 +19,13 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.3
+
+- No new migrations, no new variables. Replace the image version and restart.
+- Date polls: the new-poll screen is one page now; the earlier steps still
+  work. A poll whose date is chosen again tells the invitees about the change.
+- Updated JavaScript packages (security fixes) are part of the image.
+
 ### 0.3.2
 
 - **Backup first.** Five migrations run on the first start: group messages for

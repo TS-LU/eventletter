@@ -14,7 +14,7 @@ defmodule Keila.Polls.Emails do
 
   @doc """
   Builds the email of `kind` (`:invitation`, `:reminder`, `:manual_reminder`
-  or `:date_fixed`) for one participant.
+  `:date_fixed` or `:date_changed`) for one participant.
   """
   @spec build(atom(), Poll.t(), Participant.t(), map()) :: %EventEmails.Content{}
   def build(kind, poll, participant, colors \\ %{})
@@ -22,26 +22,36 @@ defmodule Keila.Polls.Emails do
   def build(:manual_reminder, poll, participant, colors),
     do: build(:reminder, poll, participant, colors)
 
-  def build(:date_fixed, %Poll{} = poll, %Participant{} = participant, colors) do
+  def build(kind, %Poll{} = poll, %Participant{} = participant, colors)
+      when kind in [:date_fixed, :date_changed] do
     with_locale(poll, fn ->
       option = Enum.find(poll.options, &(&1.id == poll.chosen_option_id))
 
+      {subject, intro, calendar} =
+        if kind == :date_changed do
+          {dgettext("polls", "New date: %{title}", title: poll.title),
+           dgettext("polls", "Please note that the date has changed. The new date is:"),
+           dgettext(
+             "polls",
+             "The calendar file attached to this email moves the date in your calendar."
+           )}
+        else
+          {dgettext("polls", "Date fixed: %{title}", title: poll.title),
+           dgettext("polls", "Thank you for your answers. The date has been fixed:"),
+           dgettext(
+             "polls",
+             "The calendar file attached to this email adds the date to your calendar."
+           )}
+        end
+
       parts = [
         {:paragraphs, greeting(participant)},
-        {:paragraphs, dgettext("polls", "Thank you for your answers. The date has been fixed:")},
+        {:paragraphs, intro},
         {:box, poll.title, fixed_details(poll, option)},
-        {:paragraphs,
-         dgettext(
-           "polls",
-           "The calendar file attached to this email adds the date to your calendar."
-         )}
+        {:paragraphs, calendar}
       ]
 
-      EventEmails.render(
-        dgettext("polls", "Date fixed: %{title}", title: poll.title),
-        parts,
-        colors
-      )
+      EventEmails.render(subject, parts, colors)
     end)
   end
 

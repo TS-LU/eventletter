@@ -29,15 +29,17 @@ defmodule Keila.Polls do
   # ---------------------------------------------------------------------------
 
   @doc """
-  Lists the polls of a project, newest first. Archived polls are left out
-  unless `archived: true` is given; then only archived polls are returned.
+  Lists the polls of a project: drafts first, then newest first. Archived
+  polls are left out unless `archived: true` is given; then only archived
+  polls are returned.
   """
   @spec list_project_polls(Keila.Projects.Project.id(), keyword()) :: [Poll.t()]
   def list_project_polls(project_id, opts \\ []) do
     query =
       from(p in Poll,
         where: p.project_id == ^project_id,
-        order_by: [desc: p.inserted_at],
+        # The state `draft` is stored as 0 (see Keila.Polls.Poll).
+        order_by: [desc: fragment("? = 0", p.state), desc: p.inserted_at, desc: p.id],
         preload: :options
       )
 
@@ -63,6 +65,41 @@ defmodule Keila.Polls do
       |> Map.new(fn {id, total, answered} -> {id, %{total: total, answered: answered}} end)
 
     Map.new(ids, &{&1, Map.get(counts, &1, %{total: 0, answered: 0})})
+  end
+
+  @doc """
+  The best options so far of each poll (see `best_option_ids/1`), for the
+  poll list: `%{poll_id => [option_id]}`, with one query for all polls.
+  """
+  @spec best_options([Poll.t()]) :: %{Poll.id() => [String.t()]}
+  def best_options(polls) do
+    ids = Enum.map(polls, & &1.id)
+
+    counts =
+      from(v in Vote,
+        where: v.poll_id in ^ids,
+        group_by: [v.poll_id, v.option_id, v.answer],
+        select: {v.poll_id, v.option_id, v.answer, count(v.id)}
+      )
+      |> Repo.all()
+      |> Enum.group_by(&elem(&1, 0), fn {_poll, option, answer, n} -> {option, answer, n} end)
+
+    Map.new(polls, fn poll ->
+      poll_counts = Map.get(counts, poll.id, [])
+
+      totals =
+        Map.new(poll.options, fn option ->
+          {to_string(option.id),
+           Map.new(Vote.answers(), fn answer ->
+             {answer,
+              Enum.find_value(poll_counts, 0, fn {option_id, a, n} ->
+                if option_id == option.id and a == answer, do: n
+              end)}
+           end)}
+        end)
+
+      {poll.id, best_option_ids(totals)}
+    end)
   end
 
   @doc "Returns a poll with its options, or `nil`."
@@ -97,6 +134,110 @@ defmodule Keila.Polls do
     |> Map.put("project_id", project_id)
     |> Poll.creation_changeset()
     |> Repo.insert()
+  end
+
+  @doc """
+  Creates a poll and adds the contacts of the given segments as invitees,
+  in one transaction (ADR 0011, step 3). Without segments it is the same as
+  `create_poll/2`.
+  """
+  @spec create_poll_with_invitees(Keila.Projects.Project.id(), map(), [String.t()]) ::
+          {:ok, Poll.t()} | {:error, Ecto.Changeset.t()}
+  def create_poll_with_invitees(project_id, params, segment_ids) do
+    segment_ids = Enum.reject(List.wrap(segment_ids), &(&1 in [nil, ""]))
+
+    Repo.transaction(fn ->
+      with {:ok, poll} <- create_poll(project_id, params),
+           contacts = if(segment_ids == [], do: [], else: preview_invitees(poll, segment_ids)),
+           {:ok, _count} <- add_participants(poll, Enum.map(contacts, & &1.id)) do
+        poll
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  @doc """
+  Settings for a new poll (ADR 0011, step 3): time zone, language, sender,
+  template and signature of the project's last poll, or else of its last
+  event, and answers until seven days from now.
+  """
+  @spec new_poll(Keila.Projects.Project.id(), DateTime.t()) :: Poll.t()
+  def new_poll(project_id, now \\ DateTime.utc_now()) do
+    fields = [:time_zone, :language, :sender_id, :template_id, :signatur]
+
+    last =
+      from(p in Poll,
+        where: p.project_id == ^project_id,
+        order_by: [desc: p.inserted_at],
+        limit: 1,
+        select: map(p, ^fields)
+      )
+      |> Repo.one() ||
+        from(e in Keila.Events.Event,
+          where: e.project_id == ^project_id,
+          order_by: [desc: e.inserted_at],
+          limit: 1,
+          select: map(e, ^fields)
+        )
+        |> Repo.one() || %{}
+
+    struct(
+      %Poll{options: [], closes_at: default_closes_at(now)},
+      Map.reject(last, fn {_k, v} -> is_nil(v) end)
+    )
+  end
+
+  # Answers until seven days from now, on the full hour.
+  defp default_closes_at(now) do
+    now
+    |> DateTime.add(7 * 86_400, :second)
+    |> DateTime.truncate(:second)
+    |> Map.merge(%{minute: 0, second: 0})
+  end
+
+  @copied_fields [
+    :title,
+    :description,
+    :location,
+    :time_zone,
+    :language,
+    :signatur,
+    :anonymous,
+    :show_names,
+    :reminders_enabled,
+    :allow_remarks,
+    :sender_id,
+    :template_id
+  ]
+
+  @doc """
+  "Use as new poll" (ADR 0011, step 4): creates a draft with the texts,
+  settings and invitees of `poll`. Dates, answers, remarks and the link to an
+  event are not copied; answers are open until seven days from now.
+  """
+  @spec copy_poll(Poll.t(), DateTime.t()) :: {:ok, Poll.t()} | {:error, term()}
+  def copy_poll(%Poll{} = poll, now \\ DateTime.utc_now()) do
+    params =
+      poll
+      |> Map.take(@copied_fields)
+      |> Map.put(:closes_at, default_closes_at(now))
+
+    contact_ids =
+      from(p in Participant,
+        where: p.poll_id == ^poll.id and not is_nil(p.contact_id),
+        select: p.contact_id
+      )
+      |> Repo.all()
+
+    Repo.transaction(fn ->
+      with {:ok, copy} <- create_poll(poll.project_id, params),
+           {:ok, _count} <- add_participants(copy, contact_ids) do
+        copy
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
   end
 
   @doc """
@@ -165,10 +306,22 @@ defmodule Keila.Polls do
     * `inform: true` tells all invitees the date by email, with a calendar
       file (see `Keila.Polls.Mailer.send_date_fixed/1`).
 
-  Returns the poll, the new event (or `nil`) and the number of emails.
+  A different date can be chosen later (ADR 0011, step 4). A draft event
+  created from the poll then moves to the new date. Once the invitation of
+  that event went out, the date can only be changed on the event, and
+  `{:error, :event_invited}` is returned.
+
+  Returns the poll, the new event (or `nil`), whether a draft event was
+  moved and the number of emails.
   """
   @spec fix_date(Poll.t(), Option.id(), keyword(), Keila.Events.actor()) ::
-          {:ok, %{poll: Poll.t(), event: Keila.Events.Event.t() | nil, informed: integer()}}
+          {:ok,
+           %{
+             poll: Poll.t(),
+             event: Keila.Events.Event.t() | nil,
+             moved_event: boolean(),
+             informed: integer()
+           }}
           | {:error, atom() | Ecto.Changeset.t()}
   def fix_date(%Poll{} = poll, option_id, opts, actor) do
     create_event? = Keyword.get(opts, :create_event, false) and is_nil(poll.event_id)
@@ -181,15 +334,66 @@ defmodule Keila.Polls do
       inform? and is_nil(poll.sender_id) ->
         {:error, :no_sender}
 
+      changes_date?(poll, option_id) and not is_nil(invited_event(poll)) ->
+        {:error, :event_invited}
+
       true ->
+        move? = changes_date?(poll, option_id) and not is_nil(poll.event_id)
+
         with {:ok, poll} <- close_poll(poll, option_id),
+             {:ok, moved?} <- if(move?, do: move_event(poll, actor), else: {:ok, false}),
              {:ok, event} <- if(create_event?, do: create_event(poll, actor), else: {:ok, nil}),
              {:ok, informed} <-
                if(inform?,
                  do: Keila.Polls.Mailer.send_date_fixed(get_poll(poll.id)),
                  else: {:ok, 0}
                ) do
-          {:ok, %{poll: get_poll(poll.id), event: event, informed: informed}}
+          {:ok, %{poll: get_poll(poll.id), event: event, moved_event: moved?, informed: informed}}
+        end
+    end
+  end
+
+  @doc """
+  The event created from the poll once its invitation has gone out (or it
+  was published), else `nil`. Its date can then only be changed on the event.
+  """
+  @spec invited_event(Poll.t()) :: Keila.Events.Event.t() | nil
+  def invited_event(%Poll{event_id: nil}), do: nil
+
+  def invited_event(%Poll{event_id: event_id}) do
+    case Keila.Events.get_event(event_id) do
+      %{invitations_sent_at: sent} = event when not is_nil(sent) -> event
+      %{state: state} = event when state != :draft -> event
+      _ -> nil
+    end
+  end
+
+  @doc "Whether fixing `option_id` replaces a date that was already chosen."
+  @spec changes_date?(Poll.t(), term()) :: boolean()
+  def changes_date?(%Poll{chosen_option_id: nil}, _option_id), do: false
+
+  def changes_date?(%Poll{chosen_option_id: chosen}, option_id),
+    do: to_string(chosen) != to_string(option_id)
+
+  # Moves the draft event of the poll to the chosen date.
+  defp move_event(%Poll{} = poll, actor) do
+    poll = get_poll(poll.id)
+    option = Enum.find(poll.options, &(&1.id == poll.chosen_option_id))
+
+    case Keila.Events.get_event(poll.event_id) do
+      nil ->
+        {:ok, false}
+
+      event ->
+        params = %{
+          "starts_at" => option.starts_at,
+          "ends_at" => option.ends_at,
+          "all_day" => option.all_day
+        }
+
+        case Keila.Events.update_event(event, params, actor) do
+          {:ok, _event} -> {:ok, true}
+          {:error, reason} -> {:error, reason}
         end
     end
   end

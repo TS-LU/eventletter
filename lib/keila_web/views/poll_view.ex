@@ -67,6 +67,90 @@ defmodule KeilaWeb.PollView do
     end)
   end
 
+  @doc """
+  One date row of the poll form. `index` is a number, or `"__INDEX__"` in the
+  row template that the date-row script copies (ADR 0011, step 3).
+  """
+  def date_row(assigns) do
+    ~H"""
+    <div class="flex flex-col gap-1 p-2 rounded bg-gray-800" data-poll-row>
+      <div class="grid gap-2 grid-cols-2 sm:grid-cols-4 items-end">
+        <%= if @row.id do %>
+          <input type="hidden" name={"poll[options][#{@index}][id]"} value={@row.id} />
+        <% end %>
+        <label class="flex flex-col text-sm text-gray-300">
+          <span>
+            {dgettext("polls", "Date")}
+            <span class="text-gray-400" data-poll-weekday></span>
+          </span>
+          <input
+            type="date"
+            name={"poll[options][#{@index}][date]"}
+            value={@row.date}
+            class="text-black"
+            data-poll-field="date"
+          />
+        </label>
+        <label class="flex flex-col text-sm text-gray-300">
+          {dgettext("polls", "Start")}
+          <input
+            type="time"
+            name={"poll[options][#{@index}][start]"}
+            value={@row.start}
+            class="text-black"
+            data-poll-field="start"
+          />
+        </label>
+        <label class="flex flex-col text-sm text-gray-300">
+          {dgettext("polls", "End (optional)")}
+          <input
+            type="time"
+            name={"poll[options][#{@index}][end]"}
+            value={@row.end}
+            class="text-black"
+            data-poll-field="end"
+          />
+        </label>
+        <label class="flex items-center gap-2 text-sm text-gray-300 pb-2">
+          <input
+            type="checkbox"
+            name={"poll[options][#{@index}][all_day]"}
+            value="true"
+            checked={@row.all_day}
+            data-poll-field="all_day"
+          />
+          {dgettext("polls", "Whole day")}
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-4 text-sm" hidden data-poll-js>
+        <button type="button" class="underline" data-poll-action="copy">
+          {dgettext("polls", "Copy row")}
+        </button>
+        <button type="button" class="underline" data-poll-action="time-for-all">
+          {dgettext("polls", "Use this time for all rows")}
+        </button>
+        <button type="button" class="underline" data-poll-action="remove">
+          {dgettext("polls", "Remove")}
+        </button>
+        <span class="text-amber-300" data-poll-warning></span>
+      </div>
+    </div>
+    """
+  end
+
+  @doc "Weekdays for the series helper, Monday first, as `{name, ISO day number}`."
+  def weekday_options do
+    for day <- 1..7, do: {KeilaWeb.PublicPollView.weekday_name(day), day}
+  end
+
+  @doc "\"More options\" is open when a setting there needs attention."
+  def more_options_open?(changeset) do
+    is_nil(Ecto.Changeset.get_field(changeset, :sender_id)) or
+      Enum.any?(changeset.errors, fn {field, _} ->
+        field in [:sender_id, :language, :time_zone, :template_id, :signatur]
+      end)
+  end
+
   @doc "True if one of the option rows did not validate."
   def options_invalid?(%Ecto.Changeset{action: nil}), do: false
 
@@ -102,8 +186,28 @@ defmodule KeilaWeb.PollView do
   def format_datetime(datetime, %Poll{} = poll),
     do: Emails.format_datetime(datetime, poll.time_zone)
 
+  @doc """
+  The date shown on a poll card: the chosen date of a closed poll, else the
+  best date so far with the number of other dates that are just as good.
+  """
+  def card_date(%Poll{chosen_option_id: chosen} = poll, _best) when not is_nil(chosen) do
+    case Enum.find(poll.options, &(&1.id == chosen)) do
+      nil -> nil
+      option -> {:chosen, option}
+    end
+  end
+
+  def card_date(%Poll{} = poll, [_ | _] = best) do
+    case Enum.filter(poll.options, &(to_string(&1.id) in best)) do
+      [first | rest] -> {:best, first, length(rest)}
+      [] -> nil
+    end
+  end
+
+  def card_date(_poll, _best), do: nil
+
   def state_label(:draft), do: dgettext("polls", "Draft")
-  def state_label(:open), do: dgettext("polls", "Open")
+  def state_label(:open), do: dgettext("polls", "Running")
   def state_label(:closed), do: dgettext("polls", "Closed")
   def state_label(:archived), do: dgettext("polls", "Archived")
 
@@ -186,6 +290,13 @@ defmodule KeilaWeb.PollView do
 
   def error_message(:event_exists), do: dgettext("polls", "The event has already been created.")
 
+  def error_message(:event_invited),
+    do:
+      dgettext(
+        "polls",
+        "The invitation of the event has already gone out. Change the date on the event page."
+      )
+
   def error_message(:answered),
     do: dgettext("polls", "People who answered cannot be removed.")
 
@@ -203,7 +314,35 @@ defmodule KeilaWeb.PollView do
   def error_message(:no_sender),
     do: dgettext("polls", "Please choose a sender for this poll first.")
 
+  def error_message(:no_recipients),
+    do: dgettext("polls", "Nobody is waiting for an invitation. Add invitees first.")
+
+  def error_message(:closes_in_past),
+    do: dgettext("polls", "The closing time has passed. Choose a later one first.")
+
+  def error_message({:rendering_failed, _}),
+    do: dgettext("polls", "The email could not be rendered. Please check the template.")
+
   def error_message(_), do: dgettext("polls", "The action could not be completed.")
+
+  @doc "Text of a note in the check before sending."
+  def check_note(:no_closing_time),
+    do: dgettext("polls", "There is no closing time, so no reminder goes out.")
+
+  def check_note(:dates_in_past), do: dgettext("polls", "Some dates are in the past.")
+
+  def check_note(:inactive_skipped),
+    do: dgettext("polls", "Unsubscribed or unreachable invitees get no email.")
+
+  @doc "Label of a previewed email kind."
+  def kind_label(:invitation), do: dgettext("polls", "Invitation")
+  def kind_label(:reminder), do: dgettext("polls", "Reminder")
+
+  def width_label(:desktop), do: dgettext("polls", "Computer")
+  def width_label(:phone), do: dgettext("polls", "Phone")
+
+  def frame_width(:phone), do: "max-width: 390px"
+  def frame_width(:desktop), do: "max-width: 100%"
 
   defdelegate language_options, to: EventView
   defdelegate time_zone_options, to: EventView

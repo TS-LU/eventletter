@@ -260,7 +260,10 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Answer page with large buttons, month headings, own answers after saving, grid of names; dates without a choice count as no (ADR 0011, step 1) | 0.3.2 | Available |
 | Results grid sorted by date or agreement, answers entered by organisers, remarks (ADR 0011, step 2) | 0.3.2 | Available |
 | "Remind now" and fixing the date in one step with an email to all invitees (ADR 0011, step 2) | 0.3.2 | Available |
-| Creating a poll on one page with series helper, preview and send check (ADR 0011, step 3) | next | Planned |
+| Creating a poll on one page with series helper, preview and send check (ADR 0011, step 3) | 0.3.3 | Available |
+| "Use as new poll" with the same texts, settings and invitees (ADR 0011, step 4) | 0.3.3 | Available |
+| Poll cards with answers, closing time and best date so far; drafts first (ADR 0011, step 4) | 0.3.3 | Available |
+| Choosing a different date informs the invitees again or points to the event (ADR 0011, step 4) | 0.3.3 | Available |
 | Choice polls and votes, poll block in newsletters | 0.6.0 | Planned |
 
 ## Newsletters

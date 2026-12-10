@@ -248,5 +248,65 @@ defmodule Keila.Polls.MailerTest do
       states = notifications(poll, :date_fixed) |> Enum.map(& &1.state) |> Enum.sort()
       assert states == [:sent, :skipped]
     end
+
+    test "people who were told an earlier date get the changed date", %{
+      project: project,
+      sender: sender
+    } do
+      {poll, _} = open_poll!(project, sender, 1, %{"language" => "de"})
+      {:ok, 1} = Mailer.send_invitations(poll)
+      [first, second] = poll.options
+
+      {:ok, closed} = Polls.close_poll(poll, first.id)
+      {:ok, 1} = Mailer.send_date_fixed(Polls.get_poll(closed.id))
+      run_all(poll)
+
+      {:ok, closed} = Polls.close_poll(Polls.get_poll(closed.id), second.id)
+      {:ok, 1} = Mailer.send_date_fixed(Polls.get_poll(closed.id))
+      run_all(poll)
+
+      [changed] = notifications(poll, :date_changed)
+      assert changed.state == :sent
+      message = Repo.get!(Message, changed.message_id)
+      assert message.subject == "Neuer Termin: Next board meeting"
+      assert message.text_body =~ "der Termin geändert"
+      assert {:ok, [%Swoosh.Attachment{}]} = Keila.Events.message_attachments(message.id)
+    end
+
+    test "going back to an earlier date sends it again", %{project: project, sender: sender} do
+      {poll, _} = open_poll!(project, sender, 1, %{"language" => "de"})
+      {:ok, 1} = Mailer.send_invitations(poll)
+      [a, b] = poll.options
+
+      fix = fn option ->
+        {:ok, closed} = Polls.close_poll(Polls.get_poll(poll.id), option.id)
+        result = Mailer.send_date_fixed(Polls.get_poll(closed.id))
+        run_all(poll)
+        result
+      end
+
+      assert {:ok, 1} = fix.(a)
+      assert {:ok, 0} = fix.(a)
+      assert {:ok, 1} = fix.(b)
+      assert {:ok, 1} = fix.(a)
+
+      sent =
+        from(n in Notification,
+          where: n.poll_id == ^poll.id and n.kind in [:date_fixed, :date_changed],
+          order_by: [asc: n.inserted_at, asc: n.id],
+          select: {n.kind, n.state, n.message_id}
+        )
+        |> Repo.all()
+
+      assert [{:date_fixed, :sent, _}, {:date_changed, :sent, _}, {:date_changed, :sent, last}] =
+               sent
+
+      ics =
+        from(a in Keila.Mailings.MessageAttachment, where: a.message_id == ^last, select: a.data)
+        |> Repo.one()
+
+      start = Calendar.strftime(a.starts_at, "%Y%m%dT%H%M%S")
+      assert ics =~ start
+    end
   end
 end

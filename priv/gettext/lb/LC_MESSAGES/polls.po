@@ -186,3 +186,12 @@ msgstr "Mat der ugehaange Kalennerdatei kënnt Däer den Termin an Äre Kalenner
 
 msgid "Date fixed: %{title}"
 msgstr "Termin steet fest: %{title}"
+
+msgid "New date: %{title}"
+msgstr "Neien Termin: %{title}"
+
+msgid "Please note that the date has changed. The new date is:"
+msgstr "Opgepasst, den Termin huet geännert. Den neien Termin ass:"
+
+msgid "The calendar file attached to this email moves the date in your calendar."
+msgstr "Mat der ugehaange Kalennerdatei gëtt den Termin an Ärem Kalenner verréckelt."

@@ -1,15 +1,15 @@
 # Features and status
 
-This page describes what Eventletter is, which features it has today and which
+This page describes what EventLetter is, which features it has today and which
 are planned. It is updated with every release.
 
 Status legend: **Available** = in the current code, **In progress** = being
 built for the next release, **Planned** = accepted for a later milestone,
 **Idea** = possible, not decided.
 
-## What Eventletter is
+## What EventLetter is
 
-Eventletter is a self-hosted tool for clubs, associations, local groups and
+EventLetter is a self-hosted tool for clubs, associations, local groups and
 other volunteer organisations. It brings together what small organisations usually handle with separate
 tools or by hand:
 
@@ -23,15 +23,15 @@ Organisers work in one interface, with one login and one list of contacts.
 Invited people reply through a personal link in their email; they do not need
 an account.
 
-## What Eventletter adds to Keila
+## What EventLetter adds to Keila
 
 Keila is a newsletter tool: write a campaign, choose a segment, send it.
 A club needs more than that. It invites members to meetings and wants to
 know who comes, looks for a date that suits most people, and sends the
-same kinds of emails every month. Eventletter adds exactly this, on top of
+same kinds of emails every month. EventLetter adds exactly this, on top of
 Keila's newsletter features.
 
-| | Keila | Eventletter |
+| | Keila | EventLetter |
 |---|:---:|:---:|
 | Newsletters: campaign editors, email templates, contacts, segments, sign-up forms, senders, scheduling, archive, REST API | ✓ | ✓ |
 | [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |
@@ -48,11 +48,11 @@ Keila's newsletter features.
 
 ### Events with replies
 
-**In the club:** you invite to the monthly meeting or the general assembly
+**The usual way:** you invite to the monthly meeting or the general assembly
 by email and then count answers from replies, calls and chat messages.
 Until the evening itself nobody knows how many chairs are needed.
 
-**With Eventletter:** every member gets a personal link and replies with one
+**With EventLetter:** every member gets a personal link and replies with one
 click, without an account. You see at once who comes, who does not and who
 has not answered yet. Reminders go out on their own, the entry code of the
 room travels with the invitation, and on the day you print the attendance
@@ -69,10 +69,10 @@ Guide: [events.md](events.md). Reply modes: opt-in, opt-out (planned unless decl
 
 ### Date polls
 
-**In the club:** finding a date for the summer party means long email
+**The usual way:** finding a date for the summer party means long email
 chains, and in the end someone still counts the answers by hand.
 
-**With Eventletter:** you propose a few dates, members tick yes, if need be
+**With EventLetter:** you propose a few dates, members tick yes, if need be
 or no on their phone, again without an account. The best date is
 highlighted in one grid. Fix it with one click: everyone gets the date with
 a calendar entry, and the event is already prepared.
@@ -86,11 +86,11 @@ Guide: [polls.md](polls.md). Design: [ADR 0007](adr/0007-date-polls.md) and [ADR
 
 ### Campaign and event templates
 
-**In the club:** the same emails come back every year: the monthly
+**The usual way:** the same emails come back every year: the monthly
 newsletter, the invitation to the general assembly with its agenda. Each
 time someone searches last year's email and copies it by hand.
 
-**With Eventletter:** keep these emails as templates, with their PDF files.
+**With EventLetter:** keep these emails as templates, with their PDF files.
 A new campaign starts from a template with one click, and a meeting template
 only asks for the date.
 
@@ -100,10 +100,10 @@ Guide: [content-templates.md](content-templates.md). Design: [ADR 0010](adr/0010
 
 ### Layouts without HTML
 
-**In the club:** the board changes every few years, and the new secretary
+**The usual way:** the board changes every few years, and the new secretary
 cannot change the email design because it is written in HTML.
 
-**With Eventletter:** header, logo and signature are set in a simple form
+**With EventLetter:** header, logo and signature are set in a simple form
 with a live preview. No HTML needed.
 
 ![New layout without HTML](images/layout.png)
@@ -112,10 +112,10 @@ Guide: [content-templates.md](content-templates.md). Keila's email templates are
 
 ### PDF attachments
 
-**In the club:** the agenda, the minutes or the registration form have to be
+**The usual way:** the agenda, the minutes or the registration form have to be
 sent separately or put somewhere online.
 
-**With Eventletter:** attach the PDF files to the campaign or the invitation.
+**With EventLetter:** attach the PDF files to the campaign or the invitation.
 They can also be shown in the online archive, and you can always see which
 files an email was sent with.
 
@@ -125,10 +125,10 @@ Guide: [campaign-attachments.md](campaign-attachments.md).
 
 ### Preview, test email and check before sending
 
-**In the club:** a typo or a wrong date in an invitation reaches every
+**The usual way:** a typo or a wrong date in an invitation reaches every
 member, and a correction email follows.
 
-**With Eventletter:** you see the invitation as on a computer and as on a
+**With EventLetter:** you see the invitation as on a computer and as on a
 phone, send it to yourself first, and a check tells you how many people get
 it and what looks wrong, such as a missing sender or a date in the past.
 Mistakes are found before the whole club sees them.
@@ -139,10 +139,10 @@ Test emails carry "[Test]" in the subject and a reply link that does not work, s
 
 ### Send to more recipients
 
-**In the club:** new members join a week after the newsletter went out, and
+**The usual way:** new members join a week after the newsletter went out, and
 they miss it.
 
-**With Eventletter:** send the same newsletter to them later with one click.
+**With EventLetter:** send the same newsletter to them later with one click.
 Nobody gets it twice.
 
 ![Send a campaign to more recipients](images/resend.png)
@@ -151,10 +151,10 @@ Guide: [campaign-resend.md](campaign-resend.md). It sends to a further segment o
 
 ### Copy a campaign through the API
 
-**In the club:** a welcome email for each new member is written again and
+**The usual way:** a welcome email for each new member is written again and
 again.
 
-**With Eventletter:** the membership tool can copy an existing campaign with
+**With EventLetter:** the membership tool can copy an existing campaign with
 its files and send it to the new member on its own.
 
 ```sh
@@ -168,10 +168,10 @@ The copy is a draft with the same files; it is sent with `actions/send` or `acti
 
 ### Two-factor sign-in
 
-**In the club:** board members reuse passwords, and whoever knows one can
+**The usual way:** board members reuse passwords, and whoever knows one can
 read the member list and write to every member.
 
-**With Eventletter:** each user can turn on a second step at sign-in: a
+**With EventLetter:** each user can turn on a second step at sign-in: a
 six-digit code from an authenticator app, with recovery codes for a lost
 phone. Wrong codes lock the step for a while, and the user gets an email
 when the second factor is turned on or off. Changing the password needs the
@@ -185,20 +185,20 @@ Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-si
 
 ### Languages
 
-**In the club:** members speak Luxembourgish, German or French, and not all
+**The usual way:** members speak Luxembourgish, German or French, and not all
 board members are at ease with English screens.
 
-**With Eventletter:** every screen is in English, German and French. The
+**With EventLetter:** every screen is in English, German and French. The
 pages and emails members see are also in Luxembourgish.
 
 New texts always come in English, German and French; Luxembourgish texts are proofread by a native speaker.
 
 ### Your own look
 
-**In the club:** emails and pages from an outside tool look foreign, and
+**The usual way:** emails and pages from an outside tool look foreign, and
 members do not recognise their club.
 
-**With Eventletter:** logo, colour, fonts and name are your club's, in the
+**With EventLetter:** logo, colour, fonts and name are your club's, in the
 menu, on the reply pages and in the emails.
 
 ![Theme settings with preview](images/theme.png)
@@ -293,7 +293,7 @@ These come unchanged from Keila.
 | Feature | Status |
 |---|---|
 | Campaigns with block editor, Markdown and MJML | Available |
-| Email templates with styles (called "layouts" in Eventletter) | Available |
+| Email templates with styles (called "layouts" in EventLetter) | Available |
 | Copy a campaign in the interface | Available |
 | Contacts with custom data, import and export (CSV) | Available |
 | Segments (filtered contact groups) | Available |
@@ -308,7 +308,7 @@ These come unchanged from Keila.
 | REST API for contacts, campaigns (send, schedule), segments, senders, forms | Available |
 | Interface in English, German, French, Spanish, Italian, Hungarian and further languages for Keila's own screens | Available |
 
-### Added by Eventletter
+### Added by EventLetter
 
 | Feature | Status |
 |---|---|
@@ -328,9 +328,10 @@ These come unchanged from Keila.
 | Statistics per dossier: sums, rates, rates per month, one row per campaign | 0.3.8, Available |
 | Statistics per project and, for administrators, across all projects (numbers only) | 0.3.8, Available |
 | "What's new" window after an update and a page with the notes of all versions | 0.3.8, Available |
-| Visual email editor: new campaigns laid out by drag and drop (sections, columns, text, images, buttons), saved as MJML; code view only for administrators; MJML written by hand stays in the code editor | Next release |
+| Visual email editor: new campaigns laid out by drag and drop (sections, columns, text, images, buttons), saved as MJML; switch to the MJML code view; MJML written by hand stays in the code editor | Next release |
 | Club blocks in the theme colours, locked header and footer, images to the file storage in the visual editor | Planned (0.3.9) |
-| Fill-in mode for writing campaigns on a phone: form, photo upload, phone preview, test email | Planned (0.3.9) |
+| Fill-in mode for writing campaigns on a phone: a form with the texts (bold, italic, link, list), buttons and images of the email, in order; parts can be moved, removed and added (moving swaps a part with its neighbour, also across columns); texts with other formatting than bold, italic, links and lists stay in the code view; the default on phones, a view of its own on larger screens | Next release |
+| Fill-in mode: phone preview and test email in the form, photo upload from the camera | Planned (0.3.9) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
 | "Groups" instead of "Segments" in the German and French interface | Next release |
@@ -355,7 +356,7 @@ These come unchanged from Keila.
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned, not scheduled |
 | Sign-in with a passkey alone | Idea |
 | Preview, test email and check before sending for event emails | Available |
-| All Eventletter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
+| All EventLetter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
 | Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |
 
 ## Interface languages
@@ -373,7 +374,7 @@ These come unchanged from Keila.
 | Feature | Status |
 |---|---|
 | Docker image `ghcr.io/ts-lu/eventletter` with SBOM and provenance, built on release tags | Available |
-| Eventletter name and mark, "based on Keila", source code link in the footer | Available |
+| EventLetter name and mark, "based on Keila", source code link in the footer | Available |
 | Compose example with PostgreSQL, Mailpit override for test instances | Available |
 | Guides: installation, configuration, Plesk, upgrading, backup, tips, troubleshooting | Available |
 | Theming: logo, colours, fonts and name per instance and per project | Available |
@@ -384,10 +385,10 @@ These come unchanged from Keila.
 
 ## Based on Keila
 
-Eventletter is built on [Keila](https://github.com/pentacent/keila), the open
+EventLetter is built on [Keila](https://github.com/pentacent/keila), the open
 source newsletter tool by Pentacent. The newsletter basics (campaign editors,
 contacts, segments, forms, senders, archive and API) come from Keila.
-Eventletter keeps close to it so that Keila's improvements and security fixes
+EventLetter keeps close to it so that Keila's improvements and security fixes
 can be taken over; see [upstream.md](upstream.md).
 
 ## How decisions are made

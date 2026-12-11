@@ -1,6 +1,6 @@
 # Roadmap
 
-Where Eventletter stands and what comes next. Versions are targets, not
+Where EventLetter stands and what comes next. Versions are targets, not
 promises. The status of every single feature is in [features.md](features.md),
 the released changes are in the [changelog](../CHANGELOG.md).
 
@@ -78,7 +78,7 @@ built after the code check, not added to the versions above.
   and Erlang base, patch release when something relevant to security changed
   (ADR 0018).
 - **earmark** (Markdown rendering, from Keila) is no longer maintained and
-  has an open advisory (EEF-CVE-2026-48591) without a fixed version. Eventletter
+  has an open advisory (EEF-CVE-2026-48591) without a fixed version. EventLetter
   replaces it with MDEx, without waiting for Keila.
 - **idna** stays at 7.1.0 (EEF-CVE-2026-117678) until hackney (`~> 7.1.0`) and
   swoosh (`< 8.0.0`) allow 8.0.
@@ -94,7 +94,7 @@ built after the code check, not added to the versions above.
 
 Postponed: the items above come first.
 
-Many clubs already keep their files and calendars in Nextcloud. Eventletter
+Many clubs already keep their files and calendars in Nextcloud. EventLetter
 should work with it instead of next to it. Planned steps, the first two first:
 
 1. **Attachments from Nextcloud:** pick PDF files for events and campaigns
@@ -104,9 +104,9 @@ should work with it instead of next to it. Planned steps, the first two first:
    Nextcloud calendar and on phones.
 3. **Contacts and groups:** keep contacts and segments in line with Nextcloud
    address books and groups (CardDAV).
-4. **Sign-in with Nextcloud:** log in to Eventletter with the Nextcloud account
+4. **Sign-in with Nextcloud:** log in to EventLetter with the Nextcloud account
    (OpenID Connect).
-5. **Nextcloud app:** open Eventletter from the Nextcloud menu, first through
+5. **Nextcloud app:** open EventLetter from the Nextcloud menu, first through
    the External sites app, later as a small Nextcloud app.
 
 ## Not planned

@@ -25,7 +25,8 @@ Built or being built, not released yet. The order is the planned order.
 | Version | Content |
 |---|---|
 | 0.3.8 | **Done:** campaign groups with a filter in the campaign list. **Next:** statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
-| 0.3.9 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
+| 0.3.9 | Visual email editor: drag and drop with club blocks in the colours, fonts and logo of the theme, locked header and footer, MJML code only for administrators; fill-in mode for phones with a form, photo upload, phone preview and test email ([ADR 0017](adr/0017-visual-email-editor.md)) |
+| 0.3.10 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -44,11 +45,6 @@ Ideas and wishes are welcome as Discussions on GitHub.
 | 0.5.0 | Event block in newsletters, calendar attachment (ICS) in emails |
 | 0.6.0 | Choice polls and votes with personal links, poll block in newsletters |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
-
-A visual email editor and blocks in the campaign editor are being built by
-the Keila project (see [Keila issue 288](https://github.com/pentacent/keila/issues/288)).
-Eventletter will take them over with the next Keila merge instead of building
-its own.
 
 ## Dependencies
 

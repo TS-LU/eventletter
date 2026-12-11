@@ -321,7 +321,9 @@ These come unchanged from Keila.
 | Campaign groups: collect campaigns that belong together, a campaign can be in several groups, filter and labels in the campaign list | Next release |
 | Statistics per campaign group, per project and, for administrators, across all projects | Planned (0.3.8) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.8) |
-| Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.9) |
+| Visual email editor (drag and drop, club blocks in the theme colours, locked header and footer) | Planned (0.3.9) |
+| Fill-in mode for writing campaigns on a phone: form, photo upload, phone preview, test email | Planned (0.3.9) |
+| Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned, not scheduled |
 | Sign-in with a passkey alone | Idea |
 | Preview, test email and check before sending for event emails | Available |

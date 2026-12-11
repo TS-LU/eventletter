@@ -19,16 +19,36 @@ the released changes are in the [changelog](../CHANGELOG.md).
 
 ## Next
 
-Nothing is fixed for the next release yet. Ideas and wishes are welcome as Discussions on GitHub.
+Built or being built, not released yet. The order is the planned order.
+
+| Version | Content |
+|---|---|
+| 0.3.7 | **Done, waiting for the release:** email delivery visible per participant (status of the latest email, marking by hand, filter, a message id header in every email), connection check for SMTP senders, event page in tabs with one main action per state, cleaner footer. **Being built:** event list with filters and an agenda by month; trash with restore for 30 days (contacts, campaigns, events, date polls) |
+| 0.3.8 | Campaign groups with statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
+| 0.3.9 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
+
+Ideas and wishes are welcome as Discussions on GitHub.
 
 ## Later
 
 | Version | Content |
 |---|---|
+| Not scheduled | Reading returned emails (bounces) from a mailbox through IMAP and matching them to the participant, with a hint where the mail server reports a delivery |
+| Not scheduled | Sign-in with a passkey alone, without a password |
+| Not scheduled | Change history for date polls, like the one of events (for example for marks that an email did not arrive) |
+| Not scheduled | Date polls: progress on phones ("3 of 8 answered"), result page that explains the recommended date, a calendar-style grid to pick dates |
+| Not scheduled | Event form in sections, event template library, search across events, polls and campaigns |
+| Not scheduled | Luxembourgish for the whole interface, step by step: sign-in and account first, then events and polls |
+| Not scheduled | Documentation site generated from the `docs` folder; public demo instance with invented data |
 | 0.4.0 | Open registration with email confirmation, guests, capacity and waiting list, external events and meeting points |
 | 0.5.0 | Event block in newsletters, calendar attachment (ICS) in emails |
 | 0.6.0 | Choice polls and votes with personal links, poll block in newsletters |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
+
+A visual email editor and blocks in the campaign editor are being built by
+the Keila project (see [Keila issue 288](https://github.com/pentacent/keila/issues/288)).
+Eventletter will take them over with the next Keila merge instead of building
+its own.
 
 ## Dependencies
 
@@ -41,12 +61,14 @@ Nothing is fixed for the next release yet. Ideas and wishes are welcome as Discu
 
 ## Interface languages
 
-- Luxembourgish as a full interface language. Reply pages and event emails
-  are already available in Luxembourgish.
+- Luxembourgish as a full interface language, step by step. Reply pages and
+  event emails are already available in Luxembourgish.
 - Further languages are welcome as contributions, see
   [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Nextcloud integration (planned)
+
+Postponed: the items above come first.
 
 Many clubs already keep their files and calendars in Nextcloud. Eventletter
 should work with it instead of next to it. Planned steps, the first two first:

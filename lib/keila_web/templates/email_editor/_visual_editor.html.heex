@@ -1,0 +1,87 @@
+<%!-- Eventletter: visual editor for MJML campaigns (ADR 0017) --%>
+<div
+  id={"#{@id}-visual"}
+  class="visual-editor"
+  phx-hook="VisualMjmlEditor"
+  phx-update="ignore"
+  data-target={"##{@id}-mjml-body"}
+  data-script={Routes.static_path(KeilaWeb.Endpoint, "/js/visual-editor.js")}
+  data-style={Routes.static_path(KeilaWeb.Endpoint, "/js/visual-editor.css")}
+  data-fill-script={Routes.static_path(KeilaWeb.Endpoint, "/js/fill-in.js")}
+  data-locale={Gettext.get_locale()}
+  data-club={KeilaWeb.VisualEditor.club_json(@project_id)}
+  data-code={to_string(@visual_editor == :visual_and_code)}
+>
+  <div
+    id={"#{@id}-visual-toolbar"}
+    class="visual-editor__toolbar wysiwyg--menu bg-white shadow flex items-center mt-4"
+  >
+    <div
+      :if={@visual_editor == :visual_and_code}
+      class="visual-editor__switch"
+      role="group"
+      aria-label={dgettext("editor", "Editor view")}
+    >
+      <button type="button" data-editor-view="visual" aria-pressed="true">
+        {dgettext("editor", "Visual")}
+      </button>
+      <button type="button" data-editor-view="fill" aria-pressed="false">
+        {dgettext("editor", "Fill in")}
+      </button>
+      <button type="button" data-editor-view="code" aria-pressed="false">
+        {dgettext("editor", "Code")}
+      </button>
+    </div>
+    <button
+      :if={@visual_editor == :visual_and_code}
+      type="button"
+      title={gettext("Insert image")}
+      class="visual-editor__code-only visual-editor__icon"
+      @click.prevent="$dispatch('x-show-image-dialog')"
+    >
+      {render_icon(:photograph)}
+    </button>
+    <div class="flex-grow"></div>
+    <button
+      type="button"
+      title={gettext("Preview")}
+      class="visual-editor__icon"
+      @click.prevent="$dispatch('x-toggle-preview')"
+    >
+      {render_icon(:eye)}
+    </button>
+  </div>
+
+  <div class="visual-editor__canvas" data-visual-canvas>
+    <p class="visual-editor__loading">{dgettext("editor", "Loading the visual editor …")}</p>
+  </div>
+
+  <div class="visual-editor__fill" data-fill-in></div>
+
+  <div
+    :if={@visual_editor == :visual_and_code}
+    id={"#{@id}-visual-code"}
+    class="visual-editor__code [&_.editor]:h-full [&_.cm-editor]:h-full"
+    phx-hook="MjmlEditor"
+    data-target={"##{@id}-mjml-body"}
+    data-toolbar={"##{@id}-visual-toolbar"}
+  >
+    <div class="editor h-full"></div>
+  </div>
+</div>
+
+<textarea
+  id={"#{@id}-mjml-body"}
+  name={"#{@form.name}[mjml_body]"}
+  class="hidden"
+  phx-debounce="1000"
+><%= get_field(@form.source, :mjml_body) %></textarea>
+
+<div
+  id={"#{@id}-preview-data"}
+  phx-hook="HtmlPreview"
+  class="hidden"
+  data-iframe="#html-preview"
+>
+  {@preview}
+</div>

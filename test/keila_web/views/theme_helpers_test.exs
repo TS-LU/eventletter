@@ -29,7 +29,7 @@ defmodule KeilaWeb.ThemeHelpersTest do
 
     theme = Themes.get_theme(nil)
     html = render_component(&theme_logo/1, theme: theme, class: "h-11 w-11")
-    assert html =~ "Eventletter mark"
+    assert html =~ "EventLetter mark"
   end
 
   test "\"based on Keila\" only for the default brand" do

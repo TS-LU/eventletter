@@ -56,7 +56,7 @@ defmodule Keila.Mailings.CampaignRenderer do
     %Input{
       type: campaign.settings.type,
       subject: campaign.subject,
-      mjml_body: campaign.mjml_body,
+      mjml_body: render_mjml_body(campaign),
       html_body: campaign.html_body,
       text_body: campaign.text_body,
       json_body: campaign.json_body,
@@ -68,6 +68,13 @@ defmodule Keila.Mailings.CampaignRenderer do
       recipient_email: contact && contact.email,
       assigns: assigns
     }
+  end
+
+  # Eventletter: a visual campaign always has an unsubscribe link (ADR 0017)
+  defp render_mjml_body(campaign) do
+    if KeilaWeb.VisualEditor.visual?(campaign),
+      do: KeilaWeb.VisualEditor.prepare_for_render(campaign.mjml_body),
+      else: campaign.mjml_body
   end
 
   defp maybe_put_public_link(assigns, %{public_link_enabled: true, id: id}) when not is_nil(id) do

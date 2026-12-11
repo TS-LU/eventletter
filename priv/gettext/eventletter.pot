@@ -1911,3 +1911,24 @@ msgid "Sign-in is not possible. Please try again in %{count} minute."
 msgid_plural "Sign-in is not possible. Please try again in %{count} minutes."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Account and info"
+msgstr ""
+
+msgid "Collapse sidebar"
+msgstr ""
+
+msgid "Expand sidebar"
+msgstr ""
+
+msgid "Stay signed in on this device"
+msgstr ""
+
+msgid "You were signed out. Please sign in again."
+msgstr ""
+
+msgid "Your session expired. Please sign in again."
+msgstr ""

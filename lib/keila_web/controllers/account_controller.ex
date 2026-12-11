@@ -21,7 +21,9 @@ defmodule KeilaWeb.AccountController do
       Keila.TwoFactor.NoticeWorker.enqueue(user.id, :password_changed)
 
       conn
-      |> start_auth_session(user.id)
+      |> start_auth_session(user.id,
+        remember: KeilaWeb.AuthSession.Lifetime.remember?(conn.assigns[:session_token])
+      )
       |> put_flash(:info, dgettext("auth", "New password saved."))
       |> redirect(to: Routes.account_path(conn, :edit))
     else

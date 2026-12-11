@@ -82,6 +82,32 @@ defmodule KeilaWeb.TwoFactorControllerTest do
       )
     end
 
+    # Eventletter: the choice "Stay signed in" carries over the code step
+    test "the code step keeps the choice to stay signed in", %{conn: conn, user: user} do
+      {secret, _} = enable(user)
+
+      for {remember, days} <- [{"false", 1}, {"true", 14}] do
+        Repo.delete_all(Auth.Token)
+
+        conn =
+          conn
+          |> recycle()
+          |> post(Routes.auth_path(conn, :post_login),
+            user: %{email: user.email, password: @password, remember: remember}
+          )
+          |> recycle()
+          |> post(Routes.two_factor_path(conn, :post_code),
+            two_factor: %{code: NimbleTOTP.verification_code(secret)}
+          )
+
+        token = Auth.find_token(get_session(conn, :token), "web.session")
+        left = DateTime.diff(token.expires_at, DateTime.utc_now())
+        assert_in_delta left, days * 24 * 60 * 60, 60
+        # The same code is not accepted twice, so forget the used one
+        Repo.update_all(Keila.TwoFactor.SecondFactor, set: [last_used_step: nil])
+      end
+    end
+
     test "a code step token used by a parallel request starts no session", %{
       conn: conn,
       user: user

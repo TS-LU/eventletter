@@ -193,7 +193,18 @@ defmodule KeilaWeb.AuthController do
   end
 
   @spec login(Plug.Conn.t(), any) :: Plug.Conn.t()
-  def login(conn, _params) do
+  def login(conn, params) do
+    # Eventletter: the sign-in form was open for too long (`KeilaWeb.LoginCsrfPlug`)
+    conn =
+      if params["expired"] == "1",
+        do:
+          put_flash(
+            conn,
+            :error,
+            dgettext("eventletter", "Your session expired. Please sign in again.")
+          ),
+        else: conn
+
     render_login(conn, user_changeset())
   end
 
@@ -202,35 +213,42 @@ defmodule KeilaWeb.AuthController do
     # Eventletter: brake for wrong passwords (ADR 0013)
     case KeilaWeb.LoginBrake.sign_in(conn, params) do
       {:ok, user} ->
-        do_login(conn, user)
+        do_login(conn, user, remember?(params))
 
       {:locked, minutes} ->
         conn
         |> put_flash(:error, KeilaWeb.LoginBrake.message(minutes))
+        |> assign(:remember, remember?(params))
         |> render_login(429, user_changeset())
 
       {:error, changeset} ->
-        render_login(conn, 400, changeset)
+        conn
+        |> assign(:remember, remember?(params))
+        |> render_login(400, changeset)
     end
   end
 
   def post_login(conn, _), do: post_login(conn, %{"user" => %{}})
 
+  # Eventletter: "Stay signed in on this device", checked by default
+  defp remember?(params), do: Map.get(params, "remember", "true") == "true"
+
   defp render_login(conn, status \\ 200, changeset) do
     conn
+    |> assign(:remember, Map.get(conn.assigns, :remember, true))
     |> put_status(status)
     |> assign(:changeset, changeset)
     |> put_meta(:title, dgettext("auth", "Sign in"))
     |> render("login.html")
   end
 
-  defp do_login(conn, user) do
+  defp do_login(conn, user, remember?) do
     # Eventletter: ask for the second factor before the session starts (ADR 0013)
     if Keila.TwoFactor.sign_in_step?(user.id) do
-      KeilaWeb.TwoFactorController.start_code_step(conn, user)
+      KeilaWeb.TwoFactorController.start_code_step(conn, user, remember?)
     else
       conn
-      |> start_auth_session(user.id)
+      |> start_auth_session(user.id, remember: remember?)
       |> redirect(to: KeilaWeb.Router.Helpers.project_path(conn, :index))
     end
   end

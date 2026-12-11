@@ -5,7 +5,7 @@
 
 ## Context
 
-Organisations running Eventletter want the interface and the public pages to
+Organisations running EventLetter want the interface and the public pages to
 follow their own visual identity: logo, colours and fonts. Keila only offers a
 colour for public forms. The Keila logo and name are not part of this fork, and
 the default must stay neutral so that other organisations can use it without
@@ -22,7 +22,7 @@ changes.
 - **Fonts:** a heading font and a body font from a short list of system font
   stacks. Custom web fonts are an uploaded file per instance (WOFF2), never
   loaded from a third-party host.
-- **Name shown in the footer and in page titles** (default: "Eventletter").
+- **Name shown in the footer and in page titles** (default: "EventLetter").
 
 ### Where it applies
 
@@ -49,7 +49,7 @@ and without those the neutral defaults.
   a dedicated, cached route with a content type check and
   `X-Content-Type-Options: nosniff`. SVG files are sanitised on upload or
   rendered only through an `img` tag.
-- Defaults are the current neutral Eventletter values. Without settings the
+- Defaults are the current neutral EventLetter values. Without settings the
   pages look exactly as before.
 - Settings are edited by project admins under "Settings", with a live
   preview. The operator sets instance defaults through environment variables.

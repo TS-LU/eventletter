@@ -6,7 +6,7 @@ are kept apart from the campaign list, so a draft in that list is always a
 real campaign. The design is described in
 [ADR 0010](adr/0010-content-templates.md).
 
-In Eventletter, a *campaign template* holds the content of a campaign. The
+In EventLetter, a *campaign template* holds the content of a campaign. The
 *layout* of an email (header, footer, styles) is what Keila calls a
 "template"; it is chosen in the campaign settings as before.
 
@@ -27,7 +27,7 @@ dates, no send state and no recipients.
 2. **Edit.** The template opens in the same editor as a campaign, with the
    same settings. Use placeholders such as `[DATE]` for the parts that change
    each time.
-3. **Use.** In the list, choose **New campaign** on a template. Eventletter
+3. **Use.** In the list, choose **New campaign** on a template. EventLetter
    creates an ordinary draft campaign with the copied content and opens it.
    Replace the placeholders, check segment and sender, then send as usual.
 4. **Maintain.** **Duplicate** makes a copy to start a variant, **Delete**
@@ -88,7 +88,7 @@ under **Events**, **Event templates**.
    template**. Time, duration and deadlines are taken over relative to the
    date.
 2. **Use.** In the list, choose a date on a template and **New event**.
-   Eventletter creates a draft event at the template's start time on that
+   EventLetter creates a draft event at the template's start time on that
    date, with its own copies of the files. The change history of the event
    names the template. Invitees are not added and nothing is sent.
 3. **Invite.** Check the draft, add invitees and send the invitations from
@@ -101,10 +101,10 @@ in a template, so each event gets its own.
 
 # Layouts
 
-What Keila calls *templates* is shown as **Layouts** in Eventletter: the
+What Keila calls *templates* is shown as **Layouts** in EventLetter: the
 frame around every email with colours, fonts, header and signature. Keila's
 own documentation and the REST API still say "template"; it is the same thing.
-*Templates* in Eventletter are the reusable texts described above.
+*Templates* in EventLetter are the reusable texts described above.
 
 ## A new layout without HTML
 

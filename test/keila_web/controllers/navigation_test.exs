@@ -9,7 +9,7 @@ defmodule KeilaWeb.NavigationTest do
   end
 
   defp menu(html) do
-    [menu] = Regex.run(~r{<nav class="font-medium.*?</nav>}s, html)
+    [menu] = Regex.run(~r{<nav\s+class="evm .*?</nav>}s, html)
     menu
   end
 
@@ -45,9 +45,20 @@ defmodule KeilaWeb.NavigationTest do
         ] do
       nav = conn |> get(path) |> html_response(200) |> menu()
 
-      for heading <- ["Contacts", "Newsletter", "Events and polls", "Project"] do
-        assert nav =~ ~r{<h2 id="menu-group-[a-z]+"[^>]*>\s*#{heading}\s*</h2>}
+      for {key, heading} <- [
+            {"contacts", "Contacts"},
+            {"newsletter", "Newsletter"},
+            {"events", "Events and polls"},
+            {"project", "Project"},
+            {"account", "Account and info"}
+          ] do
+        assert nav =~ ~s|data-evm-group="#{key}"|
+        assert nav =~ ~r{<span class="evm-text">\s*#{heading}\s*</span>}
       end
+
+      assert nav =~ ~s|href="#{Routes.project_path(conn, :show, project.id)}"|
+      assert nav =~ ~s|href="#{Routes.auth_path(conn, :logout)}"|
+      assert nav =~ ~s|href="https://github.com/pentacent/keila"|
 
       for link <- project_links(conn, project.id) do
         assert nav =~ ~s|href="#{link}"|, "#{link} missing in the menu of #{path}"
@@ -55,6 +66,31 @@ defmodule KeilaWeb.NavigationTest do
 
       refute nav =~ Routes.user_admin_path(conn, :index)
       refute nav =~ Routes.shared_sender_admin_path(conn, :index)
+    end
+  end
+
+  test "only the group of the current page is open", %{conn: conn, user: user} do
+    {conn, project} = with_login_and_project(conn, user: user)
+
+    for {path, open} <- [
+          {Routes.project_path(conn, :show, project.id), nil},
+          {Routes.contact_path(conn, :new, project.id), "contacts"},
+          {Routes.campaign_path(conn, :index, project.id), "newsletter"},
+          {Routes.poll_path(conn, :index, project.id), "events"},
+          {Routes.sender_path(conn, :index, project.id), "project"},
+          {Routes.account_path(conn, :edit), "account"}
+        ] do
+      nav = conn |> get(path) |> html_response(200) |> menu()
+
+      open_groups =
+        Regex.scan(~r{<details[^>]*data-evm-group="([a-z]+)"[^>]*>}, nav)
+        |> Enum.filter(fn [tag, _] -> tag =~ ~r{\sopen[\s>]} end)
+        |> Enum.map(fn [_, key] -> key end)
+
+      assert open_groups == List.wrap(open), "open groups on #{path}: #{inspect(open_groups)}"
+
+      expanded = Regex.scan(~r{aria-expanded="true"}, nav) |> length()
+      assert expanded == length(List.wrap(open))
     end
   end
 
@@ -98,14 +134,12 @@ defmodule KeilaWeb.NavigationTest do
 
     main = html |> String.split(~s|<h2 id="overview-contacts"|) |> List.last()
 
-    for link <-
-          project_links(conn, project.id) --
-            [
-              Routes.theme_path(conn, :edit, project.id),
-              Routes.api_key_path(conn, :index, project.id)
-            ] do
+    for link <- project_links(conn, project.id) do
       assert main =~ ~s|href="#{link}"|, "#{link} missing on the overview"
     end
+
+    assert Regex.scan(~r{class="overview-tile"}, main) |> length() ==
+             length(project_links(conn, project.id)) + 3
 
     assert main =~ "2 upcoming events"
     assert main =~ "0 open polls"

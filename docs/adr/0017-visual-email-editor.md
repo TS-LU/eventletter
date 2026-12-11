@@ -47,8 +47,8 @@ Option 2 for large screens, plus an own fill-in mode for phones.
   button, two columns, event box and signature use the colours, fonts and
   logo of the instance and project theme (ADR 0004). Header and footer of a
   layout are locked. Images go to Keila's file storage.
-- **No code for normal users:** the MJML code view is only shown to
-  instance administrators. Others use the visual mode or the fill-in mode.
+- **Code view for everyone:** every user can switch a visual campaign to
+  the MJML code view and back. Decided by the maintainer on 2026-12-11.
 - **Fill-in mode for phones:** a form instead of a canvas. It lists the
   editable parts of the email in order (text, image, button) with a small
   text editor (bold, italic, link, list) based on TipTap (MIT), a photo

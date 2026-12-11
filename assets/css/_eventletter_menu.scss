@@ -1,0 +1,486 @@
+// Side menu in collapsible groups (_eventletter_menu.html.heex).
+//
+// Below 640 px:      the menu opens as a drawer with the menu button, rows of
+//                    at least 46 px.
+// 640 to 1023 px:    a narrow bar of icons; a group opens as a panel next to
+//                    the bar.
+// From 1024 px:      a 240 px wide bar with the groups as sections. The button
+//                    "Collapse sidebar" turns it into the narrow bar
+//                    (html.evm-collapsed, set by eventletter-menu.js).
+
+// Logged-in pages: the columns of the page follow the width of the bar, and
+// the footer is part of the group "Account and info".
+body.grid:has(> aside .evm) {
+    @media (min-width: 640px) {
+        grid-template-columns: 4rem minmax(0, 1fr);
+    }
+
+    @media (min-width: 1024px) {
+        grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    > div > .footer {
+        display: none;
+    }
+}
+
+@media (min-width: 640px) {
+    /* The bar stays on the screen while the page scrolls. In the wide bar
+       the menu scrolls on its own, so the button "Collapse sidebar" is
+       always reachable at its bottom. */
+    body.grid > aside:has(.evm) {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    #main-menu:has(.evm) {
+        padding-inline: 0.5rem;
+        height: auto;
+        min-height: 100%;
+    }
+
+    /* A lower logo block leaves room for the menu on landscape tablets */
+    .evm-brand a {
+        height: auto;
+        margin-block: 0.75rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    html.evm-collapsed body.grid:has(> aside .evm) {
+        grid-template-columns: 4rem minmax(0, 1fr);
+    }
+}
+
+.evm {
+    .evm-link,
+    .evm-summary {
+        @apply gap-2 items-center w-full px-3 py-2 rounded-md text-sm font-medium text-white;
+        display: flex;
+        min-height: 2.5rem;
+
+        &:hover {
+            @apply bg-emerald-800 text-white;
+        }
+
+        &:focus-visible {
+            @apply outline-none ring-2 ring-inset ring-white;
+        }
+    }
+
+    .evm-link--active {
+        @apply bg-emerald-800 text-white;
+    }
+
+    .evm-link--sub {
+        @apply pl-8 text-gray-200;
+
+        &.evm-link--active {
+            @apply bg-emerald-900 text-white;
+        }
+    }
+
+    .evm-icon {
+        @apply shrink-0 h-4 w-4;
+        display: flex;
+    }
+
+    .evm-text {
+        @apply min-w-0;
+        hyphens: manual;
+        overflow-wrap: anywhere;
+    }
+
+    .evm-summary {
+        @apply cursor-pointer select-none text-gray-300;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .evm-text {
+            @apply text-xs font-semibold uppercase tracking-wide;
+            flex-grow: 1;
+        }
+    }
+
+    .evm-summary--current {
+        @apply text-white;
+    }
+
+    .evm-chevron {
+        @apply shrink-0 h-4 w-4 transition-transform;
+        display: flex;
+    }
+
+    details[open] > .evm-summary .evm-chevron {
+        transform: rotate(180deg);
+    }
+
+    .evm-items {
+        @apply gap-1 pb-2;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .evm-pop-title {
+        display: none;
+    }
+
+    .evm-back {
+        @apply items-center px-3 text-xs font-light text-white;
+        display: flex;
+        min-height: 2rem;
+
+        &:hover {
+            @apply underline;
+        }
+    }
+
+    .evm-project {
+        @apply px-3 pb-1 text-xs text-gray-400 truncate;
+    }
+
+    .evm-spacer {
+        flex-grow: 1;
+    }
+
+    .evm-info {
+        @apply mt-2 pt-3 px-3 border-t border-gray-700 text-sm text-gray-100;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .evm-info__brand {
+        @apply mb-1 leading-snug;
+    }
+
+    .evm-info__link {
+        @apply items-center text-gray-100 underline decoration-gray-500 underline-offset-4;
+        display: flex;
+        min-height: 2.5rem;
+
+        &:hover,
+        &:focus-visible {
+            @apply text-white decoration-white;
+        }
+    }
+
+    .evm-collapse {
+        display: none;
+    }
+
+    .evm-icon--expand {
+        display: none;
+    }
+}
+
+// Phones: the drawer. Rows of at least 46 px, so every entry is easy to tap.
+@media (max-width: 639.98px) {
+    .evm {
+        .evm-link,
+        .evm-summary,
+        .evm-back,
+        .evm-info__link {
+            min-height: 2.875rem;
+        }
+
+        .evm-summary {
+            padding-block: 0.5rem;
+        }
+
+        /* The name of the project is shown on the overview; here it would
+           push the last group below the screen. */
+        .evm-project {
+            display: none;
+        }
+    }
+}
+
+// Touch screens from 640 px (tablets): rows of at least 44 px.
+@media (pointer: coarse) and (min-width: 640px) {
+    .evm {
+        .evm-link,
+        .evm-summary,
+        .evm-back,
+        .evm-info__link {
+            min-height: 2.75rem;
+        }
+    }
+}
+
+// The narrow bar of icons. Each group opens as a panel to the right of the
+// bar; the script keeps only one panel open. The same rules apply from 640 to
+// 1023 px and to the collapsed bar from 1024 px.
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    body.grid > aside:has(.evm) {
+        overflow: visible;
+    }
+
+
+    .evm-brand {
+        margin-inline: 0;
+        justify-content: center;
+
+        a {
+            height: auto;
+        }
+
+        /* The name next to the logo */
+        a > :not(:first-child) {
+            display: none;
+        }
+
+        a > :first-child {
+            margin: 0;
+            max-height: 2.5rem;
+        }
+    }
+
+    .evm {
+        .evm-back,
+        .evm-project,
+        .evm-chevron {
+            display: none;
+        }
+
+        > .evm-link .evm-text,
+        .evm-summary .evm-text,
+        .evm-collapse .evm-text {
+            @apply sr-only;
+        }
+
+        > .evm-link,
+        .evm-summary,
+        .evm-collapse {
+            justify-content: center;
+            padding-inline: 0;
+            min-height: 2.75rem;
+        }
+
+        .evm-summary--current {
+            @apply bg-emerald-800;
+        }
+
+        .evm-group {
+            position: relative;
+        }
+
+        .evm-items {
+            @apply p-2 rounded-md bg-gray-800 border border-gray-700 shadow-lg;
+            position: absolute;
+            z-index: 50;
+            width: 16rem;
+            top: 0;
+            left: calc(100% + 0.5rem);
+        }
+
+        .evm-group--account .evm-items {
+            top: auto;
+            bottom: 0;
+        }
+
+        .evm-items .evm-link {
+            min-height: 2.75rem;
+        }
+
+        .evm-pop-title {
+            @apply px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400;
+            display: block;
+        }
+
+        /* Until the script has closed the panels, an open group of the
+           current page does not cover the page. */
+        &:not(.evm--ready) .evm-items {
+            display: none;
+        }
+    }
+}
+
+@media (min-width: 1024px) {
+    .evm .evm-collapse {
+        @apply gap-2 items-center w-full px-3 py-2 mt-2 rounded-md text-sm text-gray-300 bg-gray-800;
+        display: flex;
+        min-height: 2.75rem;
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+
+        &:hover {
+            @apply bg-emerald-800 text-white;
+        }
+
+        &:focus-visible {
+            @apply outline-none ring-2 ring-inset ring-white;
+        }
+    }
+
+    html.evm-collapsed {
+        body.grid > aside:has(.evm) {
+            overflow: visible;
+        }
+
+
+        .evm-brand {
+            margin-inline: 0;
+            justify-content: center;
+
+            a {
+                height: auto;
+            }
+
+            /* The name next to the logo */
+            a > :not(:first-child) {
+                display: none;
+            }
+
+            a > :first-child {
+                margin: 0;
+                max-height: 2.5rem;
+            }
+        }
+
+        .evm {
+            .evm-back,
+            .evm-project,
+            .evm-chevron {
+                display: none;
+            }
+
+            > .evm-link .evm-text,
+            .evm-summary .evm-text,
+            .evm-collapse .evm-text {
+                @apply sr-only;
+            }
+
+            > .evm-link,
+            .evm-summary,
+            .evm-collapse {
+                justify-content: center;
+                padding-inline: 0;
+                min-height: 2.75rem;
+            }
+
+            .evm-summary--current {
+                @apply bg-emerald-800;
+            }
+
+            .evm-group {
+                position: relative;
+            }
+
+            .evm-items {
+                @apply p-2 rounded-md bg-gray-800 border border-gray-700 shadow-lg;
+                position: absolute;
+                z-index: 50;
+                width: 16rem;
+                top: 0;
+                left: calc(100% + 0.5rem);
+            }
+
+            .evm-group--account .evm-items {
+                top: auto;
+                bottom: 0;
+            }
+
+            .evm-items .evm-link {
+                min-height: 2.75rem;
+            }
+
+            .evm-pop-title {
+                @apply px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400;
+                display: block;
+            }
+
+            /* Until the script has closed the panels, an open group of the
+               current page does not cover the page. */
+            &:not(.evm--ready) .evm-items {
+                display: none;
+            }
+        }
+
+        .evm .evm-icon--collapse {
+            display: none;
+        }
+
+        .evm .evm-icon--expand {
+            display: flex;
+        }
+    }
+}
+
+// Tiles of the project overview (KeilaWeb.OverviewCards), built from the
+// same list as the menu.
+.overview-tiles {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: 640px) {
+        gap: 0.75rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1150px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.overview-tile {
+    @apply gap-3 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white;
+    display: flex;
+    align-items: center;
+    min-height: 3.375rem;
+
+    &:hover {
+        @apply bg-gray-700;
+    }
+
+    &:focus-visible {
+        @apply outline-none ring-2 ring-emerald-500;
+    }
+}
+
+.overview-tile__icon {
+    @apply p-2 rounded-md bg-gray-900 text-emerald-400;
+    display: flex;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.overview-tile__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.overview-tile__title {
+    @apply text-sm font-semibold leading-tight;
+    hyphens: manual;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639.98px) {
+    .overview-tile {
+        @apply gap-2 px-2;
+    }
+
+    .overview-tile__title {
+        font-size: 0.8125rem;
+    }
+
+    .overview-tile__icon {
+        @apply p-1.5;
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+}
+
+.overview-tile__detail {
+    @apply text-xs text-gray-400;
+}

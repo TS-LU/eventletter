@@ -24,6 +24,7 @@ defmodule Keila.Mailer do
       |> maybe_put_reply_to(sender, adapter)
       |> adapter.put_provider_options(sender)
       |> deliver(config)
+      |> invalid_email_error()
     rescue
       e in MatchError ->
         if match?({:error, {_, :smtp_rfc5322_parse, _}}, e.term) do
@@ -39,6 +40,11 @@ defmodule Keila.Mailer do
         {:error, :invalid_email}
     end
   end
+
+  # Eventletter: newer Swoosh versions return the parse error of an invalid
+  # address instead of raising it.
+  defp invalid_email_error({:error, {:smtp_rfc5322_parse, _}}), do: {:error, :invalid_email}
+  defp invalid_email_error(result), do: result
 
   defp put_from(email, sender, adapter) do
     from = adapter.from(sender)

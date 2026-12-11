@@ -403,7 +403,7 @@ if config_env() == :prod do
     credits_enabled: System.get_env("ENABLE_QUOTAS") in [1, "1", "true", "TRUE"]
 
   # Update checks compare against upstream Keila releases, which does not apply
-  # to Eventletter version numbers. They are therefore always disabled.
+  # to EventLetter version numbers. They are therefore always disabled.
   config :keila, :update_checks_enabled, false
 
   # Instance theme (ADR 0004). Projects can override these values.
@@ -442,6 +442,26 @@ if config_env() == :prod do
     |> Enum.map(&String.trim/1)
 
   config :keila, KeilaWeb.LoginBrake, trusted_proxies: trusted_proxies
+
+  # Length of a session with "Stay signed in on this device", and the
+  # longest a session can last after sign-in (at most 30 days, the lifetime
+  # of the cookie).
+  session_days = fn name, default ->
+    case System.get_env(name, "") |> String.trim() do
+      "" ->
+        default
+
+      value ->
+        case Integer.parse(value) do
+          {days, ""} when days in 1..30 -> days
+          _ -> raise "#{name} must be a number of days from 1 to 30, got: #{inspect(value)}"
+        end
+    end
+  end
+
+  config :keila, KeilaWeb.AuthSession.Lifetime,
+    days: session_days.("SESSION_DAYS", 14),
+    max_days: session_days.("SESSION_MAX_DAYS", 30)
 
   # Link to the source code of this instance (AGPL-3.0 section 13).
   # Set SOURCE_CODE_URL when you run a modified version.

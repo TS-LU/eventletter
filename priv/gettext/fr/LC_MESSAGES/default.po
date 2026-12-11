@@ -1743,22 +1743,22 @@ msgstr "Tous les contacts"
 #: lib/keila_web/controllers/segment_controller.ex:69
 #, elixir-autogen, elixir-format
 msgid "Confirm Segment Deletion"
-msgstr "Confirmer la suppression du segment"
+msgstr "Confirmer la suppression du groupe"
 
 #: lib/keila_web/templates/segment/edit_live.html.heex:170
 #, elixir-autogen, elixir-format
 msgid "Contacts in this segment (%{count})"
-msgstr "Contacts dans ce segment (%{count})"
+msgstr "Contacts dans ce groupe (%{count})"
 
 #: lib/keila_web/templates/segment/index.html.heex:9
 #, elixir-autogen, elixir-format
 msgid "Create a new segment"
-msgstr "Créer un nouveau segment"
+msgstr "Créer un nouveau groupe"
 
 #: lib/keila_web/templates/segment/_empty_state.html.heex:22
 #, elixir-autogen, elixir-format
 msgid "Create your first segment"
-msgstr "Créez votre premier segment"
+msgstr "Créez votre premier groupe"
 
 #: lib/keila_web/live/segment_edit_live.ex:13
 #, elixir-autogen, elixir-format
@@ -1773,22 +1773,22 @@ msgstr "Date d’ajout"
 #: lib/keila_web/templates/segment/delete.html.heex:3
 #, elixir-autogen, elixir-format
 msgid "Delete Segments?"
-msgstr "Supprimer les segments?"
+msgstr "Supprimer les groupes?"
 
 #: lib/keila_web/templates/segment/delete.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "Deleting a segment cannot be undone."
-msgstr "Supprimer un segment est irréversible."
+msgstr "Supprimer un groupe est irréversible."
 
 #: lib/keila_web/templates/segment/delete.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Do you really want to delete the following segments?"
-msgstr "Voulez-vous vraiment supprimer les segments suivants?"
+msgstr "Voulez-vous vraiment supprimer les groupes suivants?"
 
 #: lib/keila_web/templates/segment/edit_live.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "Edit Segment"
-msgstr "Modifier le segment"
+msgstr "Modifier le groupe"
 
 #: lib/keila_web/views/segment_view.ex:102
 #, elixir-autogen, elixir-format
@@ -1823,17 +1823,17 @@ msgstr "Correspondance:"
 #: lib/keila_web/templates/segment/new.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "My Contact Segment"
-msgstr "Mon segment de contacts"
+msgstr "Mon groupe de contacts"
 
 #: lib/keila_web/templates/segment/new.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "New Segment"
-msgstr "Nouveau segment"
+msgstr "Nouveau groupe"
 
 #: lib/keila_web/templates/segment/new.html.heex:23
 #, elixir-autogen, elixir-format
 msgid "Segment Name"
-msgstr "Nom du segment"
+msgstr "Nom du groupe"
 
 #: lib/keila_web/templates/segment/edit_live.html.heex:128
 #, elixir-autogen, elixir-format
@@ -1845,7 +1845,7 @@ msgstr "Requête"
 #: lib/keila_web/templates/segment/index.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Segments"
-msgstr "Segments"
+msgstr "Groupes"
 
 #: lib/keila_web/templates/segment/edit_live.html.heex:146
 #, elixir-autogen, elixir-format
@@ -1856,7 +1856,7 @@ msgstr "Cette requête ne peut être modifiée que manuellement."
 #, elixir-autogen, elixir-format
 msgid "You can create Segments to define subsets of your contacts.\n\nThis allows you to send campaigns only to those contacts who\nfulfill certain criteria.\n"
 msgstr ""
-"Vous pouvez créer des segments pour définir des sous-ensembles de vos contacts.\n"
+"Vous pouvez créer des groupes pour définir des sous-ensembles de vos contacts.\n"
 "\n"
 "Cela vous permet d’envoyer des campagnes seulement à ceux qui\n"
 "remplissent certains critères.\n"
@@ -1924,7 +1924,7 @@ msgstr "Erreur lors de l’import de contact à la ligne %{line} (e-mail: %{emai
 #: lib/keila_web/templates/project/show.html.heex:63
 #, elixir-autogen, elixir-format
 msgid "Manage Segments"
-msgstr "Gérer les segments"
+msgstr "Gérer les groupes"
 
 #: lib/keila_web/templates/api_key/index.html.heex:9
 #, elixir-autogen, elixir-format
@@ -2050,7 +2050,7 @@ msgstr "Activer l’éditeur de texte riche"
 #: lib/keila_web/templates/campaign/new.html.heex:44
 #, elixir-autogen, elixir-format
 msgid "Segment"
-msgstr "Segment"
+msgstr "Groupe"
 
 #: lib/keila_web/templates/campaign/_settings_dialog.html.heex:41
 #: lib/keila_web/templates/campaign/new.html.heex:20
@@ -3585,8 +3585,8 @@ msgstr "Ajoutez un lien ou un bouton vers `{{ double_opt_in_link }}` pour que le
 #, elixir-autogen, elixir-format
 msgid "Are you ready to schedule sending your campaign <em>%{subject}</em> to %{count} contact in the <em>%{segment}</em> segment?"
 msgid_plural "Are you ready to schedule sending your campaign <em>%{subject}</em> to %{count} contacts in the <em>%{segment}</em> segment?"
-msgstr[0] "Êtes-vous prêt(e) à programmer l’envoi de votre campagne <em>%{subject}</em> à %{count} contact du segment <em>%{segment}</em>?"
-msgstr[1] "Êtes-vous prêt(e) à programmer l’envoi de votre campagne <em>%{subject}</em> à %{count} contacts du segment <em>%{segment}</em>?"
+msgstr[0] "Êtes-vous prêt(e) à programmer l’envoi de votre campagne <em>%{subject}</em> à %{count} contact du groupe <em>%{segment}</em>?"
+msgstr[1] "Êtes-vous prêt(e) à programmer l’envoi de votre campagne <em>%{subject}</em> à %{count} contacts du groupe <em>%{segment}</em>?"
 
 #: lib/keila_web/templates/campaign/_send_dialogs.html.heex:133
 #, elixir-autogen, elixir-format
@@ -3599,8 +3599,8 @@ msgstr[1] "Êtes-vous prêt(e) à programmer l’envoi de votre campagne <em>%{s
 #, elixir-autogen, elixir-format
 msgid "Are you ready to send your campaign <em>%{subject}</em> to %{count} contact in the <em>%{segment}</em> segment?"
 msgid_plural "Are you ready to send your campaign <em>%{subject}</em> to %{count} contacts in the <em>%{segment}</em> segment?"
-msgstr[0] "Êtes-vous prêt(e) à envoyer votre campagne <em>%{subject}</em> à %{count} contact du segment <em>%{segment}</em>?"
-msgstr[1] "Êtes-vous prêt(e) à envoyer votre campagne <em>%{subject}</em> à %{count} contacts du segment <em>%{segment}</em>?"
+msgstr[0] "Êtes-vous prêt(e) à envoyer votre campagne <em>%{subject}</em> à %{count} contact du groupe <em>%{segment}</em>?"
+msgstr[1] "Êtes-vous prêt(e) à envoyer votre campagne <em>%{subject}</em> à %{count} contacts du groupe <em>%{segment}</em>?"
 
 #: lib/keila_web/templates/campaign/_send_dialogs.html.heex:43
 #, elixir-autogen, elixir-format
@@ -3786,7 +3786,7 @@ msgstr "Mis à jour"
 #: lib/keila_web/templates/form/edit_live.html.heex:250
 #, elixir-autogen, elixir-format
 msgid "Use {{ contact.data.%{key} }} in your emails or segments."
-msgstr "Utilisez {{ contact.data.%{key} }} dans vos e-mails ou segments."
+msgstr "Utilisez {{ contact.data.%{key} }} dans vos e-mails ou groupes."
 
 #: lib/keila_web/templates/contact/edit.html.heex:94
 #: lib/keila_web/templates/contact/edit.html.heex:207
@@ -3877,3 +3877,6 @@ msgstr "Désolé, cela n’aurait pas dû arriver. Contacte l’administrateur o
 
 msgid "The page you’re trying to access does not exist."
 msgstr "La page que tu essaies d’ouvrir n’existe pas."
+
+msgid "Source code (AGPL-3.0)"
+msgstr "Code source (AGPL-3.0)"

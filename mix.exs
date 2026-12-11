@@ -4,7 +4,7 @@ defmodule Keila.MixProject do
   def project do
     [
       app: :keila,
-      version: "0.3.8",
+      version: "0.3.9",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
@@ -77,9 +77,9 @@ defmodule Keila.MixProject do
       {:jason, "~> 1.0"},
       {:bandit, "~> 1.14"},
       {:ex_doc, "~> 0.23", only: :dev, runtime: false},
-      {:swoosh, "~> 1.26.3"},
+      {:swoosh, "~> 1.31"},
       {:gen_smtp, "~> 1.3"},
-      {:hackney, "~> 4.8"},
+      {:hackney, "~> 4.12"},
       {:hashids, "~> 2.1"},
       {:argon2_elixir, "~> 2.3"},
       {:req, "~> 0.5"},

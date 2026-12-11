@@ -1,14 +1,107 @@
 # Changelog
 
-All notable changes to Eventletter are listed in this file.
+All notable changes to EventLetter are listed in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Eventletter is maintained by [Tom Schockmel](https://github.com/TS-LU).
+EventLetter is maintained by [Tom Schockmel](https://github.com/TS-LU).
 Each release names the Keila version it is based on. Upstream changes are listed in
 [CHANGELOG.keila.md](CHANGELOG.keila.md).
 
 ## [Unreleased]
+
+## [0.3.9] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Club blocks in the visual editor: heading, text, button, event box,
+  signature and the logo, in the colours, fonts and logo of the theme of the
+  project (ADR 0004). A new visual campaign starts with the theme font, the
+  button colour and the logo of the project. The values are written into the
+  campaign, so it keeps its look when the theme changes later
+- The footer text of the visual editor exists in Luxembourgish
+  (catalog `editor`); it is used once a language can be set for the texts
+  of a project
+- Visual email editor (ADR 0017): a new kind of campaign "Visual" is laid
+  out by drag and drop with sections, columns, text, images, buttons,
+  dividers and spaces. It is saved as MJML and sent like any MJML campaign.
+  The editor is loaded only when such a campaign is opened and loads no
+  fonts or images from third parties. Every user can switch to the MJML
+  code; campaigns written in MJML by hand keep opening in the code editor.
+  On a phone a form takes the place of the canvas (fill-in mode)
+- Fill-in mode for visual campaigns: a form lists the texts, buttons and
+  images of the email in order. Texts have bold, italic, links and lists;
+  buttons have a label and an address; images are chosen from the files of
+  the project. Parts can be moved, removed and added. The form is the
+  default on phones and a view of its own, next to the canvas and the code,
+  on larger screens. It writes the same MJML
+- A visual campaign ends with a footer that has the unsubscribe link. It
+  cannot be removed or moved in the editor, and a campaign without an
+  unsubscribe link gets the footer when it is sent. Visual campaigns use
+  a default font, so the email does not load a web font
+- Text can be inserted at the cursor of the subject, the code editor and
+  the text being edited in the visual editor, as a base for placeholder
+  buttons
+- Guide [Installation on a server with Plesk](docs/installation-plesk.md):
+  subdomain, certificate, proxy rule with WebSockets, secure cookie and HSTS,
+  `TRUSTED_PROXIES` for the Docker gateway, backup into the Plesk backup and
+  email settings
+
+### Changed
+
+- The page footer is one small row: a small logo, the name and four links
+  (usage, self-hosting, source code under the AGPL, based on Keila). It
+  was three columns with headings and large spacing
+- The name is written EventLetter, with a capital L, in the interface, the
+  emails, the documentation and the README. Technical names stay as they
+  are: the domain, the repository, the image, the header
+  `X-Eventletter-Message` and the code. The README names companies and teams
+  next to clubs and associations and links the website and the social pages
+- CI checks that no image in the repository carries a content credentials
+  manifest (C2PA) or metadata that marks the image as machine generated
+- The German and French interface says "Gruppen" and "groupes" instead of
+  "Segmente" and "segments". Only the wording changes; the API, the URLs
+  and the English interface keep "segments"
+- The menu is grouped in sections that open and close: Contacts,
+  Newsletter, Events and polls, Project, and Account and info. Only the
+  section of the current page is open. An entry "Overview" leads to the
+  start page of the project
+- On a tablet in portrait (640 to 1023 px wide) the menu is a narrow bar of
+  icons; a section opens as a panel next to the bar and closes with a tap
+  elsewhere or with Escape. From 1024 px the bar is 240 px wide and can be
+  collapsed to the icon bar; the choice is remembered in the browser
+- The links of the page footer (documentation, source code, based on Keila)
+  are in the menu section "Account and info" for signed-in users
+- The start page of a project shows every page of the menu as a tile, in
+  the same groups: two columns on a phone, three on a tablet, four on a wide
+  screen. Tiles show the number of contacts, forms, campaigns, layouts and
+  senders, upcoming events and open date polls. Long German words break
+  between their parts
+
+### Security
+
+- idna 8.0.0 fixes EEF-CVE-2026-117678. To allow it, swoosh moves from
+  1.26 to 1.31 and hackney from 4.9 to 4.12. An invalid recipient address
+  still marks the contact as unreachable with the newer Swoosh
+- Build tools of the front end: glob, minimatch and postcss-selector-parser
+  are updated through overrides. They run only while the scripts and
+  styles are built, not in the delivered application
+
+### Fixed
+
+- A sign-in form that stayed open for a long time, for example in a tab on
+  a phone, ended in a bare page "Forbidden" when it was sent. The user is now
+  sent back to the sign-in page with a note that the session expired
+- Users were signed out 24 hours after signing in, even while working. A
+  session now lasts as long as it is used: it is extended when less than
+  half of its time is left. The sign-in page has a box "Stay signed in on
+  this device", checked by default: 14 days (`SESSION_DAYS`) instead of one
+  day, and never longer than 30 days after sign-in (`SESSION_MAX_DAYS`).
+  The session cookie is kept for 30 days instead of until the browser
+  closes. After an expired session, the sign-in page says that the user
+  was signed out
 
 ## [0.3.8] - 2026-12-11
 
@@ -395,12 +488,12 @@ Based on Keila 0.40.2.
 
 ### Changed
 
-- README and docs/features.md describe Eventletter first: the Eventletter
+- README and docs/features.md describe EventLetter first: the EventLetter
   logo, what it does for clubs, a comparison with Keila feature by feature,
-  and for each addition the problem it solves in a club, what Eventletter
+  and for each addition the problem it solves in a club, what EventLetter
   does about it and a screenshot, and Keila
   credited in its own "Based on Keila" section. The feature list separates
-  what comes from Keila 0.40.2 from what Eventletter adds
+  what comes from Keila 0.40.2 from what EventLetter adds
 - The answer page of date polls asks people not to forward their personal
   link instead of warning that others could answer with it (ADR 0011)
 - Keila's email templates are called "Layouts" in the interface (menu,
@@ -436,7 +529,7 @@ Based on Keila 0.40.2.
 
 ### Changed
 
-- New default logo: the Eventletter mark, a tile with an envelope flap and two
+- New default logo: the EventLetter mark, a tile with an envelope flap and two
   agenda lines, also as favicon. Without a theme, the name is followed by
   "based on Keila", and public pages end with a small brand line
 - The Compose example passes `POLLS_ENABLED`, and `.env.example` names the
@@ -550,10 +643,10 @@ Based on Keila 0.40.2.
 ### Changed
 
 - Product name in page titles, menu, footer, error pages and system email sender
-  is now "Eventletter"; the footer credits Keila
+  is now "EventLetter"; the footer credits Keila
 - Replaced the Keila logo, favicon and social preview image with a placeholder
-  Eventletter mark
-- Version numbering restarts at 0.1.0 for Eventletter
+  EventLetter mark
+- Version numbering restarts at 0.1.0 for EventLetter
 - Update checks are always off, because they compare against Keila releases
 
 ### Removed
@@ -570,7 +663,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.8...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.9...main
+[0.3.9]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.9
 [0.3.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.8
 [0.3.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.7
 [0.3.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.6

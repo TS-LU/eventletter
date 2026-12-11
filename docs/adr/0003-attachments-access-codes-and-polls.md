@@ -5,7 +5,7 @@
 
 ## Context
 
-The first organisation using Eventletter invites its delegates' council by
+The first organisation using EventLetter invites its delegates' council by
 email. Each invitation carries the signed agenda as a PDF attachment and an
 access code for the meeting room. Organisers also want to ask members for
 their opinion: a date poll (find a date among several proposals) and simple

@@ -13,6 +13,7 @@ defmodule KeilaWeb.TwoFactorController do
 
   @session_key :two_factor_token
   @setup_key :two_factor_setup
+  @remember_key :two_factor_remember
   @code_step_minutes 5
 
   # Code step at sign-in
@@ -22,8 +23,8 @@ defmodule KeilaWeb.TwoFactorController do
   user has a second factor, or when `TWO_FACTOR=required` and the user still
   has to set one up. Starts no session.
   """
-  @spec start_code_step(Plug.Conn.t(), Auth.User.t()) :: Plug.Conn.t()
-  def start_code_step(conn, user) do
+  @spec start_code_step(Plug.Conn.t(), Auth.User.t(), boolean()) :: Plug.Conn.t()
+  def start_code_step(conn, user, remember? \\ false) do
     expires_at =
       DateTime.utc_now()
       |> DateTime.add(@code_step_minutes * 60, :second)
@@ -36,6 +37,7 @@ defmodule KeilaWeb.TwoFactorController do
     |> clear_session()
     |> configure_session(renew: true)
     |> put_session(@session_key, token.key)
+    |> put_session(@remember_key, remember?)
     |> redirect(to: Routes.two_factor_path(conn, :code))
   end
 
@@ -67,7 +69,7 @@ defmodule KeilaWeb.TwoFactorController do
       case TwoFactor.complete_required_setup(key, setup_id, code) do
         {:ok, user_id, codes} ->
           conn
-          |> start_auth_session(user_id)
+          |> start_auth_session(user_id, remember: get_session(conn, @remember_key) == true)
           |> render_recovery_codes(codes, Routes.project_path(conn, :index))
 
         {:error, error} when error in [:invalid_code, :locked] ->
@@ -126,7 +128,7 @@ defmodule KeilaWeb.TwoFactorController do
     case TwoFactor.complete_sign_in(get_session(conn, @session_key), input) do
       {:ok, user_id, _kind} ->
         conn
-        |> start_auth_session(user_id)
+        |> start_auth_session(user_id, remember: get_session(conn, @remember_key) == true)
         |> redirect(to: Routes.project_path(conn, :index))
 
       {:error, :locked} ->

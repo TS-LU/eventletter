@@ -60,7 +60,7 @@ defmodule Keila.TwoFactor.NoticeWorker do
 
         user
         |> build(String.to_existing_atom(kind), args)
-        |> from({"Eventletter", from_email()})
+        |> from({"EventLetter", from_email()})
         |> Keila.Mailer.deliver!(config())
 
         :ok

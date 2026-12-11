@@ -328,16 +328,17 @@ These come unchanged from Keila.
 | Statistics per dossier: sums, rates, rates per month, one row per campaign | 0.3.8, Available |
 | Statistics per project and, for administrators, across all projects (numbers only) | 0.3.8, Available |
 | "What's new" window after an update and a page with the notes of all versions | 0.3.8, Available |
-| Visual email editor: new campaigns laid out by drag and drop (sections, columns, text, images, buttons), saved as MJML; switch to the MJML code view; MJML written by hand stays in the code editor | Next release |
-| Club blocks in the theme colours, locked header and footer, images to the file storage in the visual editor | Planned (0.3.9) |
-| Fill-in mode for writing campaigns on a phone: a form with the texts (bold, italic, link, list), buttons and images of the email, in order; parts can be moved, removed and added (moving swaps a part with its neighbour, also across columns); texts with other formatting than bold, italic, links and lists stay in the code view; the default on phones, a view of its own on larger screens | Next release |
-| Fill-in mode: phone preview and test email in the form, photo upload from the camera | Planned (0.3.9) |
+| Visual email editor: new campaigns laid out by drag and drop (sections, columns, text, images, buttons), saved as MJML; switch to the MJML code view; MJML written by hand stays in the code editor | 0.3.9, Available |
+| Club blocks (heading, text, button, event box, signature, logo) in the colours, fonts and logo of the theme in the visual editor | 0.3.9, Available |
+| Images of the visual editor go to the file storage | Planned |
+| Fill-in mode for writing campaigns on a phone: a form with the texts (bold, italic, link, list), buttons and images of the email, in order; parts can be moved, removed and added (moving swaps a part with its neighbour, also across columns); texts with other formatting than bold, italic, links and lists stay in the code view; the default on phones, a view of its own on larger screens | 0.3.9, Available |
+| Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
-| "Groups" instead of "Segments" in the German and French interface | Next release |
-| Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | Next release |
-| Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | Next release |
-| Sessions are extended while they are used; "Stay signed in on this device" at sign-in (14 days, at most 30) and a notice after an expired session | Next release |
+| "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
+| Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
+| Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
+| Sessions are extended while they are used; "Stay signed in on this device" at sign-in (14 days, at most 30) and a notice after an expired session | 0.3.9, Available |
 | Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | Planned (0.3.10) |
 | Project settings in tabs for phone and computer: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
 | Assistants for new campaigns and new events: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full form | Planned (0.3.11) |

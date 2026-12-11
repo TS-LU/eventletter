@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "You receive this email because you subscribed."
+msgstr "Du kriss dës E-Mail, well du dech ugemellt hues."
+
+msgid "Unsubscribe"
+msgstr "Ofmellen"

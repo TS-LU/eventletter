@@ -247,6 +247,28 @@ defmodule KeilaWeb.AuthControllerTest do
     end
 
     @tag :auth_controller
+    test "a form with an old token leads back to the sign-in page", %{conn: conn} do
+      conn =
+        conn
+        |> Plug.Conn.put_private(:plug_skip_csrf_protection, false)
+        |> post(Routes.auth_path(conn, :login, user: @sign_up_params))
+
+      assert redirected_to(conn, 302) == "/auth/login?expired=1"
+
+      html = conn |> recycle() |> get("/auth/login?expired=1") |> html_response(200)
+      assert html =~ "Your session expired. Please sign in again."
+    end
+
+    @tag :auth_controller
+    test "other forms with an old token still fail", %{conn: conn} do
+      assert_raise Plug.CSRFProtection.InvalidCSRFTokenError, fn ->
+        conn
+        |> Plug.Conn.put_private(:plug_skip_csrf_protection, false)
+        |> post(Routes.auth_path(conn, :register, user: @sign_up_params))
+      end
+    end
+
+    @tag :auth_controller
     test "accepts correct password", %{conn: conn} do
       {:ok, user} = Auth.create_user(@sign_up_params)
       Auth.activate_user(user.id)

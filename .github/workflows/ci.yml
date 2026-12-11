@@ -15,6 +15,29 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  images:
+    name: Image metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check that images carry no generator metadata
+        run: ops/check-image-metadata.sh
+
+  scripts:
+    name: Editor scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+      - name: Test the MJML parts of the fill-in mode
+        run: node assets/js/fill-in/mjml-parts.test.mjs
+
   test:
     name: Test
     runs-on: ubuntu-latest

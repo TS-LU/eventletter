@@ -59,7 +59,7 @@ jobs:
             ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.version }}
             ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.minor }}
           labels: |
-            org.opencontainers.image.title=Eventletter
+            org.opencontainers.image.title=EventLetter
             org.opencontainers.image.source=https://github.com/TS-LU/eventletter
             org.opencontainers.image.licenses=AGPL-3.0-or-later
             org.opencontainers.image.version=${{ steps.meta.outputs.version }}
@@ -72,5 +72,5 @@ jobs:
         run: |
           gh release create "v${VERSION}" \
             --verify-tag \
-            --title "Eventletter ${VERSION}" \
+            --title "EventLetter ${VERSION}" \
             --notes-file release-notes.md

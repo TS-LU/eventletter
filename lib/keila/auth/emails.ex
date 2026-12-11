@@ -46,7 +46,7 @@ defmodule Keila.Auth.Emails do
   defp serialize_param({key, value}), do: {Atom.to_string(key), value}
 
   defp put_system_from(email) do
-    from(email, {"Eventletter", system_from_email()})
+    from(email, {"EventLetter", system_from_email()})
   end
 
   @spec build(:activate, %{url: String.t(), user: Keila.Auth.User.t()}) :: term() | no_return()

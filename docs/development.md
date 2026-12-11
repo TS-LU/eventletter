@@ -1,6 +1,6 @@
 # Development setup
 
-Eventletter uses the same tool chain as Keila:
+EventLetter uses the same tool chain as Keila:
 
 - Elixir 1.20 and Erlang/OTP 29 (see `.tool-versions`)
 - Node.js 20

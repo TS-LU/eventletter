@@ -26,9 +26,15 @@ defmodule Keila.ThemesTest do
     %{project: project}
   end
 
+  test "the earlier spelling of the default name still shows the default brand" do
+    assert Themes.default_brand?(%Themes.Theme{name: "EventLetter"})
+    assert Themes.default_brand?(%Themes.Theme{name: "Eventletter"})
+    refute Themes.default_brand?(%Themes.Theme{name: "Example Club"})
+  end
+
   test "without settings, the neutral defaults keep the previous look", %{project: project} do
     theme = Themes.get_theme(project.id)
-    assert theme.name == "Eventletter"
+    assert theme.name == "EventLetter"
     assert theme.logo_url == nil
 
     css = Themes.css_variables(theme)

@@ -29,6 +29,18 @@
         {password_input(f, :password, class: "text-black", autocomplete: "current-password")}
       <% end %>
     </div>
+    <%!-- Eventletter: stay signed in on this device, checked by default --%>
+    <input type="hidden" name="user[remember]" value="false" />
+    <label class="flex items-center gap-3 py-3 cursor-pointer">
+      <input
+        type="checkbox"
+        name="user[remember]"
+        value="true"
+        checked={@remember}
+        class="w-6 h-6"
+      />
+      {dgettext("eventletter", "Stay signed in on this device")}
+    </label>
     <div class="flex justify-end mt-8">
       <button class="button button--cta button--large">
         {render_icon(:key)}

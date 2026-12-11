@@ -25,6 +25,9 @@ import { RememberUnsaved } from "./hooks/remember-unsaved"
 import { Sortable } from "./hooks/sortable"
 import "./hooks/poll-dates" // Eventletter: date rows of the date poll form (ADR 0011)
 import "./hooks/whats-new" // Eventletter: "What's new" window after an update
+import "./hooks/eventletter-menu" // Eventletter: side menu in collapsible groups
+import "./editor/insert-at-cursor" // Eventletter: insert text at the cursor (ADR 0017)
+import { VisualMjmlEditor } from "./hooks/visual-editor" // Eventletter: visual editor (ADR 0017)
 
 const Hooks = {
   ...DateTimeHooks,
@@ -35,7 +38,8 @@ const Hooks = {
   FormFieldKey,
   Sortable,
   CampaignSettingsDialogHook,
-  CampaignStatsChartHook
+  CampaignStatsChartHook,
+  VisualMjmlEditor
 }
 
 // Make hooks available globally

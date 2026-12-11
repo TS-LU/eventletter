@@ -1,16 +1,26 @@
-// Footer of the app pages. The headings use the body font, so a decorative
-// heading font of the theme does not make them look like links.
-.footer__heading {
-    font-family: var(--font-body);
-    font-style: normal;
-    @apply mb-3 text-xs font-medium uppercase tracking-wider text-gray-400;
+// Footer of the app pages: one small row. The links keep a touch area of at
+// least 44 px without taking visible space.
+.footer__links {
+    @apply m-0 flex list-none flex-wrap items-center gap-x-4 p-0;
+
+    li {
+        display: flex;
+        align-items: center;
+    }
 }
 
 .footer__link {
-    @apply inline-block py-1 text-gray-100 underline decoration-gray-500 underline-offset-4;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    @apply text-gray-300 underline decoration-gray-600 underline-offset-4;
 
     &:hover,
     &:focus-visible {
         @apply text-white decoration-white;
     }
+}
+
+.footer__brand {
+    @apply m-0;
 }

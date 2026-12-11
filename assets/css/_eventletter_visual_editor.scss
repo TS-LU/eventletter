@@ -1,0 +1,307 @@
+/* Visual email editor (ADR 0017). Plain nested CSS; the pipeline has no Sass. */
+
+.visual-editor {
+  display: flex;
+  flex-direction: column;
+
+  .visual-editor__toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    gap: 0.25rem;
+    padding: 0 0.25rem;
+    color: #000;
+  }
+
+  .visual-editor__switch {
+    display: inline-flex;
+    border: 1px solid #d4d4d8;
+    border-radius: 0.375rem;
+    overflow: hidden;
+
+    button {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      padding: 0 1rem;
+      background: #fff;
+      color: #000;
+    }
+
+    button[aria-pressed="true"] {
+      background: #d1fae5;
+      font-weight: 600;
+    }
+  }
+
+  .visual-editor__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+    background: #fff;
+    color: #000;
+  }
+
+  .visual-editor__icon:hover,
+  .visual-editor__switch button:hover {
+    background: #d1fae5;
+  }
+
+  .visual-editor__canvas,
+  .visual-editor__code {
+    height: calc(100vh - 18rem);
+    height: calc(100dvh - 18rem);
+    min-height: 28rem;
+  }
+
+  .visual-editor__canvas {
+    background: #fff;
+    color: #000;
+  }
+
+  .visual-editor__mount {
+    height: 100%;
+  }
+
+  .visual-editor__loading {
+    padding: 1rem;
+  }
+
+  .visual-editor__code {
+    display: none;
+    background: #fff;
+  }
+
+  .visual-editor__fill {
+    display: none;
+  }
+
+  &[data-view="code"] {
+    .visual-editor__canvas {
+      display: none;
+    }
+
+    .visual-editor__code {
+      display: block;
+    }
+  }
+
+  &[data-view="fill"] {
+    .visual-editor__canvas {
+      display: none;
+    }
+
+    .visual-editor__fill {
+      display: block;
+    }
+  }
+
+  &:not([data-view="code"]) .visual-editor__code-only {
+    display: none;
+  }
+}
+
+/* Phones: the canvas needs a wider screen, the form takes its place */
+@media (max-width: 639px) {
+  .visual-editor .visual-editor__switch [data-editor-view="visual"] {
+    display: none;
+  }
+}
+
+/* Fill-in form */
+.fill-in__note {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: #f4f4f5;
+  color: #27272a;
+  border-radius: 0.375rem;
+}
+
+.fill-in__readonly {
+  margin: 0;
+  color: #52525b;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.fill-in__list {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fill-in__part {
+  background: #fff;
+  color: #000;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  min-width: 0;
+
+  img.fill-in__image {
+    display: block;
+    max-width: 100%;
+    max-height: 12rem;
+    margin-bottom: 0.5rem;
+  }
+
+  img.fill-in__image[hidden] {
+    display: none;
+  }
+}
+
+.fill-in__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.fill-in__moves,
+.fill-in__bar,
+.fill-in__add,
+.fill-in__link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.fill-in__icon,
+.fill-in__small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: #fff;
+  color: #000;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.375rem;
+}
+
+.fill-in__icon[aria-pressed="true"] {
+  background: #d1fae5;
+}
+
+.fill-in__icon:disabled {
+  opacity: 0.4;
+}
+
+.fill-in__bar {
+  margin-bottom: 0.5rem;
+}
+
+.fill-in__link {
+  margin-bottom: 0.5rem;
+
+  input {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+}
+
+.fill-in__link[hidden] {
+  display: none;
+}
+
+.fill-in__field {
+  display: block;
+  margin-bottom: 0.5rem;
+
+  span {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  input {
+    width: 100%;
+    min-height: 2.75rem;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.fill-in__link input {
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+
+.fill-in__prose {
+  min-height: 6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #000;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0 0 0.75rem;
+  }
+
+  ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 2px solid #059669;
+  }
+}
+
+.fill-in__add {
+  margin: 0.75rem 0;
+}
+
+/* Panel buttons of GrapesJS: SVG icons, 44 px on touch screens */
+.visual-editor .gjs-pn-btn svg {
+  display: block;
+  margin: auto;
+}
+
+.visual-editor .gjs-pn-btn svg.visual-editor-icon {
+  fill: none;
+}
+
+@media (pointer: coarse) {
+  .visual-editor .gjs-pn-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* The right column of GrapesJS holds four buttons of 44 px on a tablet */
+.visual-editor {
+  .gjs-pn-views,
+  .gjs-pn-views-container {
+    width: max(15%, 12.5rem);
+  }
+
+  .gjs-cv-canvas {
+    width: calc(100% - max(15%, 12.5rem));
+  }
+
+  .gjs-pn-options {
+    right: max(15%, 12.5rem);
+  }
+}

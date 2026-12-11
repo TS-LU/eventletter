@@ -8,12 +8,12 @@ A theme is resolved in three steps:
 
 1. the settings of the project,
 2. the instance values set by the operator,
-3. the neutral Eventletter defaults.
+3. the neutral EventLetter defaults.
 
-Without any settings, the pages show the default Eventletter brand: the
-Eventletter mark (a tile with an envelope flap and two agenda lines), the name
-"Eventletter" and, below it, "based on Keila". Public pages then end with a
-small line with the mark and "Eventletter · based on Keila". As soon as a
+Without any settings, the pages show the default EventLetter brand: the
+EventLetter mark (a tile with an envelope flap and two agenda lines), the name
+"EventLetter" and, below it, "based on Keila". Public pages then end with a
+small line with the mark and "EventLetter · based on Keila". As soon as a
 project or the instance sets its own name or logo, these lines disappear.
 
 Uploaded logos keep their proportions: they get a fixed height and at most a

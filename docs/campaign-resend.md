@@ -9,7 +9,7 @@ segment, or a person who asks for it again.
 1. Open the sent campaign (its statistics page) and choose **Send to more
    recipients**.
 2. Choose a segment, enter email addresses of contacts, or both.
-3. Choose **Show recipients**. Eventletter lists who will get the email and
+3. Choose **Show recipients**. EventLetter lists who will get the email and
    who is left out because they already got it. Addresses that are no active
    contact of the project are named too.
 4. Choose **Send now**.

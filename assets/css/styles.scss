@@ -6,6 +6,10 @@
 @import "_eventletter_footer.scss";
 // Eventletter: touch targets of at least 44 px on touch screens
 @import "_eventletter_touch.scss";
+// Eventletter: side menu in collapsible groups
+@import "_eventletter_menu.scss";
+// Eventletter: visual email editor (ADR 0017)
+@import "_eventletter_visual_editor.scss";
 
 /*
 Theme (ADR 0004). The layouts set these properties inline on the root

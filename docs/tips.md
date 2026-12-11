@@ -1,7 +1,7 @@
 # Tips
 
 Practical advice for organisers and administrators, collected from running
-Eventletter for a club.
+EventLetter for a club.
 
 ## Before the first real email
 

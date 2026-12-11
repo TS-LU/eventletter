@@ -17,7 +17,8 @@ to `info` afterwards.
 | `environment variable ... is missing` | A required variable is empty, see [Configuration](configuration.md#required). The Compose file also stops early with `set ... in .env` |
 | Connection to the database refused | The database is not ready or `POSTGRES_PASSWORD` changed after the first start. The password is stored in the database volume at the first start; change it in PostgreSQL as well, or keep the old one |
 | An error about the length of `secret_key_base` | `SECRET_KEY_BASE` needs at least 64 characters |
-| `TWO_FACTOR must be optional, required or off` | Fix the value of `TWO_FACTOR` in `.env`, see [Configuration](configuration.md#two-factor-sign-in) |
+| `TWO_FACTOR must be optional, required or off` | Fix the value of `TWO_FACTOR` in `.env`, see [Configuration](configuration.md#sign-in-and-sessions) |
+| `SESSION_DAYS must be a number of days from 1 to 30` (or `SESSION_MAX_DAYS`) | Set a whole number from 1 to 30 in `.env`, or remove the line for the default |
 
 ## Two-factor sign-in
 
@@ -59,7 +60,7 @@ to `info` afterwards.
   the project.
 - **Emails land in spam:** check SPF, DKIM and DMARC of the sender domain (see
   [Configuration](configuration.md#sender-domain)). Send from a subdomain that
-  is only used for Eventletter, and keep the content free of large images and
+  is only used for EventLetter, and keep the content free of large images and
   shortened links.
 - **Nothing arrives on a test instance:** with the Mailpit override all emails
   go to Mailpit on purpose. Open its web interface through an SSH tunnel.

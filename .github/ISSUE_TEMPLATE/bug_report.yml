@@ -10,14 +10,14 @@ body:
   - type: input
     id: version
     attributes:
-      label: Eventletter version
+      label: EventLetter version
       placeholder: "0.1.0"
     validations:
       required: true
   - type: dropdown
     id: setup
     attributes:
-      label: How do you run Eventletter?
+      label: How do you run EventLetter?
       options:
         - Docker Compose
         - Docker image with another orchestrator

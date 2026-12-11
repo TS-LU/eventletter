@@ -6,6 +6,6 @@
     <rect x="280" y="175" width="20" height="50"/>
   </g>
   <path d="M156 235 240 300 324 235" fill="none" stroke="#fff" stroke-width="14"/>
-  <text x="400" y="300" fill="#fff" font-family="sans-serif" font-weight="bold" font-size="88">Eventletter</text>
+  <text x="400" y="300" fill="#fff" font-family="sans-serif" font-weight="bold" font-size="88">EventLetter</text>
   <text x="404" y="370" fill="#d1d5db" font-family="sans-serif" font-size="38">Newsletters and events</text>
 </svg>

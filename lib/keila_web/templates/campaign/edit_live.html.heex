@@ -143,7 +143,8 @@
         <%= with_validation(f, :subject) do %>
           {text_input(f, :subject,
             placeholder: gettext("Your Campaign Subject"),
-            class: "text-black flex-grow"
+            class: "text-black flex-grow",
+            data_insert_target: true
           )}
         <% end %>
       </div>
@@ -157,6 +158,7 @@
         config={%Keila.Mailings.Email.EditorConfig{enable_wysiwyg: settings.enable_wysiwyg}}
         project_id={@current_project.id}
         on_update={&send(self(), {:email_editor, &1})}
+        visual_editor={KeilaWeb.VisualEditor.mode(@campaign)}
       />
     </.form>
   </div>

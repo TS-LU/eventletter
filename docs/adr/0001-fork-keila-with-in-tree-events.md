@@ -49,7 +49,7 @@ released 2026-11-04; `main` checked at `8ead501`, 2026-12-07):
 
 ## Decision
 
-Option 4. Eventletter is a fork of Keila. Events are built as a new, separate
+Option 4. EventLetter is a fork of Keila. Events are built as a new, separate
 module that reuses Keila's projects, contacts, segments, senders, Oban jobs,
 authorisation and user interface components.
 
@@ -65,10 +65,10 @@ Rules for the fork:
   history is never rewritten. The `upstream` branch tracks the Keila release in use.
 - The build never uses `WITH_EXTRA` or `KEILA_CLOUD`. The `extra/` directory and
   the Keila logo are removed from the tree.
-- The product name in the user interface becomes "Eventletter".
+- The product name in the user interface becomes "EventLetter".
   Credits to Keila stay in the footer, `NOTICE.md` and the documentation.
-- Eventletter keeps the Keila database schema compatible, so that an existing
-  Keila instance can switch to Eventletter. Event tables are added, existing
+- EventLetter keeps the Keila database schema compatible, so that an existing
+  Keila instance can switch to EventLetter. Event tables are added, existing
   tables are not changed.
 
 Data model, reply logic and security rules of the events module are described
@@ -78,7 +78,7 @@ in a separate ADR before the code is written.
 
 - Every Keila release must be merged and tested. Effort depends on how much
   upstream changes in the router, menu and layouts.
-- Eventletter must publish its complete source code (AGPL section 13). The
+- EventLetter must publish its complete source code (AGPL section 13). The
   interface links to the repository.
 - Security fixes from Keila must be merged quickly. `SECURITY.md` commits to that.
 - If Keila adds a plugin API or its own events feature later, this ADR is reviewed.

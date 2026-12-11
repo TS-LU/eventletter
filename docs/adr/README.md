@@ -13,7 +13,7 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0005](0005-campaign-attachments.md) | PDF attachments for campaigns | Accepted |
 | [0006](0006-series-reminders-attendance.md) | Series, reminders and attendance (0.3.0) | Accepted |
 | [0007](0007-date-polls.md) | Date polls | Accepted |
-| [0008](0008-keep-the-fork-easy-to-update.md) | Keep the fork easy to update | Accepted |
+| [0008](0008-keep-the-fork-easy-to-update.md) | Keep the fork easy to update | Accepted, partly superseded by ADR 0018 |
 | [0009](0009-safe-sending-and-participant-follow-up.md) | Safe sending and participant follow-up | Accepted |
 | [0010](0010-content-templates.md) | Content templates for campaigns and events | Accepted |
 | [0011](0011-easier-date-polls.md) | Easier date polls | Accepted |
@@ -22,3 +22,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0015](0015-trash.md) | Trash for deleted items | Accepted |
 | [0016](0016-campaign-groups.md) | Campaign groups (UI name: Dossiers) | Accepted |
 | [0017](0017-visual-email-editor.md) | Visual email editor and a fill-in mode for phones | Accepted |
+| [0018](0018-soft-fork-with-zones.md) | Soft fork with zones | Accepted |

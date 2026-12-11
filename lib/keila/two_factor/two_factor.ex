@@ -24,7 +24,7 @@ defmodule Keila.TwoFactor do
   @recovery_alphabet ~c"abcdefghjkmnpqrstuvwxyz23456789"
   @recovery_code_length 10
   @setup_minutes 15
-  @issuer "Eventletter"
+  @issuer "EventLetter"
 
   @doc """
   The operator setting `TWO_FACTOR`: `:optional` (default), `:required` or

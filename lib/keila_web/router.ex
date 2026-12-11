@@ -7,7 +7,8 @@ defmodule KeilaWeb.Router do
     plug :fetch_session
     plug :fetch_live_flash
     plug :put_root_layout, {KeilaWeb.LayoutView, :root}
-    plug :protect_from_forgery
+    # Eventletter: an expired sign-in form leads back to the sign-in page
+    plug KeilaWeb.LoginCsrfPlug
     plug :put_secure_browser_headers
     plug KeilaWeb.Meta.Plug
     plug KeilaWeb.AuthSession.Plug

@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest release of Eventletter receives security fixes.
-Eventletter follows Keila security releases as soon as possible.
+Only the latest release of EventLetter receives security fixes.
+EventLetter follows Keila security releases as soon as possible.
 
 ## Reporting a vulnerability
 

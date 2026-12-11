@@ -14,6 +14,7 @@ defmodule KeilaWeb.AuthSession.RequireAuthPlug do
   alias Keila.Auth.User
   alias KeilaWeb.Router.Helpers, as: Routes
   import Plug.Conn
+  use KeilaWeb.Gettext
 
   @spec init(list()) :: list()
   def init(opts), do: opts
@@ -22,7 +23,9 @@ defmodule KeilaWeb.AuthSession.RequireAuthPlug do
   def call(conn, opts) do
     case conn.assigns.current_user do
       nil ->
-        redirect_halt(conn, :login)
+        conn
+        |> maybe_put_expired_flash()
+        |> redirect_halt(:login)
 
       %User{activated_at: nil} ->
         if Keyword.get(opts, :allow_not_activated, false) do
@@ -35,6 +38,17 @@ defmodule KeilaWeb.AuthSession.RequireAuthPlug do
         conn
     end
   end
+
+  # Eventletter: say why the sign-in page shows up again.
+  defp maybe_put_expired_flash(%{assigns: %{session_expired?: true}} = conn) do
+    Phoenix.Controller.put_flash(
+      conn,
+      :info,
+      dgettext("eventletter", "You were signed out. Please sign in again.")
+    )
+  end
+
+  defp maybe_put_expired_flash(conn), do: conn
 
   defp redirect_halt(conn, path) do
     conn

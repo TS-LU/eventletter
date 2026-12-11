@@ -11,7 +11,7 @@ campaigns and invitations to all members. Passwords get reused and phished;
 clubs share devices. Keila itself has no second factor and no limit on
 sign-in attempts.
 
-An instance of Eventletter holds personal data of club members (names, email
+An instance of EventLetter holds personal data of club members (names, email
 addresses, replies). A second factor is the most effective single step to
 protect it.
 
@@ -201,7 +201,7 @@ so.
   who is already signed in (with their own second factor) and stays as it
   is; the user guide names it.
 - Keila Cloud's partner function "log in as" (`/partner/users/:id/login`) is
-  compiled only with Keila's non-free "extra" code in cloud mode. Eventletter
+  compiled only with Keila's non-free "extra" code in cloud mode. EventLetter
   builds without that code, so the route does not exist.
 - The state of the code step is not a session: its key lives under its own
   session name and token scope, so it opens no page behind the sign-in, no

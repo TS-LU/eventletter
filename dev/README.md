@@ -1,6 +1,6 @@
 # Development environment
 
-A Docker Compose stack for trying out and reviewing Eventletter. It runs:
+A Docker Compose stack for trying out and reviewing EventLetter. It runs:
 
 | Service    | Image                     | Reachable at                     |
 |------------|---------------------------|----------------------------------|

@@ -7,7 +7,7 @@ UI name: **Dossier** (English, German and French) since before the release
 of 0.3.8. Tables, modules and this ADR keep the internal name campaign
 groups; routes are `/projects/:project_id/dossiers` and the campaign list
 filter is `?dossier=`. An extension to events and date polls is planned for
-0.3.11.
+0.3.12.
 
 ## Context
 

@@ -1,14 +1,14 @@
 # 0008. Keep the fork easy to update
 
-- Status: Accepted
+- Status: Accepted; partly superseded by [ADR 0018](0018-soft-fork-with-zones.md) (zones: the rules on small hooks, drive-by changes and renaming apply to the red zone only)
 - Date: 2026-12-10
 
 ## Context
 
-Eventletter follows Keila by merging its releases (ADR 0001). Keila is
+EventLetter follows Keila by merging its releases (ADR 0001). Keila is
 maintained mostly by one person, so releases come irregularly, and security
 fixes must reach us quickly. Every line we change in a Keila file is a
-possible merge conflict. Eventletter already touches 39 Keila files (the list
+possible merge conflict. EventLetter already touches 39 Keila files (the list
 is in [docs/upstream.md](../upstream.md)); most of them are legitimate
 (branding, build, router, layouts), but the number must not grow without a
 reason.

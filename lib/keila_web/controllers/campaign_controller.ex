@@ -61,6 +61,8 @@ defmodule KeilaWeb.CampaignController do
     params =
       (params["campaign"] || %{})
       |> put_default_body(project.id)
+      # Eventletter: visual editor (ADR 0017)
+      |> KeilaWeb.VisualEditor.put_new_campaign_params(project.id)
 
     case Mailings.create_campaign(project.id, params) do
       {:ok, campaign} ->

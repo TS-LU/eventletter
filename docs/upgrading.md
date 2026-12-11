@@ -19,6 +19,14 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.9
+
+- Sessions are extended while they are used, and the sign-in page has a
+  box "Stay signed in on this device" (checked by default, 14 days).
+  Optional: `SESSION_DAYS` and `SESSION_MAX_DAYS` change the lengths
+  ([configuration.md](configuration.md)). Sessions from before the update
+  keep working and end at the latest 30 days after they started.
+
 ### 0.3.8
 
 - **Backup first.** Three migrations run on the first start.

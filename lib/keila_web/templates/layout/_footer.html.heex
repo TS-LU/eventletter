@@ -1,23 +1,18 @@
-<%!-- Eventletter: footer headings use the body font, links look like links (see .footer in styles.scss) --%>
-<footer class="footer col-span-full bg-gray-950 mt-4 py-8 text-sm text-gray-100 border-t-2 border-gray-800">
-  <div class="max-w-7xl mx-auto px-2 py-4 sm:px-6 lg:px-8">
-    <div class="container grid gap-8 sm:grid-cols-3">
-      <div class="flex items-start gap-3">
+<%!-- Eventletter: compact footer, one row of small links (see .footer in styles.scss) --%>
+<footer class="footer col-span-full bg-gray-950 mt-4 text-xs text-gray-300 border-t border-gray-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="container flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:justify-between">
+      <p class="footer__brand flex items-center gap-2">
         <.theme_logo
           theme={@theme}
-          class="h-12 w-12 shrink-0 text-emerald-600"
-          img_class="h-12 w-auto max-w-[8rem]"
+          class="h-5 w-5 shrink-0 text-emerald-600"
+          img_class="h-5 w-auto max-w-[5rem]"
         />
-        <p class="leading-snug">
-          <span class="font-semibold">{@theme.name}</span>
-          <.based_on_keila theme={@theme} class="text-xs" />
-          <br />
-          <span class="text-gray-300">{gettext("Newsletters and events")}</span>
-        </p>
-      </div>
-      <nav aria-labelledby="footer-docs">
-        <h2 id="footer-docs" class="footer__heading">{gettext("Docs")}</h2>
-        <ul class="flex flex-col gap-2">
+        <span class="font-semibold text-gray-100">{@theme.name}</span>
+        <.based_on_keila theme={@theme} class="text-xs" />
+      </p>
+      <nav aria-label={gettext("Docs")}>
+        <ul class="footer__links">
           <li>
             <a class="footer__link" href="https://github.com/TS-LU/eventletter/tree/main/docs">
               {gettext("Usage")}
@@ -31,14 +26,9 @@
               {gettext("Self-hosting")}
             </a>
           </li>
-        </ul>
-      </nav>
-      <nav aria-labelledby="footer-source">
-        <h2 id="footer-source" class="footer__heading">{gettext("Source code")}</h2>
-        <ul class="flex flex-col gap-2">
           <li>
             <a class="footer__link" href={Application.get_env(:keila, :source_code_url)}>
-              {gettext("Source code of this instance (AGPL-3.0)")}
+              {gettext("Source code (AGPL-3.0)")}
             </a>
           </li>
           <li>

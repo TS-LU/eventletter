@@ -4,6 +4,7 @@ import { EditorState } from "@codemirror/state"
 import { EditorView, keymap } from "@codemirror/view"
 import { basicSetup } from "codemirror"
 
+import { registerInsertTarget } from "../../editor/insert-at-cursor.js"
 import { indentAndAutocompleteWithTab, saveUpdates } from "./helpers.js"
 import { keilaContentHighlight } from "./keila_content_highlight.js"
 import tags from "./tags.js"
@@ -32,6 +33,19 @@ export default class MjmlEditor {
     this.view = new EditorView({
       state: state,
       parent: place
+    })
+
+    // Eventletter: insert text at the cursor, and take over the source after
+    // the visual editor changed it
+    registerInsertTarget(this.view.dom, (text) => {
+      this.view.dispatch(this.view.state.replaceSelection(text))
+      this.view.focus()
+      return true
+    })
+    source.addEventListener("eventletter:reload", () => {
+      const doc = this.view.state.doc.toString()
+      if (doc === source.value) return
+      this.view.dispatch({ changes: { from: 0, to: doc.length, insert: source.value } })
     })
 
     if (!MjmlEditor.activeEditor?.view.dom.isConnected) MjmlEditor.activeEditor = this

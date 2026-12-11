@@ -1,7 +1,7 @@
 # Two-factor sign-in
 
 With two-factor sign-in, a password alone is not enough to get into an
-account. After the password, Eventletter asks for a six-digit code from an
+account. After the password, EventLetter asks for a six-digit code from an
 authenticator app on your phone. Design: [ADR 0013](adr/0013-two-factor-sign-in.md).
 
 It is optional for every user. Nothing changes for users who do not turn it
@@ -21,7 +21,7 @@ network connection.
 3. Add a new entry in your app: scan the QR code, or type in the key shown
    below it.
 4. Enter the six-digit code that the app shows and choose **Turn on**.
-5. Eventletter shows ten recovery codes. Print them or keep them in your
+5. EventLetter shows ten recovery codes. Print them or keep them in your
    password manager. They are shown only once.
 
 Finish the setup within 15 minutes and in the same browser window. If it
@@ -89,7 +89,7 @@ entry and the old recovery codes stop working, and you get ten new recovery
 codes. This also works when two-factor sign-in is required on the instance,
 where it cannot be turned off.
 
-If the operator changed `SECRET_KEY_BASE`, Eventletter can no longer read the
+If the operator changed `SECRET_KEY_BASE`, EventLetter can no longer read the
 key of your app entry and codes from the app stop working; the page then
 says so. Use the same steps. If you have no recovery codes left, ask the
 operator (see below).
@@ -166,6 +166,6 @@ Sign-in codes, recovery codes, passwords, access codes and link tokens in
 form fields and URL parameters appear as `[FILTERED]` in the application log,
 also with `LOG_LEVEL=debug`. The path of a request is logged as it is. The
 personal links of events and polls carry the participant id and a signature
-in the path, so they can appear in the access log of Eventletter or of a
+in the path, so they can appear in the access log of EventLetter or of a
 reverse proxy in front of it. Keep these logs only as long as you need them,
 and only give people access who may see participants' links.

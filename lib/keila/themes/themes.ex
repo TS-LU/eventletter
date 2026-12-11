@@ -36,7 +36,9 @@ defmodule Keila.Themes do
     @type t :: %__MODULE__{}
   end
 
-  @default_name "Eventletter"
+  @default_name "EventLetter"
+  # Saved themes may still carry the earlier spelling of the default name
+  @former_default_name "Eventletter"
 
   # Tailwind's emerald palette: the look of an instance without a theme.
   @default_palette %{
@@ -200,12 +202,12 @@ defmodule Keila.Themes do
   end
 
   @doc """
-  True if the theme shows the default Eventletter brand: the default name and
+  True if the theme shows the default EventLetter brand: the default name and
   no logo. Pages then add "based on Keila" to the name.
   """
   @spec default_brand?(Theme.t()) :: boolean()
   def default_brand?(%Theme{name: name, logo_url: logo_url}),
-    do: name == @default_name and is_nil(logo_url)
+    do: name in [@default_name, @former_default_name] and is_nil(logo_url)
 
   @doc """
   `@font-face` rules for the instance font files, or `nil`.

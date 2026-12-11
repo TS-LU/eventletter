@@ -1,4 +1,4 @@
-# Contributing to Eventletter
+# Contributing to EventLetter
 
 Thank you for your interest. This guide explains how to report problems,
 suggest changes and submit code.
@@ -12,7 +12,7 @@ For security problems, follow [SECURITY.md](SECURITY.md) instead.
 
 ## Reporting bugs
 
-Use the bug report template. Include the Eventletter version, how you run it
+Use the bug report template. Include the EventLetter version, how you run it
 (Docker image tag, reverse proxy) and the steps to reproduce.
 Do not post personal data, email addresses of real contacts, passwords or tokens.
 
@@ -45,42 +45,48 @@ close the pull request with a link to the release that contains it.
 
 ### Code style
 
-Eventletter follows the conventions of Keila:
+EventLetter follows the conventions of Keila:
 
 - `mix format` for Elixir
 - `dprint fmt` for JavaScript, TypeScript and JSON
 - New user-facing strings go through Gettext (`gettext/1`), with English as the
   source language
 
-### Keeping close to upstream
+### Keeping the fork healthy
 
-Eventletter regularly merges new Keila releases. To keep this easy:
+EventLetter follows Keila's security fixes and works freely on its own
+features. The code is divided into zones
+([ADR 0018](docs/adr/0018-soft-fork-with-zones.md)):
 
-- Put new features in their own modules (for example `Keila.Events`,
-  `KeilaWeb.EventController`) instead of changing existing Keila modules
-- Keep changes to existing Keila files as small as possible and mention them in
-  the pull request
-- Bug fixes that also affect Keila should be proposed upstream at
-  https://github.com/pentacent/keila as well
+- **Green** (our own modules, pages, theme, translations, tests): free
+- **Yellow** (Keila's screens, router, scripts, styles): changes allowed,
+  list the file in [docs/upstream.md](docs/upstream.md) with the reason
+- **Red** (Keila's core: sending, rendering, contacts, sign-in, forms, API):
+  only when needed, small, with a test, and listed
+
+Put new features in their own modules, tables and Gettext domain. Bug fixes
+that also affect Keila are welcome upstream at
+https://github.com/pentacent/keila as well.
 
 ## Development setup
 
 The setup is the same as for Keila. See
 [docs/development.md](docs/development.md).
 
-## Keeping the fork easy to update
+## Zones and Keila files
 
-Eventletter merges Keila releases, so changes to Keila files must stay small.
-The rules are in [ADR 0008](docs/adr/0008-keep-the-fork-easy-to-update.md):
-new features in their own modules and tables, only small marked hooks in Keila
-files (comment `Eventletter:`), strings in our own Gettext domain, no renaming
-or reformatting of Keila code, and every touched Keila file listed in
-[docs/upstream.md](docs/upstream.md).
+EventLetter takes over Keila's security fixes and merges or cherry-picks
+Keila releases on purpose, once a month. The rules are in
+[ADR 0018](docs/adr/0018-soft-fork-with-zones.md) and, for new features,
+[ADR 0008](docs/adr/0008-keep-the-fork-easy-to-update.md): own modules and
+tables, strings in our own Gettext domain, and every touched Keila file listed
+in [docs/upstream.md](docs/upstream.md). Marked small hooks (comment
+`Eventletter:`) remain the rule for the red zone.
 
 ## Translations
 
 Translation files are in `priv/gettext/<locale>/LC_MESSAGES`.
-Eventletter maintains English, German and French. Other languages from Keila
+EventLetter maintains English, German and French. Other languages from Keila
 are kept but may miss strings for new features.
 
 Emails and reply pages of events are also in Luxembourgish (`lb`, domain

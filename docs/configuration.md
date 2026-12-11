@@ -1,17 +1,17 @@
 # Configuration
 
-Eventletter is configured with environment variables. With the Compose
+EventLetter is configured with environment variables. With the Compose
 example they are set in `.env` next to `compose.yaml`; variables that the
 Compose file does not pass yet must also be added to its `environment`
-section. Eventletter keeps Keila's variables and adds a few of its own
-(marked *Eventletter*). Keila's reference is
+section. EventLetter keeps Keila's variables and adds a few of its own
+(marked *EventLetter*). Keila's reference is
 https://www.keila.io/docs/configuration.
 
 Values such as `true` are accepted as `true`, `TRUE` or `1`.
 
 ## Compose file
 
-These variables are read by `deploy/compose.yaml`, not by Eventletter itself.
+These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
@@ -44,13 +44,13 @@ These variables are read by `deploy/compose.yaml`, not by Eventletter itself.
 |---|---|---|
 | `URL_SCHEMA` | `https` on port 443 | `http` or `https` |
 | `URL_PORT` | `443` for https | Public port |
-| `URL_PATH` | `/` | Path if Eventletter runs in a sub-path |
+| `URL_PATH` | `/` | Path if EventLetter runs in a sub-path |
 | `PORT` | `4000` | Port inside the container |
 | `DISABLE_REGISTRATION` | `false` | Set to `true` so that only the administrator can create users |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
-| `SOURCE_CODE_URL` | Eventletter repository | *Eventletter.* Source code link in the footer. Set it to your own repository if you run a modified version (AGPL-3.0) |
+| `SOURCE_CODE_URL` | EventLetter repository | *EventLetter.* Source code link in the footer. Set it to your own repository if you run a modified version (AGPL-3.0) |
 | `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |
-| `USER_CONTENT_BASE_URL` | none | Public URL under which another web server serves `USER_CONTENT_DIR`. When set, Eventletter no longer serves the files itself |
+| `USER_CONTENT_BASE_URL` | none | Public URL under which another web server serves `USER_CONTENT_DIR`. When set, EventLetter no longer serves the files itself |
 | `HASHID_SALT` | derived from `SECRET_KEY_BASE` | Salt for the short public ids in links. Set it once and never change it, or existing links stop working |
 | `LOG_LEVEL` | `info` | `debug`, `info` or `error` |
 | `DISABLE_TZDATA_UPDATES` | `false` | Set to `true` on servers without internet access; time zone data is then not updated at runtime |
@@ -119,12 +119,14 @@ The older names `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY`, `HCAPTCHA_URL` and
 | `DB_CA_CERT` | none | PEM certificate of a private certificate authority for the database |
 | `DB_SCHEMA` | `public` | PostgreSQL schema for all tables, for a shared database |
 
-## Two-factor sign-in
+## Sign-in and sessions
 
 | Variable | Default | Description |
 |---|---|---|
-| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *Eventletter.* Comma-separated addresses of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address; otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. See [two-factor.md](two-factor.md) |
-| `TWO_FACTOR` | `optional` | *Eventletter.* `optional`: every user can turn on a code from an authenticator app. `required`: users without a second factor have to set it up at their next sign-in before they get in. `off`: no code step and no setup; stored second factors are kept and work again with `optional` or `required`. Any other value stops the start with an error. See [two-factor.md](two-factor.md) |
+| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address; otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. See [two-factor.md](two-factor.md) |
+| `SESSION_DAYS` | `14` | *EventLetter.* Days a session lasts with the box "Stay signed in on this device" (checked by default). Without the box a session lasts one day. A session is extended when less than half of its time is left, so it ends only after this time without use. From 1 to 30 |
+| `SESSION_MAX_DAYS` | `30` | *EventLetter.* Days after sign-in when every session ends, used or not. From 1 to 30, the lifetime of the session cookie |
+| `TWO_FACTOR` | `optional` | *EventLetter.* `optional`: every user can turn on a code from an authenticator app. `required`: users without a second factor have to set it up at their next sign-in before they get in. `off`: no code step and no setup; stored second factors are kept and work again with `optional` or `required`. Any other value stops the start with an error. See [two-factor.md](two-factor.md) |
 
 Before you set `required`, tell your users and make sure system email works,
 because users get notices by email. Keep `SECRET_KEY_BASE` unchanged; the
@@ -132,13 +134,13 @@ secrets are encrypted with a key derived from it.
 
 ## Theme
 
-*Eventletter.* Optional defaults for logo, colours, fonts and name of all projects. Projects
+*EventLetter.* Optional defaults for logo, colours, fonts and name of all projects. Projects
 can override them under **Theme**, see [Theming](theming.md). Empty or invalid
 values are ignored.
 
 | Variable | Default | Description |
 |---|---|---|
-| `THEME_NAME` | `Eventletter` | Name in the menu, footer and page titles |
+| `THEME_NAME` | `EventLetter` | Name in the menu, footer and page titles |
 | `THEME_ACCENT_COLOR` | `#10b981` | Accent colour as `#rrggbb` |
 | `THEME_ACCENT_DARK_COLOR` | derived | Accent for text on white |
 | `THEME_ACCENT_TEXT_COLOR` | `#ffffff` | Text on accent surfaces |

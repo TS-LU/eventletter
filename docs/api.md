@@ -1,6 +1,6 @@
 # REST API
 
-Eventletter keeps Keila's REST API for contacts, segments, campaigns, forms,
+EventLetter keeps Keila's REST API for contacts, segments, campaigns, forms,
 layouts (called templates in the API) and senders, and adds:
 
 - copying a campaign with its files (`POST /api/v1/campaigns/:id/actions/clone`,

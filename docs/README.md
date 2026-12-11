@@ -1,13 +1,14 @@
-# Eventletter documentation
+# EventLetter documentation
 
 ## About the project
 
-- [Features and status](features.md): what Eventletter is, what is available, what is planned
+- [Features and status](features.md): what EventLetter is, what is available, what is planned
 - [Roadmap](roadmap.md)
 
 ## For administrators
 
-- [Installation](installation.md): run Eventletter with Docker Compose
+- [Installation](installation.md): run EventLetter with Docker Compose
+- [Installation with Plesk](installation-plesk.md): the same on a server that Plesk manages
 - [Configuration](configuration.md): environment variables, email sending, sender domain
 - [Upgrading](upgrading.md): update to a new version and roll back
 - [Backup and restore](backup.md)

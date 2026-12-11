@@ -7,7 +7,10 @@ defmodule KeilaWeb.Endpoint do
   @session_options [
     store: :cookie,
     key: "_keila_key",
-    signing_salt: "BnY3eUkO"
+    signing_salt: "BnY3eUkO",
+    # Eventletter: the cookie outlives the browser, as long as the longest
+    # session (KeilaWeb.AuthSession.Lifetime)
+    max_age: 30 * 24 * 60 * 60
   ]
 
   socket "/socket", KeilaWeb.UserSocket,

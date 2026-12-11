@@ -3810,3 +3810,6 @@ msgstr ""
 
 msgid "The page you’re trying to access does not exist."
 msgstr ""
+
+msgid "Source code (AGPL-3.0)"
+msgstr ""

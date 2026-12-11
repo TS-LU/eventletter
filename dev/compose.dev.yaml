@@ -1,4 +1,4 @@
-# Local development and review environment for Eventletter.
+# Local development and review environment for EventLetter.
 #
 # Not for production. Runs the app, PostgreSQL and a Mailpit SMTP sink.
 # Only the app (port 4000) and the Mailpit web UI (port 8025) are published,

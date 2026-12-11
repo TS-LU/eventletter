@@ -129,7 +129,7 @@ limits of ADR 0005.
 - Attachments are stored once per use (copied rows and files). Disk use grows
   with the number of campaigns, within the existing limits.
 - "Layouts" in the interface differs from Keila's documentation, which says
-  "templates". The Eventletter docs explain it once.
+  "templates". The EventLetter docs explain it once.
 - Words: "Templates" for the reusable texts and "Layouts" for Keila's
   templates (German: "Vorlagen" and "Layouts"), as confirmed by the
   maintainer.

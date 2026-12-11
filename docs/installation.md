@@ -1,6 +1,6 @@
 # Installation
 
-This guide sets up Eventletter with Docker Compose and PostgreSQL on a Linux
+This guide sets up EventLetter with Docker Compose and PostgreSQL on a Linux
 server. It takes about 30 minutes if DNS and an SMTP service are ready.
 For a quick look without a server, see [Development setup](development.md).
 
@@ -8,7 +8,7 @@ For a quick look without a server, see [Development setup](development.md).
 
 - A Linux server with Docker Engine and Docker Compose v2
 - At least 1 GB of free RAM and 5 GB of disk space
-- A domain or subdomain for Eventletter, for example `events.example.org`
+- A domain or subdomain for EventLetter, for example `events.example.org`
 - A reverse proxy with TLS (nginx, Caddy, Apache, Plesk, Traefik)
 - An SMTP service for sending, ideally on its own sender subdomain
 
@@ -80,31 +80,10 @@ events.example.org {
 
 ### Plesk
 
-1. Create the subdomain without PHP and without a mail service.
-2. Issue a Let's Encrypt certificate for it.
-3. Add the directives under *Apache & nginx Settings → Additional nginx directives*.
-   Plesk already defines `location /`, so use a regex location instead. It takes
-   precedence over the prefix location:
-
-   ```nginx
-   location ~ ^/ {
-       proxy_pass http://127.0.0.1:4000;
-       proxy_http_version 1.1;
-       proxy_read_timeout 300s;
-       client_max_body_size 20m;
-       proxy_set_header Upgrade $http_upgrade;
-       proxy_set_header Connection "upgrade";
-       proxy_set_header Host $host;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header X-Forwarded-Proto $scheme;
-   }
-   ```
-
-   Plesk's `^~ /.well-known/acme-challenge/` location stays in place, so
-   certificate renewal keeps working.
-4. Do not add a Plesk Docker proxy rule as well. The two rules compete.
-5. If Plesk manages DNS for the subdomain, it may create MX, SPF and DMARC
-   records for it. Remove or disable them if you send through an external service.
+Plesk needs a few more settings than the examples above: the subdomain without
+PHP, a certificate, a regular-expression `location` in the additional nginx
+directives, and no competing rule of the Docker extension. The full
+step-by-step guide is [Installation on a server with Plesk](installation-plesk.md).
 
 ## 5. First login
 
@@ -126,7 +105,7 @@ If something does not work, see [Troubleshooting](troubleshooting.md).
 ## Test instance without real email
 
 For a test instance, `deploy/compose.mailpit.yaml` adds a
-[Mailpit](https://mailpit.axllent.org/) SMTP sink. Eventletter sends all mail to
+[Mailpit](https://mailpit.axllent.org/) SMTP sink. EventLetter sends all mail to
 Mailpit, so nothing leaves the server. Set `MAILPIT_UI_AUTH` (`user:password`)
 in `.env`, then start with both files:
 

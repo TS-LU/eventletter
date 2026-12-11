@@ -33,7 +33,9 @@ config :keila, Keila.Files.StorageAdapters.Local,
 config :esbuild,
   version: "0.17.11",
   default: [
-    args: ~w(js/app.js --bundle --target=es2016 --outdir=../priv/static/js),
+    # Eventletter: the visual editor and its fill-in mode (ADR 0017) are bundles of their own
+    args:
+      ~w(js/app.js js/visual-editor.js js/fill-in.js --bundle --target=es2016 --outdir=../priv/static/js),
     cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
   ]

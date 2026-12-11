@@ -1,4 +1,4 @@
-# Eventletter with PostgreSQL.
+# EventLetter with PostgreSQL.
 # Copy deploy/.env.example to .env next to this file and fill it in.
 # Docs: https://github.com/TS-LU/eventletter/blob/main/docs/installation.md
 

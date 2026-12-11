@@ -65,8 +65,8 @@ defmodule Keila.TwoFactorTest do
     test "the QR code is an SVG and the URI names the issuer", %{user: user} do
       {:ok, %{secret: secret}} = TwoFactor.start_setup(user.id)
       uri = TwoFactor.otpauth_uri(user, secret)
-      assert uri =~ "otpauth://totp/Eventletter:"
-      assert uri =~ "issuer=Eventletter"
+      assert uri =~ "otpauth://totp/EventLetter:"
+      assert uri =~ "issuer=EventLetter"
       assert TwoFactor.qr_svg(uri) =~ "<svg"
     end
   end

@@ -191,7 +191,7 @@ msgid "Choose a sender (Edit) before sending invitations."
 msgstr "Choisis un expéditeur (Modifier) avant d’envoyer les invitations."
 
 msgid "Choose one or more segments:"
-msgstr "Choisis un ou plusieurs segments :"
+msgstr "Choisis un ou plusieurs groupes :"
 
 msgid "Colours as #rrggbb. The dark accent is used for buttons and for text on white; it needs a contrast of at least %{ratio}:1 to white and to the text on accent."
 msgstr "Couleurs au format #rrggbb. L'accent foncé sert aux boutons et au texte sur fond blanc ; il doit avoir un contraste d'au moins %{ratio}:1 avec le blanc et avec le texte sur l'accent."
@@ -457,7 +457,7 @@ msgid "No files yet."
 msgstr "Pas encore de fichiers."
 
 msgid "No one is invited yet. Use \"Add invitees\" to choose segments."
-msgstr "Personne n’est encore invité. Utilise « Ajouter des invités » pour choisir des segments."
+msgstr "Personne n’est encore invité. Utilise « Ajouter des invités » pour choisir des groupes."
 
 msgid "No participants yet."
 msgstr "Pas encore de participants."
@@ -725,7 +725,7 @@ msgid "The following dates copy this event: content, time, deadlines and invitee
 msgstr "Les dates suivantes reprennent cet événement : contenu, heure, délais et invités. Elles sont créées comme brouillons ; rien n'est envoyé tant que vous n'envoyez pas les invitations d'une date."
 
 msgid "The list is fixed when you add it. Later changes to the segments do not invite anyone automatically. Contacts who are already invited are not listed."
-msgstr "La liste est figée lors de l’ajout. Les modifications ultérieures des segments n’invitent personne automatiquement. Les contacts déjà invités n’apparaissent pas."
+msgstr "La liste est figée lors de l’ajout. Les modifications ultérieures des groupes n’invitent personne automatiquement. Les contacts déjà invités n’apparaissent pas."
 
 msgid "The logo could not be saved."
 msgstr "Le logo n'a pas pu être enregistré."
@@ -752,7 +752,7 @@ msgid "Theme saved."
 msgstr "Thème enregistré."
 
 msgid "There are no segments yet."
-msgstr "Il n’y a pas encore de segments."
+msgstr "Il n’y a pas encore de groupes."
 
 msgid "This event cannot be repeated."
 msgstr "Cet événement ne peut pas être répété."
@@ -987,7 +987,7 @@ msgid "For example: %{names}"
 msgstr "Par exemple : %{names}"
 
 msgid "Segments: %{names}"
-msgstr "Segments : %{names}"
+msgstr "Groupes : %{names}"
 
 msgid "Sender: %{sender}"
 msgstr "Expéditeur : %{sender}"
@@ -1162,7 +1162,7 @@ msgid "Sends <em>%{subject}</em> with its files once more, only to the contacts 
 msgstr "Envoie <em>%{subject}</em> avec ses fichiers encore une fois, uniquement aux contacts que tu choisis ici. Les contacts qui l’ont déjà reçue, y compris à la même adresse, sont exclus."
 
 msgid "No segment"
-msgstr "Aucun segment"
+msgstr "Aucun groupe"
 
 msgid "And/or email addresses of contacts"
 msgstr "Et/ou adresses e-mail de contacts"
@@ -1915,3 +1915,24 @@ msgid "Sign-in is not possible. Please try again in %{count} minute."
 msgid_plural "Sign-in is not possible. Please try again in %{count} minutes."
 msgstr[0] "Connexion impossible. Merci de réessayer dans %{count} minute."
 msgstr[1] "Connexion impossible. Merci de réessayer dans %{count} minutes."
+
+msgid "Main menu"
+msgstr "Menu principal"
+
+msgid "Account and info"
+msgstr "Compte et infos"
+
+msgid "Collapse sidebar"
+msgstr "Réduire la barre"
+
+msgid "Expand sidebar"
+msgstr "Déplier la barre"
+
+msgid "Stay signed in on this device"
+msgstr "Rester connecté sur cet appareil"
+
+msgid "You were signed out. Please sign in again."
+msgstr "Tu as été déconnecté, merci de te reconnecter."
+
+msgid "Your session expired. Please sign in again."
+msgstr "La session a expiré, merci de te reconnecter."

@@ -25,6 +25,7 @@ defmodule KeilaWeb.EmailEditorLiveComponent do
   * `preview_contact` - contact for the preview (default: sample contact)
   * `body_placeholder` - placeholder of the plain Markdown editor
   * `preprocess_preview` - applied to the content before rendering the preview
+  * `visual_editor` - Eventletter: `:visual`, `:visual_and_code` or `nil`, see `KeilaWeb.VisualEditor`
 
   ## Slots
 
@@ -65,6 +66,8 @@ defmodule KeilaWeb.EmailEditorLiveComponent do
       |> assign_new(:body_placeholder, fn -> nil end)
       |> assign_new(:preprocess_preview, fn -> &Function.identity/1 end)
       |> assign_new(:help, fn -> [] end)
+      # Eventletter: visual editor for MJML campaigns (ADR 0017)
+      |> assign_new(:visual_editor, fn -> nil end)
       |> fetch_template()
       |> put_preview()
 

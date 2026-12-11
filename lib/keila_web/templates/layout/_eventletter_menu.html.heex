@@ -1,0 +1,133 @@
+<%!-- Content of the side menu, rendered from _menu.html.heex. The pages come
+     from KeilaWeb.EventletterMenu. Each group is a <details> element: the group
+     of the current page is open, the others are closed. From 640 to 1023 px
+     wide (and when the bar is collapsed) the groups are icons and open as a panel
+     next to the bar; assets/js/hooks/eventletter-menu.js closes that panel on
+     a tap elsewhere or with Escape. --%>
+<%= if is_nil(assigns[:current_project]) do %>
+  {KeilaWeb.EventletterMenu.menu_link(@conn, KeilaWeb.EventletterMenu.projects_item(@conn))}
+<% else %>
+  <% groups = KeilaWeb.EventletterMenu.project_groups(@conn, @current_project) %>
+  <% current = KeilaWeb.EventletterMenu.active_group(@conn, groups) %>
+  <% overview = Routes.project_path(@conn, :show, @current_project.id) %>
+  <a href={Routes.project_path(@conn, :index)} class="evm-back">
+    {gettext("Back to projects overview")}
+  </a>
+  <p class="evm-project">{@current_project.name}</p>
+  <a
+    href={overview}
+    class={["evm-link", @conn.request_path == overview && "evm-link--active"]}
+    aria-current={@conn.request_path == overview && "page"}
+    title={dgettext("eventletter", "Overview")}
+  >
+    <span class="evm-icon">{render_icon(:home)}</span>
+    <span class="evm-text">{dgettext("eventletter", "Overview")}</span>
+  </a>
+  <%= for group <- groups do %>
+    <details
+      class="evm-group"
+      data-evm-group={group.key}
+      data-evm-current={group.key == current && "true"}
+      open={group.key == current}
+    >
+      <summary
+        class={["evm-summary", group.key == current && "evm-summary--current"]}
+        aria-expanded={to_string(group.key == current)}
+        title={group.label}
+      >
+        <span class="evm-icon">{render_icon(group.icon)}</span>
+        <span class="evm-text">{group.label}</span>
+        <span class="evm-chevron">{render_icon(:chevron_down)}</span>
+      </summary>
+      <div class="evm-items" role="group" aria-label={group.label}>
+        <p class="evm-pop-title" aria-hidden="true">{group.label}</p>
+        <%= for item <- group.items do %>
+          {KeilaWeb.EventletterMenu.menu_link(@conn, item)}
+          <%= if KeilaWeb.EventletterMenu.open?(@conn, item) do %>
+            <%= for sub <- item.sub do %>
+              {KeilaWeb.EventletterMenu.menu_link(@conn, sub, sub: true)}
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+<% end %>
+<div class="evm-spacer"></div>
+<% account = KeilaWeb.EventletterMenu.account_items(@conn, assigns[:is_admin?] == true) %>
+<% account_open = Enum.any?(account, &KeilaWeb.EventletterMenu.active?(@conn, &1)) %>
+<details
+  class="evm-group evm-group--account"
+  data-evm-group="account"
+  data-evm-current={account_open && "true"}
+  open={account_open}
+>
+  <summary
+    class={["evm-summary", account_open && "evm-summary--current"]}
+    aria-expanded={to_string(account_open)}
+    title={dgettext("eventletter", "Account and info")}
+  >
+    <span class="evm-icon">{render_icon(:user_circle)}</span>
+    <span class="evm-text">{dgettext("eventletter", "Account and info")}</span>
+    <span class="evm-chevron">{render_icon(:chevron_down)}</span>
+  </summary>
+  <div
+    class="evm-items"
+    role="group"
+    aria-label={dgettext("eventletter", "Account and info")}
+  >
+    <p class="evm-pop-title" aria-hidden="true">{dgettext("eventletter", "Account and info")}</p>
+    <%= for item <- account do %>
+      {KeilaWeb.EventletterMenu.menu_link(@conn, item)}
+    <% end %>
+    {Keila.if_cloud do
+      if assigns[:current_account] && assigns.current_account.is_partner do
+        KeilaWeb.EventletterMenu.menu_link(@conn, %{
+          path: ~p"/partner",
+          label: dgettext("cloud", "Partner"),
+          icon: :user_group,
+          exact: false,
+          exclude: []
+        })
+      end
+    end}
+    <div class="evm-info">
+      <p class="evm-info__brand">
+        <span class="font-semibold">{@theme.name}</span>
+        <.based_on_keila theme={@theme} class="text-xs" />
+        <br />
+        <span class="text-gray-300">{gettext("Newsletters and events")}</span>
+      </p>
+      <a class="evm-info__link" href="https://github.com/TS-LU/eventletter/tree/main/docs">
+        {gettext("Usage")}
+      </a>
+      <a
+        class="evm-info__link"
+        href="https://github.com/TS-LU/eventletter/blob/main/docs/installation.md"
+      >
+        {gettext("Self-hosting")}
+      </a>
+      <a class="evm-info__link" href={Application.get_env(:keila, :source_code_url)}>
+        {gettext("Source code of this instance (AGPL-3.0)")}
+      </a>
+      <a class="evm-info__link" href="https://github.com/pentacent/keila">
+        {gettext("Based on Keila")}
+      </a>
+    </div>
+  </div>
+</details>
+<button
+  type="button"
+  class="evm-collapse"
+  data-evm-collapse
+  aria-pressed="false"
+  data-label-collapse={dgettext("eventletter", "Collapse sidebar")}
+  data-label-expand={dgettext("eventletter", "Expand sidebar")}
+  title={dgettext("eventletter", "Collapse sidebar")}
+>
+  <span class="evm-icon evm-icon--collapse">{render_icon(:chevron_double_left)}</span>
+  <span class="evm-icon evm-icon--expand">{render_icon(:chevron_double_right)}</span>
+  <span class="evm-text" data-evm-collapse-label>
+    {dgettext("eventletter", "Collapse sidebar")}
+  </span>
+</button>

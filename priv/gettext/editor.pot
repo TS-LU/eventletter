@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+
+msgid "Hello"
+msgstr ""
+
+msgid "Write your text here."
+msgstr ""
+
+msgid "Visual"
+msgstr ""
+
+msgid "Lay out the email by drag and drop: sections, columns, text, images and buttons."
+msgstr ""
+
+msgid "Editor view"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Loading the visual editor …"
+msgstr ""
+
+msgid "You receive this email because you subscribed."
+msgstr ""
+
+msgid "Unsubscribe"
+msgstr ""
+
+msgid "Fill in"
+msgstr ""

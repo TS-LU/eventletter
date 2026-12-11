@@ -25,7 +25,7 @@ jobs:
           latest="$(gh api repos/pentacent/keila/releases/latest --jq .tag_name)"
           latest="${latest#v}"
           base="$(sed -n 's/^- Base version: Keila \([0-9][0-9.]*\).*/\1/p' NOTICE.md | head -n 1)"
-          echo "Keila latest: ${latest}, Eventletter base: ${base}"
+          echo "Keila latest: ${latest}, EventLetter base: ${base}"
           test -n "${latest}" && test -n "${base}"
           newest="$(printf '%s\n%s\n' "${latest}" "${base}" | sort -V | tail -n 1)"
           if [ "${latest}" = "${base}" ] || [ "${newest}" = "${base}" ]; then

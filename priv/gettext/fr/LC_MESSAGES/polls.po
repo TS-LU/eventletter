@@ -305,10 +305,10 @@ msgid "%{answered} of %{total} answered"
 msgstr "%{answered} sur %{total} ont répondu"
 
 msgid "Choose one or more segments:"
-msgstr "Choisis un ou plusieurs segments :"
+msgstr "Choisis un ou plusieurs groupes :"
 
 msgid "There are no segments yet."
-msgstr "Il n’y a pas encore de segments."
+msgstr "Il n’y a pas encore de groupes."
 
 msgid "Also include unsubscribed and unreachable contacts"
 msgstr "Inclure aussi les contacts désinscrits et injoignables"
@@ -648,10 +648,10 @@ msgid "Invitees are added on the poll page with “Add invitees”."
 msgstr "Tu ajoutes les invités sur la page du sondage avec « Ajouter des invités »."
 
 msgid "Invite these segments"
-msgstr "Inviter ces segments"
+msgstr "Inviter ces groupes"
 
 msgid "No segments yet. You can add invitees later on the poll page."
-msgstr "Pas encore de segments. Tu pourras ajouter des personnes invitées plus tard sur la page du sondage."
+msgstr "Pas encore de groupes. Tu pourras ajouter des personnes invitées plus tard sur la page du sondage."
 
 msgid "Unsubscribed contacts are left out. Nothing is sent yet: the next step shows the email first."
 msgstr "Les contacts désinscrits sont exclus. Rien n’est encore envoyé : l’étape suivante montre d’abord l’e-mail."

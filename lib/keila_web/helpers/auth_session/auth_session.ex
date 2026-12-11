@@ -14,10 +14,14 @@ defmodule KeilaWeb.AuthSession do
 
   Creates `"web.session"` token for user with given `user_id` and puts
   it in the session.
+
+  Eventletter: with `remember: true` the session lasts longer, see
+  `KeilaWeb.AuthSession.Lifetime`.
   """
-  @spec start_auth_session(Plug.Conn.t(), Keila.Auth.User.id()) :: Plug.Conn.t()
-  def start_auth_session(conn, user_id) do
-    {:ok, token} = Auth.create_token(%{scope: "web.session", user_id: user_id})
+  @spec start_auth_session(Plug.Conn.t(), Keila.Auth.User.id(), Keyword.t()) :: Plug.Conn.t()
+  def start_auth_session(conn, user_id, opts \\ []) do
+    attrs = KeilaWeb.AuthSession.Lifetime.token_attrs(Keyword.get(opts, :remember, false))
+    {:ok, token} = Auth.create_token(Map.merge(attrs, %{scope: "web.session", user_id: user_id}))
 
     conn
     |> clear_session()

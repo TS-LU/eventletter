@@ -63,7 +63,7 @@ defmodule KeilaWeb.ThemeHelpers do
   end
 
   @doc """
-  The theme's logo as an image, or the default Eventletter mark. SVG logos
+  The theme's logo as an image, or the default EventLetter mark. SVG logos
   are only ever shown through `img`, so scripts in them do not run.
 
   `class` sizes the default mark. `img_class` sizes an uploaded logo; give it
@@ -89,7 +89,7 @@ defmodule KeilaWeb.ThemeHelpers do
   end
 
   @doc """
-  "based on Keila" under the name, only for the default Eventletter brand.
+  "based on Keila" under the name, only for the default EventLetter brand.
   """
   attr :theme, Theme, required: true
   attr :class, :string, default: "block text-xs font-normal opacity-70"
@@ -102,7 +102,7 @@ defmodule KeilaWeb.ThemeHelpers do
 
   @doc """
   Small brand line at the end of public pages, only for the default brand:
-  the Eventletter mark, the name and "based on Keila".
+  the EventLetter mark, the name and "based on Keila".
   """
   attr :theme, Theme, required: true
 

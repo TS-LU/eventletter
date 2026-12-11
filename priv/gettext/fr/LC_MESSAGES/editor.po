@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+msgid "Hello"
+msgstr "Bonjour"
+
+msgid "Write your text here."
+msgstr "Écris ton texte ici."
+
+msgid "Visual"
+msgstr "Visuel"
+
+msgid "Lay out the email by drag and drop: sections, columns, text, images and buttons."
+msgstr "Compose l’e-mail par glisser-déposer : sections, colonnes, texte, images et boutons."
+
+msgid "Editor view"
+msgstr "Vue de l’éditeur"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Loading the visual editor …"
+msgstr "Chargement de l’éditeur visuel …"
+
+msgid "You receive this email because you subscribed."
+msgstr "Tu reçois cet e-mail parce que tu t’es inscrit."
+
+msgid "Unsubscribe"
+msgstr "Se désinscrire"
+
+msgid "Fill in"
+msgstr "Remplir"

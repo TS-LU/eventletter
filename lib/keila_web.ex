@@ -25,7 +25,9 @@ defmodule KeilaWeb do
       import Plug.Conn
       import KeilaWeb.Meta, only: [put_meta: 3]
       import KeilaWeb.Captcha, only: [captcha_valid?: 1]
-      import KeilaWeb.AuthSession, only: [start_auth_session: 2, end_auth_session: 1]
+
+      import KeilaWeb.AuthSession,
+        only: [start_auth_session: 2, start_auth_session: 3, end_auth_session: 1]
 
       alias KeilaWeb.Router.Helpers, as: Routes
       unquote(verified_routes())

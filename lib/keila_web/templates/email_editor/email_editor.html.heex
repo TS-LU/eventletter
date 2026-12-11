@@ -21,6 +21,11 @@
       <div id={"#{@id}-editor-block"}>
         {render("_block_editor.html", assigns)}
       </div>
+    <% @type == :mjml and @visual_editor != nil and @content_slots == [] -> %>
+      <%!-- Eventletter: visual editor (ADR 0017) --%>
+      <div id={"#{@id}-editor-visual"}>
+        {render("_visual_editor.html", assigns)}
+      </div>
     <% @type == :mjml -> %>
       <div id={"#{@id}-editor-mjml"}>
         {render("_mjml_editor.html", assigns)}

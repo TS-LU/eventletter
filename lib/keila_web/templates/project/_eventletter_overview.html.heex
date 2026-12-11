@@ -1,103 +1,32 @@
-<%!-- Cards of the project overview in the same four groups as the menu. --%>
-<div class="container flex flex-col gap-8 mb-8">
-  <KeilaWeb.OverviewCards.group id="overview-contacts" title={gettext("Contacts")}>
-    <KeilaWeb.OverviewCards.card
-      href={Routes.contact_path(@conn, :index, @current_project.id)}
-      icon={:user_group}
-      title={gettext("Contacts")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.segment_path(@conn, :index, @current_project.id)}
-      icon={:filter}
-      title={gettext("Segments")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.form_path(@conn, :index, @current_project.id)}
-      icon={:template}
-      title={gettext("Forms")}
-    />
-  </KeilaWeb.OverviewCards.group>
-
-  <KeilaWeb.OverviewCards.group id="overview-newsletter" title={gettext("Newsletter")}>
-    <KeilaWeb.OverviewCards.card
-      href={Routes.campaign_path(@conn, :index, @current_project.id)}
-      icon={:at_symbol}
-      title={gettext("Campaigns")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.campaign_stats_path(@conn, :project, @current_project.id)}
-      icon={:chart_bar}
-      title={dgettext("eventletter", "Campaign statistics")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.campaign_group_path(@conn, :index, @current_project.id)}
-      icon={:folder}
-      title={dgettext("eventletter", "Dossiers")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.content_template_path(@conn, :index, @current_project.id)}
-      icon={:bookmark}
-      title={dgettext("eventletter", "Campaign templates")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.template_path(@conn, :index, @current_project.id)}
-      icon={:color_swatch}
-      title={dgettext("eventletter", "Layouts")}
-    />
-  </KeilaWeb.OverviewCards.group>
-
-  <KeilaWeb.OverviewCards.group
-    id="overview-events"
-    title={dgettext("eventletter", "Events and polls")}
-  >
-    <KeilaWeb.OverviewCards.card
-      href={Routes.event_path(@conn, :index, @current_project.id)}
-      icon={:calendar}
-      title={gettext("Events")}
-      detail={
-        dngettext(
-          "eventletter",
-          "%{count} upcoming event",
-          "%{count} upcoming events",
-          @upcoming_events_count
-        )
-      }
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.poll_path(@conn, :index, @current_project.id)}
-      icon={:chart_bar}
-      title={dgettext("polls", "Date polls")}
-      detail={
-        dngettext("eventletter", "%{count} open poll", "%{count} open polls", @open_polls_count)
-      }
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.event_type_path(@conn, :index, @current_project.id)}
-      icon={:template}
-      title={dgettext("eventletter", "Event types")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.event_template_path(@conn, :index, @current_project.id)}
-      icon={:bookmark}
-      title={dgettext("eventletter", "Event templates")}
-    />
-  </KeilaWeb.OverviewCards.group>
-
-  <KeilaWeb.OverviewCards.group id="overview-project" title={dgettext("eventletter", "Project")}>
-    <KeilaWeb.OverviewCards.card
-      href={Routes.sender_path(@conn, :index, @current_project.id)}
-      icon={:speakerphone}
-      title={gettext("Senders")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.project_path(@conn, :edit, @current_project.id)}
-      icon={:cog}
-      title={gettext("Project settings")}
-    />
-    <KeilaWeb.OverviewCards.card
-      href={Routes.trash_path(@conn, :index, @current_project.id)}
-      icon={:trash}
-      title={dgettext("eventletter", "Trash")}
-    />
-  </KeilaWeb.OverviewCards.group>
+<%!-- Tiles of the project overview: the same groups and pages as the side
+     menu, taken from KeilaWeb.EventletterMenu. Numbers only where the page
+     already counts them. --%>
+<% counts = %{
+  contacts: @contacts_count,
+  forms: @forms_count,
+  campaigns: @campaigns_count,
+  layouts: @templates_count,
+  senders: @senders_count,
+  events:
+    dngettext(
+      "eventletter",
+      "%{count} upcoming event",
+      "%{count} upcoming events",
+      @upcoming_events_count
+    ),
+  polls: dngettext("eventletter", "%{count} open poll", "%{count} open polls", @open_polls_count)
+} %>
+<div class="container flex flex-col gap-6 mb-8">
+  <%= for group <- KeilaWeb.EventletterMenu.project_groups(@conn, @current_project) do %>
+    <KeilaWeb.OverviewCards.group id={"overview-#{group.key}"} title={group.label}>
+      <%= for item <- group.items do %>
+        <KeilaWeb.OverviewCards.card
+          href={item.path}
+          icon={item.icon}
+          title={item.label}
+          detail={counts[item.key] && to_string(counts[item.key])}
+        />
+      <% end %>
+    </KeilaWeb.OverviewCards.group>
+  <% end %>
 </div>

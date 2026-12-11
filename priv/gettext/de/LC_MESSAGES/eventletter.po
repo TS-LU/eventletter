@@ -191,7 +191,7 @@ msgid "Choose a sender (Edit) before sending invitations."
 msgstr "Wähle unter „Bearbeiten“ einen Absender, bevor du Einladungen verschickst."
 
 msgid "Choose one or more segments:"
-msgstr "Wähle ein oder mehrere Segmente:"
+msgstr "Wähle eine oder mehrere Gruppen:"
 
 msgid "Colours as #rrggbb. The dark accent is used for buttons and for text on white; it needs a contrast of at least %{ratio}:1 to white and to the text on accent."
 msgstr "Farben als #rrggbb. Der dunkle Akzent wird für Schaltflächen und für Text auf Weiß verwendet; er braucht einen Kontrast von mindestens %{ratio}:1 zu Weiß und zum Text auf Akzent."
@@ -457,7 +457,7 @@ msgid "No files yet."
 msgstr "Noch keine Dateien."
 
 msgid "No one is invited yet. Use \"Add invitees\" to choose segments."
-msgstr "Noch niemand ist eingeladen. Wähle mit „Eingeladene hinzufügen“ Segmente aus."
+msgstr "Noch niemand ist eingeladen. Wähle mit „Eingeladene hinzufügen“ Gruppen aus."
 
 msgid "No participants yet."
 msgstr "Noch keine Teilnehmenden."
@@ -725,7 +725,7 @@ msgid "The following dates copy this event: content, time, deadlines and invitee
 msgstr "Die folgenden Termine übernehmen diese Veranstaltung: Inhalt, Uhrzeit, Fristen und Eingeladene. Sie werden als Entwürfe angelegt; es wird nichts verschickt, bis du die Einladungen eines Termins sendest."
 
 msgid "The list is fixed when you add it. Later changes to the segments do not invite anyone automatically. Contacts who are already invited are not listed."
-msgstr "Die Liste wird beim Hinzufügen festgehalten. Spätere Änderungen an den Segmenten laden niemanden automatisch ein. Bereits eingeladene Kontakte erscheinen nicht."
+msgstr "Die Liste wird beim Hinzufügen festgehalten. Spätere Änderungen an den Gruppen laden niemanden automatisch ein. Bereits eingeladene Kontakte erscheinen nicht."
 
 msgid "The logo could not be saved."
 msgstr "Das Logo konnte nicht gespeichert werden."
@@ -752,7 +752,7 @@ msgid "Theme saved."
 msgstr "Design gespeichert."
 
 msgid "There are no segments yet."
-msgstr "Es gibt noch keine Segmente."
+msgstr "Es gibt noch keine Gruppen."
 
 msgid "This event cannot be repeated."
 msgstr "Diese Veranstaltung kann nicht wiederholt werden."
@@ -987,7 +987,7 @@ msgid "For example: %{names}"
 msgstr "Zum Beispiel: %{names}"
 
 msgid "Segments: %{names}"
-msgstr "Segmente: %{names}"
+msgstr "Gruppen: %{names}"
 
 msgid "Sender: %{sender}"
 msgstr "Absender: %{sender}"
@@ -1162,7 +1162,7 @@ msgid "Sends <em>%{subject}</em> with its files once more, only to the contacts 
 msgstr "Verschickt <em>%{subject}</em> mit seinen Dateien noch einmal, nur an die Kontakte, die du hier wählst. Wer sie schon bekommen hat, auch unter derselben Adresse, wird ausgelassen."
 
 msgid "No segment"
-msgstr "Kein Segment"
+msgstr "Keine Gruppe"
 
 msgid "And/or email addresses of contacts"
 msgstr "Und/oder E-Mail-Adressen von Kontakten"
@@ -1915,3 +1915,24 @@ msgid "Sign-in is not possible. Please try again in %{count} minute."
 msgid_plural "Sign-in is not possible. Please try again in %{count} minutes."
 msgstr[0] "Anmeldung nicht möglich. Bitte versuche es in %{count} Minute erneut."
 msgstr[1] "Anmeldung nicht möglich. Bitte versuche es in %{count} Minuten erneut."
+
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+msgid "Account and info"
+msgstr "Konto und Info"
+
+msgid "Collapse sidebar"
+msgstr "Leiste einklappen"
+
+msgid "Expand sidebar"
+msgstr "Leiste ausklappen"
+
+msgid "Stay signed in on this device"
+msgstr "Auf diesem Gerät angemeldet bleiben"
+
+msgid "You were signed out. Please sign in again."
+msgstr "Du wurdest abgemeldet, bitte melde dich neu an."
+
+msgid "Your session expired. Please sign in again."
+msgstr "Die Sitzung ist abgelaufen, bitte melde dich erneut an."

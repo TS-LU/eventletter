@@ -23,7 +23,7 @@ Built or being built, not released yet. The order is the planned order.
 
 | Version | Content |
 |---|---|
-| 0.3.7 | **Done, waiting for the release:** email delivery visible per participant (status of the latest email, marking by hand, filter, a message id header in every email), connection check for SMTP senders, event page in tabs with one main action per state, cleaner footer. **Being built:** event list with filters and an agenda by month; trash with restore for 30 days (contacts, campaigns, events, date polls) |
+| 0.3.7 | **Done, waiting for the release:** email delivery visible per participant (status of the latest email, marking by hand, filter, a message id header in every email), connection check for SMTP senders, event page in tabs with one main action per state, cleaner footer, event list with filters and an agenda by month, trash with restore for 30 days (contacts, campaigns, event drafts, date poll drafts) |
 | 0.3.8 | Campaign groups with statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
 | 0.3.9 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
 

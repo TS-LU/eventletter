@@ -297,6 +297,7 @@ These come unchanged from Keila.
 | Unsubscribe links in every message | Available |
 | Scheduled sending, sending limits per sender | Available |
 | Senders: SMTP, Amazon SES, Sendgrid, Mailgun, Postmark | Available |
+| Event list as an agenda by month with filters for period, type, series, status and title | Next release |
 | Event page in tabs (overview, participants, messages, files, history) with one main action per state | Next release |
 | Connection check for SMTP senders: connect, encryption and sign-in without sending an email | Next release |
 | Public campaign archive | Available |
@@ -315,6 +316,7 @@ These come unchanged from Keila.
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
 | Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | Next release |
+| Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | Next release |
 | Menu and project overview in four groups (contacts, newsletter, events and polls, project), all entries on every page; overview with the number of upcoming events and open date polls | 0.3.6, Available |
 | Event list with filters (period, type, series, status, title) and an agenda by month | In progress |
 | Trash: restore deleted contacts, campaigns, events and date polls for 30 days | Planned (0.3.7) |

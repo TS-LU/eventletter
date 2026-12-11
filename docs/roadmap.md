@@ -27,11 +27,27 @@ Built or being built, not released yet. The order is the planned order.
 |---|---|
 | 0.3.9 | Visual email editor: drag and drop with club blocks in the colours, fonts and logo of the theme, locked header and footer, MJML code only for administrators; fill-in mode for phones with a form, photo upload, phone preview and test email ([ADR 0017](adr/0017-visual-email-editor.md)); in German and French the interface says "Groups" instead of "Segments" (translation only); new menu for phone, tablet and computer: groups in the side bar that open and close, a tile overview as the start page of the project, a narrow icon bar on a tablet in portrait, footer links under "Account and info" |
 | 0.3.10 | Passkeys (WebAuthn) as a second factor next to the authenticator app; page "Backups" (last run and status, read-only) and a project export as a ZIP file; project settings in tabs that work on a phone (general, sending with default sender, reply address, layout and language of new contacts, appointments and polls with time zone, reply deadline and reminders as defaults), stored in an own table; public demo instance that resets itself every three hours (`DEMO_MODE`: fixed demo login, locked account and sender settings, no email is sent at all), with a seed of invented club data and a guide to run it yourself |
-| 0.3.11 | Dossiers with events and date polls next to campaigns: a timeline of all emails and dates of a topic, tabs per kind; more statistics: clicks per link, opens and clicks over seven days, reply and attendance rates of events, participation in date polls, comparison per dossier. Only sums and rates, no profiles of single people; project settings tab "Texts": signature and footer for the whole project |
-| 0.3.12 | Archive as PDF for a campaign, an event, a date poll or a whole dossier: content, what was sent when and to how many people, replies and results, change history, attached PDF files page by page and the original email inside the PDF. A list of recipients only when chosen. The same data and the statistics also as CSV and XLSX. Exports are numbers only by default; lists of people only where the instance and the project allow it, after a warning, with a purpose and a log; project settings tab "Data": days in the trash and the level of exports, never looser than the instance allows |
-| 0.3.13 | Roles per project: responsible (everything, also sending), editing (drafts, preview, test email, no sending), helpers (participant lists, attendance) and read-only (statistics, archive); without a role nothing changes |
+| 0.3.11 | Assistants (step by step, for beginners, on phone, tablet and computer) for new campaigns and new events: template or layout, recipients, content (link to the editor), check and send; event type, date and place, invitation and reply mode, check. A progress bar, back at any time, the draft is saved after each step, defaults from the project settings, and "All options" opens the existing form of the same draft. The assistant for date polls follows with 0.4.0 |
+| 0.3.12 | Dossiers with events and date polls next to campaigns: a timeline of all emails and dates of a topic, tabs per kind; more statistics: clicks per link, opens and clicks over seven days, reply and attendance rates of events, participation in date polls, comparison per dossier. Only sums and rates, no profiles of single people; project settings tab "Texts": signature and footer for the whole project |
+| 0.3.13 | Archive as PDF for a campaign, an event, a date poll or a whole dossier: content, what was sent when and to how many people, replies and results, change history, attached PDF files page by page and the original email inside the PDF. A list of recipients only when chosen. The same data and the statistics also as CSV and XLSX. Exports are numbers only by default; lists of people only where the instance and the project allow it, after a warning, with a purpose and a log; project settings tab "Data": days in the trash and the level of exports, never looser than the instance allows |
+| 0.3.14 | Roles per project: responsible (everything, also sending), editing (drafts, preview, test email, no sending), helpers (participant lists, attendance) and read-only (statistics, archive); without a role nothing changes |
 
 Ideas and wishes are welcome as Discussions on GitHub.
+
+## Code check and after
+
+The versions up to 0.4.x above are built first. After that, independent
+reviewers check the public code: security, correctness, tests, accessibility on
+phones and tablets, and the upgrade path. They get the public repository only,
+without secrets, server names or personal data (the same snapshot check as for
+every release). Findings are fixed before new features start.
+
+Features that are discussed from 11 December 2026 on are collected here and
+built after the code check, not added to the versions above.
+
+| Version | Content |
+|---|---|
+| Not scheduled | Simple placeholders for emails: names without code, adapted to the language, for example `%Vorname%`, `%Name%`, `%E-Mail%` in German and `%Prénom%`, `%Nom%`, `%E-mail%` in French (English and Luxembourgish in the same way). All variants point to the same Liquid fields (`{{ contact.first_name }}` and so on) and can have a fallback value. Buttons "Insert placeholder" in the visual editor, in the fill-in mode and in the subject line, labelled in the language of the interface |
 
 ## Later
 
@@ -46,18 +62,24 @@ Ideas and wishes are welcome as Discussions on GitHub.
 | Not scheduled | Event form in sections, event template library, search across events, polls and campaigns |
 | Not scheduled | Luxembourgish for the whole interface, step by step: sign-in and account first, then events and polls |
 | Not scheduled | Documentation site generated from the `docs` folder; public demo instance with invented data |
+| Not scheduled | Dates in the French interface: Keila's local time element follows the browser language instead of the interface language, so a French screen can show a German date |
 | 0.4.0 | Polls beyond dates, as simple as common poll tools: choice polls with text or image options, single or multiple choice, yes/no/abstain votes (as an opinion poll unless the statutes allow online votes), a limit per option, results hidden until closing; helper lists with tasks or shifts and places, sign-up and sign-off by personal link, reminder the day before. Creation in three steps with templates, answer pages made for phones |
 | 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points |
 | 0.5.0 | Event block in newsletters, calendar attachment (ICS) in emails |
 | 0.6.0 | Poll block in newsletters |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
 
-## Dependencies
+## Dependencies and upkeep
 
+- A **Keila day** and a **maintenance day** once a month: read Keila's
+  changelog and decide per release (merge, cherry-pick or skip, noted in
+  `docs/upstream-log.md`); `mix hex.audit`,
+  `mix hex.outdated` and `npm audit`, rebuild the image on the current Elixir
+  and Erlang base, patch release when something relevant to security changed
+  (ADR 0018).
 - **earmark** (Markdown rendering, from Keila) is no longer maintained and
-  has an open advisory (EEF-CVE-2026-48591) without a fixed version. Check
-  at the next Keila merge whether Keila moves to MDEx; otherwise replace it
-  in Eventletter.
+  has an open advisory (EEF-CVE-2026-48591) without a fixed version. Eventletter
+  replaces it with MDEx, without waiting for Keila.
 - **idna** stays at 7.1.0 (EEF-CVE-2026-117678) until hackney (`~> 7.1.0`) and
   swoosh (`< 8.0.0`) allow 8.0.
 

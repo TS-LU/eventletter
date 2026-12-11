@@ -332,18 +332,21 @@ These come unchanged from Keila.
 | Fill-in mode for writing campaigns on a phone: form, photo upload, phone preview, test email | Planned (0.3.9) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
-| "Groups" instead of "Segments" in the German and French interface | Planned (0.3.9) |
-| Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait; tile overview as the start page of the project | Planned (0.3.9) |
+| "Groups" instead of "Segments" in the German and French interface | Next release |
+| Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | Next release |
+| Tile overview as the start page of the project | Planned (0.3.9) |
 | Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | Planned (0.3.10) |
 | Project settings in tabs for phone and computer: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
-| Project settings: signature and footer for the whole project | Planned (0.3.11) |
-| Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.12) |
-| Dossiers with events and date polls, timeline of a topic | Planned (0.3.11) |
-| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.11) |
-| Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.12) |
-| Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.12) |
-| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.12) |
-| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.13) |
+| Assistants for new campaigns and new events: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full form | Planned (0.3.11) |
+| Project settings: signature and footer for the whole project | Planned (0.3.12) |
+| Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
+| Dossiers with events and date polls, timeline of a topic | Planned (0.3.12) |
+| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.12) |
+| Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.13) |
+| Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.13) |
+| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.13) |
+| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.14) |
+| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (after the code check) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
 | Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |
 | Automatic export of archive PDFs to Nextcloud | Idea |

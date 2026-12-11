@@ -334,6 +334,7 @@ These come unchanged from Keila.
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
 | "Groups" instead of "Segments" in the German and French interface | Planned (0.3.9) |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait; tile overview as the start page of the project | Planned (0.3.9) |
+| Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | Planned (0.3.10) |
 | Project settings in tabs for phone and computer: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
 | Project settings: signature and footer for the whole project | Planned (0.3.11) |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.12) |

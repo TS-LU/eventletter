@@ -42,6 +42,11 @@ defmodule KeilaWeb.Router do
     post "/auth/reset", AuthController, :post_reset
     get "/auth/reset/:token", AuthController, :reset_change_password
     post "/auth/reset/:token", AuthController, :post_reset_change_password
+
+    # Eventletter: code step of the two-factor sign-in (ADR 0013)
+    get "/auth/two-factor", TwoFactorController, :code
+    post "/auth/two-factor", TwoFactorController, :post_code
+    post "/auth/two-factor/setup", TwoFactorController, :post_required_setup
   end
 
   # Authenticated Routes without activation requirement
@@ -64,6 +69,13 @@ defmodule KeilaWeb.Router do
 
     get "/account", AccountController, :edit
     put "/account", AccountController, :post_edit
+
+    # Eventletter: two-factor sign-in in the account settings (ADR 0013)
+    get "/account/two-factor", TwoFactorController, :show
+    post "/account/two-factor/setup", TwoFactorController, :post_setup
+    post "/account/two-factor/confirm", TwoFactorController, :post_confirm
+    post "/account/two-factor/disable", TwoFactorController, :post_disable
+    post "/account/two-factor/recovery-codes", TwoFactorController, :post_recovery_codes
 
     Keila.if_cloud do
       get "/account/onboarding", CloudAccountController, :onboarding

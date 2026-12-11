@@ -10,6 +10,47 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Two-factor sign-in (ADR 0013): every user can turn on a six-digit code
+  from an authenticator app as a second step after the password, with ten
+  recovery codes. Five wrong codes lock the code step for 15 minutes. Users
+  get an email when it is turned on or off, when a recovery code was used
+  and when the code step was locked. The secrets are stored encrypted with a
+  key derived from `SECRET_KEY_BASE`. Guide in docs/two-factor.md
+- `TWO_FACTOR` setting: `optional` (default), `required` (users set up the
+  second factor at their next sign-in before they get in) or `off`. See
+  docs/configuration.md
+- Operator command `Keila.TwoFactor.Release.reset("<email>")` to remove the
+  second factor of one account, for example after a lost phone
+
+### Security
+
+- Update Elixir dependencies with published security advisories to fixed
+  versions:
+  - phoenix 1.7.24 → 1.7.26: EEF-CVE-2026-121807 (memory use when decoding
+    socket messages), EEF-CVE-2026-129344 (V1 serializer crash on binary
+    payloads), EEF-CVE-2026-128361 (presence key crash)
+  - plug 1.20.3 → 1.20.5: EEF-CVE-2026-120287 (multipart length limit)
+  - phoenix_live_view 1.1.33 → 1.1.35: EEF-CVE-2026-144442 (XSS through
+    `dynamic_tag/1`), EEF-CVE-2026-126334 (`on_mount` hooks skipped when
+    joining without a URL)
+  - db_connection 2.10.1 → 2.10.3: EEF-CVE-2026-133555
+  - ecto 3.14.2 → 3.14.3: EEF-CVE-2026-118391 (query cache growth)
+  - nimble_csv 1.3.0 → 1.3.1: EEF-CVE-2026-143855 (slow parsing of rows with
+    many quoted fields, relevant for the contact import)
+  - ex_aws 2.7.0 → 2.8.3: EEF-CVE-2026-59697, EEF-CVE-2026-59698,
+    EEF-CVE-2026-62269, EEF-CVE-2026-120720
+  - ex_aws_ses 2.4.1 → 2.5.0: EEF-CVE-2026-65622
+- Not yet updated: idna 7.1.0 (EEF-CVE-2026-117678), because hackney
+  (`~> 7.1.0`) and swoosh (`< 8.0.0`) do not allow 8.0 yet; earmark 1.4.48
+  (EEF-CVE-2026-48591), which is no longer maintained and has no fixed
+  version. Both are listed in docs/roadmap.md
+
 ## [0.3.4] - 2026-12-11
 
 Based on Keila 0.40.2.
@@ -351,7 +392,9 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.2...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.4...main
+[0.3.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.4
+[0.3.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.3
 [0.3.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.2
 [0.3.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.1
 [0.3.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.0

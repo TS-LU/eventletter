@@ -1,0 +1,200 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Sign-in code"
+msgstr "Anmeldecode"
+
+msgid "Enter the six-digit code from your authenticator app."
+msgstr "Gib den sechsstelligen Code aus deiner Authenticator-App ein."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "No access to your app? Enter one of your recovery codes instead. Each recovery code works once."
+msgstr "Kein Zugriff auf deine App? Gib stattdessen einen deiner Wiederherstellungscodes ein. Jeder Wiederherstellungscode funktioniert nur einmal."
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Back to sign-in"
+msgstr "Zurück zur Anmeldung"
+
+msgid "Please sign in again."
+msgstr "Bitte melde dich erneut an."
+
+msgid "The password is not correct."
+msgstr "Das Passwort ist nicht richtig."
+
+msgid "The code is not correct or was already used."
+msgstr "Der Code ist nicht richtig oder wurde schon verwendet."
+
+msgid "Too many wrong codes. Please wait %{minutes} minutes before you try again."
+msgstr "Zu viele falsche Codes. Bitte warte %{minutes} Minuten, bevor du es erneut versuchst."
+
+msgid "Two-factor sign-in is not on."
+msgstr "Die Zwei-Faktor-Anmeldung ist nicht eingeschaltet."
+
+msgid "Two-factor sign-in"
+msgstr "Zwei-Faktor-Anmeldung"
+
+msgid "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
+msgstr "Die Zwei-Faktor-Anmeldung ist eingeschaltet. Zum Anmelden brauchst du dein Passwort und einen Code aus deiner Authenticator-App."
+
+msgid "You have %{count} unused recovery code left."
+msgid_plural "You have %{count} unused recovery codes left."
+msgstr[0] "Du hast noch %{count} unbenutzten Wiederherstellungscode."
+msgstr[1] "Du hast noch %{count} unbenutzte Wiederherstellungscodes."
+
+msgid "New recovery codes"
+msgstr "Neue Wiederherstellungscodes"
+
+msgid "Creates ten new recovery codes. The old codes stop working."
+msgstr "Erstellt zehn neue Wiederherstellungscodes. Die alten Codes funktionieren dann nicht mehr."
+
+msgid "Create new recovery codes"
+msgstr "Neue Wiederherstellungscodes erstellen"
+
+msgid "Turn off"
+msgstr "Ausschalten"
+
+msgid "After this you sign in with your password only. Your authenticator entry and recovery codes stop working."
+msgstr "Danach meldest du dich nur noch mit deinem Passwort an. Der Eintrag in deiner Authenticator-App und die Wiederherstellungscodes funktionieren dann nicht mehr."
+
+msgid "Turn off two-factor sign-in"
+msgstr "Zwei-Faktor-Anmeldung ausschalten"
+
+msgid "Protect your account with a second step: after the password you enter a code from an authenticator app on your phone, for example Aegis, 2FAS, Google Authenticator, Microsoft Authenticator or a password manager."
+msgstr "Schütze dein Konto mit einem zweiten Schritt: Nach dem Passwort gibst du einen Code aus einer Authenticator-App auf deinem Handy ein, zum Beispiel Aegis, 2FAS, Google Authenticator, Microsoft Authenticator oder einem Passwortmanager."
+
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+msgid "Set up two-factor sign-in"
+msgstr "Zwei-Faktor-Anmeldung einrichten"
+
+msgid "Back to the account settings"
+msgstr "Zurück zu den Kontoeinstellungen"
+
+msgid "Open your authenticator app and add a new entry."
+msgstr "Öffne deine Authenticator-App und füge einen neuen Eintrag hinzu."
+
+msgid "Scan the QR code, or type in the key below."
+msgstr "Scanne den QR-Code oder tippe den Schlüssel unten ab."
+
+msgid "Enter the six-digit code that the app shows."
+msgstr "Gib den sechsstelligen Code ein, den die App anzeigt."
+
+msgid "Key for typing in"
+msgstr "Schlüssel zum Abtippen"
+
+msgid "Turn on"
+msgstr "Einschalten"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Recovery codes"
+msgstr "Wiederherstellungscodes"
+
+msgid "With a recovery code you can sign in if you lose your phone. Each code works once. Print the codes or keep them in your password manager. They are shown only now."
+msgstr "Mit einem Wiederherstellungscode kannst du dich anmelden, wenn du dein Handy verlierst. Jeder Code funktioniert nur einmal. Drucke die Codes aus oder bewahre sie in deinem Passwortmanager auf. Sie werden nur jetzt angezeigt."
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "I have saved the codes"
+msgstr "Ich habe die Codes gespeichert"
+
+msgid "Code from the app or recovery code"
+msgstr "Code aus der App oder Wiederherstellungscode"
+
+msgid "Two-factor sign-in is now on."
+msgstr "Die Zwei-Faktor-Anmeldung ist jetzt eingeschaltet."
+
+msgid "Two-factor sign-in is now off."
+msgstr "Die Zwei-Faktor-Anmeldung ist jetzt ausgeschaltet."
+
+msgid "Two-factor sign-in is on."
+msgstr "Die Zwei-Faktor-Anmeldung ist eingeschaltet."
+
+msgid "Protect your account with a code from an authenticator app in addition to the password."
+msgstr "Schütze dein Konto zusätzlich zum Passwort mit einem Code aus einer Authenticator-App."
+
+msgid "Manage two-factor sign-in"
+msgstr "Zwei-Faktor-Anmeldung verwalten"
+
+msgid "Two-factor sign-in turned on"
+msgstr "Zwei-Faktor-Anmeldung eingeschaltet"
+
+msgid "Two-factor sign-in turned off"
+msgstr "Zwei-Faktor-Anmeldung ausgeschaltet"
+
+msgid "Recovery code used to sign in"
+msgstr "Anmeldung mit einem Wiederherstellungscode"
+
+msgid ""
+"Hello,\n"
+"\n"
+"two-factor sign-in has just been turned on for your account %{email}. From now on you need a code from your authenticator app or a recovery code when you sign in.\n"
+"\n"
+"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"für dein Konto %{email} wurde gerade die Zwei-Faktor-Anmeldung eingeschaltet. Ab jetzt brauchst du beim Anmelden einen Code aus deiner Authenticator-App oder einen Wiederherstellungscode.\n"
+"\n"
+"Wenn du das nicht warst, ändere sofort dein Passwort und melde dich bei der Person, die deine Instanz betreibt.\n"
+
+msgid ""
+"Hello,\n"
+"\n"
+"two-factor sign-in has just been turned off for your account %{email}. You now sign in with your password only.\n"
+"\n"
+"If you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"für dein Konto %{email} wurde gerade die Zwei-Faktor-Anmeldung ausgeschaltet. Du meldest dich jetzt nur noch mit deinem Passwort an.\n"
+"\n"
+"Wenn du das nicht warst, ändere sofort dein Passwort, schalte die Zwei-Faktor-Anmeldung wieder ein und melde dich bei der Person, die deine Instanz betreibt.\n"
+
+msgid ""
+"Hello,\n"
+"\n"
+"a recovery code was just used to sign in to your account %{email}. Each recovery code works only once. You can create new codes in your account settings.\n"
+"\n"
+"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"für die Anmeldung bei deinem Konto %{email} wurde gerade ein Wiederherstellungscode verwendet. Jeder Wiederherstellungscode funktioniert nur einmal. Neue Codes kannst du in deinen Kontoeinstellungen erstellen.\n"
+"\n"
+"Wenn du das nicht warst, ändere sofort dein Passwort und melde dich bei der Person, die deine Instanz betreibt.\n"
+
+msgid "Sign-in locked after wrong codes"
+msgstr "Anmeldung nach falschen Codes gesperrt"
+
+msgid ""
+"Hello,\n"
+"\n"
+"someone entered the correct password for your account %{email} but then several wrong codes. The code step is locked for %{minutes} minutes.\n"
+"\n"
+"If this was not you, your password is known to someone else. Change it right away and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"jemand hat für dein Konto %{email} das richtige Passwort eingegeben, danach aber mehrere falsche Codes. Der Code-Schritt ist für %{minutes} Minuten gesperrt.\n"
+"\n"
+"Wenn du das nicht warst, kennt jemand anderes dein Passwort. Ändere es sofort und melde dich bei der Person, die deine Instanz betreibt.\n"
+
+msgid "On this instance, two-factor sign-in is required. Set it up now to continue."
+msgstr "Auf dieser Instanz ist die Zwei-Faktor-Anmeldung Pflicht. Richte sie jetzt ein, um weiterzumachen."
+
+msgid "Two-factor sign-in is turned off on this instance by its administrator."
+msgstr "Die Zwei-Faktor-Anmeldung ist auf dieser Instanz von der Administration ausgeschaltet."
+
+msgid "Two-factor sign-in is required on this instance."
+msgstr "Die Zwei-Faktor-Anmeldung ist auf dieser Instanz Pflicht."

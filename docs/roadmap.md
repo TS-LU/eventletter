@@ -14,11 +14,11 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.3.2 | Campaign and event templates, layouts without HTML, templates from existing drafts, sending a campaign to more recipients, copying a campaign through the API, previews, test emails and a send check for event emails, group messages to participants, easier date polls (answer page, results grid, answers by organisers, reminders, fixing the date with a calendar email), date poll emails, README and feature list |
 | 0.3.3 | Creating a date poll on one page with a series helper, preview, test email and send check, using a poll as a new poll, poll cards with closing time and best date, a changed date tells the invitees again, security updates of JavaScript packages, contributions to the public repository are taken over into the next release |
 | 0.3.4 | REST API for event types and events: list, show, create and update through the project API key ([ADR 0012](adr/0012-events-api.md), [api.md](api.md)) |
+| 0.3.5 | Two-factor sign-in with an authenticator app and recovery codes, optional per user, setting `TWO_FACTOR` and an operator reset; security updates of Phoenix, Plug, LiveView, Ecto and further packages ([ADR 0013](adr/0013-two-factor-sign-in.md)) |
 
 ## Next
 
-Nothing is fixed for the next release yet. Ideas and wishes are welcome as
-Discussions on GitHub.
+Nothing is fixed for the next release yet. Ideas and wishes are welcome as Discussions on GitHub.
 
 ## Later
 
@@ -28,6 +28,15 @@ Discussions on GitHub.
 | 0.5.0 | Event block in newsletters, calendar attachment (ICS) in emails |
 | 0.6.0 | Choice polls and votes with personal links, poll block in newsletters |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
+
+## Dependencies
+
+- **earmark** (Markdown rendering, from Keila) is no longer maintained and
+  has an open advisory (EEF-CVE-2026-48591) without a fixed version. Check
+  at the next Keila merge whether Keila moves to MDEx; otherwise replace it
+  in Eventletter.
+- **idna** stays at 7.1.0 (EEF-CVE-2026-117678) until hackney (`~> 7.1.0`) and
+  swoosh (`< 8.0.0`) allow 8.0.
 
 ## Interface languages
 

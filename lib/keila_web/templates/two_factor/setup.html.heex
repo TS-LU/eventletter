@@ -1,0 +1,60 @@
+<div class="container mt-8">
+  <.form
+    :let={f}
+    for={%{}}
+    as={:two_factor}
+    action={@action}
+    method="post"
+    class="rounded shadow p-8 mt-8 max-w-5xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50"
+  >
+    <h1 class="text-3xl font-bold">
+      {dgettext("two_factor", "Set up two-factor sign-in")}
+    </h1>
+    <p :if={@intro == :required} class="text-lg text-gray-200" data-test="two-factor-required">
+      {dgettext(
+        "two_factor",
+        "On this instance, two-factor sign-in is required. Set it up now to continue."
+      )}
+    </p>
+    <ol class="list-decimal ml-6 flex flex-col gap-2 text-gray-200">
+      <li>{dgettext("two_factor", "Open your authenticator app and add a new entry.")}</li>
+      <li>{dgettext("two_factor", "Scan the QR code, or type in the key below.")}</li>
+      <li>{dgettext("two_factor", "Enter the six-digit code that the app shows.")}</li>
+    </ol>
+    <div class="flex flex-wrap gap-8 items-center">
+      <div class="bg-white p-2 rounded w-60 h-60" data-test="two-factor-qr">
+        {raw(@qr_svg)}
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="text-gray-300">{dgettext("two_factor", "Key for typing in")}</span>
+        <code class="font-mono text-lg break-all select-all" data-test="two-factor-secret">
+          {@secret}
+        </code>
+      </div>
+    </div>
+    <p :if={@error} class="text-red-300" role="alert" data-test="two-factor-error">
+      {error_text(@error, @lock_minutes)}
+    </p>
+    <div class="flex flex-col">
+      {label(f, :code, dgettext("two_factor", "Code"))}
+      {text_input(f, :code,
+        class: "text-black text-2xl tracking-widest max-w-xs",
+        autocomplete: "one-time-code",
+        inputmode: "numeric",
+        autofocus: true,
+        required: true,
+        maxlength: 7
+      )}
+    </div>
+    <div class="flex justify-end mt-4">
+      <button class="button button--cta button--large">
+        {dgettext("two_factor", "Turn on")}
+      </button>
+    </div>
+    <p>
+      <a href={@cancel_path} class="underline">
+        {dgettext("two_factor", "Cancel")}
+      </a>
+    </p>
+  </.form>
+</div>

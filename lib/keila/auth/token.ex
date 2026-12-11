@@ -13,7 +13,8 @@ defmodule Keila.Auth.Token do
     timestamps(updated_at: false)
   end
 
-  @scopes ~w(web.session auth.activate auth.login auth.reset auth.update_email api mailings.verify_sender)
+  # Eventletter: auth.two_factor for the code step at sign-in (ADR 0013)
+  @scopes ~w(web.session auth.activate auth.login auth.reset auth.update_email api mailings.verify_sender auth.two_factor)
 
   @doc """
   Returns all token scopes.

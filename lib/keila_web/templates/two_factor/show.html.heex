@@ -1,0 +1,122 @@
+<div class="container mt-8">
+  <div class="rounded shadow p-8 mt-8 max-w-5xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50">
+    <h1 class="text-3xl font-bold">
+      {dgettext("two_factor", "Two-factor sign-in")}
+    </h1>
+    <p :if={@error} class="text-red-300" role="alert" data-test="two-factor-error">
+      {error_text(@error, @lock_minutes)}
+    </p>
+
+    <%= if @mode == :off do %>
+      <p class="text-lg text-gray-200" data-test="two-factor-status">
+        {dgettext(
+          "two_factor",
+          "Two-factor sign-in is turned off on this instance by its administrator."
+        )}
+      </p>
+    <% end %>
+    <%= if @mode != :off and @enabled? do %>
+      <p class="text-lg text-gray-200" data-test="two-factor-status">
+        {dgettext(
+          "two_factor",
+          "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
+        )}
+      </p>
+      <p class="text-gray-200">
+        {dngettext(
+          "two_factor",
+          "You have %{count} unused recovery code left.",
+          "You have %{count} unused recovery codes left.",
+          @codes_left
+        )}
+      </p>
+
+      <.form
+        :let={f}
+        for={%{}}
+        as={:two_factor}
+        action={Routes.two_factor_path(@conn, :post_recovery_codes)}
+        method="post"
+        class="flex flex-col gap-4 mt-4"
+      >
+        <h2 class="text-2xl font-bold">{dgettext("two_factor", "New recovery codes")}</h2>
+        <p class="text-gray-200">
+          {dgettext(
+            "two_factor",
+            "Creates ten new recovery codes. The old codes stop working."
+          )}
+        </p>
+        <.password_and_code f={f} id="recovery" />
+        <div class="flex justify-end">
+          <button class="button button--cta">
+            {dgettext("two_factor", "Create new recovery codes")}
+          </button>
+        </div>
+      </.form>
+
+      <p :if={@mode == :required} class="text-gray-200" data-test="two-factor-required">
+        {dgettext("two_factor", "Two-factor sign-in is required on this instance.")}
+      </p>
+      <.form
+        :let={f}
+        :if={@mode != :required}
+        for={%{}}
+        as={:two_factor}
+        action={Routes.two_factor_path(@conn, :post_disable)}
+        method="post"
+        class="flex flex-col gap-4 mt-4"
+      >
+        <h2 class="text-2xl font-bold">{dgettext("two_factor", "Turn off")}</h2>
+        <p class="text-gray-200">
+          {dgettext(
+            "two_factor",
+            "After this you sign in with your password only. Your authenticator entry and recovery codes stop working."
+          )}
+        </p>
+        <.password_and_code f={f} id="disable" />
+        <div class="flex justify-end">
+          <button class="button button--warn" data-test="two-factor-disable">
+            {dgettext("two_factor", "Turn off two-factor sign-in")}
+          </button>
+        </div>
+      </.form>
+    <% end %>
+    <%= if @mode != :off and not @enabled? do %>
+      <p class="text-lg text-gray-200" data-test="two-factor-status">
+        {dgettext(
+          "two_factor",
+          "Protect your account with a second step: after the password you enter a code from an authenticator app on your phone, for example Aegis, 2FAS, Google Authenticator, Microsoft Authenticator or a password manager."
+        )}
+      </p>
+      <.form
+        :let={f}
+        for={%{}}
+        as={:two_factor}
+        action={Routes.two_factor_path(@conn, :post_setup)}
+        method="post"
+        class="flex flex-col gap-4"
+      >
+        <div class="flex flex-col">
+          {label(f, :password, dgettext("two_factor", "Current password"))}
+          {password_input(f, :password,
+            class: "text-black",
+            autocomplete: "current-password",
+            required: true
+          )}
+        </div>
+        <div class="flex justify-end">
+          <button class="button button--cta button--large" data-test="two-factor-setup">
+            {render_icon(:key)}
+            {dgettext("two_factor", "Set up two-factor sign-in")}
+          </button>
+        </div>
+      </.form>
+    <% end %>
+
+    <p>
+      <a href={Routes.account_path(@conn, :edit)} class="underline">
+        {dgettext("two_factor", "Back to the account settings")}
+      </a>
+    </p>
+  </div>
+</div>

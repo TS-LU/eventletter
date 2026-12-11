@@ -214,9 +214,14 @@ defmodule KeilaWeb.AuthController do
   end
 
   defp do_login(conn, user) do
-    conn
-    |> start_auth_session(user.id)
-    |> redirect(to: KeilaWeb.Router.Helpers.project_path(conn, :index))
+    # Eventletter: ask for the second factor before the session starts (ADR 0013)
+    if Keila.TwoFactor.sign_in_step?(user.id) do
+      KeilaWeb.TwoFactorController.start_code_step(conn, user)
+    else
+      conn
+      |> start_auth_session(user.id)
+      |> redirect(to: KeilaWeb.Router.Helpers.project_path(conn, :index))
+    end
   end
 
   @spec logout(Plug.Conn.t(), map) :: Plug.Conn.t()

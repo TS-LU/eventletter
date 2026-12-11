@@ -1,6 +1,9 @@
 # Backup and restore
 
-Back up two things: the database and the uploads volume.
+Back up two things: the database and the uploads volume. Keep the `.env`
+file with `SECRET_KEY_BASE` as well, in a separate safe place: links,
+signatures and the encrypted secrets of two-factor sign-in
+([two-factor.md](two-factor.md)) depend on it.
 
 ## Backup
 
@@ -25,5 +28,9 @@ docker compose run --rm -v "$PWD":/backup --entrypoint tar eventletter \
   xzf /backup/uploads-YYYY-MM-DD.tar.gz -C /data
 docker compose start eventletter
 ```
+
+Restore with the same `SECRET_KEY_BASE`. With a different one, users who
+turned on two-factor sign-in have to sign in with a recovery code and set it
+up again.
 
 Test a restore on a separate test instance at least once, before you rely on it.

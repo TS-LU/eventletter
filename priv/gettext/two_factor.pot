@@ -1,0 +1,177 @@
+msgid ""
+msgstr ""
+
+msgid "Sign-in code"
+msgstr ""
+
+msgid "Enter the six-digit code from your authenticator app."
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "No access to your app? Enter one of your recovery codes instead. Each recovery code works once."
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Back to sign-in"
+msgstr ""
+
+msgid "Please sign in again."
+msgstr ""
+
+msgid "The password is not correct."
+msgstr ""
+
+msgid "The code is not correct or was already used."
+msgstr ""
+
+msgid "Too many wrong codes. Please wait %{minutes} minutes before you try again."
+msgstr ""
+
+msgid "Two-factor sign-in is not on."
+msgstr ""
+
+msgid "Two-factor sign-in"
+msgstr ""
+
+msgid "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
+msgstr ""
+
+msgid "You have %{count} unused recovery code left."
+msgid_plural "You have %{count} unused recovery codes left."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "New recovery codes"
+msgstr ""
+
+msgid "Creates ten new recovery codes. The old codes stop working."
+msgstr ""
+
+msgid "Create new recovery codes"
+msgstr ""
+
+msgid "Turn off"
+msgstr ""
+
+msgid "After this you sign in with your password only. Your authenticator entry and recovery codes stop working."
+msgstr ""
+
+msgid "Turn off two-factor sign-in"
+msgstr ""
+
+msgid "Protect your account with a second step: after the password you enter a code from an authenticator app on your phone, for example Aegis, 2FAS, Google Authenticator, Microsoft Authenticator or a password manager."
+msgstr ""
+
+msgid "Current password"
+msgstr ""
+
+msgid "Set up two-factor sign-in"
+msgstr ""
+
+msgid "Back to the account settings"
+msgstr ""
+
+msgid "Open your authenticator app and add a new entry."
+msgstr ""
+
+msgid "Scan the QR code, or type in the key below."
+msgstr ""
+
+msgid "Enter the six-digit code that the app shows."
+msgstr ""
+
+msgid "Key for typing in"
+msgstr ""
+
+msgid "Turn on"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Recovery codes"
+msgstr ""
+
+msgid "With a recovery code you can sign in if you lose your phone. Each code works once. Print the codes or keep them in your password manager. They are shown only now."
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "I have saved the codes"
+msgstr ""
+
+msgid "Code from the app or recovery code"
+msgstr ""
+
+msgid "Two-factor sign-in is now on."
+msgstr ""
+
+msgid "Two-factor sign-in is now off."
+msgstr ""
+
+msgid "Two-factor sign-in is on."
+msgstr ""
+
+msgid "Protect your account with a code from an authenticator app in addition to the password."
+msgstr ""
+
+msgid "Manage two-factor sign-in"
+msgstr ""
+
+msgid "Two-factor sign-in turned on"
+msgstr ""
+
+msgid "Two-factor sign-in turned off"
+msgstr ""
+
+msgid "Recovery code used to sign in"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"two-factor sign-in has just been turned on for your account %{email}. From now on you need a code from your authenticator app or a recovery code when you sign in.\n"
+"\n"
+"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"two-factor sign-in has just been turned off for your account %{email}. You now sign in with your password only.\n"
+"\n"
+"If you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"a recovery code was just used to sign in to your account %{email}. Each recovery code works only once. You can create new codes in your account settings.\n"
+"\n"
+"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid "Sign-in locked after wrong codes"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"someone entered the correct password for your account %{email} but then several wrong codes. The code step is locked for %{minutes} minutes.\n"
+"\n"
+"If this was not you, your password is known to someone else. Change it right away and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid "On this instance, two-factor sign-in is required. Set it up now to continue."
+msgstr ""
+
+msgid "Two-factor sign-in is turned off on this instance by its administrator."
+msgstr ""
+
+msgid "Two-factor sign-in is required on this instance."
+msgstr ""

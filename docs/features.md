@@ -166,6 +166,18 @@ curl -X POST https://news.example.org/api/v1/campaigns/<id>/actions/clone \
 
 The copy is a draft with the same files; it is sent with `actions/send` or `actions/schedule` as usual. See [campaign-attachments.md](campaign-attachments.md).
 
+### Two-factor sign-in
+
+**In the club:** board members reuse passwords, and whoever knows one can
+read the member list and write to every member.
+
+**With Eventletter:** each user can turn on a second step at sign-in: a
+six-digit code from an authenticator app, with recovery codes for a lost
+phone. Wrong codes lock the step for a while, and the user gets an email
+when the second factor is turned on or off.
+
+Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md).
+
 ### Languages
 
 **In the club:** members speak Luxembourgish, German or French, and not all
@@ -297,6 +309,7 @@ These come unchanged from Keila.
 | Campaign templates: reusable texts and files outside the campaign list, new campaign from a template, "Save as template" | Available |
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
+| Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
 | Preview, test email and check before sending for event emails | Available |
 | All Eventletter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
 | Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |

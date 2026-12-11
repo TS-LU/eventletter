@@ -423,6 +423,17 @@ if config_env() == :prod do
 
   config :keila, Keila.Themes, theme
 
+  # Two-factor sign-in (ADR 0013): optional (default), required or off.
+  two_factor_mode =
+    case System.get_env("TWO_FACTOR", "") |> String.trim() |> String.downcase() do
+      value when value in ["", "optional"] -> :optional
+      "required" -> :required
+      "off" -> :off
+      other -> raise "TWO_FACTOR must be optional, required or off, got: #{inspect(other)}"
+    end
+
+  config :keila, Keila.TwoFactor, mode: two_factor_mode
+
   # Link to the source code of this instance (AGPL-3.0 section 13).
   # Set SOURCE_CODE_URL when you run a modified version.
   config :keila,

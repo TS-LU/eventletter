@@ -19,6 +19,28 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.5
+
+- **Backup first.** One migration runs on the first start.
+- The migration adds the tables `user_second_factors` and
+  `user_recovery_codes` for two-factor sign-in ([two-factor.md](two-factor.md)).
+  It runs on start and changes no existing data.
+- Two-factor sign-in is optional; nothing changes for users who do not turn
+  it on. New variable `TWO_FACTOR` (`optional`, `required` or `off`,
+  default `optional`, see [configuration.md](configuration.md)). If you
+  use your own Compose file, add `TWO_FACTOR` to its `environment` section.
+- Operators can remove the second factor of one account with
+  `Keila.TwoFactor.Release.reset("<email>")` ([two-factor.md](two-factor.md)).
+- The second factors are encrypted with a key derived from
+  `SECRET_KEY_BASE`. Keep `SECRET_KEY_BASE` unchanged, also when you restore
+  a backup, or users have to sign in with a recovery code and set up the
+  second factor again.
+- Security updates of Elixir packages (Phoenix, Plug, LiveView, Ecto and
+  others) are part of the image; nothing to do.
+- Before you set `TWO_FACTOR=required`, let every user turn the second factor
+  on first. In the required mode, whoever signs in first with a password sets
+  up the second factor of an account that has none.
+
 ### 0.3.4
 
 - No new migrations, no new variables. Replace the image version and restart.

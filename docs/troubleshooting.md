@@ -17,6 +17,22 @@ to `info` afterwards.
 | `environment variable ... is missing` | A required variable is empty, see [Configuration](configuration.md#required). The Compose file also stops early with `set ... in .env` |
 | Connection to the database refused | The database is not ready or `POSTGRES_PASSWORD` changed after the first start. The password is stored in the database volume at the first start; change it in PostgreSQL as well, or keep the old one |
 | An error about the length of `secret_key_base` | `SECRET_KEY_BASE` needs at least 64 characters |
+| `TWO_FACTOR must be optional, required or off` | Fix the value of `TWO_FACTOR` in `.env`, see [Configuration](configuration.md#two-factor-sign-in) |
+
+## Two-factor sign-in
+
+- **A user lost the phone:** the user signs in with a recovery code and sets
+  up the app again in the account settings.
+- **Phone and recovery codes are lost:** remove the second factor with the
+  reset command in [two-factor.md](two-factor.md#reset-for-a-user).
+- **Codes are always wrong:** the clock of the phone or the server is off by
+  more than 30 seconds. Turn on automatic time on the phone; check the time
+  on the server with `date -u`.
+- **All codes stopped working after a restore or a move:** `SECRET_KEY_BASE`
+  changed. Put the old value back, or let users sign in with a recovery code
+  and set up the second factor again.
+- **"Too many wrong codes":** wait 15 minutes. The user got an email about
+  it.
 
 ## The site is not reachable
 

@@ -38,6 +38,10 @@ Then:
 
 Security releases of Keila are merged with priority.
 
+At each merge, also check whether Keila has replaced `earmark` (no longer
+maintained, open advisory EEF-CVE-2026-48591), for example with MDEx, and
+whether `idna` can move to 8.0 (see the roadmap).
+
 ## Keila files we have changed
 
 The rules are in [ADR 0008](adr/0008-keep-the-fork-easy-to-update.md). Add a line
@@ -65,19 +69,21 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `assets/static/images/og_image.svg` | Eventletter name and images |
 | `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004) |
 | `config/config.exs` | Oban cron entries for reminders and series |
-| `config/runtime.exs` | Theme and source-code-link settings |
+| `config/runtime.exs` | Theme, source-code-link and `TWO_FACTOR` settings |
 | `lib/keila/auth/emails.ex` | Eventletter name in system emails |
+| `lib/keila/auth/token.ex` | Token scope `auth.two_factor` for the code step at sign-in (ADR 0013, one line) |
 | `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005) |
 | `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005) |
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
 | `lib/keila_web.ex` | Import of theme helpers |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
+| `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor (ADR 0013) |
 | `lib/keila_web/endpoint.ex` | Eventletter endpoint settings |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line) |
-| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, campaign and event templates, new layout form, sending a campaign to more recipients |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients |
 | `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010) |
-| `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder |
+| `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013) |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open |
 | `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
@@ -101,7 +107,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/template/index.html.heex` | Layouts instead of templates in the interface (ADR 0010); links to the new layout form |
 | `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |
-| `mix.exs` | Name and version |
+| `mix.exs` | Name, version and dependencies (TOTP and QR code for ADR 0013) |
 | `mix.lock` | Dependency changes |
 | `priv/gettext/de/LC_MESSAGES/default.po` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
 | `priv/gettext/default.pot` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |

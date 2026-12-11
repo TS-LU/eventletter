@@ -55,6 +55,7 @@ services:
       THEME_ACCENT_TEXT_COLOR: "${THEME_ACCENT_TEXT_COLOR:-}"
       THEME_HEADING_FONT: "${THEME_HEADING_FONT:-}"
       THEME_BODY_FONT: "${THEME_BODY_FONT:-}"
+      TWO_FACTOR: "${TWO_FACTOR:-optional}"
     volumes:
       - uploads:/data/uploads
     networks: [internal]

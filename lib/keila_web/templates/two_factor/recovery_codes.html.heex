@@ -1,0 +1,24 @@
+<div class="container mt-8">
+  <div class="rounded shadow p-8 mt-8 max-w-5xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50">
+    <h1 class="text-3xl font-bold">
+      {dgettext("two_factor", "Recovery codes")}
+    </h1>
+    <p class="text-lg text-gray-200">
+      {dgettext(
+        "two_factor",
+        "With a recovery code you can sign in if you lose your phone. Each code works once. Print the codes or keep them in your password manager. They are shown only now."
+      )}
+    </p>
+    <ul class="grid grid-cols-2 gap-2 font-mono text-xl max-w-md" data-test="recovery-codes">
+      <li :for={code <- @codes} class="select-all">{code}</li>
+    </ul>
+    <div class="flex gap-4 justify-end mt-4">
+      <button type="button" class="button" x-data @click="window.print()">
+        {dgettext("two_factor", "Print")}
+      </button>
+      <a href={@continue_path} class="button button--cta" data-test="recovery-codes-continue">
+        {dgettext("two_factor", "I have saved the codes")}
+      </a>
+    </div>
+  </div>
+</div>

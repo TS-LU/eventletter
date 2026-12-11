@@ -4,7 +4,7 @@ defmodule Keila.MixProject do
   def project do
     [
       app: :keila,
-      version: "0.3.4",
+      version: "0.3.5",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
@@ -56,9 +56,9 @@ defmodule Keila.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "~> 1.7.24"},
+      {:phoenix, "~> 1.7.26"},
       {:phoenix_ecto, "~> 4.7"},
-      {:ecto, "~> 3.14"},
+      {:ecto, "~> 3.14.3"},
       {:ecto_sql, "~> 3.14"},
       {:postgrex, "~> 0.22.4"},
       {:floki, "~> 0.38.0"},
@@ -66,7 +66,7 @@ defmodule Keila.MixProject do
       {:phoenix_html, "~> 4.0"},
       {:phoenix_html_helpers, "~> 1.0"},
       {:phoenix_view, "~> 2.0"},
-      {:phoenix_live_view, "~> 1.1.33"},
+      {:phoenix_live_view, "~> 1.1.35"},
       {:phoenix_live_reload, "~> 1.6", only: :dev},
       {:phoenix_live_dashboard, "~> 0.8.7"},
       {:telemetry_metrics, "~> 1.1"},
@@ -83,15 +83,15 @@ defmodule Keila.MixProject do
       {:hashids, "~> 2.1"},
       {:argon2_elixir, "~> 2.3"},
       {:req, "~> 0.5"},
-      {:nimble_csv, "~> 1.3"},
+      {:nimble_csv, "~> 1.3.1"},
       {:nimble_parsec, "~> 1.4"},
       {:oban, "~> 2.24"},
       {:solid, "~> 1.3"},
       {:earmark, "~> 1.4"},
       {:tz, "~> 0.28.1"},
-      {:ex_aws, "~> 2.7"},
+      {:ex_aws, "~> 2.8"},
       {:sweet_xml, "~> 0.6"},
-      {:ex_aws_ses, "~> 2.4.1"},
+      {:ex_aws_ses, "~> 2.5"},
       {:php_serializer, "~> 2.0"},
       {:open_api_spex, "~> 3.22"},
       {:ex_rated, "~> 2.1"},
@@ -99,6 +99,8 @@ defmodule Keila.MixProject do
       {:mjml, "~> 6.0"},
       {:ex_cldr, "~> 2.44"},
       {:ex_cldr_territories, "~> 2.11"},
+      {:nimble_totp, "~> 1.0"},
+      {:eqrcode, "~> 0.3.0"},
       {:lazy_html, ">= 0.0.0", only: :test}
     ]
   end

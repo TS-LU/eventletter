@@ -119,6 +119,16 @@ The older names `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY`, `HCAPTCHA_URL` and
 | `DB_CA_CERT` | none | PEM certificate of a private certificate authority for the database |
 | `DB_SCHEMA` | `public` | PostgreSQL schema for all tables, for a shared database |
 
+## Two-factor sign-in
+
+| Variable | Default | Description |
+|---|---|---|
+| `TWO_FACTOR` | `optional` | *Eventletter.* `optional`: every user can turn on a code from an authenticator app. `required`: users without a second factor have to set it up at their next sign-in before they get in. `off`: no code step and no setup; stored second factors are kept and work again with `optional` or `required`. Any other value stops the start with an error. See [two-factor.md](two-factor.md) |
+
+Before you set `required`, tell your users and make sure system email works,
+because users get notices by email. Keep `SECRET_KEY_BASE` unchanged; the
+secrets are encrypted with a key derived from it.
+
 ## Theme
 
 *Eventletter.* Optional defaults for logo, colours, fonts and name of all projects. Projects

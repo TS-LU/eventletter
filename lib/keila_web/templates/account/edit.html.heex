@@ -67,6 +67,33 @@
       </button>
     </div>
   </.form>
+  <%!-- Eventletter: two-factor sign-in (ADR 0013) --%>
+  <div class="rounded shadow p-8 mt-8 max-w-5xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50">
+    <h2 class="text-3xl font-bold">
+      {dgettext("two_factor", "Two-factor sign-in")}
+    </h2>
+    <p class="text-lg text-gray-200" data-test="account-two-factor">
+      <%= cond do %>
+        <% Keila.TwoFactor.mode() == :off -> %>
+          {dgettext(
+            "two_factor",
+            "Two-factor sign-in is turned off on this instance by its administrator."
+          )}
+        <% Keila.TwoFactor.enabled?(@current_user.id) -> %>
+          {dgettext("two_factor", "Two-factor sign-in is on.")}
+        <% true -> %>
+          {dgettext(
+            "two_factor",
+            "Protect your account with a code from an authenticator app in addition to the password."
+          )}
+      <% end %>
+    </p>
+    <div class="flex justify-end">
+      <a href={Routes.two_factor_path(@conn, :show)} class="button button--cta">
+        {dgettext("two_factor", "Manage two-factor sign-in")}
+      </a>
+    </div>
+  </div>
   <.form
     :let={f}
     for={@changeset}

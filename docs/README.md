@@ -23,6 +23,7 @@
 - [PDF attachments for campaigns](campaign-attachments.md)
 - [Theming](theming.md): logo, colours and fonts per project
 - [REST API](api.md): event types and events through the project API key
+- [Two-factor sign-in](two-factor.md): protect your account with a code from an authenticator app
 - Campaign editor, contacts and forms (Keila documentation): https://www.keila.io/docs/
 
 ## For contributors

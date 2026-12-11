@@ -318,8 +318,8 @@ These come unchanged from Keila.
 | Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | 0.3.7, Available |
 | Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | 0.3.7, Available |
 | Menu and project overview in four groups (contacts, newsletter, events and polls, project), all entries on every page; overview with the number of upcoming events and open date polls | 0.3.6, Available |
-| Event list with filters (period, type, series, status, title) and an agenda by month | In progress |
-| Campaign groups with statistics per group, per project and across all projects | Planned (0.3.8) |
+| Campaign groups: collect campaigns that belong together, a campaign can be in several groups, filter and labels in the campaign list | Next release |
+| Statistics per campaign group, per project and, for administrators, across all projects | Planned (0.3.8) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.8) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.9) |
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned, not scheduled |

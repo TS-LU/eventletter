@@ -24,7 +24,7 @@ Built or being built, not released yet. The order is the planned order.
 
 | Version | Content |
 |---|---|
-| 0.3.8 | Campaign groups with statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
+| 0.3.8 | **Done:** campaign groups with a filter in the campaign list. **Next:** statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
 | 0.3.9 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
 
 Ideas and wishes are welcome as Discussions on GitHub.

@@ -1,0 +1,99 @@
+defmodule Keila.Polls.ConcurrencyTest do
+  # Runs with real database connections outside the test sandbox, so that
+  # parallel requests really overlap. The data is removed afterwards.
+  use ExUnit.Case, async: false
+  import Ecto.Query
+  import Keila.Factory
+  alias Ecto.Adapters.SQL.Sandbox
+  alias Keila.{Polls, Repo}
+
+  @parallel 6
+
+  setup do
+    %{user: user, account: account, project: project, poll: poll} =
+      unboxed(fn ->
+        user = insert!(:user)
+        account = insert!(:account, group: insert!(:group))
+        Keila.Accounts.set_user_account(user.id, account.id)
+        {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
+        contacts = insert_n!(:contact, 3, fn _ -> [project_id: project.id] end)
+
+        {:ok, poll} =
+          Polls.create_poll(project.id, %{
+            "title" => "Next board meeting",
+            "time_zone" => "Europe/Luxembourg",
+            "options" => [
+              %{"starts_at" => ~U[2099-03-02 18:00:00Z]},
+              %{"starts_at" => ~U[2099-03-03 18:00:00Z]}
+            ]
+          })
+
+        {:ok, 3} = Polls.add_participants(poll, Enum.map(contacts, & &1.id))
+        {:ok, poll} = Polls.open_poll(poll)
+        %{user: user, account: account, project: project, poll: Polls.get_poll(poll.id)}
+      end)
+
+    on_exit(fn ->
+      unboxed(fn ->
+        Keila.Projects.delete_project(project.id)
+        Repo.delete_all(from(u in Keila.Auth.User, where: u.id == ^user.id))
+        Repo.delete_all(from(a in Keila.Accounts.Account, where: a.id == ^account.id))
+        Repo.delete_all(from(g in Keila.Auth.Group, where: g.id == ^account.group_id))
+      end)
+    end)
+
+    %{project: project, poll: poll}
+  end
+
+  defp unboxed(fun), do: Sandbox.unboxed_run(Repo, fun)
+
+  defp in_parallel(funs) do
+    funs
+    |> Enum.map(fn fun -> Task.async(fn -> unboxed(fun) end) end)
+    |> Task.await_many(30_000)
+  end
+
+  test "fixing the date in parallel creates exactly one event", %{project: project, poll: poll} do
+    [option | _] = poll.options
+
+    results =
+      in_parallel(
+        for _ <- 1..@parallel,
+            do: fn -> Polls.fix_date(poll, option.id, [create_event: true], :system) end
+      )
+
+    assert Enum.all?(results, &match?({:ok, _}, &1))
+    assert 1 == Enum.count(results, &match?({:ok, %{event: %{}}}, &1))
+
+    unboxed(fn ->
+      assert [event] = Keila.Events.get_project_events(project.id, period: :all)
+      assert Polls.get_poll(poll.id).event_id == event.id
+    end)
+  end
+
+  test "no answer is saved after the poll was closed", %{poll: poll} do
+    participants = unboxed(fn -> Polls.get_poll_participants(poll) end)
+    [option | _] = poll.options
+    answer = %{to_string(option.id) => "yes"}
+
+    results =
+      in_parallel(
+        [fn -> Polls.close_poll(poll) end] ++
+          for(participant <- participants, do: fn -> Polls.answer(participant, answer) end)
+      )
+
+    unboxed(fn ->
+      closed = Polls.get_poll(poll.id)
+      saved = Polls.answers_by_person(closed) |> Enum.count(fn {_p, a} -> a != %{} end)
+
+      # Every answer either came before the poll was closed or was refused.
+      assert saved == Enum.count(results, &match?({:ok, %Polls.Participant{}}, &1))
+
+      late =
+        from(v in Polls.Vote, where: v.poll_id == ^poll.id and v.inserted_at > ^closed.closed_at)
+        |> Repo.aggregate(:count)
+
+      assert late == 0
+    end)
+  end
+end

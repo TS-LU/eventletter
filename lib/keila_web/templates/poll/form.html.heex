@@ -1,6 +1,6 @@
 <% editing? = @mode == :edit %>
 <% draft? = not editing? or @changeset.data.state == :draft %>
-<% rows = option_rows(@changeset) %>
+<% rows = option_rows(@changeset, @answered_option_ids) %>
 <% empty_rows = max(min(max_options() - length(rows), max(5 - length(rows), 3)), 0) %>
 <div class="container flex py-8 sm:py-11 sm:mb-4">
   <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-2xl">
@@ -87,6 +87,14 @@
         {dgettext(
           "polls",
           "Please check the dates: each needs a valid day, and the end must be after the start."
+        )}
+      </p>
+    <% end %>
+    <%= if options_answered?(@changeset) do %>
+      <p class="form-errors">
+        {dgettext(
+          "polls",
+          "A date that already has answers cannot be moved, because the answers were given for its time. Add a new date instead, and remove the old one if it no longer fits."
         )}
       </p>
     <% end %>

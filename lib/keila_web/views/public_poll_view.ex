@@ -142,6 +142,20 @@ defmodule KeilaWeb.PublicPollView do
 
   def error_message(:poll_closed), do: dgettext("polls", "This poll no longer accepts answers.")
 
+  def error_message(:other_person),
+    do:
+      dgettext(
+        "polls",
+        "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the answers below and save again."
+      )
+
+  def error_message(:options_changed),
+    do:
+      dgettext(
+        "polls",
+        "The dates of this poll have changed since the page was loaded. Nothing was saved. Please check the dates below and save again."
+      )
+
   def error_message(:removed),
     do: dgettext("polls", "This invitation has been withdrawn.")
 

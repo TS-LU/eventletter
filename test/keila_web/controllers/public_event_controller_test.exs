@@ -13,6 +13,8 @@ defmodule KeilaWeb.PublicEventControllerTest do
     %{event: event, participant: p, project: project}
   end
 
+  defp form(p), do: KeilaWeb.PublicLinks.form_token(Events.get_participant(p.id))
+
   defp link_path(p) do
     hmac = Events.reply_link_hmac(p.id, p.link_version)
     "/e/#{p.id}/#{p.link_version}/#{hmac}"
@@ -37,11 +39,11 @@ defmodule KeilaWeb.PublicEventControllerTest do
 
   test "replying through the page", %{conn: conn, event: event, participant: p} do
     conn = get(conn, link_path(p))
-    conn = post(recycle(conn), "/e/r/#{event.id}", %{"reply" => "accept"})
+    conn = post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"})
     assert html_response(conn, 200) =~ "Your reply has been saved."
     assert Events.get_participant(p.id).state == :accepted
 
-    conn = post(recycle(conn), "/e/r/#{event.id}", %{"reply" => "decline"})
+    conn = post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "decline"})
     assert html_response(conn, 200)
     assert Events.get_participant(p.id).state == :declined
   end
@@ -163,11 +165,116 @@ defmodule KeilaWeb.PublicEventControllerTest do
 
     conn =
       Enum.reduce(1..30, conn, fn _, conn ->
-        conn = post(recycle(conn), "/e/r/#{event.id}", %{"reply" => "accept"})
+        conn = post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"})
         assert html_response(conn, 200)
         conn
       end)
 
-    assert html_response(post(recycle(conn), "/e/r/#{event.id}", %{"reply" => "accept"}), 429)
+    assert html_response(
+             post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"}),
+             429
+           )
+  end
+
+  describe "security review" do
+    test "a form shown for one person cannot change another person's reply", %{
+      conn: conn,
+      project: project
+    } do
+      {event, [a, b]} = published_event!(project, 2)
+
+      conn = get(conn, link_path(a))
+      body = html_response(get(recycle(conn), "/e/r/#{event.id}"), 200)
+      [_, form_a] = Regex.run(~r/name="form" value="([^"]+)"/, body)
+
+      # The same browser opens the link of another person for the same event.
+      conn = get(recycle(conn), link_path(b))
+
+      conn =
+        post(recycle(conn), "/e/r/#{event.id}", %{"form" => form_a, "reply" => "accept"})
+
+      assert html_response(conn, 409) =~ "opened for another invitation"
+      assert Events.get_participant(a.id).state == :pending
+      assert Events.get_participant(b.id).state == :pending
+
+      # A form without the binding is refused as well.
+      conn = post(recycle(conn), "/e/r/#{event.id}", %{"reply" => "accept"})
+      assert html_response(conn, 409)
+      assert Events.get_participant(b.id).state == :pending
+    end
+
+    test "links, page, calendar file and files stop working when the contact is deleted", %{
+      conn: conn,
+      event: event,
+      participant: p
+    } do
+      path = Path.join(System.tmp_dir!(), "public-event-#{System.unique_integer([:positive])}")
+      File.write!(path, "%PDF-1.4 test")
+      on_exit(fn -> File.rm(path) end)
+
+      {:ok, attachment} =
+        Events.add_attachment(event, %{path: path, filename: "a.pdf"}, {:user, 1})
+
+      conn = get(conn, link_path(p))
+      assert html_response(get(recycle(conn), "/e/r/#{event.id}"), 200)
+
+      :ok = Keila.Contacts.delete_contact(p.contact_id)
+      updated = Events.get_participant(p.id)
+      assert is_nil(updated.contact_id)
+      assert updated.link_version == p.link_version + 1
+
+      assert html_response(get(recycle(conn), "/e/r/#{event.id}"), 404)
+      assert html_response(get(recycle(conn), "/e/r/#{event.id}/calendar.ics"), 404)
+      assert html_response(get(recycle(conn), "/e/r/#{event.id}/files/#{attachment.id}"), 404)
+      assert html_response(get(build_conn(), link_path(p)), 404)
+    end
+
+    test "files of a cancelled event cannot be downloaded", %{
+      conn: conn,
+      event: event,
+      participant: p
+    } do
+      path = Path.join(System.tmp_dir!(), "public-event-#{System.unique_integer([:positive])}")
+      File.write!(path, "%PDF-1.4 test")
+      on_exit(fn -> File.rm(path) end)
+
+      {:ok, attachment} =
+        Events.add_attachment(event, %{path: path, filename: "a.pdf"}, {:user, 1})
+
+      conn = get(conn, link_path(p))
+      file_path = "/e/r/#{event.id}/files/#{attachment.id}"
+      assert response(get(recycle(conn), file_path), 200) == "%PDF-1.4 test"
+
+      {:ok, _} = Events.cancel_event(Events.get_event(event.id), {:user, 1})
+      assert html_response(get(recycle(conn), file_path), 404)
+    end
+
+    test "after the deadline the page offers no reply buttons", %{
+      conn: conn,
+      event: event,
+      participant: p
+    } do
+      deadline =
+        DateTime.utc_now() |> DateTime.add(3600, :second) |> DateTime.truncate(:second)
+
+      event |> Ecto.Changeset.change(reply_deadline: deadline) |> Keila.Repo.update!()
+
+      conn = get(conn, link_path(p))
+      body = html_response(get(recycle(conn), "/e/r/#{event.id}"), 200)
+      assert body =~ "I will attend"
+      assert body =~ "Please reply by"
+
+      passed = DateTime.add(DateTime.utc_now(), -60, :second) |> DateTime.truncate(:second)
+      event |> Ecto.Changeset.change(reply_deadline: passed) |> Keila.Repo.update!()
+
+      body = html_response(get(recycle(conn), "/e/r/#{event.id}"), 200)
+      refute body =~ "I will attend"
+      assert body =~ "The reply deadline has passed."
+
+      # The server still refuses a form from before the deadline.
+      conn = post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"})
+      assert html_response(conn, 422) =~ "The reply deadline has passed."
+      assert Events.get_participant(p.id).state == :pending
+    end
   end
 end

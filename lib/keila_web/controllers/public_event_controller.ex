@@ -23,14 +23,13 @@ defmodule KeilaWeb.PublicEventController do
 
   @spec link(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def link(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
-    case Events.verify_reply_link(id, version, hmac) do
-      {:ok, participant} ->
-        conn
-        |> PublicLinks.put_link_session(session_key(participant.event_id), participant)
-        |> redirect(to: Routes.public_event_path(conn, :show, participant.event_id))
-
-      :error ->
-        render_invalid(conn)
+    with {:ok, participant} <- Events.verify_reply_link(id, version, hmac),
+         true <- PublicLinks.active?(participant) do
+      conn
+      |> PublicLinks.put_link_session(session_key(participant.event_id), participant)
+      |> redirect(to: Routes.public_event_path(conn, :show, participant.event_id))
+    else
+      _ -> render_invalid(conn)
     end
   end
 
@@ -45,17 +44,26 @@ defmodule KeilaWeb.PublicEventController do
   end
 
   @spec reply(Plug.Conn.t(), map()) :: Plug.Conn.t()
-  def reply(conn, %{"event_id" => event_id, "reply" => action})
+  def reply(conn, %{"event_id" => event_id, "reply" => action} = params)
       when action in ["accept", "decline", "maybe"] do
     with {:ok, participant} <- session_participant(conn, event_id) do
-      case Events.reply(participant, String.to_existing_atom(action), actor: :participant) do
-        {:ok, participant} ->
+      # The form must have been rendered for the person of this session.
+      with {:ok, _} <- PublicLinks.verify_form_token(params["form"], participant),
+           {:ok, participant} <-
+             Events.reply(participant, String.to_existing_atom(action), actor: :participant) do
+        event = Events.get_event(participant.event_id)
+        put_event_locale(event)
+
+        conn
+        |> put_flash(:info, dgettext("events", "Your reply has been saved."))
+        |> render_show(event, participant, nil)
+      else
+        {:error, :other_person} ->
           event = Events.get_event(participant.event_id)
-          put_event_locale(event)
 
           conn
-          |> put_flash(:info, dgettext("events", "Your reply has been saved."))
-          |> render_show(event, participant, nil)
+          |> put_status(409)
+          |> render_show(event, participant, :other_person)
 
         {:error, reason} ->
           event = Events.get_event(participant.event_id)
@@ -89,6 +97,8 @@ defmodule KeilaWeb.PublicEventController do
     with {:ok, participant} <- session_participant(conn, event_id),
          true <- participant.state != :cancelled_by_organiser,
          %{} = event <- Events.get_event(participant.event_id),
+         # Same rule as the link on the page: no files of a cancelled event.
+         true <- event.state != :cancelled,
          %{} = attachment <- Events.get_event_attachment(event, id) do
       KeilaWeb.PrivateFile.send_download(conn, attachment)
     else
@@ -103,6 +113,8 @@ defmodule KeilaWeb.PublicEventController do
       event: event,
       participant: participant,
       attachments: Events.get_event_attachments(event),
+      reply_blocker: Events.reply_blocker(event, participant),
+      form_token: PublicLinks.form_token(participant),
       error: error
     )
   end

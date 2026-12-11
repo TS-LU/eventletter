@@ -91,7 +91,9 @@ curl -X POST https://news.example.org/api/v1/events \
 - An update of an event that was already sent raises its `version`. The
   event page then offers to tell the invited people; the API does not send
   this update.
-- `reply_mode` changes only while no invitation has been sent.
+- `reply_mode` changes only while no invitation has been sent. Afterwards a
+  different value is refused with a validation error (`400`); the current
+  value can still be sent.
 - Cancelled and archived events cannot be changed (`400`).
 - Events cannot be deleted through the API, and participants, replies,
   attachments and reminders are not part of it.

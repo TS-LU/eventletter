@@ -6,11 +6,16 @@ defmodule KeilaWeb.TwoFactorControllerTest do
   @password "BatteryHorseStaple"
 
   defp enable(user) do
-    {:ok, secret} = TwoFactor.start_setup(user.id)
+    {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
     now = DateTime.utc_now() |> DateTime.add(-60, :second)
 
     {:ok, codes} =
-      TwoFactor.confirm_setup(user.id, NimbleTOTP.verification_code(secret, time: now), now)
+      TwoFactor.confirm_setup(
+        user.id,
+        setup_id,
+        NimbleTOTP.verification_code(secret, time: now),
+        now
+      )
 
     {secret, codes}
   end
@@ -70,7 +75,47 @@ defmodule KeilaWeb.TwoFactorControllerTest do
       assert redirected_to(conn, 302) == Routes.project_path(conn, :index)
       assert is_binary(get_session(conn, :token))
       assert is_nil(get_session(conn, :two_factor_token))
-      refute_enqueued(worker: Keila.TwoFactor.NoticeWorker)
+
+      refute_enqueued(
+        worker: Keila.TwoFactor.NoticeWorker,
+        args: %{"kind" => "recovery_code_used"}
+      )
+    end
+
+    test "a code step token used by a parallel request starts no session", %{
+      conn: conn,
+      user: user
+    } do
+      {secret, [recovery | _]} = enable(user)
+      conn = sign_in(conn, user)
+      key = get_session(conn, :two_factor_token)
+      conn = recycle(conn)
+
+      # A parallel request with the same session already finished the step.
+      {:ok, _, :totp} = TwoFactor.complete_sign_in(key, NimbleTOTP.verification_code(secret))
+
+      conn = post(conn, Routes.two_factor_path(conn, :post_code), two_factor: %{code: recovery})
+      assert redirected_to(conn, 302) == Routes.auth_path(conn, :login)
+      assert is_nil(get_session(conn, :token))
+      assert TwoFactor.recovery_codes_left(user.id) == 10
+    end
+
+    test "codes are not written to the request log" do
+      params = %{
+        "two_factor" => %{"code" => "123456", "password" => "x"},
+        "access_code" => "4711",
+        "token" => "abc",
+        "hmac" => "def",
+        "user" => %{"current_password" => "x", "email" => "member@example.org"}
+      }
+
+      filtered = Phoenix.Logger.filter_values(params)
+      assert filtered["two_factor"] == %{"code" => "[FILTERED]", "password" => "[FILTERED]"}
+      assert filtered["access_code"] == "[FILTERED]"
+      assert filtered["token"] == "[FILTERED]"
+      assert filtered["hmac"] == "[FILTERED]"
+      assert filtered["user"]["current_password"] == "[FILTERED]"
+      assert filtered["user"]["email"] == "member@example.org"
     end
 
     test "a wrong code shows an error and starts no session", %{conn: conn, user: user} do
@@ -201,20 +246,128 @@ defmodule KeilaWeb.TwoFactorControllerTest do
   end
 
   describe "account settings" do
-    test "changing the password keeps the session without a new code", %{conn: conn} do
+    test "changing the password needs the current password and a code", %{conn: conn} do
       conn = with_login(conn)
       user = conn.assigns.current_user
-      enable(user)
+      {secret, _codes} = enable(user)
+
+      conn = get(recycle(conn), Routes.account_path(conn, :edit))
+      assert html_response(conn, 200) =~ "Code from the app or recovery code"
 
       conn =
         put(recycle(conn), Routes.account_path(conn, :post_edit),
-          user: %{password: "AnotherBatteryHorseStaple"}
+          user: %{password: "AnotherBatteryHorseStaple", current_password: @password}
+        )
+
+      assert html_response(conn, 400) =~ "The code is not correct"
+
+      conn =
+        put(recycle(conn), Routes.account_path(conn, :post_edit),
+          user: %{
+            password: "AnotherBatteryHorseStaple",
+            current_password: "wrong",
+            code: NimbleTOTP.verification_code(secret)
+          }
+        )
+
+      assert html_response(conn, 400) =~ "The password is not correct."
+
+      conn =
+        put(recycle(conn), Routes.account_path(conn, :post_edit),
+          user: %{
+            password: "AnotherBatteryHorseStaple",
+            current_password: @password,
+            code: NimbleTOTP.verification_code(secret)
+          }
         )
 
       assert redirected_to(conn, 302) == Routes.account_path(conn, :edit)
+      assert_enqueued(worker: Keila.TwoFactor.NoticeWorker, args: %{"kind" => "password_changed"})
       conn = get(recycle(conn), Routes.account_path(conn, :edit))
       assert html_response(conn, 200) =~ "Two-factor sign-in is on."
       assert TwoFactor.enabled?(user.id)
+    end
+
+    test "another session cannot see or finish an unfinished setup", %{conn: conn} do
+      conn = with_login(conn)
+      user = conn.assigns.current_user
+
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_setup),
+          two_factor: %{password: @password}
+        )
+
+      secret = TwoFactor.pending_secret(user.id, get_session(conn, :two_factor_setup))
+      assert secret
+      shown = TwoFactor.format_secret(secret)
+      assert html_response(conn, 200) =~ shown
+
+      # A second session of the same user, without the password step.
+      {:ok, other} = Auth.create_token(%{scope: "web.session", user_id: user.id})
+      other_conn = build_conn() |> init_test_session(%{token: other.key})
+
+      other_conn =
+        post(other_conn, Routes.two_factor_path(other_conn, :post_confirm),
+          two_factor: %{code: "000000"}
+        )
+
+      assert redirected_to(other_conn, 302) == Routes.two_factor_path(other_conn, :show)
+      refute other_conn.resp_body =~ shown
+
+      other_conn =
+        post(recycle(other_conn), Routes.two_factor_path(other_conn, :post_confirm),
+          two_factor: %{code: NimbleTOTP.verification_code(secret)}
+        )
+
+      assert redirected_to(other_conn, 302) == Routes.two_factor_path(other_conn, :show)
+      refute TwoFactor.enabled?(user.id)
+
+      # The session that started the setup can still finish it.
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_confirm),
+          two_factor: %{code: NimbleTOTP.verification_code(secret)}
+        )
+
+      assert html_response(conn, 200) =~ "Recovery codes"
+      assert TwoFactor.enabled?(user.id)
+    end
+
+    test "an unreadable secret can be replaced with the password and a recovery code", %{
+      conn: conn
+    } do
+      conn = with_login(conn)
+      user = conn.assigns.current_user
+      {_secret, [recovery | _]} = enable(user)
+
+      Repo.update_all(Keila.TwoFactor.SecondFactor, set: [encrypted_secret: <<1, 2, 3>>])
+
+      conn = get(recycle(conn), Routes.two_factor_path(conn, :show))
+      assert html_response(conn, 200) =~ "two-factor-unreadable"
+
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_replace),
+          two_factor: %{password: "wrong", code: recovery}
+        )
+
+      assert html_response(conn, 400) =~ "password is not correct"
+
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_replace),
+          two_factor: %{password: @password, code: recovery}
+        )
+
+      assert html_response(conn, 200) =~ "<svg"
+      assert_enqueued(worker: Keila.TwoFactor.NoticeWorker, args: %{"kind" => "disabled"})
+      secret = TwoFactor.pending_secret(user.id, get_session(conn, :two_factor_setup))
+
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_confirm),
+          two_factor: %{code: NimbleTOTP.verification_code(secret)}
+        )
+
+      assert html_response(conn, 200) =~ "Recovery codes"
+      assert TwoFactor.enabled?(user.id)
+      refute TwoFactor.secret_unreadable?(user.id)
     end
 
     test "setup needs the password and a valid code", %{conn: conn} do
@@ -242,7 +395,7 @@ defmodule KeilaWeb.TwoFactorControllerTest do
       html = html_response(conn, 200)
       assert html =~ "<svg"
       assert get_resp_header(conn, "cache-control") == ["no-store"]
-      secret = TwoFactor.pending_secret(user.id)
+      secret = TwoFactor.pending_secret(user.id, get_session(conn, :two_factor_setup))
       assert html =~ String.slice(Base.encode32(secret, padding: false), 0, 4)
 
       conn =
@@ -321,7 +474,7 @@ defmodule KeilaWeb.TwoFactorControllerTest do
     test "are built for every kind" do
       user = insert!(:user, email: "member@example.org")
 
-      for kind <- [:enabled, :disabled, :recovery_code_used, :locked] do
+      for kind <- [:enabled, :disabled, :recovery_code_used, :locked, :password_changed] do
         email = Keila.TwoFactor.NoticeWorker.build(user, kind)
         assert email.to == [{"", "member@example.org"}]
         assert email.text_body =~ "member@example.org"

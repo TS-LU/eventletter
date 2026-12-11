@@ -443,6 +443,35 @@ defmodule Keila.PollsTest do
       assert {:ok, %{moved_event: false}} = Polls.fix_date(closed, a, [], :system)
     end
 
+    test "nothing is changed when a later step fails", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a | _] = ids(poll)
+
+      # The event cannot be created from a poll without a title.
+      from(p in Poll, where: p.id == ^poll.id) |> Keila.Repo.update_all(set: [title: ""])
+
+      assert {:error, %Ecto.Changeset{}} =
+               Polls.fix_date(poll, a, [create_event: true], :system)
+
+      unchanged = Polls.get_poll(poll.id)
+      assert unchanged.state == :open
+      assert is_nil(unchanged.chosen_option_id)
+      assert Keila.Events.get_project_events(project.id, period: :all) == []
+    end
+
+    test "an outdated copy of the poll does not create a second event", %{project: project} do
+      {poll, _} = open_with!(project, 1)
+      [a | _] = ids(poll)
+
+      assert {:ok, %{event: %{}}} = Polls.fix_date(poll, a, [create_event: true], :system)
+      assert {:ok, %{event: nil}} = Polls.fix_date(poll, a, [create_event: true], :system)
+
+      closed = Polls.get_poll(poll.id) |> Map.put(:event_id, nil)
+      assert {:error, :event_exists} = Polls.create_event(closed, :system)
+
+      assert [_] = Keila.Events.get_project_events(project.id, period: :all)
+    end
+
     test "needs a known date and a sender to inform", %{project: project} do
       {poll, _} = open_with!(project, 1)
       [a | _] = ids(poll)

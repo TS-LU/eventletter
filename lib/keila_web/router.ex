@@ -76,6 +76,7 @@ defmodule KeilaWeb.Router do
     post "/account/two-factor/confirm", TwoFactorController, :post_confirm
     post "/account/two-factor/disable", TwoFactorController, :post_disable
     post "/account/two-factor/recovery-codes", TwoFactorController, :post_recovery_codes
+    post "/account/two-factor/replace", TwoFactorController, :post_replace
 
     Keila.if_cloud do
       get "/account/onboarding", CloudAccountController, :onboarding

@@ -12,6 +12,7 @@ defmodule KeilaWeb.TwoFactorController do
   alias Keila.TwoFactor.NoticeWorker
 
   @session_key :two_factor_token
+  @setup_key :two_factor_setup
   @code_step_minutes 5
 
   # Code step at sign-in
@@ -58,37 +59,55 @@ defmodule KeilaWeb.TwoFactorController do
   @spec post_required_setup(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def post_required_setup(conn, params) do
     code = get_in(params, ["two_factor", "code"]) || ""
+    key = get_session(conn, @session_key)
+    setup_id = get_session(conn, @setup_key)
 
     with %Auth.Token{} = token <- code_step_token(conn),
-         :required <- TwoFactor.mode(),
-         {:ok, codes} <- TwoFactor.confirm_setup(token.user_id, code) do
-      Auth.find_and_delete_token(get_session(conn, @session_key), "auth.two_factor")
-      NoticeWorker.enqueue(token.user_id, :enabled)
+         :required <- TwoFactor.mode() do
+      case TwoFactor.complete_required_setup(key, setup_id, code) do
+        {:ok, user_id, codes} ->
+          conn
+          |> start_auth_session(user_id)
+          |> render_recovery_codes(codes, Routes.project_path(conn, :index))
 
-      conn
-      |> start_auth_session(token.user_id)
-      |> render_recovery_codes(codes, Routes.project_path(conn, :index))
+        {:error, error} when error in [:invalid_code, :locked] ->
+          render_required_setup(conn, 400, token.user_id, error)
+
+        {:error, :no_setup} ->
+          conn
+          |> delete_session(@setup_key)
+          |> put_flash(:info, setup_expired_message())
+          |> redirect(to: Routes.two_factor_path(conn, :code))
+
+        {:error, :expired} ->
+          back_to_login(conn)
+      end
     else
-      {:error, error} when error in [:invalid_code, :locked] ->
-        token = code_step_token(conn)
-        render_required_setup(conn, 400, token.user_id, error)
-
-      _ ->
-        back_to_login(conn)
+      _ -> back_to_login(conn)
     end
   end
 
+  # The secret is shown only to the session that started the setup. Another
+  # session, or a reload after the setup expired, gets a new secret.
   defp render_required_setup(conn, status, user_id, error) do
-    secret =
-      case TwoFactor.pending_secret(user_id) do
-        nil ->
-          {:ok, secret} = TwoFactor.start_setup(user_id)
-          secret
+    case TwoFactor.pending_secret(user_id, get_session(conn, @setup_key)) do
+      nil ->
+        case TwoFactor.start_setup(user_id) do
+          {:ok, %{id: setup_id, secret: secret}} ->
+            conn
+            |> put_session(@setup_key, setup_id)
+            |> show_required_setup(status, user_id, secret, error)
 
-        secret ->
-          secret
-      end
+          {:error, :already_enabled} ->
+            back_to_login(conn)
+        end
 
+      secret ->
+        show_required_setup(conn, status, user_id, secret, error)
+    end
+  end
+
+  defp show_required_setup(conn, status, user_id, secret, error) do
     user = Auth.get_user(user_id)
 
     conn
@@ -102,19 +121,22 @@ defmodule KeilaWeb.TwoFactorController do
   def post_code(conn, params) do
     input = get_in(params, ["two_factor", "code"]) || ""
 
-    with %Auth.Token{} = token <- code_step_token(conn),
-         {:ok, kind} <- TwoFactor.verify(token.user_id, input) do
-      Auth.find_and_delete_token(get_session(conn, @session_key), "auth.two_factor")
-      if kind == :recovery_code, do: NoticeWorker.enqueue(token.user_id, :recovery_code_used)
+    # The token is checked, the code verified and the token deleted in one
+    # transaction. If the token is gone, no session starts.
+    case TwoFactor.complete_sign_in(get_session(conn, @session_key), input) do
+      {:ok, user_id, _kind} ->
+        conn
+        |> start_auth_session(user_id)
+        |> redirect(to: Routes.project_path(conn, :index))
 
-      conn
-      |> start_auth_session(token.user_id)
-      |> redirect(to: Routes.project_path(conn, :index))
-    else
-      nil -> back_to_login(conn)
-      {:error, :not_enabled} -> back_to_login(conn)
-      {:error, :locked} -> render_code(conn, 429, :locked)
-      {:error, :invalid_code} -> render_code(conn, 400, :invalid_code)
+      {:error, :locked} ->
+        render_code(conn, 429, :locked)
+
+      {:error, :invalid_code} ->
+        render_code(conn, 400, :invalid_code)
+
+      {:error, _expired_or_not_enabled} ->
+        back_to_login(conn)
     end
   end
 
@@ -128,6 +150,7 @@ defmodule KeilaWeb.TwoFactorController do
   defp back_to_login(conn) do
     conn
     |> delete_session(@session_key)
+    |> delete_session(@setup_key)
     |> put_flash(:info, dgettext("two_factor", "Please sign in again."))
     |> redirect(to: Routes.auth_path(conn, :login))
   end
@@ -149,7 +172,13 @@ defmodule KeilaWeb.TwoFactorController do
   # With TWO_FACTOR=off nothing can be changed; with TWO_FACTOR=required the
   # second factor cannot be turned off.
   plug :check_mode
-       when action in [:post_setup, :post_confirm, :post_recovery_codes, :post_disable]
+       when action in [
+              :post_setup,
+              :post_confirm,
+              :post_recovery_codes,
+              :post_disable,
+              :post_replace
+            ]
 
   defp check_mode(conn, _) do
     case {TwoFactor.mode(), action_name(conn)} do
@@ -169,36 +198,71 @@ defmodule KeilaWeb.TwoFactorController do
     user = conn.assigns.current_user
 
     with :ok <- check_password(user, params),
-         {:ok, secret} <- TwoFactor.start_setup(user.id) do
-      render_account_setup(conn, 200, secret, nil)
+         {:ok, %{id: setup_id, secret: secret}} <- TwoFactor.start_setup(user.id) do
+      conn
+      |> put_session(@setup_key, setup_id)
+      |> render_account_setup(200, secret, nil)
     else
       {:error, :wrong_password} -> render_show(conn, 400, :wrong_password)
       {:error, :already_enabled} -> redirect(conn, to: Routes.two_factor_path(conn, :show))
     end
   end
 
+  # Only the session that checked the password and started the setup can
+  # confirm it or see the secret again.
   @spec post_confirm(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def post_confirm(conn, params) do
     user = conn.assigns.current_user
     code = get_in(params, ["two_factor", "code"]) || ""
+    setup_id = get_session(conn, @setup_key)
 
-    case TwoFactor.confirm_setup(user.id, code) do
+    case TwoFactor.confirm_setup(user.id, setup_id, code) do
       {:ok, codes} ->
-        NoticeWorker.enqueue(user.id, :enabled)
-
         conn
+        |> delete_session(@setup_key)
         |> put_flash(:info, dgettext("two_factor", "Two-factor sign-in is now on."))
         |> render_recovery_codes(codes, Routes.two_factor_path(conn, :show))
 
       {:error, :no_setup} ->
-        redirect(conn, to: Routes.two_factor_path(conn, :show))
+        setup_expired(conn)
 
       {:error, error} ->
-        case TwoFactor.pending_secret(user.id) do
-          nil -> redirect(conn, to: Routes.two_factor_path(conn, :show))
+        case TwoFactor.pending_secret(user.id, setup_id) do
+          nil -> setup_expired(conn)
           secret -> render_account_setup(conn, 400, secret, error)
         end
     end
+  end
+
+  # Replaces the second factor after a lost phone, or when its secret
+  # cannot be read any more (for example after SECRET_KEY_BASE was changed).
+  # Needs the password and an unused recovery code. Also works with
+  # TWO_FACTOR=required, where the second factor cannot be turned off.
+  @spec post_replace(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def post_replace(conn, params) do
+    user = conn.assigns.current_user
+    code = get_in(params, ["two_factor", "code"]) || ""
+
+    with :ok <- check_password(user, params),
+         {:ok, %{id: setup_id, secret: secret}} <-
+           TwoFactor.replace_with_recovery_code(user.id, code) do
+      conn
+      |> put_session(@setup_key, setup_id)
+      |> render_account_setup(200, secret, nil)
+    else
+      {:error, error} -> render_show(conn, 400, error)
+    end
+  end
+
+  defp setup_expired(conn) do
+    conn
+    |> delete_session(@setup_key)
+    |> put_flash(:info, setup_expired_message())
+    |> redirect(to: Routes.two_factor_path(conn, :show))
+  end
+
+  defp setup_expired_message() do
+    dgettext("two_factor", "The setup has expired. Please start it again.")
   end
 
   @spec post_disable(Plug.Conn.t(), map()) :: Plug.Conn.t()
@@ -249,6 +313,7 @@ defmodule KeilaWeb.TwoFactorController do
     |> assign(:enabled?, enabled?)
     |> assign(:mode, TwoFactor.mode())
     |> assign(:codes_left, if(enabled?, do: TwoFactor.recovery_codes_left(user_id), else: 0))
+    |> assign(:unreadable?, enabled? and TwoFactor.secret_unreadable?(user_id))
     |> assign(:error, error)
     |> assign(:lock_minutes, TwoFactor.lock_minutes())
     |> put_meta(:title, dgettext("two_factor", "Two-factor sign-in"))

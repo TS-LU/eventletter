@@ -1,0 +1,147 @@
+defmodule KeilaWeb.NavigationTest do
+  use KeilaWeb.ConnCase
+
+  alias Keila.{Events, Polls}
+
+  setup %{conn: conn} do
+    {root, user} = with_seed()
+    %{conn: conn, root: root, user: user}
+  end
+
+  defp menu(html) do
+    [menu] = Regex.run(~r{<nav class="font-medium.*?</nav>}s, html)
+    menu
+  end
+
+  defp project_links(conn, project_id) do
+    [
+      Routes.contact_path(conn, :index, project_id),
+      Routes.segment_path(conn, :index, project_id),
+      Routes.form_path(conn, :index, project_id),
+      Routes.campaign_path(conn, :index, project_id),
+      Routes.content_template_path(conn, :index, project_id),
+      Routes.template_path(conn, :index, project_id),
+      Routes.event_path(conn, :index, project_id),
+      Routes.poll_path(conn, :index, project_id),
+      Routes.event_type_path(conn, :index, project_id),
+      Routes.event_template_path(conn, :index, project_id),
+      Routes.project_path(conn, :edit, project_id),
+      Routes.sender_path(conn, :index, project_id),
+      Routes.theme_path(conn, :edit, project_id),
+      Routes.api_key_path(conn, :index, project_id)
+    ]
+  end
+
+  test "the project menu shows all four groups on every project page", %{conn: conn, user: user} do
+    {conn, project} = with_login_and_project(conn, user: user)
+
+    {:ok, event} =
+      Events.create_event(project.id, %{"title" => "Meeting", "starts_at" => future()})
+
+    for path <- [
+          Routes.project_path(conn, :show, project.id),
+          Routes.contact_path(conn, :index, project.id),
+          Routes.event_path(conn, :show, project.id, event.id)
+        ] do
+      nav = conn |> get(path) |> html_response(200) |> menu()
+
+      for heading <- ["Contacts", "Newsletter", "Events and polls", "Project"] do
+        assert nav =~ ~r{<h2 id="menu-group-[a-z]+"[^>]*>\s*#{heading}\s*</h2>}
+      end
+
+      for link <- project_links(conn, project.id) do
+        assert nav =~ ~s|href="#{link}"|, "#{link} missing in the menu of #{path}"
+      end
+
+      refute nav =~ Routes.user_admin_path(conn, :index)
+      refute nav =~ Routes.shared_sender_admin_path(conn, :index)
+    end
+  end
+
+  test "admin entries are only shown to admins", %{conn: conn, root: root} do
+    {conn, project} = with_login_and_project(conn, user: root)
+
+    nav =
+      conn |> get(Routes.project_path(conn, :show, project.id)) |> html_response(200) |> menu()
+
+    assert nav =~ ~s|href="#{Routes.user_admin_path(conn, :index)}"|
+    assert nav =~ ~s|href="#{Routes.shared_sender_admin_path(conn, :index)}"|
+    assert nav =~ "Shared Senders"
+    assert nav =~ ~s|href="#{Routes.instance_admin_path(conn, :show)}"|
+  end
+
+  test "the overview shows the cards in four groups with the numbers of this project", %{
+    conn: conn,
+    user: user
+  } do
+    {conn, project} = with_login_and_project(conn, user: user)
+    {:ok, other} = Keila.Projects.create_project(user.id, params(:project))
+
+    {:ok, _} = Events.create_event(project.id, %{"title" => "Meeting", "starts_at" => future()})
+    {:ok, _} = Events.create_event(project.id, %{"title" => "Party", "starts_at" => future()})
+    {:ok, _} = Events.create_event(other.id, %{"title" => "Other", "starts_at" => future()})
+
+    {:ok, cancelled} =
+      Events.create_event(project.id, %{"title" => "Off", "starts_at" => future()})
+
+    {:ok, _} = Events.cancel_event(cancelled, :system)
+    {:ok, _} = Events.create_event(project.id, %{"title" => "Past", "starts_at" => past()})
+
+    open_poll!(other)
+    open_poll!(other)
+
+    html = conn |> get(Routes.project_path(conn, :show, project.id)) |> html_response(200)
+
+    for id <- ~w(overview-contacts overview-newsletter overview-events overview-project) do
+      assert html =~ ~s|<h2 id="#{id}"|
+    end
+
+    main = html |> String.split(~s|<h2 id="overview-contacts"|) |> List.last()
+
+    for link <-
+          project_links(conn, project.id) --
+            [
+              Routes.theme_path(conn, :edit, project.id),
+              Routes.api_key_path(conn, :index, project.id)
+            ] do
+      assert main =~ ~s|href="#{link}"|, "#{link} missing on the overview"
+    end
+
+    assert main =~ "2 upcoming events"
+    assert main =~ "0 open polls"
+
+    html = conn |> get(Routes.project_path(conn, :show, other.id)) |> html_response(200)
+    assert html =~ "1 upcoming event"
+    assert html =~ "2 open polls"
+  end
+
+  test "setup hints only appear while a sender or contacts are missing", %{
+    conn: conn,
+    user: user
+  } do
+    {conn, project} = with_login_and_project(conn, user: user)
+    path = Routes.project_path(conn, :show, project.id)
+
+    assert conn |> get(path) |> html_response(200) =~ "bg-onboarding"
+
+    insert!(:mailings_sender, project_id: project.id)
+    insert!(:contact, project_id: project.id)
+
+    refute conn |> get(path) |> html_response(200) =~ "bg-onboarding"
+  end
+
+  defp future, do: DateTime.utc_now() |> DateTime.add(10 * 86_400) |> DateTime.truncate(:second)
+  defp past, do: DateTime.utc_now() |> DateTime.add(-10 * 86_400) |> DateTime.truncate(:second)
+
+  defp open_poll!(project) do
+    {:ok, poll} =
+      Polls.create_poll(project.id, %{
+        "title" => "When?",
+        "time_zone" => "Europe/Luxembourg",
+        "options" => [%{"starts_at" => future()}]
+      })
+
+    {:ok, poll} = Polls.open_poll(poll)
+    poll
+  end
+end

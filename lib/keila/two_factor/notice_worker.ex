@@ -7,18 +7,37 @@ defmodule Keila.TwoFactor.NoticeWorker do
   use Oban.Worker, queue: :system_mailer, max_attempts: 5
   use Gettext, backend: KeilaWeb.Gettext.Backend
   import Swoosh.Email, except: [new: 0, new: 1]
+  require Logger
 
-  @kinds ~w(enabled disabled recovery_code_used locked)
+  @kinds ~w(enabled disabled recovery_code_used locked password_changed)
 
   @doc """
-  Queues the notice `kind` for the user.
+  Queues the notice `kind` for the user. A failure is logged, so a missing
+  notice can be traced; the change of the second factor itself is not
+  undone. Callers that change the second factor in a transaction call this
+  inside it, so the job is stored together with the change.
   """
-  @spec enqueue(Keila.Auth.User.id(), :enabled | :disabled | :recovery_code_used | :locked) ::
+  @spec enqueue(
+          Keila.Auth.User.id(),
+          :enabled | :disabled | :recovery_code_used | :locked | :password_changed
+        ) ::
           {:ok, Oban.Job.t()} | {:error, term()}
   def enqueue(user_id, kind) do
     %{"user_id" => user_id, "kind" => Atom.to_string(kind)}
     |> new()
     |> Oban.insert()
+    |> log_result(user_id, kind)
+  end
+
+  @doc false
+  def log_result({:ok, _job} = result, _user_id, _kind), do: result
+
+  def log_result(error, user_id, kind) do
+    Logger.error(
+      "Two-factor notice #{kind} for user #{user_id} could not be queued: #{inspect(error)}"
+    )
+
+    error
   end
 
   @impl true
@@ -91,6 +110,25 @@ defmodule Keila.TwoFactor.NoticeWorker do
         a recovery code was just used to sign in to your account %{email}. Each recovery code works only once. You can create new codes in your account settings.
 
         If you did not do this, change your password right away and contact the administrator of your instance.
+        """,
+        email: user.email
+      )
+    )
+  end
+
+  def build(user, :password_changed) do
+    Swoosh.Email.new()
+    |> to(user.email)
+    |> subject(dgettext("two_factor", "Password changed"))
+    |> text_body(
+      dgettext(
+        "two_factor",
+        """
+        Hello,
+
+        the password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.
+
+        If you did not do this, reset your password right away with "Forgot password" on the sign-in page and contact the administrator of your instance.
         """,
         email: user.email
       )

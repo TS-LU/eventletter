@@ -48,7 +48,7 @@ defmodule KeilaWeb.PublicLinks do
 
   @doc """
   Reads the participant stored under `key`. `fetch` loads a participant by
-  id; it must still have the link version from the session.
+  id; it must still have the link version from the session and a contact.
   """
   @spec link_session_participant(Plug.Conn.t(), String.t(), (term() -> struct() | nil)) ::
           {:ok, struct()} | :error
@@ -56,12 +56,61 @@ defmodule KeilaWeb.PublicLinks do
     with %{"participant_id" => id, "link_version" => version, "expires_at" => expires_at} <-
            get_session(conn, key),
          true <- expires_at > System.system_time(:second),
-         %{link_version: ^version} = participant <- fetch.(id) do
+         %{link_version: ^version} = participant <- fetch.(id),
+         true <- active?(participant) do
       {:ok, participant}
     else
       _ -> :error
     end
   end
+
+  @doc """
+  Returns `true` if the participant still has a contact. When a contact is
+  deleted, its participant rows stay for the counts, but links, pages, files
+  and calendar files of that person no longer work.
+  """
+  @spec active?(struct()) :: boolean()
+  def active?(%{contact_id: contact_id}), do: not is_nil(contact_id)
+  def active?(_participant), do: false
+
+  @form_salt "public form v1"
+
+  @doc """
+  Returns a signed token for the answer or reply form. It binds the form to
+  the person the page was rendered for (participant id and link version)
+  and, for polls, to the dates shown (`options`, a list of
+  `[option_id, fingerprint]`).
+  """
+  @spec form_token(struct(), list()) :: String.t()
+  def form_token(participant, options \\ []) do
+    Phoenix.Token.sign(KeilaWeb.Endpoint, @form_salt, %{
+      "p" => to_string(participant.id),
+      "v" => participant.link_version,
+      "o" => options
+    })
+  end
+
+  @doc """
+  Checks the token of a submitted form against the participant of the
+  session. Returns `{:ok, options}` with the dates the form showed, or
+  `{:error, :other_person}` if the form was rendered for someone else, for
+  an older link version, or is missing or too old.
+  """
+  @spec verify_form_token(term(), struct()) :: {:ok, list()} | {:error, :other_person}
+  def verify_form_token(token, participant) when is_binary(token) do
+    id = to_string(participant.id)
+    version = participant.link_version
+
+    case Phoenix.Token.verify(KeilaWeb.Endpoint, @form_salt, token, max_age: @session_ttl) do
+      {:ok, %{"p" => ^id, "v" => ^version, "o" => options}} when is_list(options) ->
+        {:ok, options}
+
+      _ ->
+        {:error, :other_person}
+    end
+  end
+
+  def verify_form_token(_token, _participant), do: {:error, :other_person}
 
   @doc """
   Returns `true` if the request is within the global limit and, if

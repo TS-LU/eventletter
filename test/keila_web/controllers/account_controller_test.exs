@@ -27,7 +27,11 @@ defmodule KeilaWeb.AccountControllerTest do
 
       password_params = %{"password" => "MyNewPassword"}
 
-      conn = put(conn, Routes.account_path(conn, :post_edit), user: password_params)
+      # Eventletter: the current password is required
+      conn =
+        put(conn, Routes.account_path(conn, :post_edit),
+          user: Map.put(password_params, "current_password", "BatteryHorseStaple")
+        )
 
       assert redirected_to(conn, 302) == Routes.account_path(conn, :edit)
       user = conn.assigns.current_user
@@ -44,6 +48,28 @@ defmodule KeilaWeb.AccountControllerTest do
 
       conn = conn |> recycle() |> get(Routes.account_path(conn, :edit))
       assert html_response(conn, 200) =~ ~r{New password saved.}
+    end
+
+    # Eventletter: audit finding 024
+    @tag :account_controller
+    test "refuses a new password without the correct current password", %{conn: conn} do
+      conn = with_login(conn)
+      user = conn.assigns.current_user
+      session_key = get_session(conn, :token)
+
+      for current <- [nil, "wrong"] do
+        params = %{"password" => "MyNewPassword", "current_password" => current}
+        conn = put(recycle(conn), Routes.account_path(conn, :post_edit), user: params)
+        assert html_response(conn, 400) =~ "The password is not correct."
+      end
+
+      assert {:error, _} =
+               Auth.find_user_by_credentials(%{
+                 "email" => user.email,
+                 "password" => "MyNewPassword"
+               })
+
+      assert %Auth.Token{} = Auth.find_token(session_key, "web.session")
     end
   end
 end

@@ -87,7 +87,12 @@ defmodule KeilaWeb.PollControllerTest do
       "title" => "Board meeting",
       "time_zone" => "Europe/Luxembourg",
       "options" => %{
-        "0" => %{"id" => to_string(first.id), "date" => "2099-03-02", "start" => "19:30"},
+        "0" => %{
+          "id" => to_string(first.id),
+          "date" => "2099-03-02",
+          "start" => "19:30",
+          "end" => "21:00"
+        },
         "1" => %{"id" => to_string(second.id), "date" => ""},
         "2" => %{"date" => "2099-03-05", "start" => "18:00"}
       }
@@ -102,6 +107,75 @@ defmodule KeilaWeb.PollControllerTest do
     assert kept.id == first.id
     assert added.starts_at == ~U[2099-03-05 17:00:00Z]
     assert Polls.totals(poll)[to_string(first.id)].yes == 1
+  end
+
+  test "the time of a date with answers cannot be changed", %{conn: conn, project: project} do
+    poll = create_poll(conn, project)
+    [contact] = insert_n!(:contact, 1, fn _ -> [project_id: project.id] end)
+    {:ok, 1} = Polls.add_participants(poll, [contact.id])
+    {:ok, poll} = Polls.open_poll(poll)
+    [participant] = Polls.get_poll_participants(poll)
+    [first, second] = poll.options
+    {:ok, _} = Polls.answer(participant, %{to_string(first.id) => "yes"})
+
+    body = conn |> get(Routes.poll_path(conn, :edit, project.id, poll.id)) |> html_response(200)
+    assert body =~ "This date already has answers"
+
+    params = %{
+      "title" => "Next board meeting",
+      "time_zone" => "Europe/Luxembourg",
+      "options" => %{
+        "0" => %{
+          "id" => to_string(first.id),
+          "date" => "2099-03-02",
+          "start" => "20:30",
+          "end" => "21:00"
+        },
+        "1" => %{"id" => to_string(second.id), "date" => "2099-03-04"}
+      }
+    }
+
+    conn1 = put(conn, Routes.poll_path(conn, :update, project.id, poll.id), %{"poll" => params})
+    assert html_response(conn1, 200) =~ "Add a new date instead"
+
+    poll = Polls.get_poll(poll.id)
+    assert [kept, unchanged] = poll.options
+    assert kept.starts_at == ~U[2099-03-02 18:30:00Z]
+    assert unchanged.starts_at == second.starts_at
+    assert Polls.totals(poll)[to_string(first.id)].yes == 1
+
+    # A date without answers can still be moved.
+    params = put_in(params, ["options", "0", "start"], "19:30")
+    conn2 = put(conn, Routes.poll_path(conn, :update, project.id, poll.id), %{"poll" => params})
+    assert redirected_to(conn2) =~ "/polls/"
+    assert [_, moved] = Polls.get_poll(poll.id).options
+    assert moved.starts_at == ~U[2099-03-03 23:00:00Z]
+  end
+
+  test "date rows in an unexpected shape are refused", %{conn: conn, project: project} do
+    poll = create_poll(conn, project)
+    [first, _] = poll.options
+
+    for options <- [
+          %{"abc" => %{"date" => "2099-03-09", "start" => "18:00"}},
+          %{"0" => %{"date" => %{"x" => "1"}}},
+          %{"0" => %{"id" => to_string(first.id), "date" => "2099-03-09", "start" => ["18:00"]}},
+          %{"0" => "2099-03-09"},
+          "2099-03-09"
+        ] do
+      params = %{"title" => "Changed", "time_zone" => "Europe/Luxembourg", "options" => options}
+
+      conn1 = put(conn, Routes.poll_path(conn, :update, project.id, poll.id), %{"poll" => params})
+      assert html_response(conn1, 400) =~ "The form could not be read"
+
+      conn2 = post(conn, Routes.poll_path(conn, :create, project.id), %{"poll" => params})
+      assert html_response(conn2, 400) =~ "The form could not be read"
+    end
+
+    unchanged = Polls.get_poll(poll.id)
+    assert unchanged.title == "Next board meeting"
+    assert unchanged.options == poll.options
+    assert [_] = Polls.list_project_polls(project.id)
   end
 
   test "invite, open, close, create event and archive", %{

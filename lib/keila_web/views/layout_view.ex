@@ -57,12 +57,4 @@ defmodule KeilaWeb.LayoutView do
       String.starts_with?(current_path, path) && current_path not in exclude
     end
   end
-
-  defp show_project_submenu?(conn, current_project) do
-    conn.request_path in [
-      Routes.project_path(conn, :show, current_project.id),
-      Routes.project_path(conn, :edit, current_project.id)
-    ] ||
-      String.starts_with?(conn.request_path, Routes.sender_path(conn, :index, current_project.id))
-  end
 end

@@ -1472,3 +1472,19 @@ msgstr "Cette mise en page n’a pas de zones de contenu, il n’y a donc pas de
 
 msgid "Default texts of the content slots. A campaign with this layout starts with these texts."
 msgstr "Textes par défaut des zones de contenu. Une campagne avec cette mise en page commence avec ces textes."
+
+msgid "Events and polls"
+msgstr "Événements et sondages"
+
+msgid "Project"
+msgstr "Projet"
+
+msgid "%{count} upcoming event"
+msgid_plural "%{count} upcoming events"
+msgstr[0] "%{count} événement à venir"
+msgstr[1] "%{count} événements à venir"
+
+msgid "%{count} open poll"
+msgid_plural "%{count} open polls"
+msgstr[0] "%{count} sondage ouvert"
+msgstr[1] "%{count} sondages ouverts"

@@ -71,14 +71,22 @@ defmodule Keila.Polls.Poll do
   @doc """
   Changeset for edits by organisers. Anonymity can only be changed while the
   poll is a draft, because existing answers cannot be moved between modes.
+  The time of an option in `answered_option_ids` cannot be changed: the
+  answers were given for that time. Such an option can still be removed.
   """
-  @spec update_changeset(t(), map()) :: Ecto.Changeset.t(t())
-  def update_changeset(%__MODULE__{} = poll, params) do
+  @spec update_changeset(t(), map(), MapSet.t()) :: Ecto.Changeset.t(t())
+  def update_changeset(%__MODULE__{} = poll, params, answered_option_ids \\ MapSet.new()) do
     fields = if poll.state == :draft, do: [:anonymous | @fields], else: @fields
 
     poll
     |> cast(params, fields)
-    |> cast_assoc(:options, with: &Keila.Polls.Option.changeset/3)
+    |> cast_assoc(:options,
+      with: fn option, params, position ->
+        option
+        |> Keila.Polls.Option.changeset(params, position)
+        |> Keila.Polls.Option.validate_time_kept(answered_option_ids)
+      end
+    )
     |> validate_common()
   end
 

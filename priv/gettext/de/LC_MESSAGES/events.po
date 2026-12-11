@@ -171,3 +171,6 @@ msgstr "Ihre Antwort:"
 
 msgid "Your reply: %{title}"
 msgstr "Ihre Antwort: %{title}"
+
+msgid "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the reply below and choose again."
+msgstr "Diese Seite wurde inzwischen für eine andere Einladung geöffnet oder ist zu alt. Es wurde nichts gespeichert. Bitte prüfen Sie die Antwort unten und wählen Sie erneut."

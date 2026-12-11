@@ -24,6 +24,11 @@ network connection.
 5. Eventletter shows ten recovery codes. Print them or keep them in your
    password manager. They are shown only once.
 
+Finish the setup within 15 minutes and in the same browser window. If it
+takes longer, or if you start a new setup somewhere else, start again with
+the password. Another signed-in session of your account cannot see the key
+or finish your setup.
+
 You get an email confirming that two-factor sign-in is on.
 
 ## Sign in
@@ -58,8 +63,28 @@ your password. If that was not you, change your password.
 ## Changing the password
 
 A password reset by email changes only the password. Two-factor sign-in stays
-on, and the next sign-in asks for a code as usual. Changing the password in
-the account settings keeps your current session.
+on, and the next sign-in asks for a code as usual.
+
+Changing the password in the account settings asks for your current password
+and, with two-factor sign-in on, a current code (or a recovery code). Wrong
+codes count towards the lock. Other sessions of your account end; the
+current one continues. You get an email about the change. If you signed in
+with a code from the app a moment ago, wait for the next code: each code
+works only once.
+
+## New phone, lost app or key change on the server
+
+Sign in with a recovery code. On the two-factor page, under **Set up a new
+authenticator entry**, enter your password and another unused recovery
+code, add the new entry in your app and confirm it with a code. The old
+entry and the old recovery codes stop working, and you get ten new recovery
+codes. This also works when two-factor sign-in is required on the instance,
+where it cannot be turned off.
+
+If the operator changed `SECRET_KEY_BASE`, Eventletter can no longer read the
+key of your app entry and codes from the app stop working; the page then
+says so. Use the same steps. If you have no recovery codes left, ask the
+operator (see below).
 
 ## Lost phone and recovery codes
 
@@ -102,9 +127,23 @@ session cannot remove other users' second factor.
 
 - The secrets are stored encrypted with a key derived from `SECRET_KEY_BASE`.
   If `SECRET_KEY_BASE` changes, codes from the apps stop working; users then
-  sign in with a recovery code and set up the second factor again. A backup
+  sign in with a recovery code and set up a new entry with their password
+  and another recovery code (see "New phone, lost app or key change on the
+  server"), also
+  with `TWO_FACTOR=required`. Users without recovery codes need the reset
+  command. A backup
   can only be restored with the same `SECRET_KEY_BASE` if the second factors
   are to keep working.
 - Keila's administrator function "sign in as this user" starts a session for
   another user without asking for that user's code. It is only available to
   administrators who are already signed in.
+
+### Logs
+
+Sign-in codes, recovery codes, passwords, access codes and link tokens in
+form fields and URL parameters appear as `[FILTERED]` in the application log,
+also with `LOG_LEVEL=debug`. The path of a request is logged as it is. The
+personal links of events and polls carry the participant id and a signature
+in the path, so they can appear in the access log of Eventletter or of a
+reverse proxy in front of it. Keep these logs only as long as you need them,
+and only give people access who may see participants' links.

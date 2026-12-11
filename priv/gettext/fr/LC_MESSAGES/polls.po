@@ -775,3 +775,18 @@ msgstr "Au lieu du %{date}"
 
 msgid "People who were told the earlier date get an email that the date has changed."
 msgstr "Les personnes informées de l’ancienne date reçoivent un e-mail indiquant que la date a changé."
+
+msgid "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the answers below and save again."
+msgstr "Cette page a été ouverte entre-temps pour une autre invitation, ou elle est trop ancienne. Rien n’a été enregistré. Veuillez vérifier les réponses ci-dessous et enregistrer à nouveau."
+
+msgid "The dates of this poll have changed since the page was loaded. Nothing was saved. Please check the dates below and save again."
+msgstr "Les dates de ce sondage ont changé depuis le chargement de la page. Rien n’a été enregistré. Veuillez vérifier les dates ci-dessous et enregistrer à nouveau."
+
+msgid "This date already has answers, so its time cannot be changed. To offer another time, add a new date."
+msgstr "Cette date a déjà des réponses, son heure ne peut donc plus être modifiée. Pour proposer une autre heure, ajoute une nouvelle date."
+
+msgid "A date that already has answers cannot be moved, because the answers were given for its time. Add a new date instead, and remove the old one if it no longer fits."
+msgstr "Une date qui a déjà des réponses ne peut pas être déplacée, car les réponses ont été données pour son heure. Ajoute plutôt une nouvelle date et retire l’ancienne si elle ne convient plus."
+
+msgid "The form could not be read. Please enter the dates again."
+msgstr "Le formulaire n’a pas pu être lu. Saisis à nouveau les dates."

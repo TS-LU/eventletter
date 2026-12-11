@@ -92,6 +92,10 @@ config :logger, :console,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Eventletter: keep sign-in codes, recovery codes, access codes and link
+# tokens out of the request log ("[FILTERED]"). Keys are matched by substring.
+config :phoenix, :filter_parameters, ~w(password code secret token recovery hmac)
+
 config :keila, Oban,
   queues: [
     mailer: 100,

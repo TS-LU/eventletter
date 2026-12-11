@@ -102,6 +102,13 @@ defmodule Keila.Polls do
     end)
   end
 
+  @doc "Counts the polls of a project that are open for answers."
+  @spec count_open_polls(Keila.Projects.Project.id()) :: non_neg_integer()
+  def count_open_polls(project_id) do
+    from(p in Poll, where: p.project_id == ^project_id and p.state == :open)
+    |> Repo.aggregate(:count)
+  end
+
   @doc "Returns a poll with its options, or `nil`."
   @spec get_poll(Poll.id()) :: Poll.t() | nil
   def get_poll(id) do
@@ -249,10 +256,31 @@ defmodule Keila.Polls do
     do: {:error, :poll_closed}
 
   def update_poll(%Poll{} = poll, params) do
-    poll
-    |> Repo.preload(:options)
-    |> Poll.update_changeset(stringify(params))
-    |> Repo.update()
+    params = stringify(params)
+
+    # Locked, so that answers and closing wait until the dates are saved.
+    in_transaction(fn ->
+      poll = lock_poll!(poll.id)
+
+      if poll.state in [:closed, :archived] do
+        {:error, :poll_closed}
+      else
+        poll
+        |> Poll.update_changeset(params, answered_option_ids(poll))
+        |> Repo.update()
+      end
+    end)
+  end
+
+  @doc """
+  The ids of the options that have at least one answer. Their time cannot
+  be changed any more, because the answers were given for that time.
+  """
+  @spec answered_option_ids(Poll.t()) :: MapSet.t()
+  def answered_option_ids(%Poll{id: poll_id}) do
+    from(v in Vote, where: v.poll_id == ^poll_id, distinct: true, select: v.option_id)
+    |> Repo.all()
+    |> MapSet.new()
   end
 
   @doc "Opens a poll for answers. It needs at least one option."
@@ -277,8 +305,13 @@ defmodule Keila.Polls do
   def close_poll(poll, chosen_option_id \\ nil)
 
   def close_poll(%Poll{state: state} = poll, chosen_option_id) when state in [:open, :closed] do
-    poll = Repo.preload(poll, :options)
+    in_transaction(fn -> poll.id |> lock_poll!() |> do_close_poll(chosen_option_id) end)
+  end
 
+  def close_poll(%Poll{}, _), do: {:error, :invalid_state}
+
+  defp do_close_poll(%Poll{state: state} = poll, chosen_option_id)
+       when state in [:open, :closed] do
     chosen =
       if chosen_option_id,
         do: Enum.find(poll.options, &(to_string(&1.id) == to_string(chosen_option_id)))
@@ -296,7 +329,7 @@ defmodule Keila.Polls do
     end
   end
 
-  def close_poll(%Poll{}, _), do: {:error, :invalid_state}
+  defp do_close_poll(%Poll{}, _), do: {:error, :invalid_state}
 
   @doc """
   Fixes the date of a poll in one step (ADR 0011): closes the poll with the
@@ -313,6 +346,10 @@ defmodule Keila.Polls do
 
   Returns the poll, the new event (or `nil`), whether a draft event was
   moved and the number of emails.
+
+  All steps run in one transaction while the poll is locked: if one fails,
+  nothing is changed and no email is queued. The emails are only queued
+  here and sent afterwards.
   """
   @spec fix_date(Poll.t(), Option.id(), keyword(), Keila.Events.actor()) ::
           {:ok,
@@ -324,6 +361,14 @@ defmodule Keila.Polls do
            }}
           | {:error, atom() | Ecto.Changeset.t()}
   def fix_date(%Poll{} = poll, option_id, opts, actor) do
+    in_transaction(fn -> poll.id |> lock_poll!() |> do_fix_date(option_id, opts, actor) end)
+    |> case do
+      {:ok, result} -> {:ok, %{result | poll: get_poll(poll.id)}}
+      error -> error
+    end
+  end
+
+  defp do_fix_date(%Poll{} = poll, option_id, opts, actor) do
     create_event? = Keyword.get(opts, :create_event, false) and is_nil(poll.event_id)
     inform? = Keyword.get(opts, :inform, false)
 
@@ -340,7 +385,7 @@ defmodule Keila.Polls do
       true ->
         move? = changes_date?(poll, option_id) and not is_nil(poll.event_id)
 
-        with {:ok, poll} <- close_poll(poll, option_id),
+        with {:ok, poll} <- do_close_poll(poll, option_id),
              {:ok, moved?} <- if(move?, do: move_event(poll, actor), else: {:ok, false}),
              {:ok, event} <- if(create_event?, do: create_event(poll, actor), else: {:ok, nil}),
              {:ok, informed} <-
@@ -348,7 +393,7 @@ defmodule Keila.Polls do
                  do: Keila.Polls.Mailer.send_date_fixed(get_poll(poll.id)),
                  else: {:ok, 0}
                ) do
-          {:ok, %{poll: get_poll(poll.id), event: event, moved_event: moved?, informed: informed}}
+          {:ok, %{poll: poll, event: event, moved_event: moved?, informed: informed}}
         end
     end
   end
@@ -424,14 +469,16 @@ defmodule Keila.Polls do
   @spec create_event(Poll.t(), Keila.Events.actor()) ::
           {:ok, Keila.Events.Event.t()} | {:error, atom() | Ecto.Changeset.t()}
   def create_event(%Poll{} = poll, actor) do
-    poll = Repo.preload(poll, :options, force: true)
-    option = Enum.find(poll.options, &(&1.id == poll.chosen_option_id))
+    in_transaction(fn ->
+      poll = lock_poll!(poll.id)
+      option = Enum.find(poll.options, &(&1.id == poll.chosen_option_id))
 
-    cond do
-      poll.state not in [:closed, :archived] or is_nil(option) -> {:error, :no_chosen_option}
-      poll.event_id -> {:error, :event_exists}
-      true -> do_create_event(poll, option, actor)
-    end
+      cond do
+        poll.state not in [:closed, :archived] or is_nil(option) -> {:error, :no_chosen_option}
+        poll.event_id -> {:error, :event_exists}
+        true -> do_create_event(poll, option, actor)
+      end
+    end)
   end
 
   defp do_create_event(poll, option, actor) do
@@ -627,8 +674,14 @@ defmodule Keila.Polls do
   keep their answer. Unknown options and values are rejected.
   """
   @spec answer(Participant.t(), map()) :: {:ok, Participant.t()} | {:error, atom()}
-  def answer(%Participant{} = participant, answers) when is_map(answers),
-    do: save_answers(participant, answers, %{entered_by_organiser: false})
+  def answer(%Participant{} = participant, answers) when is_map(answers) do
+    in_transaction(fn ->
+      case share_lock_poll(participant.poll_id) do
+        %Poll{} = poll -> save_answers(poll, participant, answers, %{entered_by_organiser: false})
+        nil -> {:error, :invalid_answer}
+      end
+    end)
+  end
 
   def answer(_participant, _answers), do: {:error, :invalid_answer}
 
@@ -638,20 +691,34 @@ defmodule Keila.Polls do
 
     * `:remark` - the person's remark; only kept when the poll allows
       remarks and is not anonymous. Left unchanged when not given.
+    * `:shown` - the dates the form showed, as `[option_id, fingerprint]`
+      pairs (see `option_fingerprint/1`). Only these dates are filled with
+      `no`; a date added later stays unanswered. If a shown date was deleted
+      or its time changed, nothing is saved and `{:error, :options_changed}`
+      is returned.
   """
   @spec answer_all(Participant.t(), map(), keyword()) ::
           {:ok, Participant.t()} | {:error, atom()}
   def answer_all(participant, answers, opts \\ [])
 
   def answer_all(%Participant{} = participant, answers, opts) when is_map(answers) do
-    case get_poll(participant.poll_id) do
-      %Poll{} = poll ->
-        changes = put_remark(%{entered_by_organiser: false}, poll, opts)
-        save_answers(participant, fill_with_no(answers, poll), changes)
+    in_transaction(fn ->
+      case share_lock_poll(participant.poll_id) do
+        %Poll{} = poll ->
+          changes = put_remark(%{entered_by_organiser: false}, poll, opts)
 
-      nil ->
-        {:error, :invalid_answer}
-    end
+          case shown_options(poll, answers, Keyword.get(opts, :shown)) do
+            {:ok, options} ->
+              save_answers(poll, participant, fill_with_no(answers, options), changes)
+
+            error ->
+              error
+          end
+
+        nil ->
+          {:error, :invalid_answer}
+      end
+    end)
   end
 
   def answer_all(_participant, _answers, _opts), do: {:error, :invalid_answer}
@@ -673,9 +740,11 @@ defmodule Keila.Polls do
   def enter_answers(%Poll{} = poll, %Participant{} = participant, answers, opts)
       when is_map(answers) do
     if participant.poll_id == poll.id do
-      poll = get_poll(poll.id)
-      changes = put_remark(%{entered_by_organiser: true}, poll, opts)
-      save_answers(participant, fill_with_no(answers, poll), changes)
+      in_transaction(fn ->
+        poll = share_lock_poll(poll.id)
+        changes = put_remark(%{entered_by_organiser: true}, poll, opts)
+        save_answers(poll, participant, fill_with_no(answers, poll.options), changes)
+      end)
     else
       {:error, :not_found}
     end
@@ -712,7 +781,56 @@ defmodule Keila.Polls do
     end
   end
 
-  defp fill_with_no(answers, %Poll{options: options}) do
+  @doc """
+  A short fingerprint of the date and time of an option. Forms carry it, so
+  answers are not saved for a date whose time changed after the form was
+  shown.
+  """
+  @spec option_fingerprint(Option.t()) :: String.t()
+  def option_fingerprint(option) do
+    data = "#{option.starts_at}|#{option.ends_at}|#{option.all_day}"
+    :crypto.hash(:sha256, data) |> Base.url_encode64(padding: false) |> binary_part(0, 16)
+  end
+
+  @doc "The `[option_id, fingerprint]` pairs of all options of a poll."
+  @spec shown_options(Poll.t()) :: [[String.t()]]
+  def shown_options(%Poll{options: options}),
+    do: Enum.map(options, &[to_string(&1.id), option_fingerprint(&1)])
+
+  defp shown_options(poll, _answers, nil), do: {:ok, poll.options}
+
+  defp shown_options(poll, answers, shown) when is_list(shown) do
+    current = Map.new(poll.options, &{to_string(&1.id), &1})
+
+    options =
+      Enum.map(shown, fn
+        [id, fingerprint] when is_binary(id) ->
+          with %Option{} = option <- Map.get(current, id),
+               true <- option_fingerprint(option) == fingerprint do
+            option
+          end
+
+        _other ->
+          nil
+      end)
+
+    shown_ids = MapSet.new(for [id | _] <- shown, do: to_string(id))
+
+    cond do
+      Enum.any?(options, &(not match?(%Option{}, &1))) ->
+        {:error, :options_changed}
+
+      Enum.any?(Map.keys(answers), &(not MapSet.member?(shown_ids, to_string(&1)))) ->
+        {:error, :options_changed}
+
+      true ->
+        {:ok, options}
+    end
+  end
+
+  defp shown_options(_poll, _answers, _shown), do: {:error, :options_changed}
+
+  defp fill_with_no(answers, options) do
     Enum.reduce(options, answers, fn option, acc ->
       id = to_string(option.id)
 
@@ -723,8 +841,9 @@ defmodule Keila.Polls do
     end)
   end
 
-  defp save_answers(participant, answers, changes) do
-    poll = get_poll(participant.poll_id)
+  # Runs while the poll is locked for sharing (see `share_lock_poll/1`): the
+  # poll cannot be closed or its dates changed until the answers are saved.
+  defp save_answers(poll, participant, answers, changes) do
     option_ids = MapSet.new(poll.options, &to_string(&1.id))
 
     with :ok <- check_can_answer(poll, participant),
@@ -959,4 +1078,30 @@ defmodule Keila.Polls do
   defp stringify(params), do: Map.new(params, fn {k, v} -> {to_string(k), v} end)
 
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  # Locks the poll row until the end of the transaction. Closing, fixing the
+  # date, creating the event and changing the dates take this lock, so they
+  # run one after the other.
+  defp lock_poll!(poll_id) do
+    from(p in Poll, where: p.id == ^poll_id, lock: "FOR UPDATE")
+    |> Repo.one!()
+    |> Repo.preload(:options)
+  end
+
+  # Answers take a shared lock: several people can answer at the same time,
+  # but not while the poll is being closed or changed.
+  defp share_lock_poll(poll_id) do
+    from(p in Poll, where: p.id == ^poll_id, lock: "FOR SHARE")
+    |> Repo.one()
+    |> Repo.preload(:options)
+  end
+
+  defp in_transaction(fun) do
+    Repo.transaction(fn ->
+      case fun.() do
+        {:ok, value} -> value
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
 end

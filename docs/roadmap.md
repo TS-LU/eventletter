@@ -15,6 +15,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.3.3 | Creating a date poll on one page with a series helper, preview, test email and send check, using a poll as a new poll, poll cards with closing time and best date, a changed date tells the invitees again, security updates of JavaScript packages, contributions to the public repository are taken over into the next release |
 | 0.3.4 | REST API for event types and events: list, show, create and update through the project API key ([ADR 0012](adr/0012-events-api.md), [api.md](api.md)) |
 | 0.3.5 | Two-factor sign-in with an authenticator app and recovery codes, optional per user, setting `TWO_FACTOR` and an operator reset; security updates of Phoenix, Plug, LiveView, Ecto and further packages ([ADR 0013](adr/0013-two-factor-sign-in.md)) |
+| 0.3.6 | Fixes from a security review: sign-in and two-factor sign-in, public reply pages, API and date polls; menu and project overview in four groups |
 
 ## Next
 

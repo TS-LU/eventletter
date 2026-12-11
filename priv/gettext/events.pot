@@ -296,3 +296,6 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Your reply: %{title}"
 msgstr ""
+
+msgid "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the reply below and choose again."
+msgstr ""

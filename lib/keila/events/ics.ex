@@ -68,7 +68,7 @@ defmodule Keila.Events.Ics do
   defp escape(text) do
     text
     |> String.replace("\\", "\\\\")
-    |> String.replace(";", "\;")
+    |> String.replace(";", "\\;")
     |> String.replace(",", "\\,")
     |> String.replace(~r/\r\n|\n|\r/, "\\n")
   end

@@ -175,3 +175,29 @@ msgstr ""
 
 msgid "Two-factor sign-in is required on this instance."
 msgstr ""
+
+msgid "The setup has expired. Please start it again."
+msgstr ""
+
+msgid "Set up a new authenticator entry"
+msgstr ""
+
+msgid "Your authenticator entry can no longer be read on this server, for example after a key change. Codes from the app do not work. Set up a new entry with your password and one of your recovery codes."
+msgstr ""
+
+msgid "Recovery code"
+msgstr ""
+
+msgid "New phone or lost app? Set up a new entry with your password and one of your recovery codes. The old entry and the old recovery codes stop working."
+msgstr ""
+
+msgid "Password changed"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"the password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.\n"
+"\n"
+"If you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
+msgstr ""

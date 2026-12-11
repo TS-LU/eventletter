@@ -35,6 +35,60 @@
         :let={f}
         for={%{}}
         as={:two_factor}
+        action={Routes.two_factor_path(@conn, :post_replace)}
+        method="post"
+        class="flex flex-col gap-4 mt-4"
+        data-test="two-factor-replace"
+      >
+        <h2 class="text-2xl font-bold">
+          {dgettext("two_factor", "Set up a new authenticator entry")}
+        </h2>
+        <p :if={@unreadable?} class="text-red-300" role="alert" data-test="two-factor-unreadable">
+          {dgettext(
+            "two_factor",
+            "Your authenticator entry can no longer be read on this server, for example after a key change. Codes from the app do not work. Set up a new entry with your password and one of your recovery codes."
+          )}
+        </p>
+        <p class="text-gray-200">
+          {dgettext(
+            "two_factor",
+            "New phone or lost app? Set up a new entry with your password and one of your recovery codes. The old entry and the old recovery codes stop working."
+          )}
+        </p>
+        <div class="flex flex-col">
+          {label(f, :password, dgettext("two_factor", "Current password"),
+            for: "replace_password"
+          )}
+          {password_input(f, :password,
+            id: "replace_password",
+            class: "text-black",
+            autocomplete: "current-password",
+            required: true
+          )}
+        </div>
+        <div class="flex flex-col">
+          {label(f, :code, dgettext("two_factor", "Recovery code"), for: "replace_code")}
+          {text_input(f, :code,
+            id: "replace_code",
+            class: "text-black",
+            autocomplete: "off",
+            autocapitalize: "none",
+            autocorrect: "off",
+            spellcheck: "false",
+            required: true
+          )}
+        </div>
+        <div class="flex justify-end">
+          <button class="button button--cta">
+            {dgettext("two_factor", "Set up a new authenticator entry")}
+          </button>
+        </div>
+      </.form>
+
+      <.form
+        :let={f}
+        for={%{}}
+        as={:two_factor}
         action={Routes.two_factor_path(@conn, :post_recovery_codes)}
         method="post"
         class="flex flex-col gap-4 mt-4"

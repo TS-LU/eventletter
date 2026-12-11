@@ -22,7 +22,8 @@ to `info` afterwards.
 ## Two-factor sign-in
 
 - **A user lost the phone:** the user signs in with a recovery code and sets
-  up the app again in the account settings.
+  up a new entry on the two-factor page with the password and another
+  recovery code, also with `TWO_FACTOR=required`.
 - **Phone and recovery codes are lost:** remove the second factor with the
   reset command in [two-factor.md](two-factor.md#reset-for-a-user).
 - **Codes are always wrong:** the clock of the phone or the server is off by
@@ -30,7 +31,7 @@ to `info` afterwards.
   on the server with `date -u`.
 - **All codes stopped working after a restore or a move:** `SECRET_KEY_BASE`
   changed. Put the old value back, or let users sign in with a recovery code
-  and set up the second factor again.
+  and set up a new entry with the password and another recovery code.
 - **"Too many wrong codes":** wait 15 minutes. The user got an email about
   it.
 

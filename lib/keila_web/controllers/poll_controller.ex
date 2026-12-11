@@ -35,14 +35,21 @@ defmodule KeilaWeb.PollController do
     project = current_project(conn)
     segment_ids = List.wrap(params["segment_ids"])
 
-    case Polls.create_poll_with_invitees(project.id, PollView.parse_params(params), segment_ids) do
-      {:ok, poll} ->
-        to =
-          if all_params["next"] == "preview",
-            do: Routes.poll_path(conn, :preview, project.id, poll.id),
-            else: Routes.poll_path(conn, :show, project.id, poll.id)
+    with {:ok, parsed} <- PollView.parse_params(params),
+         {:ok, poll} <- Polls.create_poll_with_invitees(project.id, parsed, segment_ids) do
+      to =
+        if all_params["next"] == "preview",
+          do: Routes.poll_path(conn, :preview, project.id, poll.id),
+          else: Routes.poll_path(conn, :show, project.id, poll.id)
 
-        redirect(conn, to: to)
+      redirect(conn, to: to)
+    else
+      {:error, :invalid_form} ->
+        conn
+        |> put_status(400)
+        |> put_flash(:error, PollView.error_message(:invalid_form))
+        |> assign(:selected_segments, segment_ids)
+        |> render_form(Ecto.Changeset.change(Polls.new_poll(project.id)), :new)
 
       {:error, changeset} ->
         conn
@@ -197,11 +204,17 @@ defmodule KeilaWeb.PollController do
   def update(conn, %{"poll" => params}) do
     poll = conn.assigns.poll
 
-    case Polls.update_poll(poll, PollView.parse_params(params)) do
-      {:ok, poll} ->
+    with {:ok, parsed} <- PollView.parse_params(params),
+         {:ok, poll} <- Polls.update_poll(poll, parsed) do
+      conn
+      |> put_flash(:info, dgettext("polls", "Poll saved."))
+      |> redirect(to: show_path(conn, poll))
+    else
+      {:error, :invalid_form} ->
         conn
-        |> put_flash(:info, dgettext("polls", "Poll saved."))
-        |> redirect(to: show_path(conn, poll))
+        |> put_status(400)
+        |> put_flash(:error, PollView.error_message(:invalid_form))
+        |> render_form(Ecto.Changeset.change(poll), :edit)
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render_form(conn, changeset, :edit)
@@ -476,6 +489,13 @@ defmodule KeilaWeb.PollController do
     |> assign(:templates, Keila.Templates.get_project_templates(project.id))
     |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
     |> assign(:selected_segments, conn.assigns[:selected_segments] || [])
+    |> assign(
+      :answered_option_ids,
+      if(mode == :edit,
+        do: Polls.answered_option_ids(changeset.data),
+        else: MapSet.new()
+      )
+    )
     |> put_meta(
       :title,
       if(mode == :edit, do: dgettext("polls", "Edit poll"), else: dgettext("polls", "New poll"))

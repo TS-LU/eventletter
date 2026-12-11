@@ -27,6 +27,12 @@ Each invited contact gets a personal link. Opening the link only shows the
 event and the current reply; changing the reply needs a click on a button.
 Links can be revoked and reissued.
 
+The reply form is bound to the person it was shown for. If the same browser
+opened another person's link for the event in the meantime, an older form
+saves nothing and the page asks to choose again. When the contact is deleted,
+its link, reply page, calendar file and files stop working. Files of a
+cancelled event cannot be downloaded any more.
+
 ## Deadlines
 
 - The reply deadline and the change deadline can be set as a date or as a
@@ -34,7 +40,9 @@ Links can be revoked and reissued.
   local time as the start and moves when the start moves and the event is
   saved again.
 - After the reply deadline, participants can no longer reply through their
-  link. Organisers can still enter a reply for them.
+  link; the page shows no reply buttons, only that the deadline has passed.
+  Before that, the page names the reply deadline. Organisers can still enter
+  a reply for them.
 - The event page shows both deadlines with the number of days before the
   start.
 

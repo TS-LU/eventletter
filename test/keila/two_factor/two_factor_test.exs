@@ -1,9 +1,12 @@
 defmodule Keila.TwoFactorTest do
   use Keila.DataCase, async: true
-  alias Keila.TwoFactor
-  alias Keila.TwoFactor.{RecoveryCode, SecondFactor, Vault}
+  use Oban.Testing, repo: Keila.Repo
+  import ExUnit.CaptureLog
+  alias Keila.{Auth, TwoFactor}
+  alias Keila.TwoFactor.{NoticeWorker, RecoveryCode, SecondFactor, Vault}
 
-  @now ~U[2026-12-16 10:00:00Z]
+  # A setup expires after 15 minutes, so the tests use the current time.
+  @now DateTime.utc_now() |> DateTime.truncate(:second)
 
   setup do
     user = insert!(:user)
@@ -15,21 +18,21 @@ defmodule Keila.TwoFactorTest do
   end
 
   defp enable(user) do
-    {:ok, secret} = TwoFactor.start_setup(user.id)
-    {:ok, codes} = TwoFactor.confirm_setup(user.id, code_at(secret, @now), @now)
+    {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
+    {:ok, codes} = TwoFactor.confirm_setup(user.id, setup_id, code_at(secret, @now), @now)
     {secret, codes}
   end
 
   describe "setup" do
     test "an unconfirmed secret does not turn the second factor on", %{user: user} do
-      {:ok, secret} = TwoFactor.start_setup(user.id)
+      {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
       assert byte_size(secret) == 20
       refute TwoFactor.enabled?(user.id)
-      assert TwoFactor.pending_secret(user.id) == secret
+      assert TwoFactor.pending_secret(user.id, setup_id) == secret
     end
 
     test "the secret is stored encrypted", %{user: user} do
-      {:ok, secret} = TwoFactor.start_setup(user.id)
+      {:ok, %{secret: secret}} = TwoFactor.start_setup(user.id)
       factor = Repo.get_by!(SecondFactor, user_id: user.id)
       refute factor.encrypted_secret =~ secret
       assert {:ok, ^secret} = Vault.decrypt(factor.encrypted_secret)
@@ -49,8 +52,8 @@ defmodule Keila.TwoFactorTest do
     end
 
     test "a wrong code keeps it off", %{user: user} do
-      {:ok, _secret} = TwoFactor.start_setup(user.id)
-      assert {:error, :invalid_code} = TwoFactor.confirm_setup(user.id, "000000", @now)
+      {:ok, %{id: setup_id}} = TwoFactor.start_setup(user.id)
+      assert {:error, :invalid_code} = TwoFactor.confirm_setup(user.id, setup_id, "000000", @now)
       refute TwoFactor.enabled?(user.id)
     end
 
@@ -60,7 +63,7 @@ defmodule Keila.TwoFactorTest do
     end
 
     test "the QR code is an SVG and the URI names the issuer", %{user: user} do
-      {:ok, secret} = TwoFactor.start_setup(user.id)
+      {:ok, %{secret: secret}} = TwoFactor.start_setup(user.id)
       uri = TwoFactor.otpauth_uri(user, secret)
       assert uri =~ "otpauth://totp/Eventletter:"
       assert uri =~ "issuer=Eventletter"
@@ -100,9 +103,9 @@ defmodule Keila.TwoFactorTest do
     end
 
     test "the code used for the setup cannot be used to sign in", %{user: user} do
-      {:ok, secret} = TwoFactor.start_setup(user.id)
+      {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
       code = code_at(secret, @now)
-      {:ok, _} = TwoFactor.confirm_setup(user.id, code, @now)
+      {:ok, _} = TwoFactor.confirm_setup(user.id, setup_id, code, @now)
       assert {:error, :invalid_code} = TwoFactor.verify(user.id, code, @now)
     end
 
@@ -191,6 +194,185 @@ defmodule Keila.TwoFactorTest do
       Repo.delete!(user)
       assert Repo.all(SecondFactor) == []
       assert Repo.all(RecoveryCode) == []
+    end
+  end
+
+  describe "setup binding" do
+    test "only the newest setup id can see the secret and confirm", %{user: user} do
+      {:ok, %{id: first_id, secret: first}} = TwoFactor.start_setup(user.id)
+      # A second session starts its own setup; the first one is replaced.
+      {:ok, %{id: second_id, secret: second}} = TwoFactor.start_setup(user.id)
+
+      assert TwoFactor.pending_secret(user.id, first_id) == nil
+      assert TwoFactor.pending_secret(user.id, nil) == nil
+      assert TwoFactor.pending_secret(user.id, second_id) == second
+
+      assert {:error, :no_setup} =
+               TwoFactor.confirm_setup(user.id, first_id, code_at(first, @now), @now)
+
+      assert {:error, :no_setup} =
+               TwoFactor.confirm_setup(user.id, nil, code_at(second, @now), @now)
+
+      refute TwoFactor.enabled?(user.id)
+      assert {:ok, _} = TwoFactor.confirm_setup(user.id, second_id, code_at(second, @now), @now)
+    end
+
+    test "an unfinished setup expires after 15 minutes", %{user: user} do
+      {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
+      later = DateTime.add(@now, 16 * 60, :second)
+
+      assert TwoFactor.pending_secret(user.id, setup_id, later) == nil
+
+      assert {:error, :no_setup} =
+               TwoFactor.confirm_setup(user.id, setup_id, code_at(secret, later), later)
+
+      refute TwoFactor.enabled?(user.id)
+    end
+  end
+
+  describe "complete_sign_in/3" do
+    defp code_step_token(user) do
+      {:ok, token} = Auth.create_token(%{scope: "auth.two_factor", user_id: user.id})
+      token.key
+    end
+
+    test "deletes the token with a valid code", %{user: user} do
+      {secret, _} = enable(user)
+      key = code_step_token(user)
+      later = DateTime.add(@now, 60, :second)
+
+      assert {:ok, user_id, :totp} =
+               TwoFactor.complete_sign_in(key, code_at(secret, later), later)
+
+      assert user_id == user.id
+      assert Auth.find_token(key, "auth.two_factor") == nil
+    end
+
+    test "a used token starts nothing, even with another valid factor", %{user: user} do
+      {secret, [recovery | _]} = enable(user)
+      key = code_step_token(user)
+      later = DateTime.add(@now, 60, :second)
+
+      assert {:ok, _, :totp} = TwoFactor.complete_sign_in(key, code_at(secret, later), later)
+      assert {:error, :expired} = TwoFactor.complete_sign_in(key, recovery, later)
+      # The recovery code was not used up by the refused request.
+      assert TwoFactor.recovery_codes_left(user.id) == 10
+      refute_enqueued(worker: NoticeWorker, args: %{"kind" => "recovery_code_used"})
+    end
+
+    test "a wrong code keeps the token and counts the attempt", %{user: user} do
+      enable(user)
+      key = code_step_token(user)
+
+      assert {:error, :invalid_code} = TwoFactor.complete_sign_in(key, "000000", @now)
+      assert %Auth.Token{} = Auth.find_token(key, "auth.two_factor")
+      assert Repo.get_by!(SecondFactor, user_id: user.id).failed_attempts == 1
+    end
+
+    test "a recovery code queues the notice", %{user: user} do
+      {_secret, [recovery | _]} = enable(user)
+      key = code_step_token(user)
+
+      assert {:ok, _, :recovery_code} = TwoFactor.complete_sign_in(key, recovery, @now)
+      assert_enqueued(worker: NoticeWorker, args: %{"kind" => "recovery_code_used"})
+    end
+
+    test "the setup at sign-in also needs an unused token", %{user: user} do
+      {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
+      key = code_step_token(user)
+      Auth.find_and_delete_token(key, "auth.two_factor")
+
+      assert {:error, :expired} =
+               TwoFactor.complete_required_setup(key, setup_id, code_at(secret, @now), @now)
+
+      refute TwoFactor.enabled?(user.id)
+
+      key = code_step_token(user)
+
+      assert {:ok, user_id, codes} =
+               TwoFactor.complete_required_setup(key, setup_id, code_at(secret, @now), @now)
+
+      assert user_id == user.id
+      assert length(codes) == 10
+      assert Auth.find_token(key, "auth.two_factor") == nil
+    end
+  end
+
+  describe "unreadable secret" do
+    defp make_unreadable(user) do
+      Repo.update_all(from(f in SecondFactor, where: f.user_id == ^user.id),
+        set: [encrypted_secret: Vault.encrypt(NimbleTOTP.secret()) <> "x"]
+      )
+    end
+
+    test "can be replaced with a recovery code", %{user: user} do
+      {secret, [recovery | _]} = enable(user)
+      refute TwoFactor.secret_unreadable?(user.id)
+
+      make_unreadable(user)
+      assert TwoFactor.secret_unreadable?(user.id)
+      later = DateTime.add(@now, 60, :second)
+
+      # Codes from the app no longer work, and they cannot replace the entry.
+      assert {:error, :invalid_code} = TwoFactor.verify(user.id, code_at(secret, later), later)
+
+      assert {:error, :invalid_code} =
+               TwoFactor.replace_with_recovery_code(user.id, code_at(secret, later), later)
+
+      assert {:ok, %{id: setup_id, secret: new_secret}} =
+               TwoFactor.replace_with_recovery_code(user.id, recovery, later)
+
+      refute TwoFactor.enabled?(user.id)
+      assert TwoFactor.recovery_codes_left(user.id) == 0
+
+      assert {:ok, codes} =
+               TwoFactor.confirm_setup(user.id, setup_id, code_at(new_secret, later), later)
+
+      assert length(codes) == 10
+      assert TwoFactor.enabled?(user.id)
+      refute TwoFactor.secret_unreadable?(user.id)
+    end
+  end
+
+  describe "notice emails" do
+    test "are queued in the same transaction as the change", %{user: user} do
+      {:ok, %{id: setup_id}} = TwoFactor.start_setup(user.id)
+      TwoFactor.confirm_setup(user.id, setup_id, "000000", @now)
+      refute_enqueued(worker: NoticeWorker, args: %{"kind" => "enabled"})
+
+      enable(user)
+      assert_enqueued(worker: NoticeWorker, args: %{"kind" => "enabled"})
+    end
+
+    test "a failed insert is logged" do
+      log =
+        capture_log(fn ->
+          assert {:error, :unavailable} =
+                   NoticeWorker.log_result({:error, :unavailable}, "u_1", :locked)
+        end)
+
+      assert log =~ "Two-factor notice locked for user u_1 could not be queued"
+    end
+  end
+
+  describe "replace_with_recovery_code/3" do
+    test "replaces a readable entry after a lost phone", %{user: user} do
+      {secret, [recovery | _]} = enable(user)
+      later = DateTime.add(@now, 60, :second)
+
+      assert {:error, :invalid_code} =
+               TwoFactor.replace_with_recovery_code(user.id, code_at(secret, later), later)
+
+      assert {:ok, %{id: _, secret: new_secret}} =
+               TwoFactor.replace_with_recovery_code(user.id, recovery, later)
+
+      refute new_secret == secret
+      refute TwoFactor.enabled?(user.id)
+    end
+
+    test "needs a second factor", %{user: user} do
+      assert {:error, :not_enabled} =
+               TwoFactor.replace_with_recovery_code(user.id, "abcde-fghjk", @now)
     end
   end
 end

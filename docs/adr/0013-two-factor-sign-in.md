@@ -77,6 +77,12 @@ In the account settings, after entering the current password:
 Turning the second factor off needs the password and a current code or a
 recovery code.
 
+Since 0.3.6 the setup is bound to the session that entered the password: the
+session keeps the id of the setup, and only with this id is the secret shown
+again or the setup confirmed. A setup expires after 15 minutes. Another
+session of the same user, or a new setup elsewhere, cannot see or finish it.
+At sign-in with `TWO_FACTOR=required` the same binding applies.
+
 ### Sign-in
 
 1. Email and password are checked as before by Keila.
@@ -87,7 +93,10 @@ recovery code.
    session cookie. The state holds only the user id.
 4. The code page asks for a six-digit code or a recovery code. With a valid
    code the state is deleted and the normal `web.session` starts. An expired
-   or unknown state leads back to the password page.
+   or unknown state leads back to the password page. Since 0.3.6 the state is
+   locked, the code checked and the state deleted in one database
+   transaction; if the state is already gone, for example because a parallel
+   request used it, no session starts.
 
 The password step answers the same for unknown users and wrong passwords, as
 Keila does today. The code page appears only after a correct password, so it
@@ -133,7 +142,10 @@ secrets.
 
 If `SECRET_KEY_BASE` changes, the stored secrets can no longer be read. Users
 then sign in with a recovery code and set up the second factor again, or the
-operator resets it (see below). The upgrading guide and the backup guide say
+operator resets it (see below). Since 0.3.6 the account page offers to
+set up a new entry with the password and another unused recovery code, for
+a lost phone or an entry that cannot be read, also with
+`TWO_FACTOR=required`. The upgrading guide and the backup guide say
 so.
 
 ### Password reset, other ways into a session
@@ -141,10 +153,10 @@ so.
 - A password reset changes only the password. It neither skips nor turns off
   the second factor: after the reset the user signs in with the new password
   and a code.
-- Changing the password in the account settings needs an active session and
-  keeps the second factor. Keila starts a new session after the change; the
-  user already passed the code step for the current session, so no new code
-  is asked for and no other way into a session is opened.
+- Changing the password in the account settings needs an active session,
+  the current password and, with an active second factor, a current code
+  (since 0.3.6). Keila starts a new session after the change and ends the
+  others. A taken-over session alone can therefore not lock out the user.
 - Keila's admin function "sign in as this user" starts a session for another
   user without that user's code. It is reachable only for an administrator
   who is already signed in (with their own second factor) and stays as it
@@ -168,7 +180,9 @@ stolen admin session cannot turn off other users' second factor.
 
 The user gets an email when the second factor is turned on or off, when a
 recovery code was used to sign in, and when the code step was locked after
-wrong codes, so an unexpected change or a leaked password is noticed.
+wrong codes, so an unexpected change or a leaked password is noticed. Since
+0.3.6 the job is stored in the same transaction as the change where that is
+possible, and a job that cannot be stored is logged.
 
 ### Code and data
 

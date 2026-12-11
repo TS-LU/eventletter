@@ -1472,3 +1472,19 @@ msgstr "Dieses Layout hat keine Inhaltsbereiche, hier gibt es also keine Texte z
 
 msgid "Default texts of the content slots. A campaign with this layout starts with these texts."
 msgstr "Vorgabetexte der Inhaltsbereiche. Eine Kampagne mit diesem Layout beginnt mit diesen Texten."
+
+msgid "Events and polls"
+msgstr "Veranstaltungen und Umfragen"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "%{count} upcoming event"
+msgid_plural "%{count} upcoming events"
+msgstr[0] "%{count} anstehende Veranstaltung"
+msgstr[1] "%{count} anstehende Veranstaltungen"
+
+msgid "%{count} open poll"
+msgid_plural "%{count} open polls"
+msgstr[0] "%{count} offene Umfrage"
+msgstr[1] "%{count} offene Umfragen"

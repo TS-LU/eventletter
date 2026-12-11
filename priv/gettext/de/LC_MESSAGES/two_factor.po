@@ -198,3 +198,34 @@ msgstr "Die Zwei-Faktor-Anmeldung ist auf dieser Instanz von der Administration 
 
 msgid "Two-factor sign-in is required on this instance."
 msgstr "Die Zwei-Faktor-Anmeldung ist auf dieser Instanz Pflicht."
+
+msgid "The setup has expired. Please start it again."
+msgstr "Die Einrichtung ist abgelaufen. Bitte starte sie neu."
+
+msgid "Set up a new authenticator entry"
+msgstr "Neuen Eintrag in der Authenticator-App einrichten"
+
+msgid "Your authenticator entry can no longer be read on this server, for example after a key change. Codes from the app do not work. Set up a new entry with your password and one of your recovery codes."
+msgstr "Dein Eintrag für die Authenticator-App kann auf diesem Server nicht mehr gelesen werden, zum Beispiel nach einem Schlüsselwechsel. Codes aus der App funktionieren nicht. Richte mit deinem Passwort und einem deiner Wiederherstellungscodes einen neuen Eintrag ein."
+
+msgid "Recovery code"
+msgstr "Wiederherstellungscode"
+
+msgid "New phone or lost app? Set up a new entry with your password and one of your recovery codes. The old entry and the old recovery codes stop working."
+msgstr "Neues Handy oder App verloren? Richte mit deinem Passwort und einem deiner Wiederherstellungscodes einen neuen Eintrag ein. Der alte Eintrag und die alten Wiederherstellungscodes funktionieren dann nicht mehr."
+
+msgid "Password changed"
+msgstr "Passwort geändert"
+
+msgid ""
+"Hello,\n"
+"\n"
+"the password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.\n"
+"\n"
+"If you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"das Passwort deines Kontos %{email} wurde gerade in den Kontoeinstellungen geändert. Andere Sitzungen deines Kontos wurden beendet.\n"
+"\n"
+"Wenn du das nicht warst, setze dein Passwort sofort mit „Passwort vergessen“ auf der Anmeldeseite zurück und melde dich bei der Person, die deine Instanz betreibt.\n"

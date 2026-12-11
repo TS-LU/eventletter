@@ -103,19 +103,24 @@ defmodule Keila.Events.Event do
 
   @doc """
   Changeset for edits by organisers. The reply mode can only be changed
-  while no invitations have been sent.
+  while no invitations have been sent. A later attempt to change it is an
+  error; sending the current value again is allowed.
   """
   @spec update_changeset(t(), map()) :: Ecto.Changeset.t(t())
   def update_changeset(%__MODULE__{} = struct, params) do
-    fields =
-      if is_nil(struct.invitations_sent_at),
-        do: [:reply_mode | @content_fields],
-        else: @content_fields
-
     struct
-    |> cast(params, fields)
+    |> cast(params, [:reply_mode | @content_fields])
+    |> validate_reply_mode_unchanged()
     |> validate_common()
     |> maybe_bump_version()
+  end
+
+  defp validate_reply_mode_unchanged(changeset) do
+    if changeset.data.invitations_sent_at && Map.has_key?(changeset.changes, :reply_mode) do
+      add_error(changeset, :reply_mode, "cannot be changed after invitations were sent")
+    else
+      changeset
+    end
   end
 
   @doc """

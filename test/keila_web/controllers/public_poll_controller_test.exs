@@ -36,6 +36,13 @@ defmodule KeilaWeb.PublicPollControllerTest do
   defp link_path(p),
     do: "/p/#{p.id}/#{p.link_version}/#{Polls.answer_link_hmac(p.id, p.link_version)}"
 
+  defp form(p, poll),
+    do:
+      KeilaWeb.PublicLinks.form_token(
+        Polls.get_participant(p.id),
+        Polls.shown_options(Polls.get_poll(poll.id))
+      )
+
   defp option_ids(poll), do: Enum.map(poll.options, &to_string(&1.id))
 
   test "opening the link only shows the form", %{conn: conn, poll: poll, p1: p} do
@@ -56,7 +63,13 @@ defmodule KeilaWeb.PublicPollControllerTest do
     {:ok, _} = Polls.answer(p2, %{a => "yes"})
 
     conn = get(conn, link_path(p1))
-    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "yes", b => "no"}})
+
+    conn =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p1, poll),
+        "answers" => %{a => "yes", b => "no"}
+      })
+
     body = html_response(conn, 200)
     assert body =~ "Your answers have been saved."
     assert body =~ "Yes: 2"
@@ -70,7 +83,13 @@ defmodule KeilaWeb.PublicPollControllerTest do
     {:ok, _} = Polls.answer(p2, %{a => "yes"})
 
     conn = get(conn, link_path(p1))
-    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "maybe"}})
+
+    conn =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p1, poll),
+        "answers" => %{a => "maybe"}
+      })
+
     body = html_response(conn, 200)
     assert body =~ "Ben Test"
     assert body =~ "Anna Test"
@@ -85,7 +104,12 @@ defmodule KeilaWeb.PublicPollControllerTest do
     assert body =~ "They are saved as “No”."
     assert body =~ ~s(class="peer sr-only")
 
-    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "maybe"}})
+    conn =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p, poll),
+        "answers" => %{a => "maybe"}
+      })
+
     body = html_response(conn, 200)
     assert Polls.answers_of(p) == %{a => :maybe, b => :no}
 
@@ -99,7 +123,13 @@ defmodule KeilaWeb.PublicPollControllerTest do
     [a, b] = option_ids(poll)
 
     conn = get(conn, link_path(p))
-    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "yes", b => "no"}})
+
+    conn =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p, poll),
+        "answers" => %{a => "yes", b => "no"}
+      })
+
     body = html_response(conn, 200)
 
     assert body =~
@@ -130,7 +160,13 @@ defmodule KeilaWeb.PublicPollControllerTest do
     {:ok, _} = Polls.answer(p2, %{a => "yes", b => "maybe"})
 
     conn = get(conn, link_path(p1))
-    conn = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "yes", b => "no"}})
+
+    conn =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p1, poll),
+        "answers" => %{a => "yes", b => "no"}
+      })
+
     body = html_response(conn, 200)
 
     [_, grid] = String.split(body, ~s(id="poll-grid"), parts: 2)
@@ -158,6 +194,7 @@ defmodule KeilaWeb.PublicPollControllerTest do
 
     conn =
       post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p1, poll),
         "answers" => %{a => "yes"},
         "remark" => "late"
       })
@@ -172,11 +209,22 @@ defmodule KeilaWeb.PublicPollControllerTest do
     [a, _] = option_ids(poll)
     conn = get(conn, link_path(p))
 
-    conn2 = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "perhaps"}})
+    conn2 =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p, poll),
+        "answers" => %{a => "perhaps"}
+      })
+
     assert html_response(conn2, 422) =~ "could not be saved"
 
     {:ok, _} = Polls.close_poll(poll, a)
-    conn3 = post(recycle(conn), "/p/r/#{poll.id}", %{"answers" => %{a => "yes"}})
+
+    conn3 =
+      post(recycle(conn), "/p/r/#{poll.id}", %{
+        "form" => form(p, poll),
+        "answers" => %{a => "yes"}
+      })
+
     body = html_response(conn3, 422)
     assert body =~ "no longer accepts answers"
     assert body =~ "The date has been fixed"
@@ -218,5 +266,88 @@ defmodule KeilaWeb.PublicPollControllerTest do
     body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
     assert body =~ "Antworten speichern"
     assert body =~ "Wenn nötig"
+  end
+
+  describe "security review" do
+    test "a form shown for one person cannot change another person's answers", %{
+      conn: conn,
+      poll: poll,
+      p1: p1,
+      p2: p2
+    } do
+      [a, _b] = option_ids(poll)
+      conn = get(conn, link_path(p1))
+      body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+      [_, form_p1] = Regex.run(~r/name="form" value="([^"]+)"/, body)
+
+      conn = get(recycle(conn), link_path(p2))
+
+      conn =
+        post(recycle(conn), "/p/r/#{poll.id}", %{"form" => form_p1, "answers" => %{a => "yes"}})
+
+      assert html_response(conn, 409) =~ "opened for another invitation"
+      assert is_nil(Polls.get_participant(p1.id).answered_at)
+      assert is_nil(Polls.get_participant(p2.id).answered_at)
+    end
+
+    test "a date added after the page was loaded is not saved as no", %{
+      conn: conn,
+      poll: poll,
+      p1: p1
+    } do
+      [a, b] = option_ids(poll)
+      first = Enum.find(poll.options, &(to_string(&1.id) == a))
+      # The form was rendered when the poll had only the first date.
+      form = KeilaWeb.PublicLinks.form_token(p1, [[a, Polls.option_fingerprint(first)]])
+
+      conn = get(conn, link_path(p1))
+      conn = post(recycle(conn), "/p/r/#{poll.id}", %{"form" => form, "answers" => %{a => "yes"}})
+      assert html_response(conn, 200)
+
+      answers = Polls.answers_of(Polls.get_participant(p1.id))
+      assert answers[a] == :yes
+      refute Map.has_key?(answers, b)
+
+      # Answers for a date the form did not show are refused.
+      conn =
+        post(recycle(conn), "/p/r/#{poll.id}", %{"form" => form, "answers" => %{b => "yes"}})
+
+      assert html_response(conn, 409) =~ "dates of this poll have changed"
+    end
+
+    test "answers are not saved when the time of a shown date changed", %{
+      conn: conn,
+      poll: poll,
+      p1: p1
+    } do
+      [a, _b] = option_ids(poll)
+      form = form(p1, poll)
+
+      first = Enum.find(poll.options, &(to_string(&1.id) == a))
+
+      first
+      |> Ecto.Changeset.change(starts_at: DateTime.add(first.starts_at, 3600, :second))
+      |> Keila.Repo.update!()
+
+      conn = get(conn, link_path(p1))
+      conn = post(recycle(conn), "/p/r/#{poll.id}", %{"form" => form, "answers" => %{a => "yes"}})
+      assert html_response(conn, 409) =~ "dates of this poll have changed"
+      assert is_nil(Polls.get_participant(p1.id).answered_at)
+    end
+
+    test "the link stops working when the contact is deleted", %{
+      conn: conn,
+      poll: poll,
+      p1: p1
+    } do
+      conn = get(conn, link_path(p1))
+      assert html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+
+      :ok = Keila.Contacts.delete_contact(p1.contact_id)
+      assert Polls.get_participant(p1.id).link_version == p1.link_version + 1
+
+      assert html_response(get(recycle(conn), "/p/r/#{poll.id}"), 404)
+      assert html_response(get(build_conn(), link_path(p1)), 404)
+    end
   end
 end

@@ -19,6 +19,36 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.6
+
+- **Backup first.** One migration runs on the first start
+  (`20261217090000_participants_revoke_links_on_contact_delete`). It adds a
+  database trigger that raises the link version of event and poll
+  participants when their contact is deleted, and raises it once for
+  participants whose contact was already deleted. Their old personal links
+  stop working; nothing else changes.
+- Changing the password in the account settings now asks for the current
+  password, and with two-factor sign-in on also for a code. Tell your users
+  if they change passwords often.
+- Passwords, codes and link tokens in request parameters appear as
+  `[FILTERED]` in the log. The path of a request is still logged; personal
+  event and poll links can appear in access logs (see
+  [two-factor.md](two-factor.md#logs)).
+- Unfinished two-factor setups from before the update cannot be finished;
+  users start the setup again.
+- Reply and answer pages that were open during the update show a notice
+  after the next click and have to be saved again.
+- The API refuses a change of `reply_mode` after the invitations were sent
+  with a validation error (`400`). Before, the field was ignored. Scripts
+  that send the whole event on every update keep working as long as they
+  send the current value.
+- In date polls, the day and time of a date with answers can no longer be
+  changed. Organisers add a new date instead.
+- Users who lost their phone can now set up a new authenticator entry
+  themselves with their password and a recovery code, also with
+  `TWO_FACTOR=required`. The reset command is only needed when no recovery
+  code is left.
+
 ### 0.3.5
 
 - **Backup first.** One migration runs on the first start.

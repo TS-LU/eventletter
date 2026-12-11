@@ -83,6 +83,7 @@
     class="[counter-reset:unanswered] flex flex-col gap-4"
   >
     <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+    <input type="hidden" name="form" value={@form_token} />
     <%= for {month, dates} <- calendar(@poll) do %>
       <h2 class="text-lg font-semibold border-b border-gray-300 pb-1">{month}</h2>
       <ul class="flex flex-col gap-3">

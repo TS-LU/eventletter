@@ -229,6 +229,68 @@ defmodule KeilaWeb.ApiEventControllerTest do
       assert entry.actor_id == to_string(user.id)
     end
 
+    test "a type's reply deadline is applied to an event created through the API", %{
+      authorized_conn: conn,
+      project: project
+    } do
+      {:ok, type} =
+        Events.create_type(project.id, %{
+          "name" => "Monthly meeting",
+          "reply_deadline_hours" => 48
+        })
+
+      body = %{
+        "data" => %{
+          "type_id" => type.id,
+          "title" => "January meeting",
+          "starts_at" => "2099-01-14T18:30:00Z",
+          "time_zone" => "Europe/Luxembourg"
+        }
+      }
+
+      conn1 = post_json(conn, Routes.api_event_path(conn, :create), body)
+      assert %{"data" => %{"id" => id}} = json_response(conn1, 200)
+
+      assert Events.get_project_event(project.id, id).reply_deadline ==
+               ~U[2099-01-12 18:30:00Z]
+
+      # An explicit deadline wins over the type's default.
+      body = put_in(body, ["data", "reply_deadline"], "2099-01-10T12:00:00Z")
+      conn2 = post_json(conn, Routes.api_event_path(conn, :create), body)
+      assert %{"data" => %{"id" => id}} = json_response(conn2, 200)
+
+      assert Events.get_project_event(project.id, id).reply_deadline ==
+               ~U[2099-01-10 12:00:00Z]
+    end
+
+    test "the reply mode cannot be changed after invitations were sent", %{
+      authorized_conn: conn,
+      project: project
+    } do
+      event = event!(project, %{"reply_mode" => "explicit"})
+
+      event
+      |> Ecto.Changeset.change(
+        invitations_sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      )
+      |> Keila.Repo.update!()
+
+      body = %{"data" => %{"reply_mode" => "opt_out", "title" => "Changed"}}
+      conn1 = patch_json(conn, Routes.api_event_path(conn, :update, event.id), body)
+      assert %{"errors" => [%{"status" => "400"}]} = json_response(conn1, 400)
+
+      event = Events.get_event(event.id)
+      assert event.reply_mode == :explicit
+      assert event.title == "Monthly meeting"
+
+      # Sending the current value again is accepted.
+      body = %{"data" => %{"reply_mode" => "explicit", "title" => "Changed"}}
+      conn2 = patch_json(conn, Routes.api_event_path(conn, :update, event.id), body)
+
+      assert %{"data" => %{"reply_mode" => "explicit", "title" => "Changed"}} =
+               json_response(conn2, 200)
+    end
+
     test "a cancelled event cannot be changed", %{authorized_conn: conn, project: project} do
       event = event!(project)
       {:ok, _} = Events.cancel_event(event, :system)

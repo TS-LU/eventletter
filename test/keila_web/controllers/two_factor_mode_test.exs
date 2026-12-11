@@ -2,7 +2,7 @@ defmodule KeilaWeb.TwoFactorModeTest do
   use KeilaWeb.ConnCase
   use Oban.Testing, repo: Keila.Repo
   import ExUnit.CaptureIO
-  alias Keila.TwoFactor
+  alias Keila.{Repo, TwoFactor}
 
   @password "BatteryHorseStaple"
 
@@ -14,11 +14,16 @@ defmodule KeilaWeb.TwoFactorModeTest do
   defp set_mode(mode), do: Application.put_env(:keila, Keila.TwoFactor, mode: mode)
 
   defp enable(user) do
-    {:ok, secret} = TwoFactor.start_setup(user.id)
+    {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
     now = DateTime.utc_now() |> DateTime.add(-60, :second)
 
     {:ok, codes} =
-      TwoFactor.confirm_setup(user.id, NimbleTOTP.verification_code(secret, time: now), now)
+      TwoFactor.confirm_setup(
+        user.id,
+        setup_id,
+        NimbleTOTP.verification_code(secret, time: now),
+        now
+      )
 
     {secret, codes}
   end
@@ -50,12 +55,13 @@ defmodule KeilaWeb.TwoFactorModeTest do
 
       conn = conn |> recycle() |> get(Routes.two_factor_path(conn, :code))
       assert html_response(conn, 200) =~ "two-factor sign-in is required"
-      secret = TwoFactor.pending_secret(user.id)
+      setup_id = get_session(conn, :two_factor_setup)
+      secret = TwoFactor.pending_secret(user.id, setup_id)
       assert secret
 
       # Reloading the page keeps the same secret.
       conn = conn |> recycle() |> get(Routes.two_factor_path(conn, :code))
-      assert TwoFactor.pending_secret(user.id) == secret
+      assert TwoFactor.pending_secret(user.id, setup_id) == secret
 
       conn =
         conn
@@ -78,6 +84,29 @@ defmodule KeilaWeb.TwoFactorModeTest do
       assert_enqueued(worker: Keila.TwoFactor.NoticeWorker, args: %{"kind" => "enabled"})
     end
 
+    test "the setup at sign-in is bound to the session that shows it", %{conn: conn, user: user} do
+      conn = sign_in(conn, user) |> recycle() |> get(Routes.two_factor_path(conn, :code))
+      first = TwoFactor.pending_secret(user.id, get_session(conn, :two_factor_setup))
+      assert first
+
+      # A second sign-in replaces the unfinished setup with a new secret.
+      other = sign_in(build_conn(), user) |> recycle() |> get(Routes.two_factor_path(conn, :code))
+      second = TwoFactor.pending_secret(user.id, get_session(other, :two_factor_setup))
+      assert second && second != first
+      refute html_response(other, 200) =~ TwoFactor.format_secret(first)
+
+      conn =
+        conn
+        |> recycle()
+        |> post(Routes.two_factor_path(conn, :post_required_setup),
+          two_factor: %{code: NimbleTOTP.verification_code(first)}
+        )
+
+      assert redirected_to(conn, 302) == Routes.two_factor_path(conn, :code)
+      assert is_nil(get_session(conn, :token))
+      refute TwoFactor.enabled?(user.id)
+    end
+
     test "the setup at sign-in needs the password step first", %{conn: conn} do
       conn =
         post(conn, Routes.two_factor_path(conn, :post_required_setup),
@@ -95,6 +124,22 @@ defmodule KeilaWeb.TwoFactorModeTest do
   end
 
   describe "TWO_FACTOR=required in the account settings" do
+    test "an unreadable secret can be replaced in the account settings", %{conn: conn} do
+      conn = with_login(conn)
+      user = conn.assigns.current_user
+      {_secret, [recovery | _]} = enable(user)
+      set_mode(:required)
+      Repo.update_all(Keila.TwoFactor.SecondFactor, set: [encrypted_secret: <<1, 2, 3>>])
+
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_replace),
+          two_factor: %{password: @password, code: recovery}
+        )
+
+      assert html_response(conn, 200) =~ "<svg"
+      assert TwoFactor.pending_secret(user.id, get_session(conn, :two_factor_setup))
+    end
+
     test "the turn-off form is hidden and refused", %{conn: conn} do
       conn = with_login(conn)
       user = conn.assigns.current_user

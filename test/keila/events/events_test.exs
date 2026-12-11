@@ -203,8 +203,14 @@ defmodule Keila.EventsTest do
       contact = insert!(:contact, project_id: project.id)
       {event, _} = invite!(event!(project), [contact], sender)
 
-      {:ok, event} = Events.update_event(event, %{"reply_mode" => "opt_out"}, :system)
-      assert event.reply_mode == :opt_in
+      assert {:error, changeset} =
+               Events.update_event(event, %{"reply_mode" => "opt_out"}, :system)
+
+      assert {"cannot be changed after invitations were sent", _} = changeset.errors[:reply_mode]
+      assert Repo.get!(Event, event.id).reply_mode == :opt_in
+
+      assert {:ok, %{reply_mode: :opt_in}} =
+               Events.update_event(event, %{"reply_mode" => "opt_in"}, :system)
     end
   end
 
@@ -414,6 +420,44 @@ defmodule Keila.EventsTest do
       {:ok, _} = Events.reply(p1, :decline)
 
       {:ok, event} = Events.cancel_event(event, {:user, 1})
+      assert event.state == :cancelled
+
+      assert 2 ==
+               from(n in Notification, where: n.kind == :cancellation)
+               |> Repo.aggregate(:count)
+    end
+
+    test "changes from an outdated copy use the current version", %{project: project} do
+      stale = event!(project)
+
+      {:ok, first} = Events.update_event(stale, %{"starts_at" => future(96)}, :system)
+      assert first.version == 2
+
+      {:ok, second} = Events.update_event(stale, %{"location" => "Town hall"}, :system)
+      assert second.version == 3
+
+      assert [{"1", "2"}, {"2", "3"}] ==
+               Events.get_audit_entries(stale)
+               |> Enum.filter(&(&1.action == "event_updated"))
+               |> Enum.map(&{&1.old_state, &1.new_state})
+               |> Enum.sort()
+    end
+
+    test "an outdated copy cannot change, cancel or update a cancelled event", %{
+      project: project,
+      sender: sender
+    } do
+      contacts = insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+      {stale, _} = invite!(event!(project), contacts, sender)
+
+      {:ok, _} = Events.cancel_event(stale, :system)
+
+      assert {:error, :event_closed} = Events.update_event(stale, %{"title" => "New"}, :system)
+      assert {:error, :event_closed} = Events.cancel_event(stale, :system)
+      assert {:error, :event_closed} = Events.send_updates(stale, :system)
+
+      event = Repo.get!(Event, stale.id)
+      assert event.title == "Monthly meeting"
       assert event.state == :cancelled
 
       assert 2 ==

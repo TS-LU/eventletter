@@ -29,6 +29,9 @@ defmodule KeilaWeb.ProjectController do
     |> assign(:forms_count, Contacts.get_project_forms(project.id) |> Enum.count())
     |> assign(:templates_count, Templates.get_project_templates(project.id) |> Enum.count())
     |> assign(:campaigns_count, Mailings.get_project_campaigns(project.id) |> Enum.count())
+    # Eventletter: numbers for the cards of events and date polls
+    |> assign(:upcoming_events_count, Keila.Events.count_upcoming_events(project.id))
+    |> assign(:open_polls_count, Keila.Polls.count_open_polls(project.id))
   end
 
   @spec new(Plug.Conn.t(), map()) :: Plug.Conn.t()

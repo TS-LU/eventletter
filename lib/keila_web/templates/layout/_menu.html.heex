@@ -45,161 +45,27 @@
             icon: :collection
           )}
         <% else %>
-          <a
-            href={Routes.project_path(@conn, :index)}
-            class="block text-xs font-light text-white my-2 align-middle hover:underline"
-          >
-            {gettext("Back to projects overview")}
-          </a>
-          {menu_link(@conn, :project, :show, [@current_project.id], @current_project.name,
-            exact: true,
-            icon: :desktop_computer
-          )}
-          <%= if show_project_submenu?(@conn, @current_project) do %>
-            {menu_link(
-              @conn,
-              :project,
-              :edit,
-              [@current_project.id],
-              gettext("Project settings"),
-              exact: true,
-              icon: :cog,
-              indent: 1
-            )}
-            {menu_link(@conn, :sender, :index, [@current_project.id], gettext("Senders"),
-              exact: false,
-              icon: :speakerphone,
-              indent: 1
-            )}
-          <% end %>
-          {menu_link(@conn, :contact, :index, [@current_project.id], gettext("Contacts"),
-            icon: :user_group,
-            exclude: [
-              {:contact, :new, [@current_project.id]},
-              {:contact, :import, [@current_project.id]}
-            ]
-          )}
-          <%= if String.starts_with?(@conn.request_path, Routes.contact_path(@conn, :index, @current_project.id)) do %>
-            {menu_link(@conn, :contact, :new, [@current_project.id], gettext("Create contact"),
-              exact: true,
-              icon: :document_add,
-              indent: 1
-            )}
-            {menu_link(
-              @conn,
-              :contact,
-              :import,
-              [@current_project.id],
-              gettext("Import contacts"),
-              exact: true,
-              icon: :user_add,
-              indent: 1
-            )}
-          <% end %>
-          {menu_link(@conn, :segment, :index, [@current_project.id], gettext("Segments"),
-            icon: :filter,
-            exclude: [{:form, :new, [@current_project.id]}]
-          )}
-          {menu_link(@conn, :form, :index, [@current_project.id], gettext("Forms"),
-            icon: :template,
-            exclude: [{:form, :new, [@current_project.id]}]
-          )}
-          <%= if String.starts_with?(@conn.request_path, Routes.form_path(@conn, :index, @current_project.id)) do %>
-            {menu_link(@conn, :form, :new, [@current_project.id], gettext("Create form"),
-              exact: true,
-              icon: :document_add,
-              indent: 1
-            )}
-          <% end %>
-          {menu_link(
-            @conn,
-            :template,
-            :index,
-            [@current_project.id],
-            dgettext("eventletter", "Layouts"),
-            icon: :color_swatch,
-            exclude: [{:template, :new, [@current_project.id]}]
-          )}
-          <%= if String.starts_with?(@conn.request_path, Routes.template_path(@conn, :index, @current_project.id)) do %>
-            {menu_link(
-              @conn,
-              :template,
-              :new,
-              [@current_project.id],
-              dgettext("eventletter", "Create layout"),
-              exact: true,
-              icon: :document_add,
-              indent: 1
-            )}
-          <% end %>
-          {menu_link(@conn, :campaign, :index, [@current_project.id], gettext("Campaigns"),
-            icon: :at_symbol,
-            exclude: [{:campaign, :new, [@current_project.id]}]
-          )}
-          <%= if String.starts_with?(@conn.request_path, Routes.campaign_path(@conn, :index, @current_project.id)) do %>
-            {menu_link(
-              @conn,
-              :campaign,
-              :new,
-              [@current_project.id],
-              gettext("Create campaign"),
-              exact: true,
-              icon: :document_add,
-              indent: 1
-            )}
-          <% end %>
-          <%!-- Eventletter: campaign templates (ADR 0010) --%>
-          {menu_link(
-            @conn,
-            :content_template,
-            :index,
-            [@current_project.id],
-            dgettext("eventletter", "Campaign templates"),
-            icon: :bookmark
-          )}
-          {menu_link(@conn, :event, :index, [@current_project.id], gettext("Events"),
-            icon: :calendar,
-            exclude: [{:event, :new, [@current_project.id]}]
-          )}
-          <%= if String.starts_with?(@conn.request_path, Routes.event_path(@conn, :index, @current_project.id)) or String.starts_with?(@conn.request_path, Routes.event_type_path(@conn, :index, @current_project.id)) or String.starts_with?(@conn.request_path, Routes.event_template_path(@conn, :index, @current_project.id)) do %>
-            {menu_link(@conn, :event, :new, [@current_project.id], gettext("Create event"),
-              exact: true,
-              icon: :document_add,
-              indent: 1
-            )}
-            {menu_link(@conn, :event_type, :index, [@current_project.id], gettext("Event types"),
-              icon: :template,
-              indent: 1
-            )}
-            {menu_link(
-              @conn,
-              :event_template,
-              :index,
-              [@current_project.id],
-              dgettext("eventletter", "Event templates"),
-              icon: :bookmark,
-              indent: 1
-            )}
-          <% end %>
-          <%!-- Eventletter: date polls (ADR 0007) --%>
-          {menu_link(
-            @conn,
-            :poll,
-            :index,
-            [@current_project.id],
-            dgettext("polls", "Date polls"),
-            icon: :chart_bar
-          )}
-          {menu_link(@conn, :api_key, :index, [@current_project.id], gettext("API Keys"),
-            exact: true,
-            icon: :code
-          )}
-          {menu_link(@conn, :theme, :edit, [@current_project.id], gettext("Theme"),
-            exact: true,
-            icon: :color_swatch
-          )}
+          <%!-- Eventletter: the project menu in four groups lives in its own file --%>
+          {render("_eventletter_project_menu.html", assigns)}
         <% end %>
         <div class="hidden sm:block sm:flex-grow"></div>
+        <%!-- Eventletter: instance administration first, then account and sign out --%>
+        <%= if assigns[:is_admin?] do %>
+          {menu_link(@conn, Routes.user_admin_path(@conn, :index), gettext("Users"), icon: :users)}
+          <%!-- Eventletter: named apart from the senders of the project --%>
+          {menu_link(
+            @conn,
+            Routes.shared_sender_admin_path(@conn, :index),
+            dgettext("admin", "Shared Senders"),
+            icon: :speakerphone
+          )}
+          {menu_link(
+            @conn,
+            Routes.instance_admin_path(@conn, :show),
+            dgettext("admin", "System Info"),
+            icon: :information_circle
+          )}
+        <% end %>
         {menu_link(@conn, Routes.account_path(@conn, :edit), gettext("Account"), icon: :user)}
         {Keila.if_cloud do
           if assigns[:current_account] && assigns.current_account.is_partner do
@@ -211,18 +77,6 @@
             )
           end
         end}
-        <%= if assigns[:is_admin?] do %>
-          {menu_link(@conn, Routes.user_admin_path(@conn, :index), gettext("Users"), icon: :users)}
-          {menu_link(@conn, Routes.shared_sender_admin_path(@conn, :index), gettext("Senders"),
-            icon: :speakerphone
-          )}
-          {menu_link(
-            @conn,
-            Routes.instance_admin_path(@conn, :show),
-            dgettext("admin", "System Info"),
-            icon: :information_circle
-          )}
-        <% end %>
         {menu_link(@conn, Routes.auth_path(@conn, :logout), gettext("Sign out"), icon: :logout)}
       </nav>
     </div>

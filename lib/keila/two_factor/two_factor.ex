@@ -14,8 +14,8 @@ defmodule Keila.TwoFactor do
 
   import Ecto.Query
   alias Keila.Repo
-  alias Keila.Auth.User
-  alias Keila.TwoFactor.{RecoveryCode, SecondFactor, Vault}
+  alias Keila.Auth.{Token, User}
+  alias Keila.TwoFactor.{NoticeWorker, RecoveryCode, SecondFactor, Vault}
 
   @period 30
   @max_failed_attempts 5
@@ -23,6 +23,7 @@ defmodule Keila.TwoFactor do
   @recovery_code_count 10
   @recovery_alphabet ~c"abcdefghjkmnpqrstuvwxyz23456789"
   @recovery_code_length 10
+  @setup_minutes 15
   @issuer "Eventletter"
 
   @doc """
@@ -66,15 +67,32 @@ defmodule Keila.TwoFactor do
   end
 
   @doc """
+  Returns `true` if a correct password is not enough for the user: the
+  second factor is on and the instance does not have `TWO_FACTOR=off`.
+  Used for the sign-in and for changing the password.
+  """
+  @spec code_required?(User.id()) :: boolean()
+  def code_required?(user_id), do: mode() != :off and enabled?(user_id)
+
+  @doc """
   Starts a new setup for the user: creates a random 160-bit secret and keeps
   it encrypted as an unconfirmed second factor. An unfinished earlier setup
-  is replaced. Returns `{:error, :already_enabled}` if the user already has a
-  confirmed second factor.
+  is replaced. Returns the id of the setup and the secret, or
+  `{:error, :already_enabled}` if the user already has a confirmed second
+  factor.
+
+  The caller keeps the setup id in the session that checked the password.
+  `pending_secret/3` and `confirm_setup/4` only work with this id and for
+  #{@setup_minutes} minutes, so another session of the same user can neither
+  see the secret nor finish the setup.
   """
-  @spec start_setup(User.id()) :: {:ok, binary()} | {:error, :already_enabled}
+  @spec start_setup(User.id()) ::
+          {:ok, %{id: SecondFactor.id(), secret: binary()}} | {:error, :already_enabled}
   def start_setup(user_id) do
     Repo.transaction(fn ->
-      case get_second_factor(user_id, lock: true) do
+      lock_user(user_id)
+
+      case get_second_factor(user_id) do
         %SecondFactor{confirmed_at: %DateTime{}} ->
           Repo.rollback(:already_enabled)
 
@@ -82,21 +100,27 @@ defmodule Keila.TwoFactor do
           if existing, do: Repo.delete!(existing)
           secret = NimbleTOTP.secret()
 
-          %SecondFactor{user_id: user_id, encrypted_secret: Vault.encrypt(secret)}
-          |> Repo.insert!()
+          factor =
+            %SecondFactor{user_id: user_id, encrypted_secret: Vault.encrypt(secret)}
+            |> Repo.insert!()
 
-          secret
+          %{id: factor.id, secret: secret}
       end
     end)
   end
 
   @doc """
-  Returns the secret of an unfinished setup, so the setup page can be shown
-  again, or `nil`.
+  Returns the secret of the unfinished setup `setup_id`, so the setup page
+  can be shown again, or `nil` if there is no such setup or it has expired.
   """
-  @spec pending_secret(User.id()) :: binary() | nil
-  def pending_secret(user_id) do
-    with %SecondFactor{confirmed_at: nil} = factor <- get_second_factor(user_id),
+  @spec pending_secret(User.id(), SecondFactor.id() | nil, DateTime.t()) :: binary() | nil
+  def pending_secret(user_id, setup_id, now \\ DateTime.utc_now())
+
+  def pending_secret(_user_id, nil, _now), do: nil
+
+  def pending_secret(user_id, setup_id, now) do
+    with %SecondFactor{} = factor <- get_second_factor(user_id),
+         true <- pending_setup?(factor, setup_id, now),
          {:ok, secret} <- Vault.decrypt(factor.encrypted_secret) do
       secret
     else
@@ -135,45 +159,109 @@ defmodule Keila.TwoFactor do
   end
 
   @doc """
-  Confirms an unfinished setup with a current code. On success the second
-  factor is active and ten new recovery codes are returned in plain text;
-  they are not stored in plain text and cannot be shown again.
+  Returns `true` if the user has an unfinished setup.
   """
-  @spec confirm_setup(User.id(), String.t(), DateTime.t()) ::
-          {:ok, [String.t()]} | {:error, :invalid_code | :locked | :no_setup}
-  def confirm_setup(user_id, code, now \\ DateTime.utc_now()) do
+  @spec setup_started?(User.id()) :: boolean()
+  def setup_started?(user_id) do
+    from(f in SecondFactor, where: f.user_id == ^user_id and is_nil(f.confirmed_at))
+    |> Repo.exists?()
+  end
+
+  @doc """
+  Returns `true` if the confirmed secret of the user cannot be decrypted,
+  for example after `SECRET_KEY_BASE` was changed. The user can then sign
+  in only with a recovery code and replace the second factor with
+  `replace_with_recovery_code/3`.
+  """
+  @spec secret_unreadable?(User.id()) :: boolean()
+  def secret_unreadable?(user_id) do
+    case get_second_factor(user_id) do
+      %SecondFactor{confirmed_at: %DateTime{}} = factor ->
+        Vault.decrypt(factor.encrypted_secret) == :error
+
+      _ ->
+        false
+    end
+  end
+
+  @doc """
+  Replaces the second factor with a new one, for a lost phone or a secret
+  that cannot be decrypted any more. Needs an unused recovery code (the
+  caller checks the password); a code from the app is not accepted. The old
+  secret and the recovery codes are removed and a new setup is started as
+  with `start_setup/1`. Until it is confirmed, the user has no confirmed
+  second factor; with `TWO_FACTOR=required` the next sign-in asks for the
+  setup again. Unlike turning it off, this is also allowed with
+  `TWO_FACTOR=required`. The user gets the "turned off" notice, and the
+  "turned on" notice after the new setup is confirmed.
+  """
+  @spec replace_with_recovery_code(User.id(), String.t(), DateTime.t()) ::
+          {:ok, %{id: SecondFactor.id(), secret: binary()}}
+          | {:error, :invalid_code | :locked | :not_enabled}
+  def replace_with_recovery_code(user_id, recovery_code, now \\ DateTime.utc_now()) do
     now = DateTime.truncate(now, :second)
 
-    result =
-      Repo.transaction(fn ->
-        case get_second_factor(user_id, lock: true) do
-          %SecondFactor{confirmed_at: nil} = factor ->
-            with :ok <- check_lock(factor, now),
-                 {:ok, step} <- match_totp(factor, code, now) do
-              factor
-              |> Ecto.Changeset.change(
-                confirmed_at: now,
-                last_used_step: step,
-                failed_attempts: 0,
-                locked_until: nil
-              )
-              |> Repo.update!()
+    Repo.transaction(fn ->
+      lock_user(user_id)
 
-              replace_recovery_codes(user_id, now)
-            else
-              {:error, :locked} -> Repo.rollback(:locked)
-              {:error, :invalid_code} -> {:failed, register_failure(factor, now)}
-            end
+      with {:ok, :recovery_code} <- do_verify(user_id, recovery_code, now, recovery_only: true) do
+        from(c in RecoveryCode, where: c.user_id == ^user_id) |> Repo.delete_all()
+        from(f in SecondFactor, where: f.user_id == ^user_id) |> Repo.delete_all()
+        # Until the new entry is confirmed the second factor is off; the
+        # confirmation sends the "turned on" notice.
+        NoticeWorker.enqueue(user_id, :disabled)
+        secret = NimbleTOTP.secret()
 
-          _ ->
-            Repo.rollback(:no_setup)
-        end
-      end)
+        factor =
+          %SecondFactor{user_id: user_id, encrypted_secret: Vault.encrypt(secret)}
+          |> Repo.insert!()
 
-    case result do
-      {:ok, {:failed, _}} -> {:error, :invalid_code}
-      other -> other
-    end
+        {:ok, %{id: factor.id, secret: secret}}
+      end
+    end)
+    |> unwrap()
+  end
+
+  @doc """
+  Confirms the unfinished setup `setup_id` with a current code. On success
+  the second factor is active, the notice email is queued in the same
+  transaction, and ten new recovery codes are returned in plain text; they
+  are not stored in plain text and cannot be shown again.
+  """
+  @spec confirm_setup(User.id(), SecondFactor.id() | nil, String.t(), DateTime.t()) ::
+          {:ok, [String.t()]} | {:error, :invalid_code | :locked | :no_setup}
+  def confirm_setup(user_id, setup_id, code, now \\ DateTime.utc_now()) do
+    now = DateTime.truncate(now, :second)
+
+    Repo.transaction(fn ->
+      lock_user(user_id)
+      do_confirm_setup(user_id, setup_id, code, now)
+    end)
+    |> unwrap()
+  end
+
+  @doc """
+  Finishes the setup at sign-in with `TWO_FACTOR=required`. Like
+  `confirm_setup/4`, and in the same transaction the `auth.two_factor`
+  token of the sign-in is locked, checked and deleted. Returns
+  `{:error, :expired}` if the token is no longer valid, so only one request
+  can finish a sign-in.
+  """
+  @spec complete_required_setup(String.t(), SecondFactor.id() | nil, String.t(), DateTime.t()) ::
+          {:ok, User.id(), [String.t()]}
+          | {:error, :expired | :invalid_code | :locked | :no_setup}
+  def complete_required_setup(token_key, setup_id, code, now \\ DateTime.utc_now()) do
+    now = DateTime.truncate(now, :second)
+
+    Repo.transaction(fn ->
+      with %Token{} = token <- lock_code_step_token(token_key) || {:error, :expired},
+           _ <- lock_user(token.user_id),
+           {:ok, codes} <- do_confirm_setup(token.user_id, setup_id, code, now) do
+        Repo.delete!(token)
+        {:ok, token.user_id, codes}
+      end
+    end)
+    |> unwrap()
   end
 
   @doc """
@@ -188,40 +276,54 @@ defmodule Keila.TwoFactor do
   def verify(user_id, input, now \\ DateTime.utc_now()) do
     now = DateTime.truncate(now, :second)
 
-    result =
-      Repo.transaction(fn ->
-        case get_second_factor(user_id, lock: true) do
-          %SecondFactor{confirmed_at: %DateTime{}} = factor ->
-            with :ok <- check_lock(factor, now),
-                 {:ok, kind} <- match_code(factor, input, now) do
-              kind
-            else
-              {:error, :locked} -> Repo.rollback(:locked)
-              {:error, :invalid_code} -> {:failed, register_failure(factor, now)}
-            end
-
-          _ ->
-            Repo.rollback(:not_enabled)
-        end
-      end)
-
-    case result do
-      {:ok, {:failed, _}} -> {:error, :invalid_code}
-      other -> other
-    end
+    Repo.transaction(fn -> do_verify(user_id, input, now) end)
+    |> unwrap()
   end
 
   @doc """
-  Creates ten new recovery codes and deletes the old ones.
+  Finishes the code step at sign-in. In one transaction the `auth.two_factor`
+  token is locked and checked, the code is verified, and the token is
+  deleted. Returns `{:error, :expired}` if the token is no longer valid, for
+  example because a parallel request already used it; then no session may
+  start. After a recovery code the notice email is queued in the same
+  transaction.
+  """
+  @spec complete_sign_in(String.t(), String.t(), DateTime.t()) ::
+          {:ok, User.id(), :totp | :recovery_code}
+          | {:error, :expired | :invalid_code | :locked | :not_enabled}
+  def complete_sign_in(token_key, input, now \\ DateTime.utc_now()) do
+    now = DateTime.truncate(now, :second)
+
+    Repo.transaction(fn ->
+      with %Token{} = token <- lock_code_step_token(token_key) || {:error, :expired},
+           {:ok, kind} <- do_verify(token.user_id, input, now) do
+        Repo.delete!(token)
+        if kind == :recovery_code, do: NoticeWorker.enqueue(token.user_id, :recovery_code_used)
+        {:ok, token.user_id, kind}
+      end
+    end)
+    |> unwrap()
+  end
+
+  @doc """
+  Creates ten new recovery codes and deletes the old ones. The user row is
+  locked, so parallel requests leave exactly one set of codes.
   """
   @spec regenerate_recovery_codes(User.id(), DateTime.t()) ::
           {:ok, [String.t()]} | {:error, :not_enabled}
   def regenerate_recovery_codes(user_id, now \\ DateTime.utc_now()) do
-    if enabled?(user_id) do
-      Repo.transaction(fn -> replace_recovery_codes(user_id, DateTime.truncate(now, :second)) end)
-    else
-      {:error, :not_enabled}
-    end
+    Repo.transaction(fn ->
+      lock_user(user_id)
+
+      case get_second_factor(user_id) do
+        %SecondFactor{confirmed_at: %DateTime{}} ->
+          {:ok, replace_recovery_codes(user_id, DateTime.truncate(now, :second))}
+
+        _ ->
+          {:error, :not_enabled}
+      end
+    end)
+    |> unwrap()
   end
 
   @doc """
@@ -241,6 +343,7 @@ defmodule Keila.TwoFactor do
   @spec disable(User.id()) :: :ok
   def disable(user_id) do
     Repo.transaction(fn ->
+      lock_user(user_id)
       from(c in RecoveryCode, where: c.user_id == ^user_id) |> Repo.delete_all()
       from(f in SecondFactor, where: f.user_id == ^user_id) |> Repo.delete_all()
     end)
@@ -248,13 +351,79 @@ defmodule Keila.TwoFactor do
     :ok
   end
 
+  # Steps inside a transaction. They return errors as values, so the failed
+  # attempt counter is kept when a code is wrong.
+
+  defp do_confirm_setup(user_id, setup_id, code, now) do
+    case get_second_factor(user_id, lock: true) do
+      %SecondFactor{} = factor ->
+        with true <- pending_setup?(factor, setup_id, now) || {:error, :no_setup},
+             :ok <- check_lock(factor, now),
+             {:ok, step} <- match_totp(factor, code, now) do
+          factor
+          |> Ecto.Changeset.change(
+            confirmed_at: now,
+            last_used_step: step,
+            failed_attempts: 0,
+            locked_until: nil
+          )
+          |> Repo.update!()
+
+          codes = replace_recovery_codes(user_id, now)
+          NoticeWorker.enqueue(user_id, :enabled)
+          {:ok, codes}
+        else
+          {:error, :invalid_code} ->
+            register_failure(factor, now)
+            {:error, :invalid_code}
+
+          error ->
+            error
+        end
+
+      nil ->
+        {:error, :no_setup}
+    end
+  end
+
+  defp do_verify(user_id, input, now, opts \\ []) do
+    case get_second_factor(user_id, lock: true) do
+      %SecondFactor{confirmed_at: %DateTime{}} = factor ->
+        with :ok <- check_lock(factor, now),
+             {:ok, kind} <- match_code(factor, input, now, opts) do
+          {:ok, kind}
+        else
+          {:error, :invalid_code} ->
+            register_failure(factor, now)
+            {:error, :invalid_code}
+
+          error ->
+            error
+        end
+
+      _ ->
+        {:error, :not_enabled}
+    end
+  end
+
+  defp pending_setup?(%SecondFactor{confirmed_at: nil} = factor, setup_id, now)
+       when not is_nil(setup_id) do
+    expires_at = DateTime.add(factor.inserted_at, @setup_minutes * 60, :second)
+    factor.id == setup_id and DateTime.compare(expires_at, now) == :gt
+  end
+
+  defp pending_setup?(_factor, _setup_id, _now), do: false
+
+  defp unwrap({:ok, result}), do: result
+  defp unwrap({:error, _} = error), do: error
+
   # Codes
 
-  defp match_code(factor, input, now) do
+  defp match_code(factor, input, now, opts) do
     normalized = normalize(input)
 
     cond do
-      String.match?(normalized, ~r/\A[0-9]{6}\z/) ->
+      String.match?(normalized, ~r/\A[0-9]{6}\z/) and not Keyword.get(opts, :recovery_only, false) ->
         match_totp(factor, normalized, now)
 
       String.length(normalized) == @recovery_code_length ->
@@ -355,7 +524,7 @@ defmodule Keila.TwoFactor do
       |> Ecto.Changeset.change(failed_attempts: attempts, locked_until: locked_until)
       |> Repo.update!()
 
-    if lock?, do: Keila.TwoFactor.NoticeWorker.enqueue(factor.user_id, :locked)
+    if lock?, do: NoticeWorker.enqueue(factor.user_id, :locked)
 
     factor
   end
@@ -405,6 +574,22 @@ defmodule Keila.TwoFactor do
     {first, second} = String.split_at(code, div(@recovery_code_length, 2))
     first <> "-" <> second
   end
+
+  # Every change to the second factor or the recovery codes of a user first
+  # locks the user row, so these changes run one after another, also when
+  # the user has no second factor row yet.
+  defp lock_user(user_id) do
+    from(u in User, where: u.id == ^user_id, lock: "FOR UPDATE", select: u.id)
+    |> Repo.one()
+  end
+
+  defp lock_code_step_token(key) when is_binary(key) do
+    Token.find_token_query(key, "auth.two_factor")
+    |> lock("FOR UPDATE")
+    |> Repo.one()
+  end
+
+  defp lock_code_step_token(_key), do: nil
 
   defp get_second_factor(user_id, opts \\ []) do
     query = from(f in SecondFactor, where: f.user_id == ^user_id)

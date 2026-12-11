@@ -94,6 +94,12 @@ organisers then fix the date and create the event. The design is described in
   dates as columns, the person's own row first and a row with the totals; on
   a phone each date has a **Show names** link.
 - The page asks people not to forward their personal link.
+- The form is bound to the person and to the dates it showed. Only these
+  dates are saved as "No" when left empty; a date added later stays
+  unanswered. If a shown date was moved or deleted, or the same browser
+  opened another person's link in the meantime, nothing is saved and the
+  page asks to check the answers again.
+- When the contact is deleted, its personal link stops working.
 
 ## Anonymous polls
 
@@ -119,8 +125,11 @@ date.
   is listed twice or lies in the past. **Add a series of dates** fills in
   rows such as "every Tuesday from 3 March, 4 times, 19:30". Without
   JavaScript the form shows a few empty rows instead; clearing the day of a
-  row removes that date. Dates that are kept keep their answers. Closed and
-  archived polls cannot be edited.
+  row removes that date. Dates that are kept keep their answers. Once a date
+  has answers, its day and time cannot be changed, because the answers were
+  given for that time; the row says so. Add a new date instead and remove
+  the old one if it no longer fits. Closed and archived polls cannot be
+  edited.
 - **Preview and invite.** Shows the invitation and the reminder for the
   first invitee (or an invented person), as on a computer and on a phone,
   and sends a test email to you. The check lists how many people get the
@@ -160,7 +169,9 @@ date.
   email is on by default, and a draft event made from the poll moves to the
   new date. Once the invitation of that event has gone out, the page points
   to the event instead, where the date is changed and the invited people
-  are told.
+  are told. Closing, creating or moving the event and queuing the emails
+  happen together: if one step fails, nothing is changed. If two organisers
+  fix the date at the same time, only one event is created.
 - **Close.** Choose a date and close the poll. A closed poll can still get a
   different chosen date; nobody can answer any more.
 - **Create the event.** From a closed poll with a chosen date, one click

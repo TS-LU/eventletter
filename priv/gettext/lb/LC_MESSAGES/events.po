@@ -171,3 +171,6 @@ msgstr "Är Äntwert:"
 
 msgid "Your reply: %{title}"
 msgstr "Är Äntwert: %{title}"
+
+msgid "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the reply below and choose again."
+msgstr "Dës Säit gouf zwëschenzäitlech fir eng aner Invitatioun opgemaach oder ass ze al. Et gouf näischt gespäichert. Kuckt wgl. d'Äntwert hei ënnen no a wielt nach eng Kéier."

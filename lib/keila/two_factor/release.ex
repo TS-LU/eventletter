@@ -19,7 +19,7 @@ defmodule Keila.TwoFactor.Release do
   def reset(email) when is_binary(email) do
     with %Auth.User{} = user <- find_user(email) || {:error, :user_not_found},
          true <-
-           TwoFactor.enabled?(user.id) || TwoFactor.pending_secret(user.id) != nil ||
+           TwoFactor.enabled?(user.id) || TwoFactor.setup_started?(user.id) ||
              {:error, :not_enabled} do
       :ok = TwoFactor.disable(user.id)
       if TwoFactor.mode() != :off, do: TwoFactor.NoticeWorker.enqueue(user.id, :disabled)

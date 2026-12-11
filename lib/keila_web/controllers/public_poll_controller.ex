@@ -18,14 +18,13 @@ defmodule KeilaWeb.PublicPollController do
 
   @spec link(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def link(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
-    case Polls.verify_answer_link(id, version, hmac) do
-      {:ok, participant} ->
-        conn
-        |> PublicLinks.put_link_session(session_key(participant.poll_id), participant)
-        |> redirect(to: Routes.public_poll_path(conn, :show, participant.poll_id))
-
-      :error ->
-        render_invalid(conn)
+    with {:ok, participant} <- Polls.verify_answer_link(id, version, hmac),
+         true <- PublicLinks.active?(participant) do
+      conn
+      |> PublicLinks.put_link_session(session_key(participant.poll_id), participant)
+      |> redirect(to: Routes.public_poll_path(conn, :show, participant.poll_id))
+    else
+      _ -> render_invalid(conn)
     end
   end
 
@@ -45,13 +44,29 @@ defmodule KeilaWeb.PublicPollController do
     with {:ok, participant} <- session_participant(conn, poll_id),
          %{} = poll <- Polls.get_poll(participant.poll_id),
          true <- poll.state != :draft do
-      case Polls.answer_all(participant, answers_param(params), remark_opts(params)) do
+      # The form must have been rendered for the person of this session; only
+      # the dates it showed are answered.
+      result =
+        with {:ok, shown} <- PublicLinks.verify_form_token(params["form"], participant) do
+          Polls.answer_all(
+            participant,
+            answers_param(params),
+            [shown: shown] ++ remark_opts(params)
+          )
+        end
+
+      case result do
         {:ok, participant} ->
           put_poll_locale(poll)
 
           conn
           |> put_flash(:info, dgettext("polls", "Your answers have been saved."))
           |> render_show(poll, participant, nil)
+
+        {:error, reason} when reason in [:other_person, :options_changed] ->
+          conn
+          |> put_status(409)
+          |> render_show(poll, participant, reason)
 
         {:error, reason} ->
           conn
@@ -81,6 +96,7 @@ defmodule KeilaWeb.PublicPollController do
       best: Polls.best_option_ids(totals),
       people: if(poll.show_names, do: Polls.answers_by_person(poll), else: []),
       open?: Polls.accepts_answers?(poll),
+      form_token: PublicLinks.form_token(participant, Polls.shown_options(poll)),
       error: error
     )
   end

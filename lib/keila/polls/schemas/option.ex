@@ -25,6 +25,24 @@ defmodule Keila.Polls.Option do
     |> validate_ends_after_start()
   end
 
+  @doc """
+  Refuses a change of the time of an option that already has answers. The
+  error has the validation `:answered`.
+  """
+  def validate_time_kept(changeset, answered_option_ids) do
+    answered? =
+      not is_nil(changeset.data.id) and MapSet.member?(answered_option_ids, changeset.data.id)
+
+    if answered? and
+         Enum.any?([:starts_at, :ends_at, :all_day], &Map.has_key?(changeset.changes, &1)) do
+      add_error(changeset, :starts_at, "cannot be changed after answers were given",
+        validation: :answered
+      )
+    else
+      changeset
+    end
+  end
+
   defp validate_ends_after_start(changeset) do
     starts_at = get_field(changeset, :starts_at)
     ends_at = get_field(changeset, :ends_at)

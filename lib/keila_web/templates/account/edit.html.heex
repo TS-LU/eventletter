@@ -55,6 +55,31 @@
         )}
       <% end %>
     </div>
+    <%!-- Eventletter: current password and, with two-factor sign-in, a code --%>
+    <div class="flex flex-col">
+      {label(f, :current_password, dgettext("two_factor", "Current password"))}
+      <%= with_validation(f, :current_password) do %>
+        {password_input(f, :current_password,
+          class: "text-black",
+          autocomplete: "current-password",
+          required: true
+        )}
+      <% end %>
+    </div>
+    <div :if={Keila.TwoFactor.code_required?(@current_user.id)} class="flex flex-col">
+      {label(f, :code, dgettext("two_factor", "Code from the app or recovery code"))}
+      <%= with_validation(f, :code) do %>
+        {text_input(f, :code,
+          class: "text-black max-w-xs",
+          autocomplete: "one-time-code",
+          autocapitalize: "none",
+          autocorrect: "off",
+          spellcheck: "false",
+          required: true,
+          maxlength: 20
+        )}
+      <% end %>
+    </div>
     <div class="flex flex-col">
       {label(f, :password, gettext("New Password"))}
       <%= with_validation(f, :password) do %>

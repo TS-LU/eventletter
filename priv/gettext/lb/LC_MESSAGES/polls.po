@@ -195,3 +195,9 @@ msgstr "Opgepasst, den Termin huet geännert. Den neien Termin ass:"
 
 msgid "The calendar file attached to this email moves the date in your calendar."
 msgstr "Mat der ugehaange Kalennerdatei gëtt den Termin an Ärem Kalenner verréckelt."
+
+msgid "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the answers below and save again."
+msgstr "Dës Säit gouf zwëschenzäitlech fir eng aner Invitatioun opgemaach oder ass ze al. Et gouf näischt gespäichert. Kuckt wgl. d'Äntwerten hei ënnen no a späichert nach eng Kéier."
+
+msgid "The dates of this poll have changed since the page was loaded. Nothing was saved. Please check the dates below and save again."
+msgstr "D'Datumer vun dëser Ëmfro hu sech geännert, zënter d'Säit gelueden ass. Et gouf näischt gespäichert. Kuckt wgl. d'Datumer hei ënnen no a späichert nach eng Kéier."

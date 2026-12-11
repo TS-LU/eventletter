@@ -10,6 +10,90 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Changed
+
+- The project menu has four groups: contacts, newsletter, events and polls,
+  and project. All entries are shown on every page; before, event types,
+  event templates, the project settings and the senders only appeared on
+  some pages. Instance administration comes before account and sign out,
+  and the shared senders are named as such
+- The project overview shows its cards in the same four groups, with the
+  number of upcoming events and of open date polls. Setup hints appear only
+  while a sender or contacts are missing
+- Changing the password in the account settings needs the current password
+  and, with two-factor sign-in on, a current code or a recovery code. Before,
+  an active session alone was enough, so a taken-over session could lock
+  out the user. The user gets an email about the change
+- API: changing `reply_mode` after the invitations were sent returns a
+  validation error (`400`) instead of being ignored. Sending the current
+  value is still accepted
+- Date polls: the day and time of a date that already has answers can no
+  longer be changed, because the answers were given for that time. The form
+  says so and suggests adding a new date. Removing and adding dates works as
+  before
+- Request logs show `[FILTERED]` for passwords, sign-in and recovery codes,
+  access codes and link tokens in form fields and URL parameters. The
+  two-factor guide says which personal links can appear in access logs
+
+### Added
+
+- Set up a new authenticator entry with the password and a recovery code,
+  for a new phone, a lost app or after a change of `SECRET_KEY_BASE` made
+  the stored entry unreadable. This also works with `TWO_FACTOR=required`,
+  where the second factor cannot be turned off and users had no way back
+  without the operator
+
+### Fixed
+
+- Two-factor sign-in: the code step is checked and ended in one database
+  transaction. A code step that a parallel request already used starts no
+  second session
+- Two-factor setup: the key is shown only to the session that entered the
+  password and started the setup, and an unfinished setup expires after 15
+  minutes. Another session of the same user can no longer see the key or
+  finish the setup
+- Two-factor setup and new recovery codes lock the user row. Parallel
+  requests no longer leave more than ten recovery codes or fail with a
+  database error on the first setup
+- Two-factor notice emails are queued in the same transaction as the change
+  where possible; a notice that cannot be queued is logged
+- Reply and answer pages: the form is bound to the person it was shown for.
+  If the same browser opened another person's link in the meantime, nothing
+  is saved and the page explains why. Before, the older form changed the
+  reply of the person from the newer link
+- Date polls: only the dates the form showed are saved as "No" when left
+  empty. A date added after the page was loaded stays unanswered, and if a
+  shown date was moved or deleted, nothing is saved and the page asks to
+  check the dates again
+- Personal links, reply pages, calendar files and event files stop working
+  when the contact is deleted. The link version of its participant rows is
+  raised by the database, also for contacts deleted before the update
+- Files of a cancelled event can no longer be downloaded through an old link
+  or an open reply page; the page already hid them
+- Reply pages no longer show the reply buttons after the reply or change
+  deadline; they say that the deadline has passed. Before the deadline the
+  page names it
+- API: an event created with a type that has a reply deadline in hours now
+  gets that deadline. Before, it was only set for events created in the
+  interface
+- Events: changes, cancelling, archiving and sending updates lock the event
+  and read it again. A change from an outdated page no longer counts from an
+  old version, and a cancelled event can no longer be changed or cancelled a
+  second time
+- Date polls: fixing the date closes the poll, creates or moves the event
+  and queues the emails in one transaction. If a step fails, the poll stays
+  as it was. Closing, fixing the date, creating the event and changing the
+  dates lock the poll, so two organisers no longer create two events, and
+  answers are saved either before the poll is closed or not at all
+- Date polls: a form with date rows in an unexpected shape is refused with a
+  message instead of an error page
+- Calendar files: semicolons in title, place and description are escaped as
+  the iCalendar format requires. Before, they were written unescaped
+
 ## [0.3.5] - 2026-12-11
 
 Based on Keila 0.40.2.
@@ -392,7 +476,9 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.4...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.6...main
+[0.3.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.6
+[0.3.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.5
 [0.3.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.4
 [0.3.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.3
 [0.3.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.2

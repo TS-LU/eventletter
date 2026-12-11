@@ -58,13 +58,27 @@
     </p>
   <% end %>
 
-  <%= if can_reply?(@event) do %>
+  <%= if can_reply?(@event) and @reply_blocker && blocker_message(@reply_blocker) && @error != @reply_blocker do %>
+    <p class="p-3 bg-gray-100 rounded" data-test="reply-blocked">
+      {blocker_message(@reply_blocker)}
+    </p>
+  <% end %>
+
+  <%= if can_reply?(@event) and is_nil(@reply_blocker) do %>
+    <%= if @event.reply_deadline && is_nil(@participant.replied_at) do %>
+      <p>
+        {dgettext("events", "Please reply by %{deadline}.",
+          deadline: Keila.Events.Emails.format_datetime(@event.reply_deadline, @event.time_zone)
+        )}
+      </p>
+    <% end %>
     <form
       method="post"
       action={Routes.public_event_path(@conn, :reply, @event.id)}
       class="flex flex-wrap gap-2"
     >
       <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+      <input type="hidden" name="form" value={@form_token} />
       <button type="submit" name="reply" value="accept" class="button button--cta">
         {dgettext("events", "I will attend")}
       </button>

@@ -198,3 +198,34 @@ msgstr "La connexion en deux étapes est désactivée sur cette instance par son
 
 msgid "Two-factor sign-in is required on this instance."
 msgstr "La connexion en deux étapes est obligatoire sur cette instance."
+
+msgid "The setup has expired. Please start it again."
+msgstr "La configuration a expiré. Veuillez la recommencer."
+
+msgid "Set up a new authenticator entry"
+msgstr "Configurer une nouvelle entrée dans l’application d’authentification"
+
+msgid "Your authenticator entry can no longer be read on this server, for example after a key change. Codes from the app do not work. Set up a new entry with your password and one of your recovery codes."
+msgstr "Votre entrée dans l’application d’authentification ne peut plus être lue sur ce serveur, par exemple après un changement de clé. Les codes de l’application ne fonctionnent pas. Configurez une nouvelle entrée avec votre mot de passe et l’un de vos codes de récupération."
+
+msgid "Recovery code"
+msgstr "Code de récupération"
+
+msgid "New phone or lost app? Set up a new entry with your password and one of your recovery codes. The old entry and the old recovery codes stop working."
+msgstr "Nouveau téléphone ou application perdue ? Configurez une nouvelle entrée avec votre mot de passe et l’un de vos codes de récupération. L’ancienne entrée et les anciens codes de récupération ne fonctionnent plus."
+
+msgid "Password changed"
+msgstr "Mot de passe modifié"
+
+msgid ""
+"Hello,\n"
+"\n"
+"the password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.\n"
+"\n"
+"If you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
+msgstr ""
+"Bonjour,\n"
+"\n"
+"le mot de passe de votre compte %{email} vient d’être modifié dans les paramètres du compte. Les autres sessions de votre compte ont été fermées.\n"
+"\n"
+"Si ce n’était pas vous, réinitialisez immédiatement votre mot de passe avec « Mot de passe oublié » sur la page de connexion et contactez l’administrateur de votre instance.\n"

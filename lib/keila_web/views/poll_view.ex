@@ -8,21 +8,51 @@ defmodule KeilaWeb.PollView do
   @doc """
   Turns the form parameters into parameters for `Keila.Polls`: local times
   in the poll's time zone become UTC, empty option rows are dropped.
+
+  Returns `{:error, :invalid_form}` when the date rows do not have the shape
+  the form sends: numbered rows with text fields.
   """
   def parse_params(params) do
     tz = params["time_zone"] || "Europe/Luxembourg"
 
-    options =
-      params
-      |> Map.get("options", %{})
-      |> Enum.sort_by(fn {index, _} -> index |> Integer.parse() |> elem(0) end)
-      |> Enum.map(fn {_index, row} -> parse_option(row, tz) end)
-      |> Enum.reject(&is_nil/1)
+    with {:ok, rows} <- option_rows_from_params(Map.get(params, "options", %{})) do
+      options =
+        rows
+        |> Enum.map(&parse_option(&1, tz))
+        |> Enum.reject(&is_nil/1)
 
-    params
-    |> Map.put("options", options)
-    |> Map.put("closes_at", EventView.local_to_utc(params["closes_at_local"], tz, false))
+      {:ok,
+       params
+       |> Map.put("options", options)
+       |> Map.put("closes_at", EventView.local_to_utc(params["closes_at_local"], tz, false))}
+    end
   end
+
+  @row_fields ["id", "date", "start", "end", "all_day"]
+
+  defp option_rows_from_params(rows) when is_map(rows) do
+    rows
+    |> Enum.reduce_while([], fn {index, row}, acc ->
+      with {number, ""} <- Integer.parse(index),
+           true <- valid_row?(row) do
+        {:cont, [{number, row} | acc]}
+      else
+        _ -> {:halt, :error}
+      end
+    end)
+    |> case do
+      :error -> {:error, :invalid_form}
+      rows -> {:ok, rows |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1))}
+    end
+  end
+
+  defp option_rows_from_params(_rows), do: {:error, :invalid_form}
+
+  defp valid_row?(row) when is_map(row) do
+    Enum.all?(@row_fields, fn field -> is_nil(row[field]) or is_binary(row[field]) end)
+  end
+
+  defp valid_row?(_row), do: false
 
   defp parse_option(%{"date" => date} = row, tz) when is_binary(date) and date != "" do
     start = row["start"] || ""
@@ -46,8 +76,11 @@ defmodule KeilaWeb.PollView do
 
   defp parse_option(_row, _tz), do: nil
 
-  @doc "Values for the option rows of the form: id, date, start, end, all day."
-  def option_rows(changeset) do
+  @doc """
+  Values for the option rows of the form: id, date, start, end, all day and
+  whether the option already has answers.
+  """
+  def option_rows(changeset, answered_option_ids \\ MapSet.new()) do
     tz = Ecto.Changeset.get_field(changeset, :time_zone) || "Europe/Luxembourg"
 
     changeset
@@ -62,7 +95,8 @@ defmodule KeilaWeb.PollView do
         date: starts && Calendar.strftime(starts, "%Y-%m-%d"),
         start: if(starts && not option.all_day, do: Calendar.strftime(starts, "%H:%M")),
         end: if(ends && not option.all_day, do: Calendar.strftime(ends, "%H:%M")),
-        all_day: option.all_day
+        all_day: option.all_day,
+        answered: MapSet.member?(answered_option_ids, option.id)
       }
     end)
   end
@@ -122,6 +156,14 @@ defmodule KeilaWeb.PollView do
           {dgettext("polls", "Whole day")}
         </label>
       </div>
+      <%= if @row[:answered] do %>
+        <p class="text-sm text-gray-400">
+          {dgettext(
+            "polls",
+            "This date already has answers, so its time cannot be changed. To offer another time, add a new date."
+          )}
+        </p>
+      <% end %>
       <div class="flex flex-wrap gap-4 text-sm" hidden data-poll-js>
         <button type="button" class="underline" data-poll-action="copy">
           {dgettext("polls", "Copy row")}
@@ -157,7 +199,18 @@ defmodule KeilaWeb.PollView do
   def options_invalid?(changeset) do
     changeset.changes
     |> Map.get(:options, [])
-    |> Enum.any?(&(not &1.valid?))
+    |> Enum.flat_map(& &1.errors)
+    |> Enum.any?(fn {_field, {_message, meta}} -> meta[:validation] != :answered end)
+  end
+
+  @doc "True if the time of an option with answers was changed."
+  def options_answered?(%Ecto.Changeset{action: nil}), do: false
+
+  def options_answered?(changeset) do
+    changeset.changes
+    |> Map.get(:options, [])
+    |> Enum.flat_map(& &1.errors)
+    |> Enum.any?(fn {_field, {_message, meta}} -> meta[:validation] == :answered end)
   end
 
   def closes_at_value(changeset) do
@@ -282,6 +335,10 @@ defmodule KeilaWeb.PollView do
     do: not poll.anonymous and Keila.Polls.accepts_answers?(poll)
 
   def error_message(:no_options), do: dgettext("polls", "Add at least one date first.")
+
+  def error_message(:invalid_form),
+    do: dgettext("polls", "The form could not be read. Please enter the dates again.")
+
   def error_message(:poll_closed), do: dgettext("polls", "The poll is closed.")
   def error_message(:unknown_option), do: dgettext("polls", "Please choose one of the dates.")
 

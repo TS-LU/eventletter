@@ -23,7 +23,7 @@ defmodule Keila.Trash do
   # their foreign key column.
   @tables %{
     contact: {"contacts", "email", []},
-    campaign: {"mailings_campaigns", "subject", []},
+    campaign: {"mailings_campaigns", "subject", [{"campaign_group_members", "campaign_id"}]},
     event:
       {"events_events", "title",
        [{"events_participants", "event_id"}, {"events_reminder_rules", "event_id"}]},
@@ -51,6 +51,12 @@ defmodule Keila.Trash do
       {"event_id", "events_events"}
     ],
     "poll_participants" => [{"contact_id", "contacts"}]
+  }
+
+  # Rows that are left out on restore when the referenced row no longer
+  # exists, because they mean nothing without it.
+  @required_refs %{
+    "campaign_group_members" => [{"group_id", "campaign_groups"}]
   }
 
   @doc "Number of days an entry stays in the trash."
@@ -90,7 +96,7 @@ defmodule Keila.Trash do
     child_sql =
       Enum.map(children, fn {child, fk} ->
         ", jsonb_build_object('table', '#{child}', 'rows', " <>
-          "coalesce((SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id) FROM #{child} d " <>
+          "coalesce((SELECT jsonb_agg(to_jsonb(d)) FROM #{child} d " <>
           "WHERE d.#{fk} = t.id), '[]'::jsonb))"
       end)
 
@@ -216,7 +222,8 @@ defmodule Keila.Trash do
 
   defp insert_rows(entry) do
     Enum.each(entry.snapshot["tables"], fn %{"table" => table, "rows" => rows} ->
-      rows = rows |> prepare_rows(table) |> clear_missing_refs(table)
+      rows =
+        rows |> prepare_rows(table) |> clear_missing_refs(table) |> drop_missing_refs(table)
 
       if rows != [] do
         Repo.query!(
@@ -251,19 +258,31 @@ defmodule Keila.Trash do
   defp prepare_rows(rows, "polls"), do: Enum.map(rows, &Map.put(&1, "chosen_option_id", nil))
   defp prepare_rows(rows, _table), do: rows
 
+  defp drop_missing_refs(rows, table) do
+    @required_refs
+    |> Map.get(table, [])
+    |> Enum.reduce(rows, fn {column, ref_table}, rows ->
+      existing = existing_ids(rows, column, ref_table)
+      Enum.filter(rows, &MapSet.member?(existing, &1[column]))
+    end)
+  end
+
+  defp existing_ids(rows, column, ref_table) do
+    ids = rows |> Enum.map(& &1[column]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+
+    if ids == [],
+      do: MapSet.new(),
+      else:
+        Repo.query!("SELECT id FROM #{ref_table} WHERE id = ANY($1)", [ids]).rows
+        |> List.flatten()
+        |> MapSet.new()
+  end
+
   defp clear_missing_refs(rows, table) do
     @optional_refs
     |> Map.get(table, [])
     |> Enum.reduce(rows, fn {column, ref_table}, rows ->
-      ids = rows |> Enum.map(& &1[column]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
-
-      existing =
-        if ids == [],
-          do: MapSet.new(),
-          else:
-            Repo.query!("SELECT id FROM #{ref_table} WHERE id = ANY($1)", [ids]).rows
-            |> List.flatten()
-            |> MapSet.new()
+      existing = existing_ids(rows, column, ref_table)
 
       Enum.map(rows, fn row ->
         if row[column] && !MapSet.member?(existing, row[column]),

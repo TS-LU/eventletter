@@ -59,6 +59,13 @@
             dgettext("admin", "Shared Senders"),
             icon: :speakerphone
           )}
+          <%!-- Eventletter: campaign statistics of all projects (ADR 0016) --%>
+          {menu_link(
+            @conn,
+            Routes.campaign_stats_path(@conn, :instance),
+            dgettext("eventletter", "Campaign statistics"),
+            icon: :chart_bar
+          )}
           {menu_link(
             @conn,
             Routes.instance_admin_path(@conn, :show),
@@ -67,6 +74,13 @@
           )}
         <% end %>
         {menu_link(@conn, Routes.account_path(@conn, :edit), gettext("Account"), icon: :user)}
+        <%!-- Eventletter: notes on what changed in each version --%>
+        {menu_link(
+          @conn,
+          Routes.whats_new_path(@conn, :index),
+          dgettext("eventletter", "What's new"),
+          icon: :sparkles
+        )}
         {Keila.if_cloud do
           if assigns[:current_account] && assigns.current_account.is_partner do
             menu_link(

@@ -1735,3 +1735,179 @@ msgstr ""
 
 msgid "The item exists already and was not restored a second time."
 msgstr ""
+
+msgid "Dossiers"
+msgstr ""
+
+msgid "Dossier created."
+msgstr ""
+
+msgid "Dossier saved."
+msgstr ""
+
+msgid "Dossier deleted. Its campaigns stay."
+msgstr ""
+
+msgid "The dossier now has %{count} campaign."
+msgid_plural "The dossier now has %{count} campaigns."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "A dossier with this name exists already."
+msgstr ""
+
+msgid "Please enter a name of up to 80 characters."
+msgstr ""
+
+msgid "A dossier collects campaigns that belong together, for example all issues of the club newsletter. A campaign can be in several dossiers. Deleting a dossier keeps its campaigns."
+msgstr ""
+
+msgid "New dossier"
+msgstr ""
+
+msgid "Club newsletter"
+msgstr ""
+
+msgid "Create dossier"
+msgstr ""
+
+msgid "No dossiers yet."
+msgstr ""
+
+msgid "%{count} campaign"
+msgid_plural "%{count} campaigns"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Show in campaign list"
+msgstr ""
+
+msgid "Delete this dossier? Its campaigns stay. The dossier does not go to the trash."
+msgstr ""
+
+msgid "Delete dossier"
+msgstr ""
+
+msgid "Campaigns in this dossier"
+msgstr ""
+
+msgid "No campaigns in this dossier yet. Choose them below."
+msgstr ""
+
+msgid "Choose campaigns"
+msgstr ""
+
+msgid "The project has no campaigns yet."
+msgstr ""
+
+msgid "Campaigns of the project"
+msgstr ""
+
+msgid "Save selection"
+msgstr ""
+
+msgid "Rename dossier"
+msgstr ""
+
+msgid "All campaigns"
+msgstr ""
+
+msgid "Manage dossiers"
+msgstr ""
+
+msgid "No campaigns in this dossier yet."
+msgstr ""
+
+msgid "Opened"
+msgstr ""
+
+msgid "Clicked"
+msgstr ""
+
+msgid "Unsubscribed"
+msgstr ""
+
+msgid "Hard bounces"
+msgstr ""
+
+msgid "Complaints"
+msgstr ""
+
+msgid "Hard bounces and complaints"
+msgstr ""
+
+msgid "Not available"
+msgstr ""
+
+msgid "SMTP senders do not report them"
+msgstr ""
+
+msgid "Rates are based on the sent emails. Opens are not reliable: some email apps load images in advance, others block them. Clicks are more reliable."
+msgstr ""
+
+msgid "%{count} campaign does not track opens and clicks and is left out of these rates."
+msgid_plural "%{count} campaigns do not track opens and clicks and are left out of these rates."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Sent on"
+msgstr ""
+
+msgid "Statistics of the dossier"
+msgstr ""
+
+msgid "No campaign of this dossier was sent yet."
+msgstr ""
+
+msgid "Rates per month"
+msgstr ""
+
+msgid "Per campaign"
+msgstr ""
+
+msgid "What's new in version %{version}"
+msgstr ""
+
+msgid "All changes"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "What's new"
+msgstr ""
+
+msgid "There are no notes yet."
+msgstr ""
+
+msgid "Version %{version}"
+msgstr ""
+
+msgid "Campaign statistics"
+msgstr ""
+
+msgid "Campaign statistics of all projects"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last 12 months"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
+msgid "All campaigns of this project sent in the chosen period, added up. For a part of the campaigns, use a dossier."
+msgstr ""
+
+msgid "No campaign was sent in this period."
+msgstr ""
+
+msgid "Numbers per project for campaigns sent in the chosen period. Only administrators see this page. It shows no people."
+msgstr ""
+
+msgid "Sign-in is not possible. Please try again in %{count} minute."
+msgid_plural "Sign-in is not possible. Please try again in %{count} minutes."
+msgstr[0] ""
+msgstr[1] ""

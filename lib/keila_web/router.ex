@@ -13,6 +13,8 @@ defmodule KeilaWeb.Router do
     plug KeilaWeb.AuthSession.Plug
     plug KeilaWeb.PutLocalePlug
     plug KeilaWeb.InstanceInfoPlug
+    # Eventletter: "What's new" window after an update
+    plug KeilaWeb.WhatsNewPlug
   end
 
   # Non-authenticated Routes
@@ -70,6 +72,9 @@ defmodule KeilaWeb.Router do
     get "/account", AccountController, :edit
     put "/account", AccountController, :post_edit
 
+    # Eventletter: notes on what changed in each version
+    get "/account/whats-new", WhatsNewController, :index
+
     # Eventletter: two-factor sign-in in the account settings (ADR 0013)
     get "/account/two-factor", TwoFactorController, :show
     post "/account/two-factor/setup", TwoFactorController, :post_setup
@@ -91,12 +96,18 @@ defmodule KeilaWeb.Router do
     post "/projects/new", ProjectController, :post_new
 
     get "/admin/users", UserAdminController, :index
+    # Eventletter: campaign statistics of all projects (ADR 0016)
+    get "/admin/campaign-stats", CampaignStatsController, :instance
     get "/admin/users/new", UserAdminController, :new
     post "/admin/users", UserAdminController, :create
     delete "/admin/users", UserAdminController, :delete
     post "/admin/users/:id/impersonate", UserAdminController, :impersonate
     get "/admin/users/:id/credits", UserAdminController, :show_credits
     post "/admin/users/:id/credits", UserAdminController, :create_credits
+
+    # Eventletter: administrator removes another user's second factor (ADR 0013)
+    get "/admin/users/:id/two-factor-reset", TwoFactorResetController, :show
+    post "/admin/users/:id/two-factor-reset", TwoFactorResetController, :create
 
     Keila.if_cloud do
       get "/admin/users/:id/status", CloudAdminController, :show_user_account_status
@@ -278,6 +289,18 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/events/:id/attendance/:participant_id",
          EventController,
          :set_attendance
+
+    # Eventletter: campaign groups and statistics (ADR 0016)
+    get "/projects/:project_id/campaign-stats", CampaignStatsController, :project
+    get "/projects/:project_id/dossiers", CampaignGroupController, :index
+    post "/projects/:project_id/dossiers", CampaignGroupController, :create
+    get "/projects/:project_id/dossiers/:id", CampaignGroupController, :show
+    put "/projects/:project_id/dossiers/:id", CampaignGroupController, :update
+    delete "/projects/:project_id/dossiers/:id", CampaignGroupController, :delete
+
+    put "/projects/:project_id/dossiers/:id/campaigns",
+        CampaignGroupController,
+        :set_campaigns
 
     # Eventletter: trash (ADR 0015)
     get "/projects/:project_id/trash", TrashController, :index

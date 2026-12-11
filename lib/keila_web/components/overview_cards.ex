@@ -36,8 +36,8 @@ defmodule KeilaWeb.OverviewCards do
       class="card bg-gray-800 flex items-center gap-3 hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
     >
       <span class="inline-flex shrink-0 h-6 w-6">{render_icon(@icon)}</span>
-      <span class="flex flex-col">
-        <span class="text-lg font-light text-white">{@title}</span>
+      <span class="flex flex-col min-w-0">
+        <span class="text-lg font-light text-white [overflow-wrap:anywhere]">{@title}</span>
         <span :if={@detail} class="text-sm text-gray-300">{@detail}</span>
       </span>
     </a>

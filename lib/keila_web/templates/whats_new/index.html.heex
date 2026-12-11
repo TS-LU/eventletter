@@ -1,0 +1,19 @@
+<div class="container mt-8">
+  <div class="rounded shadow p-8 mt-8 max-w-3xl mx-auto flex flex-col gap-8 bg-gray-900 text-gray-50">
+    <h1 class="text-3xl font-bold">{dgettext("eventletter", "What's new")}</h1>
+    <p :if={@entries == []} class="text-gray-200">
+      {dgettext("eventletter", "There are no notes yet.")}
+    </p>
+    <section :for={entry <- @entries} class="flex flex-col gap-3" data-test="whats-new-version">
+      <h2 class="text-2xl font-bold">
+        {dgettext("eventletter", "Version %{version}", version: entry.version)}
+      </h2>
+      <div class="prose prose-invert max-w-none">{Phoenix.HTML.raw(entry.html)}</div>
+      <p>
+        <a href={Keila.WhatsNew.release_url(entry.version)} class="underline touch-target">
+          {dgettext("eventletter", "All changes")}
+        </a>
+      </p>
+    </section>
+  </div>
+</div>

@@ -18,7 +18,8 @@
 </div>
 
 <%= if @users.page_count > 0 do %>
-  <div class="container">
+  <%!-- Eventletter: the table scrolls on its own on narrow screens --%>
+  <div class="container overflow-x-auto">
     <table class="w-full bg-gray-800">
       <tr class="text-left">
         <th class="p-2">{dgettext("admin", "Email")}</th>
@@ -72,6 +73,14 @@
               end
             end}
             <%= if user.id != @current_user.id do %>
+              <%!-- Eventletter: reset the second factor of this user (ADR 0013) --%>
+              <a
+                href={~p"/admin/users/#{user.id}/two-factor-reset"}
+                title={dgettext("two_factor", "Reset two-factor sign-in")}
+                class="button button--text"
+              >
+                {render_icon(:key)}
+              </a>
               <.form
                 for={%{}}
                 method="post"

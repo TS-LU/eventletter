@@ -200,7 +200,7 @@ defmodule KeilaWeb.TwoFactorModeTest do
 
       assert output =~ "removed"
       refute TwoFactor.enabled?(user.id)
-      assert_enqueued(worker: Keila.TwoFactor.NoticeWorker, args: %{"kind" => "disabled"})
+      assert_enqueued(worker: Keila.TwoFactor.NoticeWorker, args: %{"kind" => "reset"})
 
       assert capture_io(fn ->
                assert {:error, :not_enabled} = Keila.TwoFactor.Release.reset(user.email)

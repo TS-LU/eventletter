@@ -1,0 +1,61 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("eventletter", "Campaign statistics of all projects")}
+    </h1>
+    <p class="text-gray-300 max-w-2xl">
+      {dgettext(
+        "eventletter",
+        "Numbers per project for campaigns sent in the chosen period. Only administrators see this page. It shows no people."
+      )}
+    </p>
+  </div>
+</div>
+
+<div class="container flex flex-col gap-6">
+  {render("_periods.html",
+    period: @period,
+    href: &Routes.campaign_stats_path(@conn, :instance, period: &1)
+  )}
+
+  <%= if @projects == [] do %>
+    <p class="text-gray-400" id="campaign-stats-empty">
+      {dgettext("eventletter", "No campaign was sent in this period.")}
+    </p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left" id="instance-campaign-stats">
+        <thead>
+          <tr class="text-sm text-gray-400">
+            <th class="p-2">{dgettext("eventletter", "Project")}</th>
+            <th class="p-2 text-right">{dgettext("eventletter", "Campaigns")}</th>
+            <th class="p-2 text-right">{dgettext("eventletter", "Sent")}</th>
+            <th class="p-2 text-right">{dgettext("eventletter", "Opened")}</th>
+            <th class="p-2 text-right">{dgettext("eventletter", "Clicked")}</th>
+            <th class="p-2 text-right">{dgettext("eventletter", "Unsubscribed")}</th>
+            <th class="p-2 text-right">{dgettext("eventletter", "Failed")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for project <- @projects do %>
+            <tr class="border-t border-gray-700" data-project={project.project_id}>
+              <td class="p-2">{project.name}</td>
+              <td class="p-2 text-right">{project.summary.campaigns}</td>
+              <td class="p-2 text-right">{project.summary.sums.sent}</td>
+              <td class="p-2 text-right">{percent(project.summary.rates.opened)}</td>
+              <td class="p-2 text-right">{percent(project.summary.rates.clicked)}</td>
+              <td class="p-2 text-right">{percent(project.summary.rates.unsubscribed)}</td>
+              <td class="p-2 text-right">{percent(project.summary.rates.failed)}</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-gray-400 max-w-3xl">
+      {dgettext(
+        "eventletter",
+        "Rates are based on the sent emails. Opens are not reliable: some email apps load images in advance, others block them. Clicks are more reliable."
+      )}
+    </p>
+  <% end %>
+</div>

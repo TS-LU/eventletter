@@ -133,6 +133,45 @@ does not reveal whether an address has an account.
 With six digits, ±1 step and five tries per 15 minutes, guessing a code takes
 on average far longer than a password change by the owner.
 
+### Brake for wrong passwords
+
+Added in 0.3.8 (`Keila.LoginThrottle`, `KeilaWeb.LoginBrake`). Keila only
+checks the password; nothing stopped guessing. A captcha was not chosen: the
+instance has few accounts, registration is closed, and a captcha would mostly
+bother the members.
+
+- Counted per email address and, behind a trusted reverse proxy, per IP
+  address, in a window of 15 minutes. Unknown addresses are counted like
+  known ones and get the same answer.
+- Email address: 5 wrong passwords lock it for 5 minutes. Each further lock
+  while the window is open doubles the time, up to 60 minutes. A successful
+  sign-in clears the counter. IP address: 30 wrong passwords lock it for 15
+  minutes.
+- The lock is checked before the password, so a locked address is refused
+  even with the right password. The answer says how many minutes are left;
+  it takes about as long as a password check.
+- Each attempt is reserved in the counters (one transaction with row locks)
+  before the password is checked, so parallel requests cannot try more
+  passwords than the limit. A correct password gives the reservation back.
+- Table `login_throttles` with SHA-256 keys of scope, kind and value: no
+  email address or IP address in plain text. Rows quiet for a day are
+  deleted.
+- The IP address is only taken from `X-Forwarded-For` (last entry) when the
+  request comes from a proxy in `TRUSTED_PROXIES` (default `127.0.0.1,::1`).
+  Otherwise only the email address counts, so that everyone behind one
+  proxy does not share one counter.
+- An existing account gets an email when a lock starts, at most one per
+  hour, with the time the lock ends and the advice to change the password
+  and set up two-factor sign-in. No IP address in the email.
+- The "forgot password" form uses its own counters with the same limits
+  and no email; a locked address gets the same page, but no reset link.
+- Log lines name the hashed key, never the address.
+
+Someone who knows an email address can lock its sign-in for up to an hour
+at a time. That is accepted: it does not open the account, the owner is told
+by email, and the "forgot password" form has its own counters, so the owner
+can still set a new password during a sign-in lock.
+
 ### Storing the secret
 
 The TOTP secret is encrypted at rest with AES-256-GCM. The key is derived
@@ -173,8 +212,28 @@ so.
 If a user has lost the phone and the recovery codes, the operator can remove
 the second factor of one account with a release command, for example
 `bin/keila eval 'Keila.TwoFactor.Release.reset("user@example.org")'`. The
-command prints what it did. There is no reset in the web interface, so a
-stolen admin session cannot turn off other users' second factor.
+command prints what it did.
+
+Since 0.3.8 an instance administrator can also do this in the user
+management (`KeilaWeb.TwoFactorResetController`). Small clubs often have no
+one with server access at hand, so a lost phone would lock a board member
+out for days. Instead of forbidding the reset in the web interface, it
+needs a step-up:
+
+- the administrator's own password and own code (the failed-attempt counter
+  and lock of the administrator's second factor apply); an administrator
+  without an own second factor is refused;
+- the own account cannot be reset there;
+- at most ten attempts per administrator in 15 minutes, counted before the
+  password is checked;
+- a confirmation page that shows the email address of the account.
+
+Button and command share `Keila.TwoFactor.reset_by_operator/1`: in one
+transaction it deletes the secret and the recovery codes, ends all sessions
+and a started code step of the user, and queues an email to the user. The
+log line names the ids of administrator and user, no email addresses or
+secrets. A stolen administrator session alone is still not enough, because
+the step-up asks for password and code again.
 
 ### Notices
 

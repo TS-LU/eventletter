@@ -1,0 +1,68 @@
+/* Eventletter: touch targets of at least 44 px on touch screens.
+   Applies only to coarse pointers, so the desktop layout stays as it is. */
+@media (pointer: coarse) {
+    /* "html" raises the specificity above the sizes in styles.scss */
+    html .button,
+    html .button.button--small {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    select {
+        min-height: 2.75rem;
+    }
+
+    summary {
+        padding-block: 0.75rem;
+    }
+
+    th button {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+    }
+
+    .tab-label,
+    a[data-tab] {
+        min-height: 2.75rem;
+    }
+
+    .footer__link,
+    .touch-target {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+}
+
+/* Eventletter: nothing is wider than the screen, on phones, tablets and
+   computers. Rows of buttons wrap when they do not fit, flex items and cards
+   may shrink below their content and long titles break. */
+.flex:has(> .button) {
+    flex-wrap: wrap;
+}
+
+body.grid > *,
+.container.flex > *,
+.flex-grow,
+.card {
+    min-width: 0;
+}
+
+h1,
+h2,
+h3 {
+    overflow-wrap: anywhere;
+}
+
+.menu-link {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}
+
+.card .button {
+    white-space: normal;
+    max-width: 100%;
+}

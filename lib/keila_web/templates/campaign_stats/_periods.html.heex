@@ -1,0 +1,16 @@
+<nav
+  class="flex flex-wrap gap-4 mb-6"
+  aria-label={dgettext("eventletter", "Period")}
+  id="campaign-stats-periods"
+>
+  <%= for period <- Keila.CampaignStats.periods() do %>
+    <a
+      href={@href.(period)}
+      class={"button button--text " <> if(@period == period, do: "underline", else: "")}
+      aria-current={if @period == period, do: "page"}
+      data-period={period}
+    >
+      {period_label(period)}
+    </a>
+  <% end %>
+</nav>

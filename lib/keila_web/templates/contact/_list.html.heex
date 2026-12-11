@@ -1,11 +1,12 @@
 <div class="container">
+  <%!-- Eventletter: overflow-x-auto lets the table scroll on narrow screens --%>
   <.form
     :let={f}
     for={@conn}
     as="contact"
     action={Routes.contact_path(@conn, :delete, @current_project.id)}
     method="delete"
-    class=" p-4 bg-gray-800"
+    class=" p-4 bg-gray-800 overflow-x-auto"
   >
     {hidden_input(f, :return, value: @contacts_status)}
     {hidden_input(f, :require_confirmation, value: "true")}

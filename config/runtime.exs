@@ -434,6 +434,15 @@ if config_env() == :prod do
 
   config :keila, Keila.TwoFactor, mode: two_factor_mode
 
+  # Brake for wrong passwords (ADR 0013): reverse proxies whose
+  # X-Forwarded-For header is trusted for the visitor's IP address.
+  trusted_proxies =
+    System.get_env("TRUSTED_PROXIES", "127.0.0.1,::1")
+    |> String.split(",", trim: true)
+    |> Enum.map(&String.trim/1)
+
+  config :keila, KeilaWeb.LoginBrake, trusted_proxies: trusted_proxies
+
   # Link to the source code of this instance (AGPL-3.0 section 13).
   # Set SOURCE_CODE_URL when you run a modified version.
   config :keila,

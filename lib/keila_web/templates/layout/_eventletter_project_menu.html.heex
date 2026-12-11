@@ -74,6 +74,22 @@
   <% end %>
   {menu_link(
     @conn,
+    :campaign_group,
+    :index,
+    [@current_project.id],
+    dgettext("eventletter", "Dossiers"),
+    icon: :folder
+  )}
+  {menu_link(
+    @conn,
+    :campaign_stats,
+    :project,
+    [@current_project.id],
+    dgettext("eventletter", "Campaign statistics"),
+    icon: :chart_bar
+  )}
+  {menu_link(
+    @conn,
     :content_template,
     :index,
     [@current_project.id],

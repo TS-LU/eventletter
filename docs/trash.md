@@ -8,7 +8,7 @@ Each project has a trash: **Project → Trash** in the menu. Design:
 | Deleted item | What comes back | What does not come back |
 |---|---|---|
 | Contact | Email, name, status, custom data | Activity log; links to events and polls where the contact was invited |
-| Campaign | Subject, content, settings, sender, layout, segment, as a draft | Sent emails, statistics, tracking, attachments |
+| Campaign | Subject, content, settings, sender, layout, segment, groups, as a draft | Sent emails, statistics, tracking, attachments |
 | Event draft | Content, settings, planned invitees, reminder rules | Files, change history |
 | Date poll draft | Content, options, invitees | Nothing else is stored for a draft |
 
@@ -16,7 +16,8 @@ Deletions through the REST API and bulk deletes in the contact or campaign
 list also go to the trash. A sender, layout, segment, event type, series or
 contact that was deleted in the meantime is left empty.
 
-Not in the trash: senders, API keys, users and whole projects. A CSV import
+Not in the trash: senders, API keys, users, dossiers and whole
+projects. A CSV import
 deletes no contacts; with "replace" it overwrites the values of existing
 contacts, and the old values are not kept.
 

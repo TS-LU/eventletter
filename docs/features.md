@@ -177,7 +177,8 @@ phone. Wrong codes lock the step for a while, and the user gets an email
 when the second factor is turned on or off. Changing the password needs the
 current password and a code. After a lost phone or a key change on the server,
 users set up a new app entry with the password and a recovery code.
-Whoever lost both can ask an administrator, who removes the second factor
+After five wrong passwords, sign-in pauses for a few minutes and the owner
+gets an email. Whoever lost both can ask an administrator, who removes the second factor
 in the user management after confirming with their own password and code.
 
 Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md).
@@ -318,18 +319,24 @@ These come unchanged from Keila.
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
-| Administrators remove the second factor of a user who lost the phone, with their own password and code | Next release |
+| Administrators remove the second factor of a user who lost the phone, with their own password and code | 0.3.8, Available |
+| Brake for wrong passwords: pauses sign-in after five wrong passwords, longer when it goes on, with an email to the owner | 0.3.8, Available |
 | Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | 0.3.7, Available |
 | Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | 0.3.7, Available |
 | Menu and project overview in four groups (contacts, newsletter, events and polls, project), all entries on every page; overview with the number of upcoming events and open date polls | 0.3.6, Available |
-| Dossiers: collect campaigns that belong together, a campaign can be in several dossiers, filter and labels in the campaign list | Next release |
-| Statistics per dossier: sums, rates, rates per month, one row per campaign | Next release |
-| Statistics per project and, for administrators, across all projects (numbers only) | Next release |
-| "What's new" window after an update and a page with the notes of all versions | Next release |
+| Dossiers: collect campaigns that belong together, a campaign can be in several dossiers, filter and labels in the campaign list | 0.3.8, Available |
+| Statistics per dossier: sums, rates, rates per month, one row per campaign | 0.3.8, Available |
+| Statistics per project and, for administrators, across all projects (numbers only) | 0.3.8, Available |
+| "What's new" window after an update and a page with the notes of all versions | 0.3.8, Available |
 | Visual email editor (drag and drop, club blocks in the theme colours, locked header and footer) | Planned (0.3.9) |
 | Fill-in mode for writing campaigns on a phone: form, photo upload, phone preview, test email | Planned (0.3.9) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
+| "Groups" instead of "Segments" in the German and French interface | Planned (0.3.9) |
+| Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait; tile overview as the start page of the project | Planned (0.3.9) |
+| Project settings in tabs for phone and computer: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
+| Project settings: signature and footer for the whole project | Planned (0.3.11) |
+| Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.12) |
 | Dossiers with events and date polls, timeline of a topic | Planned (0.3.11) |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.11) |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.12) |

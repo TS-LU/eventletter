@@ -24,7 +24,9 @@
 - [Theming](theming.md): logo, colours and fonts per project
 - [REST API](api.md): event types and events through the project API key
 - [Two-factor sign-in](two-factor.md): protect your account with a code from an authenticator app
+- [What's new window](whats-new.md): the notes shown once after an update
 - [Trash](trash.md): restore deleted contacts, campaigns and drafts within 30 days
+- [Dossiers](dossiers.md): collect campaigns that belong together
 - Campaign editor, contacts and forms (Keila documentation): https://www.keila.io/docs/
 
 ## For contributors

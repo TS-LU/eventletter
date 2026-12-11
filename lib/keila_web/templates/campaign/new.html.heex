@@ -82,7 +82,8 @@
     <div class="form-row">
       <%= inputs_for(f, :settings, fn fs -> %>
         {label(fs, :type, gettext("Choose Your Editor"))}
-        <div class="flex gap-4">
+        <%!-- Eventletter: the editor choices wrap on narrow screens --%>
+        <div class="flex flex-wrap gap-4">
           {radio_button(fs, :type, "text", class: "hidden", x_model: "type")}
           <label
             for={input_id(fs, :type, "text")}

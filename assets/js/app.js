@@ -24,6 +24,7 @@ import { FormFieldKey } from "./hooks/form-field-key"
 import { RememberUnsaved } from "./hooks/remember-unsaved"
 import { Sortable } from "./hooks/sortable"
 import "./hooks/poll-dates" // Eventletter: date rows of the date poll form (ADR 0011)
+import "./hooks/whats-new" // Eventletter: "What's new" window after an update
 
 const Hooks = {
   ...DateTimeHooks,

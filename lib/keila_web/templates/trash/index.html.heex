@@ -74,76 +74,83 @@
         </button>
       </div>
 
-      <table class="w-full" id="trash-entries">
-        <thead>
-          <tr class="text-left">
-            <th class="p-2">
-              <input
-                type="checkbox"
-                class="text-emerald-500"
-                aria-label={dgettext("eventletter", "Select all")}
-                x-on:change="$root.querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = $event.target.checked)"
-              />
-            </th>
-            <th class="p-2">{dgettext("eventletter", "Item")}</th>
-            <th class="p-2 hidden md:table-cell">{dgettext("eventletter", "Kind")}</th>
-            <th class="p-2 hidden md:table-cell">{dgettext("eventletter", "Deleted")}</th>
-            <th class="p-2 hidden md:table-cell">
-              {dgettext("eventletter", "Deleted for good in")}
-            </th>
-            <th class="p-2"><span class="sr-only">{dgettext("eventletter", "Actions")}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <%= for entry <- @entries.data do %>
-            <tr class="border-t border-gray-700" id={"trash-entry-#{entry.id}"}>
-              <td class="p-2">
+      <div class="overflow-x-auto">
+        <table class="w-full" id="trash-entries">
+          <thead>
+            <tr class="text-left">
+              <th class="p-2">
                 <input
                   type="checkbox"
-                  name="ids[]"
-                  value={entry.id}
                   class="text-emerald-500"
-                  aria-label={entry.label || kind_label(entry.kind)}
+                  aria-label={dgettext("eventletter", "Select all")}
+                  x-on:change="$root.querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = $event.target.checked)"
                 />
-              </td>
-              <td class="p-2 break-all">
-                {entry.label || "–"}
-                <span class="block text-sm text-gray-400 md:hidden">
-                  {kind_label(entry.kind)}
-                </span>
-              </td>
-              <td class="p-2 hidden md:table-cell">{kind_label(entry.kind)}</td>
-              <td class="p-2 hidden md:table-cell">{local_datetime_tag(entry.deleted_at)}</td>
-              <td class="p-2 hidden md:table-cell">
-                {dngettext("eventletter", "%{count} day", "%{count} days", days_left(entry))}
-              </td>
-              <td class="p-2">
-                <div class="flex flex-wrap gap-2 justify-end">
-                  <button
-                    type="submit"
-                    name="item"
-                    value={"restore:#{entry.id}"}
-                    class="button button--text button--small"
-                  >
-                    {dgettext("eventletter", "Restore")}
-                  </button>
-                  <button
-                    type="submit"
-                    name="item"
-                    value={"delete:#{entry.id}"}
-                    class="button button--text button--small"
-                    data-confirm={
-                      dgettext("eventletter", "Delete this item for good? This cannot be undone.")
-                    }
-                  >
-                    {dgettext("eventletter", "Delete for good")}
-                  </button>
-                </div>
-              </td>
+              </th>
+              <th class="p-2">{dgettext("eventletter", "Item")}</th>
+              <th class="p-2 hidden md:table-cell">{dgettext("eventletter", "Kind")}</th>
+              <th class="p-2 hidden md:table-cell">{dgettext("eventletter", "Deleted")}</th>
+              <th class="p-2 hidden md:table-cell">
+                {dgettext("eventletter", "Deleted for good in")}
+              </th>
+              <th class="p-2">
+                <span class="sr-only">{dgettext("eventletter", "Actions")}</span>
+              </th>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <%= for entry <- @entries.data do %>
+              <tr class="border-t border-gray-700" id={"trash-entry-#{entry.id}"}>
+                <td class="p-2">
+                  <input
+                    type="checkbox"
+                    name="ids[]"
+                    value={entry.id}
+                    class="text-emerald-500"
+                    aria-label={entry.label || kind_label(entry.kind)}
+                  />
+                </td>
+                <td class="p-2 break-all">
+                  {entry.label || "–"}
+                  <span class="block text-sm text-gray-400 md:hidden">
+                    {kind_label(entry.kind)}
+                  </span>
+                </td>
+                <td class="p-2 hidden md:table-cell">{kind_label(entry.kind)}</td>
+                <td class="p-2 hidden md:table-cell">{local_datetime_tag(entry.deleted_at)}</td>
+                <td class="p-2 hidden md:table-cell">
+                  {dngettext("eventletter", "%{count} day", "%{count} days", days_left(entry))}
+                </td>
+                <td class="p-2">
+                  <div class="flex flex-wrap gap-2 justify-end">
+                    <button
+                      type="submit"
+                      name="item"
+                      value={"restore:#{entry.id}"}
+                      class="button button--text button--small"
+                    >
+                      {dgettext("eventletter", "Restore")}
+                    </button>
+                    <button
+                      type="submit"
+                      name="item"
+                      value={"delete:#{entry.id}"}
+                      class="button button--text button--small"
+                      data-confirm={
+                        dgettext(
+                          "eventletter",
+                          "Delete this item for good? This cannot be undone."
+                        )
+                      }
+                    >
+                      {dgettext("eventletter", "Delete for good")}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     </form>
 
     <%= if @entries.page_count > 1 do %>

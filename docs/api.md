@@ -101,6 +101,11 @@ curl -X POST https://news.example.org/api/v1/events \
 Changes through the API appear in the event's history under the user who
 owns the API key.
 
+## Copying a campaign and dossiers
+
+`POST /api/v1/campaigns/:id/actions/clone` does not copy the dossiers of a
+campaign ([dossiers.md](dossiers.md)). There is no API for dossiers yet.
+
 ## Deleting contacts and campaigns
 
 `DELETE /api/v1/contacts/:id` and `DELETE /api/v1/campaigns/:id` work as in

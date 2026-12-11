@@ -20,3 +20,5 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0012](0012-events-api.md) | REST API for event types and events | Accepted |
 | [0013](0013-two-factor-sign-in.md) | Two-factor sign-in | Accepted |
 | [0015](0015-trash.md) | Trash for deleted items | Accepted |
+| [0016](0016-campaign-groups.md) | Campaign groups (UI name: Dossiers) | Accepted |
+| [0017](0017-visual-email-editor.md) | Visual email editor and a fill-in mode for phones | Accepted |

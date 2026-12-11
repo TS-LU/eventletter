@@ -229,3 +229,48 @@ msgstr ""
 "das Passwort deines Kontos %{email} wurde gerade in den Kontoeinstellungen geändert. Andere Sitzungen deines Kontos wurden beendet.\n"
 "\n"
 "Wenn du das nicht warst, setze dein Passwort sofort mit „Passwort vergessen“ auf der Anmeldeseite zurück und melde dich bei der Person, die deine Instanz betreibt.\n"
+
+msgid "Two-factor sign-in removed by the administrator"
+msgstr "Zwei-Faktor-Anmeldung von der Administration entfernt"
+
+msgid "Hello,\n\nthe administrator of your instance has just removed two-factor sign-in for your account %{email}. Your authenticator entry and recovery codes no longer work, and all your sessions were ended. Sign in with your password and set up two-factor sign-in again in your account settings.\n\nIf you did not ask for this, change your password right away and contact the administrator of your instance.\n"
+msgstr "Hallo,\n\ndie Administration deiner Instanz hat gerade die Zwei-Faktor-Anmeldung für dein Konto %{email} entfernt. Dein Eintrag in der Authenticator-App und deine Wiederherstellungscodes gelten nicht mehr, und alle deine Sitzungen wurden beendet. Melde dich mit deinem Passwort an und richte die Zwei-Faktor-Anmeldung in deinen Kontoeinstellungen neu ein.\n\nWenn du das nicht veranlasst hast, ändere sofort dein Passwort und melde dich bei der Person, die deine Instanz betreibt.\n"
+
+msgid "Two-factor sign-in was removed for %{email}."
+msgstr "Die Zwei-Faktor-Anmeldung für %{email} wurde entfernt."
+
+msgid "Reset two-factor sign-in"
+msgstr "Zwei-Faktor-Anmeldung zurücksetzen"
+
+msgid "You cannot reset your own second factor here. Use your account settings instead."
+msgstr "Deinen eigenen zweiten Faktor kannst du hier nicht zurücksetzen. Nutze dafür deine Kontoeinstellungen."
+
+msgid "This user has no second factor."
+msgstr "Dieses Konto hat keinen zweiten Faktor."
+
+msgid "Too many attempts. Please wait a few minutes."
+msgstr "Zu viele Versuche. Bitte warte ein paar Minuten."
+
+msgid "Set up your own second factor first in your account settings. Only then can you reset the second factor of others."
+msgstr "Richte zuerst in deinen Kontoeinstellungen deinen eigenen zweiten Faktor ein. Erst dann kannst du den zweiten Faktor anderer zurücksetzen."
+
+msgid "Account: %{email}"
+msgstr "Konto: %{email}"
+
+msgid "Two-factor sign-in is turned off on this instance. The operator can still remove a second factor with the command described in the documentation."
+msgstr "Die Zwei-Faktor-Anmeldung ist auf dieser Instanz ausgeschaltet. Wer die Instanz betreibt, kann einen zweiten Faktor weiterhin mit dem Befehl aus der Dokumentation entfernen."
+
+msgid "Use this only when the person lost the phone and the recovery codes, and you have checked who is asking, for example by phone or in person. Their authenticator entry and recovery codes stop working, all their sessions end, and they get an email. They then sign in with their password and set up two-factor sign-in again."
+msgstr "Nutze das nur, wenn die Person ihr Handy und ihre Wiederherstellungscodes verloren hat und du geprüft hast, wer fragt, zum Beispiel am Telefon oder persönlich. Ihr Eintrag in der Authenticator-App und ihre Wiederherstellungscodes gelten dann nicht mehr, alle ihre Sitzungen enden, und sie bekommt eine E-Mail. Danach meldet sie sich mit ihrem Passwort an und richtet die Zwei-Faktor-Anmeldung neu ein."
+
+msgid "Remove the second factor of this account"
+msgstr "Zweiten Faktor dieses Kontos entfernen"
+
+msgid "Back to the users"
+msgstr "Zurück zu den Benutzern"
+
+msgid "Sign-in paused after wrong passwords"
+msgstr "Anmeldung nach falschen Passwörtern pausiert"
+
+msgid "Hello,\n\nsomeone entered several wrong passwords for your account %{email}. To protect it, sign-in is paused until %{until}. After that you can sign in as usual.\n\nIf this was not you, change your password and set up two-factor sign-in in your account settings.\n"
+msgstr "Hallo,\n\njemand hat mehrere falsche Passwörter für dein Konto %{email} eingegeben. Zum Schutz ist die Anmeldung bis %{until} pausiert. Danach kannst du dich wie gewohnt anmelden.\n\nWenn du das nicht warst, ändere dein Passwort und richte in deinen Kontoeinstellungen die Zwei-Faktor-Anmeldung ein.\n"

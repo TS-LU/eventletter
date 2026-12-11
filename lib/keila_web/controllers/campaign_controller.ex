@@ -16,8 +16,10 @@ defmodule KeilaWeb.CampaignController do
   @default_html_body File.read!("priv/email_templates/default-html-content.html")
 
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
-  def index(conn, _params) do
+  def index(conn, params) do
     campaigns = Mailings.get_project_campaigns(current_project(conn).id)
+    # Eventletter: filter and labels for campaign groups (ADR 0016)
+    {conn, campaigns} = KeilaWeb.CampaignGroupFilter.apply(conn, campaigns, params)
 
     conn
     |> assign(:campaigns, campaigns)

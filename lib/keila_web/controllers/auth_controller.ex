@@ -120,7 +120,9 @@ defmodule KeilaWeb.AuthController do
       {:ok, %{email: email}} ->
         user = Auth.find_user_by_email(email)
 
-        if not is_nil(user) do
+        # Eventletter: brake for repeated reset requests (ADR 0013); the page
+        # below looks the same, so a lock tells nothing about the address
+        if KeilaWeb.LoginBrake.reset(conn, email) == :ok and not is_nil(user) do
           Auth.send_password_reset_link(
             user.id,
             &Routes.auth_url(conn, :reset_change_password, &1)
@@ -197,9 +199,18 @@ defmodule KeilaWeb.AuthController do
 
   @spec post_login(Plug.Conn.t(), any) :: Plug.Conn.t()
   def post_login(conn, %{"user" => params}) do
-    case Auth.find_user_by_credentials(params) do
-      {:ok, user} -> do_login(conn, user)
-      {:error, changeset} -> render_login(conn, 400, changeset)
+    # Eventletter: brake for wrong passwords (ADR 0013)
+    case KeilaWeb.LoginBrake.sign_in(conn, params) do
+      {:ok, user} ->
+        do_login(conn, user)
+
+      {:locked, minutes} ->
+        conn
+        |> put_flash(:error, KeilaWeb.LoginBrake.message(minutes))
+        |> render_login(429, user_changeset())
+
+      {:error, changeset} ->
+        render_login(conn, 400, changeset)
     end
   end
 

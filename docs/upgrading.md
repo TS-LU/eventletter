@@ -19,6 +19,21 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.8
+
+- **Backup first.** Three migrations run on the first start.
+  `20261220090000_campaign_groups_create` adds the tables
+  `campaign_groups` and `campaign_group_members` and changes no data.
+  `20261221090000_user_seen_versions_create` adds the table
+  `user_seen_versions` and marks all existing users as having seen 0.3.7,
+  so the "What's new" window of this release opens once for them
+  ([whats-new.md](whats-new.md)).
+  `20261222090000_login_throttles_create` adds the table `login_throttles`
+  for the brake for wrong passwords.
+- Optional: `TRUSTED_PROXIES` names the reverse proxy whose
+  `X-Forwarded-For` header is trusted, so that wrong passwords are also
+  counted per IP address ([configuration.md](configuration.md)).
+
 ### 0.3.7
 
 - **Backup first.** One migration runs on the first start

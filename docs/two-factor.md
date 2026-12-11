@@ -54,6 +54,14 @@ replaces all old codes; it asks for your password and a current code.
 On the same page, enter your password and a current code (or a recovery
 code) and choose **Turn off two-factor sign-in**. You get an email about it.
 
+## Wrong passwords
+
+After five wrong passwords for an email address, sign-in is paused for five
+minutes, even with the right password. Each further pause within a short
+time doubles, up to one hour. The account owner gets an email when a pause
+starts (at most one an hour). If that was not you, change your password and
+turn on two-factor sign-in. Details: ADR 0013, "Brake for wrong passwords".
+
 ## Wrong codes
 
 After five wrong codes, the code step is locked for 15 minutes, even with the
@@ -110,18 +118,32 @@ again.
 
 ### Reset for a user
 
-If a user lost both the phone and the recovery codes, remove the second
-factor of that account:
+If a user lost both the phone and the recovery codes, an instance
+administrator can remove the second factor of that account in the user
+management: the key button next to the user opens a page with the email
+address of the account. The administrator confirms with their own password
+and their own code. An administrator who does not use two-factor sign-in
+is refused and asked to set it up first, so a stolen password alone is not
+enough. The own account cannot be reset there. At most ten attempts per
+administrator in 15 minutes are allowed.
+
+The reset deletes the secret and the recovery codes, ends all sessions of
+the user and sends them an email. The log notes which administrator reset
+which user, by id, without email addresses or secrets. The user then signs
+in with the password and sets up two-factor sign-in again (with
+`TWO_FACTOR=required` right at the next sign-in).
+
+The operator can do the same on the server, for example with
+`TWO_FACTOR=off` or when no administrator can sign in:
 
 ```sh
 docker compose exec app /opt/app/bin/keila rpc \
   'Keila.TwoFactor.Release.reset("member@example.org")'
 ```
 
-The command prints what it did, and the user gets an email that two-factor
-sign-in was turned off. Check who is asking before you do this, for example
-by phone. There is no reset in the web interface, so a stolen administrator
-session cannot remove other users' second factor.
+The command prints what it did and has the same effect as the button.
+Check who is asking before you reset a second factor, for example by phone
+or in person.
 
 ### Keys and backups
 

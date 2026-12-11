@@ -12,7 +12,16 @@
   </div>
 </div>
 
-<%= if Enum.empty?(@campaigns) do %>
+<%!-- Eventletter: filter by campaign group (ADR 0016) --%>
+<KeilaWeb.CampaignGroupFilter.bar
+  conn={@conn}
+  project={@current_project}
+  groups={@campaign_groups}
+  current={@campaign_group}
+  empty?={Enum.empty?(@campaigns)}
+/>
+
+<%= if Enum.empty?(@campaigns) and is_nil(@campaign_group) do %>
   {render("_empty_state.html", assigns)}
 <% end %>
 
@@ -22,8 +31,9 @@
       <h2 class="font-light text-2xl flex items-center gap-2 mb-2">
         {campaign.subject}
       </h2>
-      <%!-- Eventletter: segment and recipients (internal only) --%>
+      <%!-- Eventletter: segment and recipients (internal only), groups (ADR 0016) --%>
       <KeilaWeb.CampaignAudience.line campaign={campaign} />
+      <KeilaWeb.CampaignGroupFilter.badges groups={Map.get(@campaign_group_map, campaign.id, [])} />
       <p class="text-sm flex items-center gap-2">
         {cond do
           campaign.sent_at ->

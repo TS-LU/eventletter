@@ -10,6 +10,54 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Dossiers (ADR 0016): collect campaigns that belong together, for example
+  all issues of the club newsletter. A campaign can be in several dossiers.
+  The campaign list shows the dossiers of each campaign and can be filtered
+  by dossier. Deleting a dossier keeps its campaigns; a campaign in the
+  trash keeps its dossiers. A copy of a campaign is in no dossier
+- Statistics of a dossier on its page: sent, opened, clicked,
+  unsubscribed and failed emails with rates based on the sent emails, rates
+  per month and one row per campaign. Campaigns without tracking are left out
+  of the open and click rates. Hard bounces and complaints are shown only for
+  senders that report them (Amazon SES), otherwise as not available
+- Campaign statistics of a project (Newsletter menu and project overview):
+  all campaigns sent in the last 30 days, the last 12 months or ever, with
+  the same sums and rates. Administrators get the numbers per project for
+  the whole instance; that page shows no people
+- Administrators can remove the second factor of another user in the user
+  management, for someone who lost the phone and the recovery codes. It
+  needs the administrator's own password and code; administrators without
+  an own second factor are asked to set it up first. The own account cannot
+  be reset there, attempts are limited, and the user gets an email
+- Brake for wrong passwords: after five wrong passwords for an email
+  address, sign-in is paused for five minutes, doubling for further pauses
+  up to one hour; behind a trusted proxy also 30 per IP address in 15
+  minutes. The owner of the account gets an email when a pause starts.
+  The "forgot password" form is slowed down the same way. New setting
+  `TRUSTED_PROXIES`
+- "What's new" window: after an update, users see the most important
+  changes once, with a link to all changes of the release. The page
+  "What's new" in the menu lists the notes of all versions. New users and
+  new installations get no window
+
+### Changed
+
+- On touch screens, buttons, inputs, tabs and the links of the new pages
+  are at least 44 pixels high
+- No page is wider than the screen any more, on phones, tablets in both
+  orientations and computers: rows of buttons wrap, long titles break, the
+  main column next to the menu shrinks, and the tables of users, contacts
+  and the trash scroll on their own
+- The operator command `Keila.TwoFactor.Release.reset/1` now also ends all
+  sessions of the user, and the email to the user says that the
+  administrator removed the second factor
+
 ## [0.3.7] - 2026-12-11
 
 Based on Keila 0.40.2.
@@ -522,7 +570,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.7...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.8...main
+[0.3.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.8
 [0.3.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.7
 [0.3.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.6
 [0.3.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.5

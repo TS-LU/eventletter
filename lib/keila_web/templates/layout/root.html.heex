@@ -35,6 +35,8 @@
         {@inner_content}
         {render("_footer.html", Map.put(assigns, :theme, theme))}
       </div>
+      <%!-- Eventletter: "What's new" window after an update --%>
+      <KeilaWeb.WhatsNew.dialog :if={assigns[:whats_new]} entry={@whats_new} />
     </body>
   <% else %>
     <body class="grid grid-cols-1">

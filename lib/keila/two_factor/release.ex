@@ -8,8 +8,9 @@ defmodule Keila.TwoFactor.Release do
       docker compose exec app /opt/app/bin/keila rpc \\
         'Keila.TwoFactor.Release.reset("member@example.org")'
 
-  The user gets the email that two-factor sign-in was turned off. There is
-  deliberately no reset in the web interface.
+  All sessions of the user end, and the user gets an email about the reset.
+  Instance administrators can do the same in the user management, after
+  confirming with their own password and, if they use one, their own code.
   """
 
   import Ecto.Query
@@ -18,11 +19,7 @@ defmodule Keila.TwoFactor.Release do
   @spec reset(String.t()) :: :ok | {:error, :user_not_found | :not_enabled}
   def reset(email) when is_binary(email) do
     with %Auth.User{} = user <- find_user(email) || {:error, :user_not_found},
-         true <-
-           TwoFactor.enabled?(user.id) || TwoFactor.setup_started?(user.id) ||
-             {:error, :not_enabled} do
-      :ok = TwoFactor.disable(user.id)
-      if TwoFactor.mode() != :off, do: TwoFactor.NoticeWorker.enqueue(user.id, :disabled)
+         :ok <- TwoFactor.reset_by_operator(user.id) do
       IO.puts("Two-factor sign-in removed for #{user.email}.")
       :ok
     else

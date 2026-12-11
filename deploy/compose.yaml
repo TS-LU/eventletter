@@ -56,6 +56,7 @@ services:
       THEME_HEADING_FONT: "${THEME_HEADING_FONT:-}"
       THEME_BODY_FONT: "${THEME_BODY_FONT:-}"
       TWO_FACTOR: "${TWO_FACTOR:-optional}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1,::1}"
     volumes:
       - uploads:/data/uploads
     networks: [internal]

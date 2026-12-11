@@ -1,0 +1,80 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {dgettext("eventletter", "Dossiers")}
+    </h1>
+    <p class="text-gray-300 max-w-2xl">
+      {dgettext(
+        "eventletter",
+        "A dossier collects campaigns that belong together, for example all issues of the club newsletter. A campaign can be in several dossiers. Deleting a dossier keeps its campaigns."
+      )}
+    </p>
+  </div>
+</div>
+
+<div class="container flex flex-col gap-8">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:group}
+    id="campaign-group-form"
+    action={Routes.campaign_group_path(@conn, :create, @current_project.id)}
+    method="post"
+    class="max-w-xl flex flex-col sm:flex-row sm:items-end gap-4"
+  >
+    <div class="form-row flex-grow">
+      {label(f, :name, dgettext("eventletter", "New dossier"))}
+      <%= with_validation(f, :name) do %>
+        {text_input(f, :name,
+          class: "text-black",
+          maxlength: 80,
+          placeholder: dgettext("eventletter", "Club newsletter")
+        )}
+      <% end %>
+    </div>
+    <button type="submit" class="button">
+      {render_icon(:plus)}
+      {dgettext("eventletter", "Create dossier")}
+    </button>
+  </.form>
+
+  <%= if @groups == [] do %>
+    <p class="text-gray-400" id="campaign-groups-empty">
+      {dgettext("eventletter", "No dossiers yet.")}
+    </p>
+  <% else %>
+    <ul class="grid gap-4 md:grid-cols-2 md:gap-8" id="campaign-groups">
+      <%= for {group, count} <- @groups do %>
+        <li class="card bg-gray-800" data-group={group.id}>
+          <h2 class="font-light text-2xl mb-2">
+            <a
+              href={Routes.campaign_group_path(@conn, :show, @current_project.id, group.id)}
+              class="hover:underline touch-target"
+            >
+              {group.name}
+            </a>
+          </h2>
+          <p class="text-gray-300">
+            {dngettext("eventletter", "%{count} campaign", "%{count} campaigns", count)}
+          </p>
+          <div class="flex gap-2 mt-4">
+            <a
+              href={Routes.campaign_group_path(@conn, :show, @current_project.id, group.id)}
+              class="button"
+            >
+              {render_icon(:folder_open)}
+              {dgettext("eventletter", "Open")}
+            </a>
+            <a
+              href={Routes.campaign_path(@conn, :index, @current_project.id, dossier: group.id)}
+              class="button button--text"
+            >
+              {render_icon(:at_symbol)}
+              {dgettext("eventletter", "Show in campaign list")}
+            </a>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

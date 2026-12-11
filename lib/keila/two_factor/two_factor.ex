@@ -351,6 +351,42 @@ defmodule Keila.TwoFactor do
     :ok
   end
 
+  @doc """
+  Removes the second factor of another user on behalf of the operator: by
+  the release command or by an instance administrator in the user
+  management. In one transaction the secret and the recovery codes are
+  deleted, all sessions of the user and a started code step end, and the
+  notice email is queued (not with `TWO_FACTOR=off`).
+
+  Returns `{:error, :not_enabled}` if the user has no second factor and no
+  started setup.
+  """
+  @spec reset_by_operator(User.id()) :: :ok | {:error, :not_enabled}
+  def reset_by_operator(user_id) do
+    Repo.transaction(fn ->
+      lock_user(user_id)
+
+      if enabled?(user_id) or setup_started?(user_id) do
+        from(c in RecoveryCode, where: c.user_id == ^user_id) |> Repo.delete_all()
+        from(f in SecondFactor, where: f.user_id == ^user_id) |> Repo.delete_all()
+
+        from(t in Token,
+          where: t.user_id == ^user_id and t.scope in ["web.session", "auth.two_factor"]
+        )
+        |> Repo.delete_all()
+
+        if mode() != :off, do: NoticeWorker.enqueue(user_id, :reset)
+        :ok
+      else
+        Repo.rollback(:not_enabled)
+      end
+    end)
+    |> case do
+      {:ok, :ok} -> :ok
+      {:error, :not_enabled} -> {:error, :not_enabled}
+    end
+  end
+
   # Steps inside a transaction. They return errors as values, so the failed
   # attempt counter is kept when a code is wrong.
 

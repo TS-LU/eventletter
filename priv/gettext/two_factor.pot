@@ -201,3 +201,48 @@ msgid ""
 "\n"
 "If you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
 msgstr ""
+
+msgid "Two-factor sign-in removed by the administrator"
+msgstr ""
+
+msgid "Hello,\n\nthe administrator of your instance has just removed two-factor sign-in for your account %{email}. Your authenticator entry and recovery codes no longer work, and all your sessions were ended. Sign in with your password and set up two-factor sign-in again in your account settings.\n\nIf you did not ask for this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid "Two-factor sign-in was removed for %{email}."
+msgstr ""
+
+msgid "Reset two-factor sign-in"
+msgstr ""
+
+msgid "You cannot reset your own second factor here. Use your account settings instead."
+msgstr ""
+
+msgid "This user has no second factor."
+msgstr ""
+
+msgid "Too many attempts. Please wait a few minutes."
+msgstr ""
+
+msgid "Set up your own second factor first in your account settings. Only then can you reset the second factor of others."
+msgstr ""
+
+msgid "Account: %{email}"
+msgstr ""
+
+msgid "Two-factor sign-in is turned off on this instance. The operator can still remove a second factor with the command described in the documentation."
+msgstr ""
+
+msgid "Use this only when the person lost the phone and the recovery codes, and you have checked who is asking, for example by phone or in person. Their authenticator entry and recovery codes stop working, all their sessions end, and they get an email. They then sign in with their password and set up two-factor sign-in again."
+msgstr ""
+
+msgid "Remove the second factor of this account"
+msgstr ""
+
+msgid "Back to the users"
+msgstr ""
+
+msgid "Sign-in paused after wrong passwords"
+msgstr ""
+
+msgid "Hello,\n\nsomeone entered several wrong passwords for your account %{email}. To protect it, sign-in is paused until %{until}. After that you can sign in as usual.\n\nIf this was not you, change your password and set up two-factor sign-in in your account settings.\n"
+msgstr ""

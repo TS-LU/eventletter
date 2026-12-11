@@ -260,7 +260,7 @@
                       href={
                         Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)
                       }
-                      class="block mt-1 text-sm font-normal underline"
+                      class="block mt-1 text-sm font-normal underline touch-target"
                       data-test="poll-fix-link"
                     >
                       {dgettext("polls", "Choose this date")}
@@ -454,7 +454,7 @@
             <%= if poll.state in [:open, :closed] do %>
               <a
                 href={Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)}
-                class="text-sm underline"
+                class="text-sm underline touch-target"
               >
                 {dgettext("polls", "Choose this date")}
               </a>

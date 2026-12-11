@@ -25,6 +25,16 @@
       title={gettext("Campaigns")}
     />
     <KeilaWeb.OverviewCards.card
+      href={Routes.campaign_stats_path(@conn, :project, @current_project.id)}
+      icon={:chart_bar}
+      title={dgettext("eventletter", "Campaign statistics")}
+    />
+    <KeilaWeb.OverviewCards.card
+      href={Routes.campaign_group_path(@conn, :index, @current_project.id)}
+      icon={:folder}
+      title={dgettext("eventletter", "Dossiers")}
+    />
+    <KeilaWeb.OverviewCards.card
       href={Routes.content_template_path(@conn, :index, @current_project.id)}
       icon={:bookmark}
       title={dgettext("eventletter", "Campaign templates")}

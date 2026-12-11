@@ -1,0 +1,71 @@
+<div class="container mt-8">
+  <div class="rounded shadow p-8 mt-8 max-w-3xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50">
+    <h1 class="text-3xl font-bold">
+      {dgettext("two_factor", "Reset two-factor sign-in")}
+    </h1>
+    <p class="text-lg" data-test="two-factor-reset-target">
+      {dgettext("two_factor", "Account: %{email}", email: @target.email)}
+    </p>
+    <p :if={@error} class="text-red-300" role="alert" data-test="two-factor-error">
+      {error_text(@error, @lock_minutes)}
+    </p>
+
+    <%= cond do %>
+      <% @own_account? -> %>
+        <p :if={is_nil(@error)} class="text-gray-200">
+          {error_text(:own_account, @lock_minutes)}
+        </p>
+      <% not @own_factor? -> %>
+        <p
+          :if={is_nil(@error)}
+          class="text-gray-200"
+          data-test="two-factor-reset-no-own-factor"
+        >
+          {error_text(:no_own_factor, @lock_minutes)}
+        </p>
+        <p :if={@mode == :off} class="text-gray-200">
+          {dgettext(
+            "two_factor",
+            "Two-factor sign-in is turned off on this instance. The operator can still remove a second factor with the command described in the documentation."
+          )}
+        </p>
+        <p :if={@mode != :off}>
+          <a href={Routes.two_factor_path(@conn, :show)} class="underline touch-target">
+            {dgettext("two_factor", "Set up two-factor sign-in")}
+          </a>
+        </p>
+      <% not @target_has_factor? -> %>
+        <p :if={@error != :not_enabled} class="text-gray-200">
+          {error_text(:not_enabled, @lock_minutes)}
+        </p>
+      <% true -> %>
+        <p class="text-gray-200">
+          {dgettext(
+            "two_factor",
+            "Use this only when the person lost the phone and the recovery codes, and you have checked who is asking, for example by phone or in person. Their authenticator entry and recovery codes stop working, all their sessions end, and they get an email. They then sign in with their password and set up two-factor sign-in again."
+          )}
+        </p>
+        <.form
+          :let={f}
+          for={%{}}
+          as={:two_factor}
+          action={Routes.two_factor_reset_path(@conn, :create, @target.id)}
+          method="post"
+          class="flex flex-col gap-4"
+        >
+          <KeilaWeb.TwoFactorView.password_and_code f={f} id="reset" />
+          <div class="flex justify-end">
+            <button class="button button--warn" data-test="two-factor-reset">
+              {dgettext("two_factor", "Remove the second factor of this account")}
+            </button>
+          </div>
+        </.form>
+    <% end %>
+
+    <p>
+      <a href={Routes.user_admin_path(@conn, :index)} class="underline touch-target">
+        {dgettext("two_factor", "Back to the users")}
+      </a>
+    </p>
+  </div>
+</div>

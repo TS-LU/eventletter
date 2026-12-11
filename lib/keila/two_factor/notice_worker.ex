@@ -9,7 +9,7 @@ defmodule Keila.TwoFactor.NoticeWorker do
   import Swoosh.Email, except: [new: 0, new: 1]
   require Logger
 
-  @kinds ~w(enabled disabled recovery_code_used locked password_changed)
+  @kinds ~w(enabled disabled reset recovery_code_used locked password_changed sign_in_locked)
 
   @doc """
   Queues the notice `kind` for the user. A failure is logged, so a missing
@@ -19,11 +19,19 @@ defmodule Keila.TwoFactor.NoticeWorker do
   """
   @spec enqueue(
           Keila.Auth.User.id(),
-          :enabled | :disabled | :recovery_code_used | :locked | :password_changed
+          :enabled
+          | :disabled
+          | :reset
+          | :recovery_code_used
+          | :locked
+          | :password_changed
+          | :sign_in_locked,
+          map()
         ) ::
           {:ok, Oban.Job.t()} | {:error, term()}
-  def enqueue(user_id, kind) do
-    %{"user_id" => user_id, "kind" => Atom.to_string(kind)}
+  def enqueue(user_id, kind, extra \\ %{}) do
+    extra
+    |> Map.merge(%{"user_id" => user_id, "kind" => Atom.to_string(kind)})
     |> new()
     |> Oban.insert()
     |> log_result(user_id, kind)
@@ -41,7 +49,8 @@ defmodule Keila.TwoFactor.NoticeWorker do
   end
 
   @impl true
-  def perform(%Oban.Job{args: %{"user_id" => user_id, "kind" => kind}}) when kind in @kinds do
+  def perform(%Oban.Job{args: %{"user_id" => user_id, "kind" => kind} = args})
+      when kind in @kinds do
     case Keila.Auth.get_user(user_id) do
       nil ->
         {:cancel, :user_not_found}
@@ -50,7 +59,7 @@ defmodule Keila.TwoFactor.NoticeWorker do
         Gettext.put_locale(user.locale || "en")
 
         user
-        |> build(String.to_existing_atom(kind))
+        |> build(String.to_existing_atom(kind), args)
         |> from({"Eventletter", from_email()})
         |> Keila.Mailer.deliver!(config())
 
@@ -91,6 +100,25 @@ defmodule Keila.TwoFactor.NoticeWorker do
         two-factor sign-in has just been turned off for your account %{email}. You now sign in with your password only.
 
         If you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.
+        """,
+        email: user.email
+      )
+    )
+  end
+
+  def build(user, :reset) do
+    Swoosh.Email.new()
+    |> to(user.email)
+    |> subject(dgettext("two_factor", "Two-factor sign-in removed by the administrator"))
+    |> text_body(
+      dgettext(
+        "two_factor",
+        """
+        Hello,
+
+        the administrator of your instance has just removed two-factor sign-in for your account %{email}. Your authenticator entry and recovery codes no longer work, and all your sessions were ended. Sign in with your password and set up two-factor sign-in again in your account settings.
+
+        If you did not ask for this, change your password right away and contact the administrator of your instance.
         """,
         email: user.email
       )
@@ -154,6 +182,30 @@ defmodule Keila.TwoFactor.NoticeWorker do
       )
     )
   end
+
+  def build(user, :sign_in_locked, %{"locked_until" => until}) do
+    {:ok, until, _} = DateTime.from_iso8601(until)
+
+    Swoosh.Email.new()
+    |> to(user.email)
+    |> subject(dgettext("two_factor", "Sign-in paused after wrong passwords"))
+    |> text_body(
+      dgettext(
+        "two_factor",
+        """
+        Hello,
+
+        someone entered several wrong passwords for your account %{email}. To protect it, sign-in is paused until %{until}. After that you can sign in as usual.
+
+        If this was not you, change your password and set up two-factor sign-in in your account settings.
+        """,
+        email: user.email,
+        until: Keila.Events.Emails.format_datetime(until, "Europe/Luxembourg")
+      )
+    )
+  end
+
+  def build(user, kind, _args), do: build(user, kind)
 
   defp config(), do: Application.get_env(:keila, Keila.Auth.Emails, [])
   defp from_email(), do: config() |> Keyword.fetch!(:from_email)

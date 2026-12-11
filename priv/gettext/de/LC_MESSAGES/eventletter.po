@@ -1739,3 +1739,179 @@ msgstr "Nichts aus diesem Projekt kommt in den Papierkorb. Der Papierkorb des Pr
 
 msgid "The item exists already and was not restored a second time."
 msgstr "Der Eintrag ist schon vorhanden und wurde nicht ein zweites Mal wiederhergestellt."
+
+msgid "Dossiers"
+msgstr "Dossiers"
+
+msgid "Dossier created."
+msgstr "Dossier angelegt."
+
+msgid "Dossier saved."
+msgstr "Dossier gespeichert."
+
+msgid "Dossier deleted. Its campaigns stay."
+msgstr "Dossier gelöscht. Seine Kampagnen bleiben."
+
+msgid "The dossier now has %{count} campaign."
+msgid_plural "The dossier now has %{count} campaigns."
+msgstr[0] "Das Dossier hat jetzt %{count} Kampagne."
+msgstr[1] "Das Dossier hat jetzt %{count} Kampagnen."
+
+msgid "A dossier with this name exists already."
+msgstr "Es gibt schon ein Dossier mit diesem Namen."
+
+msgid "Please enter a name of up to 80 characters."
+msgstr "Bitte gib einen Namen mit höchstens 80 Zeichen ein."
+
+msgid "A dossier collects campaigns that belong together, for example all issues of the club newsletter. A campaign can be in several dossiers. Deleting a dossier keeps its campaigns."
+msgstr "Ein Dossier sammelt Kampagnen, die zusammengehören, zum Beispiel alle Ausgaben des Vereinsnewsletters. Eine Kampagne kann in mehreren Dossiers sein. Beim Löschen eines Dossiers bleiben seine Kampagnen erhalten."
+
+msgid "New dossier"
+msgstr "Neues Dossier"
+
+msgid "Club newsletter"
+msgstr "Vereinsnewsletter"
+
+msgid "Create dossier"
+msgstr "Dossier anlegen"
+
+msgid "No dossiers yet."
+msgstr "Noch keine Dossiers."
+
+msgid "%{count} campaign"
+msgid_plural "%{count} campaigns"
+msgstr[0] "%{count} Kampagne"
+msgstr[1] "%{count} Kampagnen"
+
+msgid "Show in campaign list"
+msgstr "In der Kampagnenliste zeigen"
+
+msgid "Delete this dossier? Its campaigns stay. The dossier does not go to the trash."
+msgstr "Dieses Dossier löschen? Seine Kampagnen bleiben. Das Dossier kommt nicht in den Papierkorb."
+
+msgid "Delete dossier"
+msgstr "Dossier löschen"
+
+msgid "Campaigns in this dossier"
+msgstr "Kampagnen in diesem Dossier"
+
+msgid "No campaigns in this dossier yet. Choose them below."
+msgstr "Noch keine Kampagnen in diesem Dossier. Wähle sie unten aus."
+
+msgid "Choose campaigns"
+msgstr "Kampagnen auswählen"
+
+msgid "The project has no campaigns yet."
+msgstr "Das Projekt hat noch keine Kampagnen."
+
+msgid "Campaigns of the project"
+msgstr "Kampagnen des Projekts"
+
+msgid "Save selection"
+msgstr "Auswahl speichern"
+
+msgid "Rename dossier"
+msgstr "Dossier umbenennen"
+
+msgid "All campaigns"
+msgstr "Alle Kampagnen"
+
+msgid "Manage dossiers"
+msgstr "Dossiers verwalten"
+
+msgid "No campaigns in this dossier yet."
+msgstr "Noch keine Kampagnen in diesem Dossier."
+
+msgid "Opened"
+msgstr "Geöffnet"
+
+msgid "Clicked"
+msgstr "Geklickt"
+
+msgid "Unsubscribed"
+msgstr "Abgemeldet"
+
+msgid "Hard bounces"
+msgstr "Harte Bounces"
+
+msgid "Complaints"
+msgstr "Beschwerden"
+
+msgid "Hard bounces and complaints"
+msgstr "Harte Bounces und Beschwerden"
+
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+msgid "SMTP senders do not report them"
+msgstr "SMTP-Absender melden sie nicht"
+
+msgid "Rates are based on the sent emails. Opens are not reliable: some email apps load images in advance, others block them. Clicks are more reliable."
+msgstr "Die Quoten beziehen sich auf die gesendeten E-Mails. Öffnungen sind unzuverlässig: Manche E-Mail-Programme laden Bilder vorab, andere blockieren sie. Klicks sind verlässlicher."
+
+msgid "%{count} campaign does not track opens and clicks and is left out of these rates."
+msgid_plural "%{count} campaigns do not track opens and clicks and are left out of these rates."
+msgstr[0] "%{count} Kampagne erfasst keine Öffnungen und Klicks und zählt bei diesen Quoten nicht mit."
+msgstr[1] "%{count} Kampagnen erfassen keine Öffnungen und Klicks und zählen bei diesen Quoten nicht mit."
+
+msgid "Sent on"
+msgstr "Gesendet am"
+
+msgid "Statistics of the dossier"
+msgstr "Statistik des Dossiers"
+
+msgid "No campaign of this dossier was sent yet."
+msgstr "Aus diesem Dossier wurde noch keine Kampagne gesendet."
+
+msgid "Rates per month"
+msgstr "Quoten pro Monat"
+
+msgid "Per campaign"
+msgstr "Pro Kampagne"
+
+msgid "What's new in version %{version}"
+msgstr "Was ist neu in Version %{version}"
+
+msgid "All changes"
+msgstr "Alle Änderungen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "What's new"
+msgstr "Was ist neu"
+
+msgid "There are no notes yet."
+msgstr "Es gibt noch keine Hinweise."
+
+msgid "Version %{version}"
+msgstr "Version %{version}"
+
+msgid "Campaign statistics"
+msgstr "Kampagnenstatistik"
+
+msgid "Campaign statistics of all projects"
+msgstr "Kampagnenstatistik aller Projekte"
+
+msgid "Last 30 days"
+msgstr "Letzte 30 Tage"
+
+msgid "Last 12 months"
+msgstr "Letzte 12 Monate"
+
+msgid "All time"
+msgstr "Gesamter Zeitraum"
+
+msgid "All campaigns of this project sent in the chosen period, added up. For a part of the campaigns, use a dossier."
+msgstr "Alle Kampagnen dieses Projekts, die im gewählten Zeitraum gesendet wurden, zusammengezählt. Für einen Teil der Kampagnen nimm ein Dossier."
+
+msgid "No campaign was sent in this period."
+msgstr "In diesem Zeitraum wurde keine Kampagne gesendet."
+
+msgid "Numbers per project for campaigns sent in the chosen period. Only administrators see this page. It shows no people."
+msgstr "Zahlen je Projekt für Kampagnen, die im gewählten Zeitraum gesendet wurden. Nur Administratoren sehen diese Seite. Sie zeigt keine Personen."
+
+msgid "Sign-in is not possible. Please try again in %{count} minute."
+msgid_plural "Sign-in is not possible. Please try again in %{count} minutes."
+msgstr[0] "Anmeldung nicht möglich. Bitte versuche es in %{count} Minute erneut."
+msgstr[1] "Anmeldung nicht möglich. Bitte versuche es in %{count} Minuten erneut."

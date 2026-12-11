@@ -15,6 +15,7 @@
 - [ ] `docs/features.md` and `docs/roadmap.md` match the change
 - [ ] Documentation updated if behaviour or configuration changed
 - [ ] `README.md` checked: new main feature, changed installation, new or outdated screenshot
+- [ ] Release PR only: notes in `priv/whats_new/<version>.en.md`, `.de.md` and `.fr.md` (three to six points in everyday language, links only to the public repository)
 - [ ] Changes to existing Keila files are minimal and listed below
 - [ ] No personal data, credentials or real server names
 

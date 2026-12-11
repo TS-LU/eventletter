@@ -229,3 +229,48 @@ msgstr ""
 "le mot de passe de votre compte %{email} vient d’être modifié dans les paramètres du compte. Les autres sessions de votre compte ont été fermées.\n"
 "\n"
 "Si ce n’était pas vous, réinitialisez immédiatement votre mot de passe avec « Mot de passe oublié » sur la page de connexion et contactez l’administrateur de votre instance.\n"
+
+msgid "Two-factor sign-in removed by the administrator"
+msgstr "Connexion à deux facteurs retirée par l’administration"
+
+msgid "Hello,\n\nthe administrator of your instance has just removed two-factor sign-in for your account %{email}. Your authenticator entry and recovery codes no longer work, and all your sessions were ended. Sign in with your password and set up two-factor sign-in again in your account settings.\n\nIf you did not ask for this, change your password right away and contact the administrator of your instance.\n"
+msgstr "Bonjour,\n\nl’administration de ton instance vient de retirer la connexion à deux facteurs de ton compte %{email}. Ton entrée dans l’application d’authentification et tes codes de récupération ne fonctionnent plus, et toutes tes sessions ont été fermées. Connecte-toi avec ton mot de passe et configure de nouveau la connexion à deux facteurs dans les paramètres de ton compte.\n\nSi tu n’as rien demandé, change ton mot de passe tout de suite et contacte la personne qui gère ton instance.\n"
+
+msgid "Two-factor sign-in was removed for %{email}."
+msgstr "La connexion à deux facteurs de %{email} a été retirée."
+
+msgid "Reset two-factor sign-in"
+msgstr "Réinitialiser la connexion à deux facteurs"
+
+msgid "You cannot reset your own second factor here. Use your account settings instead."
+msgstr "Tu ne peux pas réinitialiser ton propre deuxième facteur ici. Utilise plutôt les paramètres de ton compte."
+
+msgid "This user has no second factor."
+msgstr "Ce compte n’a pas de deuxième facteur."
+
+msgid "Too many attempts. Please wait a few minutes."
+msgstr "Trop de tentatives. Merci d’attendre quelques minutes."
+
+msgid "Set up your own second factor first in your account settings. Only then can you reset the second factor of others."
+msgstr "Configure d’abord ton propre deuxième facteur dans les paramètres de ton compte. Ensuite seulement, tu pourras réinitialiser le deuxième facteur des autres."
+
+msgid "Account: %{email}"
+msgstr "Compte : %{email}"
+
+msgid "Two-factor sign-in is turned off on this instance. The operator can still remove a second factor with the command described in the documentation."
+msgstr "La connexion à deux facteurs est désactivée sur cette instance. La personne qui gère l’instance peut toujours retirer un deuxième facteur avec la commande décrite dans la documentation."
+
+msgid "Use this only when the person lost the phone and the recovery codes, and you have checked who is asking, for example by phone or in person. Their authenticator entry and recovery codes stop working, all their sessions end, and they get an email. They then sign in with their password and set up two-factor sign-in again."
+msgstr "Utilise cette fonction seulement si la personne a perdu son téléphone et ses codes de récupération, et après avoir vérifié qui fait la demande, par exemple par téléphone ou en personne. Son entrée dans l’application d’authentification et ses codes de récupération ne fonctionnent plus, toutes ses sessions sont fermées et elle reçoit un e-mail. Ensuite, elle se connecte avec son mot de passe et configure de nouveau la connexion à deux facteurs."
+
+msgid "Remove the second factor of this account"
+msgstr "Retirer le deuxième facteur de ce compte"
+
+msgid "Back to the users"
+msgstr "Retour aux utilisateurs"
+
+msgid "Sign-in paused after wrong passwords"
+msgstr "Connexion suspendue après des mots de passe erronés"
+
+msgid "Hello,\n\nsomeone entered several wrong passwords for your account %{email}. To protect it, sign-in is paused until %{until}. After that you can sign in as usual.\n\nIf this was not you, change your password and set up two-factor sign-in in your account settings.\n"
+msgstr "Bonjour,\n\nquelqu’un a saisi plusieurs mots de passe erronés pour ton compte %{email}. Pour le protéger, la connexion est suspendue jusqu’à %{until}. Ensuite, tu peux te connecter comme d’habitude.\n\nSi ce n’était pas toi, change ton mot de passe et configure la connexion à deux facteurs dans les paramètres de ton compte.\n"

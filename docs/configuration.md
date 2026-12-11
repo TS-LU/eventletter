@@ -123,6 +123,7 @@ The older names `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY`, `HCAPTCHA_URL` and
 
 | Variable | Default | Description |
 |---|---|---|
+| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *Eventletter.* Comma-separated addresses of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address; otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. See [two-factor.md](two-factor.md) |
 | `TWO_FACTOR` | `optional` | *Eventletter.* `optional`: every user can turn on a code from an authenticator app. `required`: users without a second factor have to set it up at their next sign-in before they get in. `off`: no code step and no setup; stored second factors are kept and work again with `optional` or `required`. Any other value stops the start with an error. See [two-factor.md](two-factor.md) |
 
 Before you set `required`, tell your users and make sure system email works,

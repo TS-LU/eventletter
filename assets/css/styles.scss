@@ -4,6 +4,8 @@
 @import "_header.scss";
 // Eventletter: footer styles
 @import "_eventletter_footer.scss";
+// Eventletter: touch targets of at least 44 px on touch screens
+@import "_eventletter_touch.scss";
 
 /*
 Theme (ADR 0004). The layouts set these properties inline on the root

@@ -13,12 +13,12 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.3.1 | Complete German and French interface, date polls for organisers (behind the `POLLS_ENABLED` switch), segment and recipients in the campaign list, new default logo, sign-in fixes |
 | 0.3.2 | Campaign and event templates, layouts without HTML, templates from existing drafts, sending a campaign to more recipients, copying a campaign through the API, previews, test emails and a send check for event emails, group messages to participants, easier date polls (answer page, results grid, answers by organisers, reminders, fixing the date with a calendar email), date poll emails, README and feature list |
 | 0.3.3 | Creating a date poll on one page with a series helper, preview, test email and send check, using a poll as a new poll, poll cards with closing time and best date, a changed date tells the invitees again, security updates of JavaScript packages, contributions to the public repository are taken over into the next release |
+| 0.3.4 | REST API for event types and events: list, show, create and update through the project API key ([ADR 0012](adr/0012-events-api.md), [api.md](api.md)) |
 
 ## Next
 
-| Topic | Content |
-|---|---|
-| REST API for event types and events | List, create and update through the project API key, in the style of Keila's campaign API |
+Nothing is fixed for the next release yet. Ideas and wishes are welcome as
+Discussions on GitHub.
 
 ## Later
 

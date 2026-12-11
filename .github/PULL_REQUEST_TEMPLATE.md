@@ -14,6 +14,7 @@
 - [ ] Upgrade note in `docs/upgrading.md` if there is a migration, a new variable or a manual step
 - [ ] `docs/features.md` and `docs/roadmap.md` match the change
 - [ ] Documentation updated if behaviour or configuration changed
+- [ ] `README.md` checked: new main feature, changed installation, new or outdated screenshot
 - [ ] Changes to existing Keila files are minimal and listed below
 - [ ] No personal data, credentials or real server names
 

@@ -26,7 +26,9 @@ Do not post personal data, email addresses of real contacts, passwords or tokens
    change a user or operator can notice needs one. If it adds a migration, a
    variable or a manual step, add a note to [docs/upgrading.md](docs/upgrading.md),
    and keep [docs/features.md](docs/features.md) and
-   [docs/roadmap.md](docs/roadmap.md) up to date.
+   [docs/roadmap.md](docs/roadmap.md) up to date. Check the
+   [README](README.md) too: a new main feature, a changed installation or a
+   new screenshot belongs there.
 6. Fill in the pull request template.
 
 Pull requests are not merged here directly. Each release is published as

@@ -498,6 +498,10 @@ defmodule KeilaWeb.Router do
 
     resources "/senders", ApiSenderController, only: [:index]
 
+    # Eventletter: event types and events (ADR 0012)
+    resources "/event-types", ApiEventTypeController, only: [:index, :show, :create, :update]
+    resources "/events", ApiEventController, only: [:index, :show, :create, :update]
+
     post "/messages", ApiMessageController, :create
     post "/messages/actions/render", ApiMessageController, :render
   end

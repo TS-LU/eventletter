@@ -17,3 +17,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0009](0009-safe-sending-and-participant-follow-up.md) | Safe sending and participant follow-up | Accepted |
 | [0010](0010-content-templates.md) | Content templates for campaigns and events | Accepted |
 | [0011](0011-easier-date-polls.md) | Easier date polls | Accepted |
+| [0012](0012-events-api.md) | REST API for event types and events | Accepted |

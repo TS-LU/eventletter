@@ -242,7 +242,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Capacity limit and waiting list | 0.4.0 | Planned |
 | External events and meeting points | 0.4.0 | Planned |
 | Event block in newsletters | 0.5.0 | Planned |
-| REST API for event types and events (list, create, update) | next | Planned |
+| REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
 | Calendar attachment (ICS) in emails | later | Idea |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-planned) |
 | XLSX export | later | Idea |

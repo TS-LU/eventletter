@@ -10,6 +10,17 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Added
+
+- REST API for event types and events (ADR 0012): list, show, create and
+  update under `/api/v1/event-types` and `/api/v1/events` with the project
+  API key. Events are created as drafts and nothing is sent; invitations and
+  updates stay in the web interface. Guide in docs/api.md
+
 ## [0.3.3] - 2026-12-11
 
 Based on Keila 0.40.2.

@@ -53,6 +53,7 @@ Keila's newsletter features.
 | [Send to more recipients](#send-to-more-recipients) after a campaign went out | – | ✓ |
 | Segment and number of recipients in the campaign list | – | ✓ |
 | [Copy a campaign through the API](#copy-a-campaign-through-the-api) | – | ✓ |
+| [Create and update events through the API](#create-and-update-events-through-the-api) | – | ✓ |
 | [All screens in German and French, public pages also in Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
 | [Logo, colours, fonts and name from the configuration](#your-own-look) | – | ✓ |
 
@@ -153,6 +154,15 @@ again.
 **With Eventletter:** the membership tool can copy an existing campaign with
 its files and send it to the new member on its own.
 
+### Create and update events through the API
+
+**In the club:** meeting dates are kept in a spreadsheet or a membership tool
+and typed in a second time for the invitations.
+
+**With Eventletter:** the other tool creates the events and keeps them up to
+date through the REST API. They arrive as drafts, nothing is sent: the
+organiser checks and sends in the web interface. Guide: [docs/api.md](docs/api.md).
+
 ### Languages
 
 **In the club:** members speak Luxembourgish, German or French, and not all
@@ -195,7 +205,7 @@ Then put a reverse proxy with TLS in front of it. The step-by-step guide is in
 | For | Read |
 |---|---|
 | Administrators | [Installation](docs/installation.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
+| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
 | Contributors | [Contributing](CONTRIBUTING.md) · [Development setup](docs/development.md) · [Architecture decisions](docs/adr/README.md) · [Working with upstream Keila](docs/upstream.md) |
 | Everyone | [Features](docs/features.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |
 

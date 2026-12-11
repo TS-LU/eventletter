@@ -74,7 +74,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web.ex` | Import of theme helpers |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/endpoint.ex` | Eventletter endpoint settings |
-| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, campaign and event templates, new layout form, sending a campaign to more recipients |
+| `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line) |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, campaign and event templates, new layout form, sending a campaign to more recipients |
 | `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010) |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open |

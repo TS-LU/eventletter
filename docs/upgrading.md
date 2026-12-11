@@ -19,6 +19,12 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.4
+
+- No new migrations, no new variables. Replace the image version and restart.
+- New API endpoints for event types and events ([api.md](api.md)). Existing
+  API keys work with them; a key gives full access to its project.
+
 ### 0.3.3
 
 - No new migrations, no new variables. Replace the image version and restart.

@@ -22,6 +22,7 @@
 - [Campaign and event templates](content-templates.md): keep texts and meetings you send again and again
 - [PDF attachments for campaigns](campaign-attachments.md)
 - [Theming](theming.md): logo, colours and fonts per project
+- [REST API](api.md): event types and events through the project API key
 - Campaign editor, contacts and forms (Keila documentation): https://www.keila.io/docs/
 
 ## For contributors

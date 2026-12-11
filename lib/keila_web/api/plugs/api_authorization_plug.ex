@@ -14,6 +14,8 @@ defmodule KeilaWeb.Api.Plugs.Authorization do
            Projects.get_user_project(user_id, project_id) do
       conn
       |> assign(:current_project, project)
+      # Eventletter: the key's user, for the event history (ADR 0012)
+      |> assign(:current_api_user_id, user_id)
     else
       _ -> conn |> KeilaWeb.Api.Errors.send_403() |> halt()
     end

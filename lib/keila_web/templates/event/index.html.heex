@@ -1,15 +1,13 @@
+<% project_id = @current_project.id %>
 <div class="container flex py-8 sm:py-11 mb-4">
   <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
     <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("eventletter", "Events")}</h1>
     <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
-      <a
-        href={Routes.event_type_path(@conn, :index, @current_project.id)}
-        class="button button--text"
-      >
+      <a href={Routes.event_type_path(@conn, :index, project_id)} class="button button--text">
         {render_icon(:template)}
         {dgettext("eventletter", "Event types")}
       </a>
-      <a href={Routes.event_path(@conn, :new, @current_project.id)} class="button">
+      <a href={Routes.event_path(@conn, :new, project_id)} class="button">
         {render_icon(:document_add)}
         {dgettext("eventletter", "Create event")}
       </a>
@@ -17,53 +15,130 @@
   </div>
 </div>
 
-<div class="container flex gap-4 mb-4">
-  <a
-    href={Routes.event_path(@conn, :index, @current_project.id)}
-    class={"button button--text " <> if(@period == :upcoming, do: "underline", else: "")}
+<div class="container mb-6">
+  <form
+    method="get"
+    action={Routes.event_path(@conn, :index, project_id)}
+    class="flex flex-wrap items-end gap-3"
+    id="event-filters"
+    aria-label={dgettext("eventletter", "Filter events")}
   >
-    {dgettext("eventletter", "Upcoming")}
-  </a>
-  <a
-    href={Routes.event_path(@conn, :index, @current_project.id, period: "past")}
-    class={"button button--text " <> if(@period == :past, do: "underline", else: "")}
-  >
-    {dgettext("eventletter", "Past")}
-  </a>
+    <label class="flex flex-col gap-1 text-sm text-gray-300">
+      {dgettext("eventletter", "Period")}
+      <select name="period" class="text-black">
+        <%= for {value, label} <- [{"upcoming", dgettext("eventletter", "Upcoming")}, {"past", dgettext("eventletter", "Past")}, {"all", dgettext("eventletter", "All")}] do %>
+          <option value={value} selected={to_string(@filters.period) == value}>{label}</option>
+        <% end %>
+      </select>
+    </label>
+    <%= if @types != [] do %>
+      <label class="flex flex-col gap-1 text-sm text-gray-300">
+        {dgettext("eventletter", "Type")}
+        <select name="type" class="text-black">
+          <option value="">{dgettext("eventletter", "All types")}</option>
+          <%= for type <- @types do %>
+            <option value={type.id} selected={@filters.type && @filters.type.id == type.id}>
+              {type.name}
+            </option>
+          <% end %>
+        </select>
+      </label>
+    <% end %>
+    <%= if @series_options != [] do %>
+      <label class="flex flex-col gap-1 text-sm text-gray-300">
+        {dgettext("eventletter", "Series")}
+        <select name="series" class="text-black">
+          <option value="">{dgettext("eventletter", "All events")}</option>
+          <%= for {label, id} <- @series_options do %>
+            <option value={id} selected={@filters.series_id == id}>{label}</option>
+          <% end %>
+        </select>
+      </label>
+    <% end %>
+    <label class="flex flex-col gap-1 text-sm text-gray-300">
+      {dgettext("eventletter", "Status")}
+      <select name="state" class="text-black">
+        <option value="">{dgettext("eventletter", "All except archived")}</option>
+        <%= for state <- list_states() do %>
+          <option value={state} selected={@filters.state == state}>{state_label(state)}</option>
+        <% end %>
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-sm text-gray-300">
+      {dgettext("eventletter", "Title")}
+      <input
+        type="search"
+        name="q"
+        value={@filters.query}
+        maxlength="100"
+        placeholder={dgettext("eventletter", "Search by title")}
+        class="text-black"
+      />
+    </label>
+    <button class="button">{render_icon(:search)} {dgettext("eventletter", "Show")}</button>
+    <%= if @filters.active? do %>
+      <a
+        href={Routes.event_path(@conn, :index, project_id, period: @filters.period)}
+        class="button button--text"
+        data-test="reset-filters"
+      >
+        {dgettext("eventletter", "Reset filters")}
+      </a>
+    <% end %>
+  </form>
 </div>
 
-<div class="container">
+<div class="container" id="event-agenda">
   <%= if @events == [] do %>
-    <p class="text-gray-400">{dgettext("eventletter", "No events here yet.")}</p>
+    <p class="text-gray-400">
+      <%= if @filters.active? do %>
+        {dgettext("eventletter", "No events match these filters.")}
+      <% else %>
+        {dgettext("eventletter", "No events here yet.")}
+      <% end %>
+    </p>
   <% end %>
-  <div class="grid gap-4 md:grid-cols-2 md:gap-8">
-    <%= for event <- @events do %>
-      <% counts = @counts[event.id] %>
-      <div class="card bg-gray-800">
-        <p class="text-sm text-gray-400">
-          {state_label(event.state)} · {reply_mode_label(event.reply_mode)}
-        </p>
-        <h2 class="font-light text-2xl mb-2">{event.title}</h2>
-        <p>{format_when(event)}</p>
-        <%= if event.location do %>
-          <p class="text-gray-300">{event.location}</p>
+  <%= for {{month, events}, index} <- Enum.with_index(group_by_month(@events)) do %>
+    <section class="mb-8" aria-labelledby={"month-#{index}"}>
+      <h2
+        id={"month-#{index}"}
+        class="text-sm font-medium uppercase tracking-wider text-gray-400 mb-2"
+      >
+        {month}
+      </h2>
+      <ul class="flex flex-col divide-y divide-gray-800 bg-gray-800">
+        <%= for event <- events do %>
+          <% counts = @counts[event.id] %>
+          <li data-event={event.id}>
+            <a
+              href={Routes.event_path(@conn, :show, project_id, event.id)}
+              class="grid gap-1 p-4 sm:grid-cols-[14rem,1fr,auto] sm:items-center sm:gap-4 hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <span class="text-sm text-gray-300">{format_when(event)}</span>
+              <span class="flex flex-col">
+                <span class="text-lg text-white">{event.title}</span>
+                <span class="text-sm text-gray-400">
+                  {state_label(event.state)}
+                  <%= if event.type do %>
+                    · {event.type.name}
+                  <% end %>
+                  <%= if event.location do %>
+                    · {event.location}
+                  <% end %>
+                </span>
+              </span>
+              <span class="text-sm text-gray-300">
+                <%= if counts.total > 0 and event.reply_mode != :info do %>
+                  {dgettext("eventletter", "%{expected} of %{total} expected",
+                    expected: counts.expected,
+                    total: counts.total
+                  )}
+                <% end %>
+              </span>
+            </a>
+          </li>
         <% end %>
-        <%= if counts.total > 0 and event.reply_mode != :info do %>
-          <p class="mt-2">
-            {dgettext("eventletter", "%{expected} of %{total} expected",
-              expected: counts.expected,
-              total: counts.total
-            )}
-          </p>
-        <% end %>
-        <a
-          href={Routes.event_path(@conn, :show, @current_project.id, event.id)}
-          class="button mt-4"
-        >
-          {render_icon(:eye)}
-          {dgettext("eventletter", "Open")}
-        </a>
-      </div>
-    <% end %>
-  </div>
+      </ul>
+    </section>
+  <% end %>
 </div>

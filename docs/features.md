@@ -297,9 +297,9 @@ These come unchanged from Keila.
 | Unsubscribe links in every message | Available |
 | Scheduled sending, sending limits per sender | Available |
 | Senders: SMTP, Amazon SES, Sendgrid, Mailgun, Postmark | Available |
-| Event list as an agenda by month with filters for period, type, series, status and title | Next release |
-| Event page in tabs (overview, participants, messages, files, history) with one main action per state | Next release |
-| Connection check for SMTP senders: connect, encryption and sign-in without sending an email | Next release |
+| Event list as an agenda by month with filters for period, type, series, status and title | 0.3.7, Available |
+| Event page in tabs (overview, participants, messages, files, history) with one main action per state | 0.3.7, Available |
+| Connection check for SMTP senders: connect, encryption and sign-in without sending an email | 0.3.7, Available |
 | Public campaign archive | Available |
 | REST API for contacts, campaigns (send, schedule), segments, senders, forms | Available |
 | Interface in English, German, French, Spanish, Italian, Hungarian and further languages for Keila's own screens | Available |
@@ -315,11 +315,10 @@ These come unchanged from Keila.
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
-| Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | Next release |
-| Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | Next release |
+| Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | 0.3.7, Available |
+| Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | 0.3.7, Available |
 | Menu and project overview in four groups (contacts, newsletter, events and polls, project), all entries on every page; overview with the number of upcoming events and open date polls | 0.3.6, Available |
 | Event list with filters (period, type, series, status, title) and an agenda by month | In progress |
-| Trash: restore deleted contacts, campaigns, events and date polls for 30 days | Planned (0.3.7) |
 | Campaign groups with statistics per group, per project and across all projects | Planned (0.3.8) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.8) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.9) |

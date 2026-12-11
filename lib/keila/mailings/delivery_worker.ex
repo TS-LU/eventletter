@@ -93,6 +93,8 @@ defmodule Keila.Mailings.DeliveryWorker do
 
   defp put_headers(email, message) do
     email
+    # Eventletter: id header to match returned emails (Keila.Delivery)
+    |> Keila.Delivery.put_header(message)
     |> put_custom_headers(message)
     |> maybe_put_list_unsubscribe(message)
     |> maybe_put_list_unsubscribe_post()

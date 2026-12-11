@@ -23,7 +23,12 @@ defmodule KeilaWeb.EventMessageControllerTest do
     project: project,
     event: event
   } do
-    show = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
+    show =
+      html_response(
+        get(conn, Routes.event_path(conn, :show, project.id, event.id, tab: :messages)),
+        200
+      )
+
     assert show =~ ~s(data-test="new-message")
 
     form =
@@ -73,7 +78,14 @@ defmodule KeilaWeb.EventMessageControllerTest do
     assert redirected_to(conn4) =~ event.id
     assert Repo.aggregate(from(n in Notification, where: n.kind == :message), :count) == 1
 
-    show = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
+    show =
+      for tab <- [:messages, :history], into: "" do
+        html_response(
+          get(conn, Routes.event_path(conn, :show, project.id, event.id, tab: tab)),
+          200
+        )
+      end
+
     assert show =~ "Message sent (Everyone who is coming): 1"
     assert show =~ "Parking"
 

@@ -1,0 +1,236 @@
+<% project_id = @current_project.id %>
+<div id="participants">
+  <div class="flex flex-wrap items-center gap-4 mb-4">
+    <h2 class="sr-only">{dgettext("eventletter", "Participants")}</h2>
+    <%!-- ADR 0009: manual reminder, through the send check --%>
+    <%= if @event.state == :published do %>
+      <a
+        href={Routes.event_send_path(@conn, :new, project_id, @event.id, kind: :reminder)}
+        class="button button--text"
+        data-test="remind-now"
+      >
+        {render_icon(:bell)}
+        {dgettext("eventletter", "Remind now")}
+      </a>
+    <% end %>
+    <%= if @is_admin? and @counts.total > 0 do %>
+      <a
+        href={Routes.event_path(@conn, :export, project_id, @event.id)}
+        class="button button--text"
+      >
+        {render_icon(:download)}
+        {dgettext("eventletter", "Download CSV")}
+      </a>
+    <% end %>
+  </div>
+
+  <%= if @counts.total > 0 do %>
+    <form
+      method="get"
+      action={Routes.event_path(@conn, :show, project_id, @event.id)}
+      class="flex flex-wrap items-center gap-2 mb-4"
+    >
+      <input type="hidden" name="tab" value="participants" />
+      <%= if @filter do %>
+        <input type="hidden" name="filter" value={@filter} />
+      <% end %>
+      <%= if @delivery_failed? do %>
+        <input type="hidden" name="delivery" value="failed" />
+      <% end %>
+      <input
+        type="search"
+        name="q"
+        value={@query}
+        placeholder={dgettext("eventletter", "Search by name")}
+        class="text-black"
+      />
+      <button class="button button--text">{render_icon(:search)}</button>
+      <%= if @delivery_failed_count > 0 and not @delivery_failed? do %>
+        <a
+          href={
+            Routes.event_path(@conn, :show, project_id, @event.id,
+              tab: :participants,
+              delivery: "failed"
+            )
+          }
+          class="text-sm underline text-red-300"
+          data-filter="delivery-failed"
+        >
+          {dngettext(
+            "eventletter",
+            "%{count} email did not arrive",
+            "%{count} emails did not arrive",
+            @delivery_failed_count
+          )}
+        </a>
+      <% end %>
+      <%= if @filter || @query != "" || @delivery_failed? do %>
+        <span class="text-sm text-gray-400">
+          {dgettext("eventletter", "Shown: %{shown} of %{total}",
+            shown: length(@participants),
+            total: @counts.total
+          )}
+          <%= if @filter do %>
+            · {reply_label(@filter)}
+          <% end %>
+          <%= if @delivery_failed? do %>
+            · {dgettext("eventletter", "Email did not arrive")}
+          <% end %>
+        </span>
+        <a
+          href={Routes.event_path(@conn, :show, project_id, @event.id, tab: :participants)}
+          class="text-sm underline"
+        >
+          {dgettext("eventletter", "Show all")}
+        </a>
+      <% end %>
+    </form>
+  <% end %>
+
+  <%= if @participants == [] do %>
+    <p class="text-gray-400">
+      <%= if @counts.total == 0 do %>
+        {dgettext(
+          "eventletter",
+          "No one is invited yet. Use \"Add invitees\" to choose segments."
+        )}
+      <% else %>
+        {dgettext("eventletter", "Nobody matches.")}
+      <% end %>
+    </p>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="text-gray-400 text-sm">
+            <th class="py-2 pr-4">{dgettext("eventletter", "Name")}</th>
+            <th class="py-2 pr-4">{dgettext("eventletter", "Reply")}</th>
+            <th class="py-2 pr-4">{dgettext("eventletter", "Email")}</th>
+            <th class="py-2 pr-4">{dgettext("eventletter", "Last change")}</th>
+            <th class="py-2">{dgettext("eventletter", "Actions")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for p <- @participants do %>
+            <tr class="border-t border-gray-700 align-top">
+              <td class="py-2 pr-4">
+                {contact_name(p.contact)}
+                <%= if p.contact do %>
+                  <span class="block text-sm text-gray-400">{p.contact.email}</span>
+                <% end %>
+              </td>
+              <td class="py-2 pr-4">{reply_label(p.state)}</td>
+              <td class="py-2 pr-4">
+                <KeilaWeb.DeliveryStatus.label
+                  status={@delivery[p.id]}
+                  marked={not is_nil(p.delivery_failed_at)}
+                />
+              </td>
+              <td class="py-2 pr-4 text-sm text-gray-300">
+                <%= if p.replied_at do %>
+                  {local_datetime_tag(p.replied_at)} {replied_by_label(p.replied_by)}
+                <% end %>
+              </td>
+              <td class="py-2">
+                <%= if p.contact && can_edit?(@event) && p.state != :cancelled_by_organiser do %>
+                  <details class="relative">
+                    <summary class="cursor-pointer text-sm">
+                      {dgettext("eventletter", "More")}
+                    </summary>
+                    <div class="flex flex-col items-start gap-1 mt-1">
+                      <%= if @event.reply_mode != :info and @event.state == :published do %>
+                        <%= for {action, label} <- [{"accept", dgettext("eventletter", "Accept")}, {"decline", dgettext("eventletter", "Decline")}] ++ if(@event.reply_mode == :explicit and @event.allow_maybe, do: [{"maybe", dgettext("eventletter", "Maybe")}], else: []) do %>
+                          <.form
+                            for={%{}}
+                            action={Routes.event_path(@conn, :reply, project_id, @event.id, p.id)}
+                          >
+                            <input type="hidden" name="reply" value={action} />
+                            <button class="button button--text button--small text-sm">
+                              {label}
+                            </button>
+                          </.form>
+                        <% end %>
+                        <.form
+                          for={%{}}
+                          action={
+                            Routes.event_path(@conn, :revoke_link, project_id, @event.id, p.id)
+                          }
+                        >
+                          <button
+                            class="button button--text text-sm"
+                            data-confirm={
+                              dgettext(
+                                "eventletter",
+                                "Revoke the personal link of this participant? Old links stop working."
+                              )
+                            }
+                          >
+                            {dgettext("eventletter", "New link")}
+                          </button>
+                        </.form>
+                      <% end %>
+                      <.form
+                        for={%{}}
+                        action={
+                          Routes.event_path(@conn, :mark_delivery, project_id, @event.id, p.id)
+                        }
+                      >
+                        <input
+                          type="hidden"
+                          name="failed"
+                          value={to_string(is_nil(p.delivery_failed_at))}
+                        />
+                        <button
+                          class="button button--text text-sm"
+                          data-confirm={
+                            if p.delivery_failed_at,
+                              do:
+                                dgettext(
+                                  "eventletter",
+                                  "Remove the mark? The person will count as reachable again."
+                                ),
+                              else:
+                                dgettext(
+                                  "eventletter",
+                                  "Mark that the emails do not reach this person? The contact stays unchanged."
+                                )
+                          }
+                        >
+                          <%= if p.delivery_failed_at do %>
+                            {dgettext("eventletter", "Email arrives again")}
+                          <% else %>
+                            {dgettext("eventletter", "Email did not arrive")}
+                          <% end %>
+                        </button>
+                      </.form>
+                      <.form
+                        for={%{}}
+                        action={
+                          Routes.event_path(
+                            @conn,
+                            :remove_participant,
+                            project_id,
+                            @event.id,
+                            p.id
+                          )
+                        }
+                        method="delete"
+                      >
+                        <button
+                          class="button button--text text-sm"
+                          data-confirm={dgettext("eventletter", "Remove this participant?")}
+                        >
+                          {dgettext("eventletter", "Remove")}
+                        </button>
+                      </.form>
+                    </div>
+                  </details>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

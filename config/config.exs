@@ -115,7 +115,9 @@ config :keila, Oban,
        {"1 0 * * *", Keila.Instance.UpdateCronWorker},
        {"0 0 * * *", Keila.Mailings.MessagePruner},
        {"*/15 * * * *", Keila.Events.ReminderWorker},
-       {"30 2 * * *", Keila.Events.SeriesWorker}
+       {"30 2 * * *", Keila.Events.SeriesWorker},
+       # Eventletter: empty expired trash entries (ADR 0015)
+       {"45 2 * * *", Keila.Trash.PurgeWorker}
      ]}
   ]
 

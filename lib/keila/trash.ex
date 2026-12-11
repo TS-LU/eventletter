@@ -1,0 +1,359 @@
+defmodule Keila.Trash do
+  @moduledoc """
+  Trash for deleted contacts, campaigns, draft events and draft polls
+  (ADR 0015).
+
+  When one of these items is deleted, a JSON copy of its database row and of
+  its dependent rows is stored in `trash_entries` in the same transaction.
+  Entries are kept for 30 days and can be restored or deleted for good
+  before. A restored item gets its old ID back. Its history (activity log,
+  sent emails and statistics, files) is not kept.
+
+  Senders, API keys, users and projects are never put into the trash.
+  """
+
+  import Ecto.Query
+
+  alias Keila.Repo
+  alias Keila.Trash.Entry
+
+  @retention_days 30
+
+  # Tables copied per kind: the item itself first, then dependent rows by
+  # their foreign key column.
+  @tables %{
+    contact: {"contacts", "email", []},
+    campaign: {"mailings_campaigns", "subject", []},
+    event:
+      {"events_events", "title",
+       [{"events_participants", "event_id"}, {"events_reminder_rules", "event_id"}]},
+    poll: {"polls", "title", [{"poll_options", "poll_id"}, {"poll_participants", "poll_id"}]}
+  }
+
+  # References that are set to NULL on restore when the referenced row no
+  # longer exists.
+  @optional_refs %{
+    "mailings_campaigns" => [
+      {"sender_id", "mailings_senders"},
+      {"template_id", "templates"},
+      {"segment_id", "contacts_segments"}
+    ],
+    "events_events" => [
+      {"sender_id", "mailings_senders"},
+      {"template_id", "templates"},
+      {"type_id", "events_types"},
+      {"series_id", "events_series"}
+    ],
+    "events_participants" => [{"contact_id", "contacts"}],
+    "polls" => [
+      {"sender_id", "mailings_senders"},
+      {"template_id", "templates"},
+      {"event_id", "events_events"}
+    ],
+    "poll_participants" => [{"contact_id", "contacts"}]
+  }
+
+  @doc "Number of days an entry stays in the trash."
+  @spec retention_days() :: pos_integer()
+  def retention_days, do: @retention_days
+
+  @doc """
+  Copies the given contacts into the trash. Call this right before the
+  contacts are deleted, in the same transaction. `ids` are contact IDs.
+  """
+  @spec put_contacts([Keila.Contacts.Contact.id()]) :: :ok
+  def put_contacts(ids), do: put(:contact, raw_ids(Keila.Contacts.Contact.Id, ids), nil)
+
+  @doc """
+  Copies the given campaigns of a project into the trash. Call this right
+  before the campaigns are deleted.
+  """
+  @spec put_campaigns(Keila.Projects.Project.id() | nil, [Keila.Mailings.Campaign.id()]) :: :ok
+  def put_campaigns(project_id, ids) do
+    project_id = if project_id, do: raw_id(Keila.Projects.Project.Id, project_id)
+    put(:campaign, raw_ids(Keila.Mailings.Campaign.Id, ids), project_id)
+  end
+
+  @doc "Copies a draft event with its planned participants and reminder rules."
+  @spec put_event(Keila.Events.Event.t()) :: :ok
+  def put_event(event), do: put(:event, raw_ids(Keila.Events.Event.Id, [event.id]), nil)
+
+  @doc "Copies a draft poll with its options and participants."
+  @spec put_poll(Keila.Polls.Poll.t()) :: :ok
+  def put_poll(poll), do: put(:poll, raw_ids(Keila.Polls.Poll.Id, [poll.id]), nil)
+
+  defp put(_kind, [], _project_id), do: :ok
+
+  defp put(kind, ids, project_id) do
+    {table, label, children} = Map.fetch!(@tables, kind)
+
+    child_sql =
+      Enum.map(children, fn {child, fk} ->
+        ", jsonb_build_object('table', '#{child}', 'rows', " <>
+          "coalesce((SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id) FROM #{child} d " <>
+          "WHERE d.#{fk} = t.id), '[]'::jsonb))"
+      end)
+
+    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    expires_at = NaiveDateTime.add(now, @retention_days * 86_400, :second)
+
+    Repo.query!(
+      """
+      INSERT INTO trash_entries
+        (project_id, kind, item_id, label, snapshot, deleted_at, expires_at)
+      SELECT t.project_id, $1, t.id, t.#{label},
+        jsonb_build_object('tables', jsonb_build_array(
+          jsonb_build_object('table', '#{table}', 'rows', jsonb_build_array(to_jsonb(t)))
+          #{Enum.join(child_sql)})),
+        $2, $3
+      FROM #{table} t
+      WHERE t.id = ANY($4) AND t.project_id IS NOT NULL
+        AND ($5::bigint IS NULL OR t.project_id = $5)
+      """,
+      [to_string(kind), now, expires_at, ids, project_id]
+    )
+
+    :ok
+  end
+
+  @doc """
+  Returns the entries of a project, newest first, paginated.
+
+  Options: `:kind` (atom or nil), `:page`, `:page_size`.
+  """
+  @spec list(Keila.Projects.Project.id(), keyword()) :: Keila.Pagination.t()
+  def list(project_id, opts \\ []) do
+    from(e in Entry,
+      where: e.project_id == ^project_id,
+      order_by: [desc: e.deleted_at, desc: e.id],
+      select: struct(e, [:id, :project_id, :kind, :item_id, :label, :deleted_at, :expires_at])
+    )
+    |> filter_kind(Keyword.get(opts, :kind))
+    |> Keila.Pagination.paginate(
+      page: Keyword.get(opts, :page, 0),
+      page_size: Keyword.get(opts, :page_size, 50)
+    )
+  end
+
+  defp filter_kind(query, nil), do: query
+  defp filter_kind(query, kind), do: where(query, [e], e.kind == ^kind)
+
+  @doc "Returns the number of entries per kind of a project."
+  @spec counts(Keila.Projects.Project.id()) :: %{atom() => non_neg_integer()}
+  def counts(project_id) do
+    from(e in Entry,
+      where: e.project_id == ^project_id,
+      group_by: e.kind,
+      select: {e.kind, count(e.id)}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  Restores an entry of the project and removes it from the trash.
+
+  Returns `{:error, :not_found}` if there is no such entry,
+  `{:error, :id_taken}` if the item exists again, `{:error, :email_taken}`
+  if a contact with the same email address exists
+  in the project and `{:error, :conflict}` for any other clash with existing
+  data.
+  """
+  @spec restore(Keila.Projects.Project.id(), Entry.id()) ::
+          {:ok, Entry.t()} | {:error, :not_found | :id_taken | :email_taken | :conflict}
+  def restore(project_id, entry_id) do
+    Repo.transaction(fn ->
+      with {:ok, entry} <- lock_entry(project_id, entry_id),
+           :ok <- check_restorable(entry),
+           :ok <- insert_rows(entry) do
+        after_restore(entry)
+        Repo.delete!(entry)
+        entry
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  defp lock_entry(project_id, entry_id) do
+    with {:ok, entry_id} <- Ecto.Type.cast(Entry.Id, entry_id),
+         %Entry{} = entry <-
+           from(e in Entry,
+             where: e.id == ^entry_id and e.project_id == ^project_id,
+             lock: "FOR UPDATE"
+           )
+           |> Repo.one() do
+      {:ok, entry}
+    else
+      _ -> {:error, :not_found}
+    end
+  rescue
+    Ecto.Query.CastError -> {:error, :not_found}
+  end
+
+  defp check_restorable(entry) do
+    {table, _label, _children} = Map.fetch!(@tables, entry.kind)
+
+    if Repo.exists?(from(t in table, where: t.id == ^entry.item_id)),
+      do: {:error, :id_taken},
+      else: check_kind(entry)
+  end
+
+  defp check_kind(%Entry{kind: :contact} = entry) do
+    [row] = rows(entry, "contacts")
+
+    taken? =
+      Repo.exists?(
+        from(c in "contacts",
+          where: c.project_id == ^row["project_id"] and c.email == ^row["email"]
+        )
+      )
+
+    if taken?, do: {:error, :email_taken}, else: :ok
+  end
+
+  defp check_kind(_entry), do: :ok
+
+  defp insert_rows(entry) do
+    Enum.each(entry.snapshot["tables"], fn %{"table" => table, "rows" => rows} ->
+      rows = rows |> prepare_rows(table) |> clear_missing_refs(table)
+
+      if rows != [] do
+        Repo.query!(
+          "INSERT INTO #{safe_table!(table)} " <>
+            "SELECT * FROM jsonb_populate_recordset(NULL::#{table}, $1::jsonb)",
+          [rows]
+        )
+      end
+    end)
+  rescue
+    error in Postgrex.Error ->
+      if error.postgres &&
+           error.postgres.code in [:unique_violation, :foreign_key_violation, :not_null_violation],
+         do: {:error, :conflict},
+         else: reraise(error, __STACKTRACE__)
+  end
+
+  defp safe_table!(table) do
+    known =
+      Enum.flat_map(@tables, fn {_, {t, _, children}} ->
+        [t | Enum.map(children, &elem(&1, 0))]
+      end)
+
+    if table in known, do: table, else: raise(ArgumentError, "unknown table #{table}")
+  end
+
+  # A restored campaign is a draft again: its emails and statistics are gone.
+  defp prepare_rows(rows, "mailings_campaigns"),
+    do: Enum.map(rows, &Map.merge(&1, %{"sent_at" => nil, "scheduled_for" => nil}))
+
+  # Options are inserted after the poll, so the chosen option is set later.
+  defp prepare_rows(rows, "polls"), do: Enum.map(rows, &Map.put(&1, "chosen_option_id", nil))
+  defp prepare_rows(rows, _table), do: rows
+
+  defp clear_missing_refs(rows, table) do
+    @optional_refs
+    |> Map.get(table, [])
+    |> Enum.reduce(rows, fn {column, ref_table}, rows ->
+      ids = rows |> Enum.map(& &1[column]) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+
+      existing =
+        if ids == [],
+          do: MapSet.new(),
+          else:
+            Repo.query!("SELECT id FROM #{ref_table} WHERE id = ANY($1)", [ids]).rows
+            |> List.flatten()
+            |> MapSet.new()
+
+      Enum.map(rows, fn row ->
+        if row[column] && !MapSet.member?(existing, row[column]),
+          do: Map.put(row, column, nil),
+          else: row
+      end)
+    end)
+  end
+
+  # A deleted occurrence of a series is marked as skipped (ADR 0006). When it
+  # comes back, it is no longer skipped.
+  defp after_restore(%Entry{kind: :event} = entry) do
+    with [%{"series_id" => series_id, "occurrence_date" => date}] when not is_nil(series_id) <-
+           rows(entry, "events_events"),
+         [series_id] <- current_series_id(entry.item_id) do
+      Repo.query!(
+        "UPDATE events_series SET skipped_dates = array_remove(skipped_dates, $1::date) WHERE id = $2",
+        [Date.from_iso8601!(date), series_id]
+      )
+    end
+
+    :ok
+  end
+
+  defp after_restore(_entry), do: :ok
+
+  defp current_series_id(event_id) do
+    Repo.query!(
+      "SELECT series_id FROM events_events WHERE id = $1 AND series_id IS NOT NULL",
+      [event_id]
+    ).rows
+    |> List.flatten()
+  end
+
+  defp rows(entry, table) do
+    Enum.find_value(entry.snapshot["tables"], [], fn
+      %{"table" => ^table, "rows" => rows} -> rows
+      _ -> nil
+    end)
+  end
+
+  @doc """
+  Deletes entries of a project for good. Returns the kinds of the deleted
+  entries.
+  """
+  @spec delete(Keila.Projects.Project.id(), [Entry.id()]) :: [atom()]
+  def delete(project_id, entry_ids) do
+    entry_ids = cast_ids(entry_ids)
+
+    {_count, kinds} =
+      from(e in Entry,
+        where: e.project_id == ^project_id and e.id in ^entry_ids,
+        select: e.kind
+      )
+      |> Repo.delete_all()
+
+    kinds
+  end
+
+  defp cast_ids(ids) do
+    Enum.flat_map(ids, fn id ->
+      case Entry.Id.dump(id) do
+        {:ok, _} -> [id]
+        _ -> []
+      end
+    end)
+  end
+
+  @doc "Deletes all entries whose time in the trash has passed."
+  @spec purge_expired(DateTime.t()) :: non_neg_integer()
+  def purge_expired(now \\ DateTime.utc_now()) do
+    {count, _} = from(e in Entry, where: e.expires_at <= ^now) |> Repo.delete_all()
+    count
+  end
+
+  defp raw_ids(id_module, ids) do
+    Enum.flat_map(ids, fn id ->
+      case raw_id(id_module, id) do
+        nil -> []
+        id -> [id]
+      end
+    end)
+  end
+
+  defp raw_id(_id_module, id) when is_integer(id), do: id
+
+  defp raw_id(id_module, id) do
+    case id_module.dump(id) do
+      {:ok, id} -> id
+      _ -> nil
+    end
+  end
+end

@@ -108,6 +108,9 @@ defmodule KeilaWeb.PublicPollView do
   defp weekday(6), do: dgettext("events", "Saturday")
   defp weekday(7), do: dgettext("events", "Sunday")
 
+  @doc "Name of the month (1 = January)."
+  def month_name(month), do: month(month)
+
   defp month(1), do: dgettext("polls", "January")
   defp month(2), do: dgettext("polls", "February")
   defp month(3), do: dgettext("polls", "March")

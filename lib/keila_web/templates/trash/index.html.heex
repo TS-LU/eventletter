@@ -1,0 +1,163 @@
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("eventletter", "Trash")}</h1>
+    <p class="text-gray-300 max-w-2xl">
+      {dgettext(
+        "eventletter",
+        "Deleted contacts, campaigns, event drafts and date poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again.",
+        days: Keila.Trash.retention_days()
+      )}
+    </p>
+  </div>
+</div>
+
+<nav
+  class="container flex flex-wrap gap-4 mb-4"
+  aria-label={dgettext("eventletter", "Kinds of items")}
+  id="trash-kinds"
+>
+  <%= for kind <- [nil | Keila.Trash.Entry.kinds()] do %>
+    <a
+      href={
+        Routes.trash_path(
+          @conn,
+          :index,
+          @current_project.id,
+          if(kind, do: [kind: kind], else: [])
+        )
+      }
+      class={"button button--text " <> if(@kind == kind, do: "underline", else: "")}
+      aria-current={if @kind == kind, do: "page"}
+      data-kind={kind || "all"}
+    >
+      {kind_filter_label(kind)}
+      <span class="text-gray-400">
+        ({if kind, do: Map.get(@counts, kind, 0), else: @counts |> Map.values() |> Enum.sum()})
+      </span>
+    </a>
+  <% end %>
+</nav>
+
+<div class="container">
+  <%= if @entries.data == [] do %>
+    <p class="text-gray-400" id="trash-empty">{dgettext("eventletter", "The trash is empty.")}</p>
+  <% else %>
+    <form
+      id="trash-form"
+      method="post"
+      action={Routes.trash_path(@conn, :index, @current_project.id)}
+      class="p-4 bg-gray-800"
+      x-data
+    >
+      <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+      <%= if @kind do %>
+        <input type="hidden" name="kind" value={@kind} />
+      <% end %>
+      <input type="hidden" name="page" value={@entries.page + 1} />
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button type="submit" name="action" value="restore" class="button button--text">
+          {render_icon(:refresh)}
+          {dgettext("eventletter", "Restore selected")}
+        </button>
+        <button
+          type="submit"
+          name="action"
+          value="delete"
+          class="button button--text"
+          data-confirm={
+            dgettext("eventletter", "Delete the selected items for good? This cannot be undone.")
+          }
+        >
+          {render_icon(:trash)}
+          {dgettext("eventletter", "Delete selected for good")}
+        </button>
+      </div>
+
+      <table class="w-full" id="trash-entries">
+        <thead>
+          <tr class="text-left">
+            <th class="p-2">
+              <input
+                type="checkbox"
+                class="text-emerald-500"
+                aria-label={dgettext("eventletter", "Select all")}
+                x-on:change="$root.querySelectorAll('input[name=\'ids[]\']').forEach(c => c.checked = $event.target.checked)"
+              />
+            </th>
+            <th class="p-2">{dgettext("eventletter", "Item")}</th>
+            <th class="p-2 hidden md:table-cell">{dgettext("eventletter", "Kind")}</th>
+            <th class="p-2 hidden md:table-cell">{dgettext("eventletter", "Deleted")}</th>
+            <th class="p-2 hidden md:table-cell">
+              {dgettext("eventletter", "Deleted for good in")}
+            </th>
+            <th class="p-2"><span class="sr-only">{dgettext("eventletter", "Actions")}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <%= for entry <- @entries.data do %>
+            <tr class="border-t border-gray-700" id={"trash-entry-#{entry.id}"}>
+              <td class="p-2">
+                <input
+                  type="checkbox"
+                  name="ids[]"
+                  value={entry.id}
+                  class="text-emerald-500"
+                  aria-label={entry.label || kind_label(entry.kind)}
+                />
+              </td>
+              <td class="p-2 break-all">
+                {entry.label || "–"}
+                <span class="block text-sm text-gray-400 md:hidden">
+                  {kind_label(entry.kind)}
+                </span>
+              </td>
+              <td class="p-2 hidden md:table-cell">{kind_label(entry.kind)}</td>
+              <td class="p-2 hidden md:table-cell">{local_datetime_tag(entry.deleted_at)}</td>
+              <td class="p-2 hidden md:table-cell">
+                {dngettext("eventletter", "%{count} day", "%{count} days", days_left(entry))}
+              </td>
+              <td class="p-2">
+                <div class="flex flex-wrap gap-2 justify-end">
+                  <button
+                    type="submit"
+                    name="item"
+                    value={"restore:#{entry.id}"}
+                    class="button button--text button--small"
+                  >
+                    {dgettext("eventletter", "Restore")}
+                  </button>
+                  <button
+                    type="submit"
+                    name="item"
+                    value={"delete:#{entry.id}"}
+                    class="button button--text button--small"
+                    data-confirm={
+                      dgettext("eventletter", "Delete this item for good? This cannot be undone.")
+                    }
+                  >
+                    {dgettext("eventletter", "Delete for good")}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </form>
+
+    <%= if @entries.page_count > 1 do %>
+      <div class="flex gap-3 justify-center py-8">
+        <.pagination_nav
+          pagination={@entries}
+          href={
+            fn n ->
+              query = if @kind, do: [kind: @kind, page: n + 1], else: [page: n + 1]
+              Routes.trash_path(@conn, :index, @current_project.id, query)
+            end
+          }
+        />
+      </div>
+    <% end %>
+  <% end %>
+</div>

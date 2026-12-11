@@ -1488,3 +1488,254 @@ msgid "%{count} open poll"
 msgid_plural "%{count} open polls"
 msgstr[0] "%{count} sondage ouvert"
 msgstr[1] "%{count} sondages ouverts"
+
+msgid "Sent"
+msgstr "Envoyé"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Did not arrive (marked)"
+msgstr "Non reçu (marqué)"
+
+msgid "Email arrives again"
+msgstr "L’e-mail arrive à nouveau"
+
+msgid "Email did not arrive"
+msgstr "E-mail non reçu"
+
+msgid "Marked: the email did not arrive."
+msgstr "Marqué : l’e-mail n’est pas arrivé."
+
+msgid "The mark was removed."
+msgstr "Le marquage a été retiré."
+
+msgid "Marked: email did not arrive"
+msgstr "Marqué : e-mail non reçu"
+
+msgid "Mark \"email did not arrive\" removed"
+msgstr "Marquage « e-mail non reçu » retiré"
+
+msgid "%{count} email did not arrive"
+msgid_plural "%{count} emails did not arrive"
+msgstr[0] "%{count} e-mail non reçu"
+msgstr[1] "%{count} e-mails non reçus"
+
+msgid "Remove the mark? The person will count as reachable again."
+msgstr "Retirer le marquage ? La personne sera de nouveau considérée comme joignable."
+
+msgid "Mark that the emails do not reach this person? The contact stays unchanged."
+msgstr "Marquer que les e-mails n’atteignent pas cette personne ? Le contact reste inchangé."
+
+msgid "Checking connection …"
+msgstr "Vérification de la connexion …"
+
+msgid "Check connection"
+msgstr "Vérifier la connexion"
+
+msgid "Connects to the server and signs in with the values above. No email is sent and nothing is saved."
+msgstr "Se connecte au serveur avec les valeurs ci-dessus et s’identifie. Aucun e-mail n’est envoyé et rien n’est enregistré."
+
+msgid "Connection and sign-in work."
+msgstr "La connexion et l’identification fonctionnent."
+
+msgid "The server can be reached. The connection is not encrypted, so the sign-in was not checked."
+msgstr "Le serveur est joignable. La connexion n’est pas chiffrée, l’identification n’a donc pas été vérifiée."
+
+msgid "Too many checks. Please wait 15 minutes."
+msgstr "Trop de vérifications. Attends 15 minutes."
+
+msgid "Only SMTP senders can be checked."
+msgstr "Seuls les expéditeurs SMTP peuvent être vérifiés."
+
+msgid "Please fill in the server and the connection security."
+msgstr "Indique le serveur et la sécurité de connexion."
+
+msgid "Only the ports 25, 465, 587 and 2525 can be checked."
+msgstr "Seuls les ports 25, 465, 587 et 2525 peuvent être vérifiés."
+
+msgid "Please enter the password again. The saved password is only used for the saved server, port, user name and connection security."
+msgstr "Saisis à nouveau le mot de passe. Le mot de passe enregistré n’est utilisé que pour le serveur, le port, le nom d’utilisateur et la sécurité de connexion enregistrés."
+
+msgid "The server cannot be reached. Check the server and the port."
+msgstr "Le serveur n’est pas joignable. Vérifie le serveur et le port."
+
+msgid "The server did not answer in time. Check the server and the port."
+msgstr "Le serveur n’a pas répondu à temps. Vérifie le serveur et le port."
+
+msgid "The encryption could not be set up. Check the connection security and the port."
+msgstr "Le chiffrement n’a pas pu être établi. Vérifie la sécurité de connexion et le port."
+
+msgid "The server refused the user name or the password."
+msgstr "Le serveur a refusé le nom d’utilisateur ou le mot de passe."
+
+msgid "The server does not offer a sign-in on this connection. Check the connection security."
+msgstr "Le serveur ne propose pas d’identification sur cette connexion. Vérifie la sécurité de connexion."
+
+msgid "The check failed. Please try again later."
+msgstr "La vérification a échoué. Réessaie plus tard."
+
+msgid "Filter events"
+msgstr "Filtrer les événements"
+
+msgid "Period"
+msgstr "Période"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "All types"
+msgstr "Tous les types"
+
+msgid "All events"
+msgstr "Tous les événements"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "All except archived"
+msgstr "Tous sauf archivés"
+
+msgid "Search by title"
+msgstr "Rechercher dans le titre"
+
+msgid "Show"
+msgstr "Afficher"
+
+msgid "Reset filters"
+msgstr "Réinitialiser les filtres"
+
+msgid "No events match these filters."
+msgstr "Aucun événement ne correspond à ces filtres."
+
+msgid "Overview"
+msgstr "Aperçu"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Files"
+msgstr "Fichiers"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "No changes yet."
+msgstr "Pas encore de modifications."
+
+msgid "Messages to participants"
+msgstr "Messages aux participants"
+
+msgid "No messages yet."
+msgstr "Pas encore de messages."
+
+msgid "Sections of the event"
+msgstr "Sections de l’événement"
+
+msgid "Trash"
+msgstr "Corbeille"
+
+msgid "Nothing selected."
+msgstr "Rien n’est sélectionné."
+
+msgid "%{count} item restored. Its history was not kept."
+msgid_plural "%{count} items restored. Their history was not kept."
+msgstr[0] "%{count} élément restauré. Son historique n’a pas été conservé."
+msgstr[1] "%{count} éléments restaurés. Leur historique n’a pas été conservé."
+
+msgid "%{count} item deleted for good."
+msgid_plural "%{count} items deleted for good."
+msgstr[0] "%{count} élément supprimé définitivement."
+msgstr[1] "%{count} éléments supprimés définitivement."
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Campaign"
+msgstr "Campagne"
+
+msgid "Event draft"
+msgstr "Brouillon d’événement"
+
+msgid "Date poll draft"
+msgstr "Brouillon de sondage de dates"
+
+msgid "Contacts"
+msgstr "Contacts"
+
+msgid "Campaigns"
+msgstr "Campagnes"
+
+msgid "Event drafts"
+msgstr "Brouillons d’événements"
+
+msgid "Date poll drafts"
+msgstr "Brouillons de sondages de dates"
+
+msgid "A contact with the same email address exists already. Delete or change it first, then restore again."
+msgstr "Un contact avec la même adresse e-mail existe déjà. Supprime-le ou modifie-le d’abord, puis restaure à nouveau."
+
+msgid "The item could not be restored because it clashes with existing data."
+msgstr "L’élément n’a pas pu être restauré, car il entre en conflit avec des données existantes."
+
+msgid "The item is no longer in the trash."
+msgstr "L’élément n’est plus dans la corbeille."
+
+msgid "Deleted contacts, campaigns, event drafts and date poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again."
+msgstr "Les contacts, campagnes, brouillons d’événements et brouillons de sondages de dates supprimés restent ici %{days} jours. Un élément restauré revient sans son historique : journal d’activité, e-mails envoyés, statistiques et fichiers ne sont plus là. Une campagne restaurée redevient un brouillon."
+
+msgid "Kinds of items"
+msgstr "Types d’éléments"
+
+msgid "The trash is empty."
+msgstr "La corbeille est vide."
+
+msgid "Restore selected"
+msgstr "Restaurer la sélection"
+
+msgid "Delete the selected items for good? This cannot be undone."
+msgstr "Supprimer définitivement les éléments sélectionnés ? Cette action est irréversible."
+
+msgid "Delete selected for good"
+msgstr "Supprimer définitivement la sélection"
+
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+msgid "Item"
+msgstr "Élément"
+
+msgid "Kind"
+msgstr "Type"
+
+msgid "Deleted"
+msgstr "Supprimé"
+
+msgid "Deleted for good in"
+msgstr "Supprimé définitivement dans"
+
+msgid "%{count} day"
+msgid_plural "%{count} days"
+msgstr[0] "%{count} jour"
+msgstr[1] "%{count} jours"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Delete for good"
+msgstr "Supprimer définitivement"
+
+msgid "Delete this item for good? This cannot be undone."
+msgstr "Supprimer définitivement cet élément ? Cette action est irréversible."
+
+msgid "Nothing of this project goes to the trash. The trash of the project is deleted as well."
+msgstr "Rien de ce projet ne va dans la corbeille. La corbeille du projet est également supprimée."
+
+msgid "The item exists already and was not restored a second time."
+msgstr "L’élément existe déjà et n’a pas été restauré une seconde fois."

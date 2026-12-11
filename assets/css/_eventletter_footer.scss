@@ -1,0 +1,16 @@
+// Footer of the app pages. The headings use the body font, so a decorative
+// heading font of the theme does not make them look like links.
+.footer__heading {
+    font-family: var(--font-body);
+    font-style: normal;
+    @apply mb-3 text-xs font-medium uppercase tracking-wider text-gray-400;
+}
+
+.footer__link {
+    @apply inline-block py-1 text-gray-100 underline decoration-gray-500 underline-offset-4;
+
+    &:hover,
+    &:focus-visible {
+        @apply text-white decoration-white;
+    }
+}

@@ -168,7 +168,11 @@
       <p class="text-gray-400">{dgettext("polls", "No dates yet.")}</p>
     <% else %>
       <% sorted = sorted_options(options, @totals, @sort) %>
-      <% people = Enum.filter(@participants, & &1.contact) %>
+      <% people =
+        Enum.filter(
+          @participants,
+          &(&1.contact && (not @delivery_failed? or @delivery[&1.id] == :failed))
+        ) %>
       <p class="text-sm text-gray-300" id="poll-unanswered">
         {dngettext(
           "polls",
@@ -208,6 +212,30 @@
           </button>
         </.form>
       <% end %>
+
+      <p class="text-sm flex flex-wrap gap-3">
+        <%= if @delivery_failed? do %>
+          <span class="text-gray-400">{dgettext("eventletter", "Email did not arrive")}</span>
+          <a href={Routes.poll_path(@conn, :show, project_id, poll.id)} class="underline">
+            {dgettext("eventletter", "Show all")}
+          </a>
+        <% else %>
+          <%= if @delivery_failed_count > 0 do %>
+            <a
+              href={Routes.poll_path(@conn, :show, project_id, poll.id, delivery: "failed")}
+              class="underline text-red-300"
+              data-filter="delivery-failed"
+            >
+              {dngettext(
+                "eventletter",
+                "%{count} email did not arrive",
+                "%{count} emails did not arrive",
+                @delivery_failed_count
+              )}
+            </a>
+          <% end %>
+        <% end %>
+      </p>
 
       <div class="hidden md:block overflow-x-auto">
         <table class="text-left text-sm border-collapse" id="poll-results">
@@ -283,6 +311,13 @@
                   <%= if participant.remark do %>
                     <span class="block text-xs italic text-gray-300">“{participant.remark}”</span>
                   <% end %>
+                  <span class="block text-xs text-gray-400">
+                    {dgettext("eventletter", "Email")}:
+                    <KeilaWeb.DeliveryStatus.label
+                      status={@delivery[participant.id]}
+                      marked={not is_nil(participant.delivery_failed_at)}
+                    />
+                  </span>
                 </th>
                 <%= if poll.anonymous do %>
                   <td class="p-2 text-center text-gray-300" colspan={length(sorted)}>
@@ -319,6 +354,54 @@
                         <span class="sr-only">{dgettext("polls", "Enter answers")}</span>
                       </a>
                     <% end %>
+                    <.form
+                      for={%{}}
+                      action={
+                        Routes.poll_path(
+                          @conn,
+                          :mark_delivery,
+                          project_id,
+                          poll.id,
+                          participant.id
+                        )
+                      }
+                    >
+                      <input
+                        type="hidden"
+                        name="failed"
+                        value={to_string(is_nil(participant.delivery_failed_at))}
+                      />
+                      <button
+                        class="button button--text button--small"
+                        data-confirm={
+                          if participant.delivery_failed_at,
+                            do:
+                              dgettext(
+                                "eventletter",
+                                "Remove the mark? The person will count as reachable again."
+                              ),
+                            else:
+                              dgettext(
+                                "eventletter",
+                                "Mark that the emails do not reach this person? The contact stays unchanged."
+                              )
+                        }
+                        title={
+                          if participant.delivery_failed_at,
+                            do: dgettext("eventletter", "Email arrives again"),
+                            else: dgettext("eventletter", "Email did not arrive")
+                        }
+                      >
+                        {render_icon(
+                          if participant.delivery_failed_at, do: :mail_open, else: :mail
+                        )}
+                        <span class="sr-only">
+                          {if participant.delivery_failed_at,
+                            do: dgettext("eventletter", "Email arrives again"),
+                            else: dgettext("eventletter", "Email did not arrive")}
+                        </span>
+                      </button>
+                    </.form>
                     <%= if is_nil(participant.answered_at) and editable?(poll) do %>
                       <.form
                         for={%{}}

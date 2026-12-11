@@ -34,6 +34,8 @@ defmodule Keila.Events.Participant do
     field(:replied_by, Ecto.Enum, values: @replied_by)
     field(:attendance, Ecto.Enum, values: @attendance)
     field(:link_version, :integer, default: 1)
+    field(:delivery_failed_at, :utc_datetime)
+    field(:delivery_failed_by, :string)
 
     timestamps()
   end

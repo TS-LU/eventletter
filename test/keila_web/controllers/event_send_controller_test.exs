@@ -52,7 +52,12 @@ defmodule KeilaWeb.EventSendControllerTest do
     assert body =~ "Segments: Board"
     assert body =~ ~s(data-check="weekday")
 
-    show = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
+    show =
+      html_response(
+        get(conn, Routes.event_path(conn, :show, project.id, event.id, tab: :history)),
+        200
+      )
+
     assert show =~ "Invitees added: 1 (Board)"
   end
 
@@ -124,7 +129,12 @@ defmodule KeilaWeb.EventSendControllerTest do
     assert redirected_to(conn3) =~ "/send"
     assert Repo.aggregate(where(Notification, kind: :reminder), :count) == 1
 
-    show = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
+    show =
+      html_response(
+        get(conn, Routes.event_path(conn, :show, project.id, event.id, tab: :history)),
+        200
+      )
+
     assert show =~ "Reminders sent by hand: 1"
   end
 end

@@ -453,7 +453,12 @@ defmodule Keila.Polls do
   @doc "Deletes a draft poll."
   @spec delete_poll(Poll.t()) :: :ok | {:error, :invalid_state}
   def delete_poll(%Poll{state: :draft} = poll) do
-    Repo.delete!(poll)
+    Repo.transaction(fn ->
+      # The draft can be restored from the trash for 30 days (ADR 0015).
+      :ok = Keila.Trash.put_poll(poll)
+      Repo.delete!(poll)
+    end)
+
     :ok
   end
 
@@ -619,6 +624,40 @@ defmodule Keila.Polls do
     )
     |> Repo.all()
   end
+
+  @doc """
+  Marks that emails do not reach a participant (`failed?: true`), or takes
+  the mark back. The mark keeps the time and the user who set it. Polls have
+  no change history, so taking it back leaves no trace.
+  """
+  @spec set_delivery_failed(Poll.t(), term(), boolean(), Keila.Events.actor()) ::
+          {:ok, Participant.t()} | {:error, :not_found}
+  def set_delivery_failed(%Poll{id: poll_id}, participant_id, failed?, actor) do
+    case Repo.get_by(Participant, poll_id: poll_id, id: participant_id) do
+      nil ->
+        {:error, :not_found}
+
+      participant ->
+        participant
+        |> Ecto.Changeset.change(
+          delivery_failed_at: if(failed?, do: now()),
+          delivery_failed_by: if(failed?, do: delivery_actor_id(actor))
+        )
+        |> Repo.update()
+    end
+  rescue
+    Ecto.Query.CastError -> {:error, :not_found}
+  end
+
+  defp delivery_actor_id({:user, id}), do: to_string(id)
+  defp delivery_actor_id(_actor), do: nil
+
+  @doc "Delivery status per participant id, see `Keila.Delivery`."
+  @spec delivery_statuses(Poll.t(), [Participant.t()]) :: %{
+          Participant.id() => Keila.Delivery.status()
+        }
+  def delivery_statuses(%Poll{id: poll_id}, participants),
+    do: Keila.Delivery.statuses(Keila.Polls.Notification, :poll_id, poll_id, participants)
 
   @doc "Returns a participant, or `nil`."
   @spec get_participant(Participant.id()) :: Participant.t() | nil

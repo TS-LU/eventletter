@@ -1,0 +1,55 @@
+<% project_id = @current_project.id %>
+<div id="attachments">
+  <h2 class="text-xl mb-2">{dgettext("eventletter", "Files sent with the emails")}</h2>
+  <%= if @attachments == [] do %>
+    <p class="text-gray-400 mb-2">{dgettext("eventletter", "No files yet.")}</p>
+  <% else %>
+    <ul class="mb-3 flex flex-col gap-1">
+      <%= for attachment <- @attachments do %>
+        <li class="flex flex-wrap items-center gap-3">
+          <a
+            href={Routes.event_path(@conn, :attachment, project_id, @event.id, attachment.id)}
+            class="underline"
+          >
+            {render_icon(:document_text)}
+            {attachment.filename}
+          </a>
+          <span class="text-sm text-gray-400">{format_size(attachment.byte_size)}</span>
+          <%= if can_edit?(@event) do %>
+            <.form
+              for={%{}}
+              action={
+                Routes.event_path(@conn, :delete_attachment, project_id, @event.id, attachment.id)
+              }
+              method="delete"
+            >
+              <button
+                class="button button--text button--small"
+                data-confirm={dgettext("eventletter", "Remove this file?")}
+              >
+                {dgettext("eventletter", "Remove")}
+              </button>
+            </.form>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= if can_edit?(@event) do %>
+    <.form
+      for={%{}}
+      action={Routes.event_path(@conn, :add_attachment, project_id, @event.id)}
+      multipart={true}
+      class="flex flex-wrap items-center gap-2"
+    >
+      <input type="file" name="attachment" accept="application/pdf,.pdf" required />
+      <button class="button">{render_icon(:upload)} {dgettext("eventletter", "Add PDF")}</button>
+    </.form>
+    <p class="text-sm text-gray-400 mt-1">
+      {dgettext(
+        "eventletter",
+        "PDF only, up to 5 files and 10 MB together. Files are attached to invitations, updates and reminders."
+      )}
+    </p>
+  <% end %>
+</div>

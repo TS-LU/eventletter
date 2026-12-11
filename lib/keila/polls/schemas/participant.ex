@@ -14,6 +14,8 @@ defmodule Keila.Polls.Participant do
     belongs_to(:contact, Keila.Contacts.Contact, type: Keila.Contacts.Contact.Id)
 
     field(:link_version, :integer, default: 1)
+    field(:delivery_failed_at, :utc_datetime)
+    field(:delivery_failed_by, :string)
     field(:invited_at, :utc_datetime)
     field(:answered_at, :utc_datetime)
     field(:entered_by_organiser, :boolean, default: false)

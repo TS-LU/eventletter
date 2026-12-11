@@ -202,6 +202,9 @@ defmodule Keila.Contacts do
   """
   @spec delete_contact(Contact.id()) :: :ok
   def delete_contact(id) do
+    # Eventletter: copy into the trash (ADR 0015)
+    Keila.Trash.put_contacts([id])
+
     from(c in Contact, where: c.id == ^id)
     |> Repo.delete_all()
 
@@ -227,6 +230,9 @@ defmodule Keila.Contacts do
       |> Repo.stream()
       |> Stream.chunk_every(5000)
       |> Enum.each(fn ids ->
+        # Eventletter: copy into the trash (ADR 0015)
+        Keila.Trash.put_contacts(ids)
+
         from(c in Contact, where: c.id in ^ids)
         |> Repo.delete_all()
       end)

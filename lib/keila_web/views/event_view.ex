@@ -309,6 +309,118 @@ defmodule KeilaWeb.EventView do
 
   def can_edit?(%Event{state: state}), do: state in [:draft, :published]
 
+  @list_states [:draft, :published, :cancelled, :archived]
+
+  @doc """
+  Filters of the event list from the query parameters. Type and series are
+  only taken when they belong to the project (`types`, `series`); other values
+  are ignored.
+  """
+  def list_filters(params, types, series) do
+    period =
+      case params["period"] do
+        "past" -> :past
+        "all" -> :all
+        _ -> :upcoming
+      end
+
+    type = Enum.find(types, &(to_string(&1.id) == params["type"]))
+
+    series_id =
+      Enum.find_value(series, fn {_label, id} ->
+        if to_string(id) == params["series"], do: id
+      end)
+
+    state = Enum.find(@list_states, &(to_string(&1) == params["state"]))
+    query = String.trim(params["q"] || "") |> String.slice(0, 100)
+
+    %{
+      period: period,
+      type: type,
+      series_id: series_id,
+      state: state,
+      query: query,
+      active?: not is_nil(type) or not is_nil(series_id) or not is_nil(state) or query != ""
+    }
+  end
+
+  @doc "States offered in the filter of the event list."
+  def list_states, do: @list_states
+
+  @doc """
+  Groups events by the month of their start in their own time zone, keeping
+  the order of the list: `[{"December 2026", [event, ...]}, ...]`.
+  """
+  def group_by_month(events) do
+    events
+    |> Enum.chunk_by(&month_key/1)
+    |> Enum.map(fn [first | _] = group ->
+      {year, month} = month_key(first)
+      {KeilaWeb.PublicPollView.month_name(month) <> " #{year}", group}
+    end)
+  end
+
+  defp month_key(%Event{starts_at: starts_at, time_zone: tz}) do
+    local =
+      case DateTime.shift_zone(starts_at, tz || "Etc/UTC") do
+        {:ok, local} -> local
+        _ -> starts_at
+      end
+
+    {local.year, local.month}
+  end
+
+  @tabs [:overview, :participants, :messages, :files, :history]
+
+  @doc "Tabs of the event page, in order."
+  def tabs, do: @tabs
+
+  @doc """
+  The tab of the event page to show. An unknown `tab` falls back to the
+  default: the participants once invitations went out, or when the list is
+  searched or filtered; the overview before that.
+  """
+  def tab(%Event{} = event, params) do
+    requested = Enum.find(@tabs, &(to_string(&1) == params["tab"]))
+
+    cond do
+      requested -> requested
+      Enum.any?(["filter", "q", "delivery"], &(params[&1] not in [nil, ""])) -> :participants
+      event.invitations_sent_at -> :participants
+      true -> :overview
+    end
+  end
+
+  def tab_label(:overview), do: dgettext("eventletter", "Overview")
+  def tab_label(:participants), do: dgettext("eventletter", "Participants")
+  def tab_label(:messages), do: dgettext("eventletter", "Messages")
+  def tab_label(:files), do: dgettext("eventletter", "Files")
+  def tab_label(:history), do: dgettext("eventletter", "History")
+
+  @doc "Number shown after a tab label, if any."
+  def tab_count(:participants, assigns), do: " (#{assigns.counts.total})"
+  def tab_count(:messages, %{messages: [_ | _] = messages}), do: " (#{length(messages)})"
+  def tab_count(:files, %{attachments: [_ | _] = files}), do: " (#{length(files)})"
+  def tab_count(_tab, _assigns), do: ""
+
+  @doc """
+  The one main action of the event page for its state: send the invitations
+  of a draft, send an update after a change, remind before the start, take
+  the attendance after the start. `nil` for cancelled and archived events.
+  """
+  def main_action(%Event{} = event, pending_update?, now \\ DateTime.utc_now()) do
+    started? = event.starts_at && DateTime.compare(event.starts_at, now) != :gt
+
+    cond do
+      not can_edit?(event) -> nil
+      is_nil(event.invitations_sent_at) -> :send_invitations
+      pending_update? -> :send_update
+      started? -> :attendance
+      event.state == :published -> :remind
+      true -> nil
+    end
+  end
+
   def format_size(bytes) when bytes < 1_000_000, do: "#{max(div(bytes, 1000), 1)} KB"
 
   def format_size(bytes),
@@ -431,6 +543,12 @@ defmodule KeilaWeb.EventView do
 
       "link_revoked" ->
         dgettext("eventletter", "Personal link revoked")
+
+      "delivery_failed_marked" ->
+        dgettext("eventletter", "Marked: email did not arrive")
+
+      "delivery_failed_cleared" ->
+        dgettext("eventletter", "Mark \"email did not arrive\" removed")
 
       "invitations_sent" ->
         dgettext("eventletter", "Invitations sent: %{count}", count: new)

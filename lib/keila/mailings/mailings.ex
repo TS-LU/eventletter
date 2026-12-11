@@ -432,6 +432,9 @@ defmodule Keila.Mailings do
   """
   @spec delete_campaign(Campaign.id()) :: :ok
   def delete_campaign(id) when is_id(id) do
+    # Eventletter: copy into the trash (ADR 0015)
+    Keila.Trash.put_campaigns(nil, [id])
+
     from(c in Campaign, where: c.id == ^id)
     |> Repo.delete_all()
 
@@ -444,6 +447,9 @@ defmodule Keila.Mailings do
   This function is idempotent and always returns `:ok`
   """
   def delete_project_campaigns(project_id, ids) when is_id(project_id) do
+    # Eventletter: copy into the trash (ADR 0015)
+    Keila.Trash.put_campaigns(project_id, ids)
+
     from(c in Campaign, where: c.id in ^ids and c.project_id == ^project_id)
     |> Repo.delete_all()
 

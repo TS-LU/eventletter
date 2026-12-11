@@ -1,0 +1,16 @@
+<div id="history">
+  <h2 class="sr-only">{dgettext("eventletter", "Change history")}</h2>
+  <%= if @audit_entries == [] do %>
+    <p class="text-gray-400">{dgettext("eventletter", "No changes yet.")}</p>
+  <% else %>
+    <ul class="text-sm text-gray-300 flex flex-col gap-1">
+      <%= for entry <- @audit_entries do %>
+        <li>
+          {local_datetime_tag(entry.inserted_at)} · {audit_text(entry)} · {actor_text(
+            entry.actor_type
+          )}
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1,0 +1,103 @@
+<% project_id = @current_project.id %>
+<div id="overview" class="flex flex-col">
+  <div class="mb-6" id="series">
+    <%= if @event.series_id do %>
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href={Routes.event_series_path(@conn, :show, project_id, @event.series_id)}
+          class="button button--text"
+        >
+          {render_icon(:refresh)}
+          {dgettext("eventletter", "Part of a series")}
+        </a>
+        <%= if can_edit?(@event) do %>
+          <.form
+            for={%{}}
+            action={Routes.event_series_path(@conn, :apply, project_id, @event.id)}
+            class="flex items-center gap-2"
+          >
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="update_invited" value="true" />
+              {dgettext("eventletter", "also dates with invitations (sends update emails)")}
+            </label>
+            <button
+              class="button button--text"
+              data-confirm={
+                dgettext(
+                  "eventletter",
+                  "Use this date's content and time for the following dates?"
+                )
+              }
+            >
+              {dgettext("eventletter", "Apply to following dates")}
+            </button>
+          </.form>
+          <.form for={%{}} action={Routes.event_series_path(@conn, :skip, project_id, @event.id)}>
+            <button
+              class="button button--text"
+              data-confirm={
+                dgettext(
+                  "eventletter",
+                  "Skip this date? A draft is deleted, a date with invitations is cancelled with a cancellation email."
+                )
+              }
+            >
+              {dgettext("eventletter", "Skip this date")}
+            </button>
+          </.form>
+        <% end %>
+      </div>
+    <% else %>
+      <%= if can_edit?(@event) do %>
+        <a
+          href={Routes.event_series_path(@conn, :new, project_id, @event.id)}
+          class="button button--text"
+        >
+          {render_icon(:refresh)}
+          {dgettext("eventletter", "Repeat")}
+        </a>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= if @event.description do %>
+    <div class="mb-8">
+      <p class="whitespace-pre-line max-w-2xl text-gray-200">{@event.description}</p>
+    </div>
+  <% end %>
+
+  <%= if @event.reply_deadline || @event.change_deadline do %>
+    <div class="mb-6 flex flex-col gap-1 text-gray-200" id="deadlines">
+      <%= if @event.reply_deadline do %>
+        <p>
+          <span class="text-gray-400">{dgettext("eventletter", "Reply deadline")}:</span>
+          {format_deadline(@event, :reply_deadline)}
+        </p>
+      <% end %>
+      <%= if @event.change_deadline do %>
+        <p>
+          <span class="text-gray-400">{dgettext("eventletter", "Changes allowed until")}:</span>
+          {format_deadline(@event, :change_deadline)}
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= if @event.access_code do %>
+    <div class="mb-6">
+      <p class="text-gray-200">
+        <span class="text-gray-400">{dgettext("eventletter", "Entry code")}:</span>
+        <span class="font-bold">{@event.access_code}</span>
+      </p>
+    </div>
+  <% end %>
+
+  <%= if @event.invitation_text do %>
+    <div class="mb-8">
+      <h2 class="text-xl mb-2">{dgettext("eventletter", "Invitation text")}</h2>
+      <p class="whitespace-pre-line max-w-2xl text-gray-200 p-3 bg-gray-800">
+        {@event.invitation_text}
+      </p>
+    </div>
+  <% end %>
+</div>

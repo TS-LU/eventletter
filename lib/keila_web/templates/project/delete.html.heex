@@ -14,6 +14,13 @@
     <p class="text-lg font-bold">
       {gettext("Deleting a project cannot be undone.")}
     </p>
+    <%!-- Eventletter: projects are not kept in the trash (ADR 0015) --%>
+    <p class="mt-2" id="project-delete-trash-note">
+      {dgettext(
+        "eventletter",
+        "Nothing of this project goes to the trash. The trash of the project is deleted as well."
+      )}
+    </p>
     <.form
       :let={f}
       for={@changeset}

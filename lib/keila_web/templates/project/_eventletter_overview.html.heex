@@ -84,5 +84,10 @@
       icon={:cog}
       title={gettext("Project settings")}
     />
+    <KeilaWeb.OverviewCards.card
+      href={Routes.trash_path(@conn, :index, @current_project.id)}
+      icon={:trash}
+      title={dgettext("eventletter", "Trash")}
+    />
   </KeilaWeb.OverviewCards.group>
 </div>

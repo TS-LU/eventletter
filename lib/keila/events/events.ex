@@ -73,13 +73,17 @@ defmodule Keila.Events do
     now = DateTime.utc_now()
     period = Keyword.get(opts, :period, :upcoming)
 
+    states = Keyword.get(opts, :states, [])
+
     query =
       from(e in Event, where: e.project_id == ^project_id)
       |> then(fn q ->
-        if Keyword.get(opts, :include_archived, false),
+        if Keyword.get(opts, :include_archived, false) or :archived in states,
           do: q,
           else: where(q, [e], e.state != :archived)
       end)
+      |> filter_events(opts)
+      |> preload(:type)
 
     case period do
       :upcoming ->
@@ -96,6 +100,53 @@ defmodule Keila.Events do
         order_by(query, [e], desc: e.starts_at)
     end
     |> Repo.all()
+  end
+
+  # Filters of the event list. Type and series ids must already be checked
+  # against the project by the caller.
+  defp filter_events(query, opts) do
+    Enum.reduce(opts, query, fn
+      {:type_id, id}, q when not is_nil(id) ->
+        where(q, [e], e.type_id == ^id)
+
+      {:series_id, id}, q when not is_nil(id) ->
+        where(q, [e], e.series_id == ^id)
+
+      {:states, [_ | _] = states}, q ->
+        where(q, [e], e.state in ^states)
+
+      {:query, text}, q when is_binary(text) and text != "" ->
+        where(q, [e], ilike(e.title, ^"%#{escape_like(text)}%"))
+
+      _other, q ->
+        q
+    end)
+  end
+
+  defp escape_like(text), do: String.replace(text, ~r/([\\%_])/, "\\\\\\1")
+
+  @doc """
+  The series of a project that still have events, as `{label, id}` with the
+  title and date of their first event, for the filter of the event list.
+  """
+  @spec project_series_options(Keila.Projects.Project.id()) :: [{String.t(), term()}]
+  def project_series_options(project_id) do
+    from(e in Event,
+      where: e.project_id == ^project_id and not is_nil(e.series_id),
+      order_by: [asc: e.starts_at],
+      select: {e.series_id, e.title, e.starts_at, e.time_zone}
+    )
+    |> Repo.all()
+    |> Enum.uniq_by(&elem(&1, 0))
+    |> Enum.map(fn {id, title, starts_at, tz} ->
+      date =
+        case DateTime.shift_zone(starts_at, tz || "Etc/UTC") do
+          {:ok, local} -> local
+          _ -> starts_at
+        end
+
+      {"#{title} (#{Calendar.strftime(date, "%d.%m.%Y")})", id}
+    end)
   end
 
   @doc """
@@ -332,11 +383,20 @@ defmodule Keila.Events do
 
   @spec delete_event(Event.t()) :: {:ok, Event.t()} | {:error, term()}
   def delete_event(%Event{state: :draft, invitations_sent_at: nil} = event) do
-    with {:ok, event} <- Repo.delete(event) do
-      # A deleted occurrence of a series is not created again (ADR 0006).
-      Keila.Events.Recurring.remember_deleted(event)
-      {:ok, event}
-    end
+    Repo.transaction(fn ->
+      # The draft can be restored from the trash for 30 days (ADR 0015).
+      :ok = Keila.Trash.put_event(event)
+
+      case Repo.delete(event) do
+        {:ok, event} ->
+          # A deleted occurrence of a series is not created again (ADR 0006).
+          Keila.Events.Recurring.remember_deleted(event)
+          event
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
   end
 
   def delete_event(%Event{}), do: {:error, :invitations_sent}
@@ -764,6 +824,39 @@ defmodule Keila.Events do
       updated
     end)
   end
+
+  @doc """
+  Marks that emails do not reach a participant (`failed?: true`), or takes
+  the mark back. The change is recorded in the event history.
+  """
+  @spec set_delivery_failed(Participant.t(), boolean(), actor()) ::
+          {:ok, Participant.t()} | {:error, term()}
+  def set_delivery_failed(%Participant{} = participant, failed?, actor) do
+    Repo.transaction(fn ->
+      updated =
+        participant
+        |> Ecto.Changeset.change(
+          delivery_failed_at: if(failed?, do: now()),
+          delivery_failed_by: if(failed?, do: actor_id(actor))
+        )
+        |> Repo.update!()
+
+      event = Repo.get!(Event, participant.event_id)
+      action = if failed?, do: "delivery_failed_marked", else: "delivery_failed_cleared"
+      audit!(event, participant, actor, action, nil, nil)
+      updated
+    end)
+  end
+
+  defp actor_id({:user, id}), do: to_string(id)
+  defp actor_id(_actor), do: nil
+
+  @doc "Delivery status per participant id, see `Keila.Delivery`."
+  @spec delivery_statuses(Event.t(), [Participant.t()]) :: %{
+          Participant.id() => Keila.Delivery.status()
+        }
+  def delivery_statuses(%Event{id: event_id}, participants),
+    do: Keila.Delivery.statuses(Notification, :event_id, event_id, participants)
 
   # ---------------------------------------------------------------------------
   # Sending

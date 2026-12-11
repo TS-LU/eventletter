@@ -1484,3 +1484,254 @@ msgid "%{count} open poll"
 msgid_plural "%{count} open polls"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Did not arrive (marked)"
+msgstr ""
+
+msgid "Email arrives again"
+msgstr ""
+
+msgid "Email did not arrive"
+msgstr ""
+
+msgid "Marked: the email did not arrive."
+msgstr ""
+
+msgid "The mark was removed."
+msgstr ""
+
+msgid "Marked: email did not arrive"
+msgstr ""
+
+msgid "Mark \"email did not arrive\" removed"
+msgstr ""
+
+msgid "%{count} email did not arrive"
+msgid_plural "%{count} emails did not arrive"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Remove the mark? The person will count as reachable again."
+msgstr ""
+
+msgid "Mark that the emails do not reach this person? The contact stays unchanged."
+msgstr ""
+
+msgid "Checking connection …"
+msgstr ""
+
+msgid "Check connection"
+msgstr ""
+
+msgid "Connects to the server and signs in with the values above. No email is sent and nothing is saved."
+msgstr ""
+
+msgid "Connection and sign-in work."
+msgstr ""
+
+msgid "The server can be reached. The connection is not encrypted, so the sign-in was not checked."
+msgstr ""
+
+msgid "Too many checks. Please wait 15 minutes."
+msgstr ""
+
+msgid "Only SMTP senders can be checked."
+msgstr ""
+
+msgid "Please fill in the server and the connection security."
+msgstr ""
+
+msgid "Only the ports 25, 465, 587 and 2525 can be checked."
+msgstr ""
+
+msgid "Please enter the password again. The saved password is only used for the saved server, port, user name and connection security."
+msgstr ""
+
+msgid "The server cannot be reached. Check the server and the port."
+msgstr ""
+
+msgid "The server did not answer in time. Check the server and the port."
+msgstr ""
+
+msgid "The encryption could not be set up. Check the connection security and the port."
+msgstr ""
+
+msgid "The server refused the user name or the password."
+msgstr ""
+
+msgid "The server does not offer a sign-in on this connection. Check the connection security."
+msgstr ""
+
+msgid "The check failed. Please try again later."
+msgstr ""
+
+msgid "Filter events"
+msgstr ""
+
+msgid "Period"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "All types"
+msgstr ""
+
+msgid "All events"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "All except archived"
+msgstr ""
+
+msgid "Search by title"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Reset filters"
+msgstr ""
+
+msgid "No events match these filters."
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Messages"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "No changes yet."
+msgstr ""
+
+msgid "Messages to participants"
+msgstr ""
+
+msgid "No messages yet."
+msgstr ""
+
+msgid "Sections of the event"
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "Nothing selected."
+msgstr ""
+
+msgid "%{count} item restored. Its history was not kept."
+msgid_plural "%{count} items restored. Their history was not kept."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{count} item deleted for good."
+msgid_plural "%{count} items deleted for good."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Campaign"
+msgstr ""
+
+msgid "Event draft"
+msgstr ""
+
+msgid "Date poll draft"
+msgstr ""
+
+msgid "Contacts"
+msgstr ""
+
+msgid "Campaigns"
+msgstr ""
+
+msgid "Event drafts"
+msgstr ""
+
+msgid "Date poll drafts"
+msgstr ""
+
+msgid "A contact with the same email address exists already. Delete or change it first, then restore again."
+msgstr ""
+
+msgid "The item could not be restored because it clashes with existing data."
+msgstr ""
+
+msgid "The item is no longer in the trash."
+msgstr ""
+
+msgid "Deleted contacts, campaigns, event drafts and date poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again."
+msgstr ""
+
+msgid "Kinds of items"
+msgstr ""
+
+msgid "The trash is empty."
+msgstr ""
+
+msgid "Restore selected"
+msgstr ""
+
+msgid "Delete the selected items for good? This cannot be undone."
+msgstr ""
+
+msgid "Delete selected for good"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Deleted for good in"
+msgstr ""
+
+msgid "%{count} day"
+msgid_plural "%{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Delete for good"
+msgstr ""
+
+msgid "Delete this item for good? This cannot be undone."
+msgstr ""
+
+msgid "Nothing of this project goes to the trash. The trash of the project is deleted as well."
+msgstr ""
+
+msgid "The item exists already and was not restored a second time."
+msgstr ""

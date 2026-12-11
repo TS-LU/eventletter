@@ -242,6 +242,10 @@ defmodule KeilaWeb.Router do
          EventController,
          :revoke_link
 
+    post "/projects/:project_id/events/:id/participants/:participant_id/delivery",
+         EventController,
+         :mark_delivery
+
     delete "/projects/:project_id/events/:id/participants/:participant_id",
            EventController,
            :remove_participant
@@ -274,6 +278,10 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/events/:id/attendance/:participant_id",
          EventController,
          :set_attendance
+
+    # Eventletter: trash (ADR 0015)
+    get "/projects/:project_id/trash", TrashController, :index
+    post "/projects/:project_id/trash", TrashController, :apply
 
     resources "/projects/:project_id/event-types", EventTypeController,
       only: [:index, :new, :create, :edit, :update, :delete]
@@ -378,6 +386,10 @@ defmodule KeilaWeb.Router do
     delete "/projects/:project_id/polls/:id/participants/:participant_id",
            PollController,
            :remove_participant
+
+    post "/projects/:project_id/polls/:id/participants/:participant_id/delivery",
+         PollController,
+         :mark_delivery
 
     # Eventletter: end of date polls
 

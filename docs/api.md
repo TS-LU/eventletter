@@ -100,3 +100,10 @@ curl -X POST https://news.example.org/api/v1/events \
 
 Changes through the API appear in the event's history under the user who
 owns the API key.
+
+## Deleting contacts and campaigns
+
+`DELETE /api/v1/contacts/:id` and `DELETE /api/v1/campaigns/:id` work as in
+Keila, but the deleted item goes to the trash of the project for 30 days
+([trash.md](trash.md)). The API cannot restore it or empty the trash; use
+the **Trash** page of the project.

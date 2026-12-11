@@ -127,8 +127,14 @@ defmodule KeilaWeb.PollController do
     poll = conn.assigns.poll
     totals = Polls.totals(poll)
 
+    participants = Polls.get_poll_participants(poll)
+    delivery = Polls.delivery_statuses(poll, participants)
+
     conn
-    |> assign(:participants, Polls.get_poll_participants(poll))
+    |> assign(:participants, participants)
+    |> assign(:delivery, delivery)
+    |> assign(:delivery_failed?, params["delivery"] == "failed")
+    |> assign(:delivery_failed_count, Enum.count(delivery, fn {_id, s} -> s == :failed end))
     |> assign(:uninvited_count, length(Polls.Mailer.uninvited(poll)))
     |> assign(:reminder_count, length(Polls.Mailer.manual_reminder_recipients(poll)))
     |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
@@ -462,6 +468,27 @@ defmodule KeilaWeb.PollController do
         |> put_flash(
           :info,
           dngettext("polls", "%{count} contact added.", "%{count} contacts added.", count)
+        )
+        |> redirect(to: show_path(conn, poll))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
+    end
+  end
+
+  def mark_delivery(conn, %{"participant_id" => participant_id} = params) do
+    poll = conn.assigns.poll
+    failed? = params["failed"] == "true"
+
+    case Polls.set_delivery_failed(poll, participant_id, failed?, actor(conn)) do
+      {:ok, _} ->
+        conn
+        |> put_flash(
+          :info,
+          if(failed?,
+            do: dgettext("eventletter", "Marked: the email did not arrive."),
+            else: dgettext("eventletter", "The mark was removed.")
+          )
         )
         |> redirect(to: show_path(conn, poll))
 

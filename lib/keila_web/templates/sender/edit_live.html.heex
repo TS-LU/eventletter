@@ -184,5 +184,9 @@
         <% end %>
       </div>
     <% end %>
+    <%!-- Eventletter: result of the connection check --%>
+    <%= if @connection_check do %>
+      <KeilaWeb.ConnectionCheck.result result={@connection_check} />
+    <% end %>
   </.form>
 </div>

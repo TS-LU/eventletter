@@ -77,6 +77,13 @@ organisers then fix the date and create the event. The design is described in
   outbox are skipped.
 - The emails go through an outbox like event emails, with the sender's rate
   limits, one email per person and no email to unsubscribed contacts.
+- Under each name in the results, **Email** shows the status of the latest
+  email to that person (waiting, sent, failed or marked by hand), as
+  described in [events.md](events.md#email-delivery). The envelope button in
+  the row marks that the email did not arrive, or removes the mark, after a
+  confirmation. Polls have no change history: the mark keeps when and by
+  whom it was set, and removing it leaves no trace. **… emails did not
+  arrive** above the grid shows only these people.
 
 ## What participants see
 

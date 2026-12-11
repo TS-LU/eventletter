@@ -10,6 +10,52 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-11
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Email delivery per participant of events and date polls: waiting, sent,
+  failed (refused by the mail server or bounced) or marked by hand. An
+  organiser can mark that an email did not arrive and take the mark back,
+  after a confirmation; the contact itself stays unchanged. The mark keeps
+  who set it, and for events both steps are listed in the change history.
+  A filter shows the people whose email did not arrive
+- Every email carries the header `X-Eventletter-Message` with the id of its
+  message, so that returned emails can be matched later
+- SMTP senders: **Check connection** connects to the mail server, sets up
+  the encryption and signs in with the values of the form, without sending
+  an email or saving. The result names the cause, such as a wrong port or a
+  refused password. The saved password is only used when server, port, user
+  name and connection security are unchanged; without encryption there is
+  no sign-in. Ten checks per user in 15 minutes, ports 25, 465, 587 and 2525
+- Trash per project (ADR 0015): deleted contacts, campaigns, event drafts and
+  date poll drafts stay there for 30 days, also when they were deleted
+  through the API or in a bulk delete. They can be restored under their old
+  id or deleted for good, one by one or as a selection. A restored item
+  comes back without its history (activity log, sent emails, statistics,
+  files); a campaign comes back as a draft. A contact is not restored while
+  another contact has the same email address. Senders, API keys, users and
+  projects do not go to the trash; the page for deleting a project says so
+
+### Fixed
+
+- Footer: the section headings use the body font instead of the heading font
+  of the theme, so they no longer look like links; the links are underlined
+  and the spacing is even, also on phones
+
+### Changed
+
+- The event list is an agenda grouped by month, with filters for period
+  (upcoming, past, all), type, series, status (also archived events) and a
+  search in the title. The filters are part of the address
+- The event page has tabs: overview, participants, messages, files and
+  history. One main button follows the state of the event (send invitations,
+  send update, remind now, attendance); the other actions are in a **More**
+  menu. The counters show present people and emails that did not arrive.
+  Each tab has its own address; old links still open the page
+
 ## [0.3.6] - 2026-12-11
 
 Based on Keila 0.40.2.
@@ -476,7 +522,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.6...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.7...main
+[0.3.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.7
 [0.3.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.6
 [0.3.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.5
 [0.3.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.4

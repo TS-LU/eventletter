@@ -16,6 +16,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.3.4 | REST API for event types and events: list, show, create and update through the project API key ([ADR 0012](adr/0012-events-api.md), [api.md](api.md)) |
 | 0.3.5 | Two-factor sign-in with an authenticator app and recovery codes, optional per user, setting `TWO_FACTOR` and an operator reset; security updates of Phoenix, Plug, LiveView, Ecto and further packages ([ADR 0013](adr/0013-two-factor-sign-in.md)) |
 | 0.3.6 | Fixes from a security review: sign-in and two-factor sign-in, public reply pages, API and date polls; menu and project overview in four groups |
+| 0.3.7 | Email delivery visible per participant (status of the latest email, marking by hand, filter, a message id header in every email), connection check for SMTP senders, event page in tabs with one main action per state, cleaner footer, event list with filters and an agenda by month, trash with restore for 30 days for contacts, campaigns, event drafts and date poll drafts ([ADR 0015](adr/0015-trash.md)) |
 
 ## Next
 
@@ -23,7 +24,6 @@ Built or being built, not released yet. The order is the planned order.
 
 | Version | Content |
 |---|---|
-| 0.3.7 | **Done, waiting for the release:** email delivery visible per participant (status of the latest email, marking by hand, filter, a message id header in every email), connection check for SMTP senders, event page in tabs with one main action per state, cleaner footer, event list with filters and an agenda by month, trash with restore for 30 days (contacts, campaigns, event drafts, date poll drafts) |
 | 0.3.8 | Campaign groups with statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
 | 0.3.9 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
 

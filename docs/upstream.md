@@ -61,19 +61,20 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `CONTRIBUTING.md` | Eventletter contribution rules |
 | `README.md` | Eventletter readme |
 | `assets/js/app.js` | One marked import of the date row script of date polls (ADR 0011) |
-| `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004) |
+| `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004); import of `_eventletter_footer.scss` |
 | `assets/package-lock.json` | Dependency changes for the build |
 | `assets/package.json` | Dependency changes for the build |
 | `assets/static/favicon.ico` | Eventletter name and images |
 | `assets/static/images/og_image.png` | Eventletter name and images |
 | `assets/static/images/og_image.svg` | Eventletter name and images |
 | `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004) |
-| `config/config.exs` | Oban cron entries for reminders and series; filtered request parameters (codes, tokens) |
+| `config/config.exs` | Oban cron entries for reminders, series and emptying the trash (ADR 0015); filtered request parameters (codes, tokens) |
 | `config/runtime.exs` | Theme, source-code-link and `TWO_FACTOR` settings |
 | `lib/keila/auth/emails.ex` | Eventletter name in system emails |
 | `lib/keila/auth/token.ex` | Token scope `auth.two_factor` for the code step at sign-in (ADR 0013, one line) |
-| `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005) |
-| `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005) |
+| `lib/keila/contacts/contacts.ex` | Copy into the trash before contacts are deleted (ADR 0015, one call in each delete function) |
+| `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005); header `X-Eventletter-Message` with the message id (one call of `Keila.Delivery.put_header/2`) |
+| `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005); copy into the trash before a campaign is deleted (ADR 0015, one call in each delete function) |
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
 | `lib/keila_web.ex` | Import of theme helpers |
@@ -82,7 +83,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor (ADR 0013) |
 | `lib/keila_web/endpoint.ex` | Eventletter endpoint settings |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line) |
-| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash |
 | `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010) |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open |
@@ -96,12 +97,16 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
-| `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
+| `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; headings in the body font and underlined links (`_eventletter_footer.scss`) |
 | `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; the project block is one call of `_eventletter_project_menu.html.heex` (four groups); admin entries above account and sign out, "Shared Senders" instead of a second "Senders". On an upstream merge, move new Keila project entries into the Eventletter file |
 | `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section |
+| `lib/keila_web/templates/project/delete.html.heex` | Note that nothing of a deleted project goes to the trash (ADR 0015) |
 | `lib/keila_web/templates/project/show.html.heex` | Cards replaced by one call of `_eventletter_overview.html.heex` (four groups); setup hints only while a sender or contacts are missing. On an upstream merge, keep the call and move new Keila cards into the Eventletter file |
 | `lib/keila_web/controllers/project_controller.ex` | Numbers of upcoming events and open date polls for the overview |
 | `lib/keila_web/views/layout_view.ex` | `show_project_submenu?/2` removed; the project menu shows all entries on every page |
+| `lib/keila_web/live/sender_edit_live.ex` | "Check connection" submits the form to `Keila.Mailings.ConnectionCheck` without saving |
+| `lib/keila_web/templates/sender/_smtp_config.html.heex` | Button "Check connection" (`KeilaWeb.ConnectionCheck`) |
+| `lib/keila_web/templates/sender/edit_live.html.heex` | Result of the connection check |
 | `lib/keila_web/templates/public_form_layout/root.html.heex` | Theme logo, name and colours (ADR 0004); brand line without a theme |
 | `lib/keila_web/templates/template/_edit_hybrid.html.heex` | Header and logo fields of classic layouts (ADR 0010, one component call) |
 | `lib/keila_web/templates/template/_empty_state.html.heex` | Layouts instead of templates in the interface (ADR 0010) |

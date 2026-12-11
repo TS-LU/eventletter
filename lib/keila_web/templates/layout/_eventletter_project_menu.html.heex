@@ -160,4 +160,8 @@
     exact: true,
     icon: :code
   )}
+  {menu_link(@conn, :trash, :index, [@current_project.id], dgettext("eventletter", "Trash"),
+    exact: true,
+    icon: :trash
+  )}
 </div>

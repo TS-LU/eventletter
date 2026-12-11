@@ -19,6 +19,23 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.7
+
+- **Backup first.** One migration runs on the first start
+  (`20261218090000_participants_add_delivery_failed_at`). It adds the columns
+  `delivery_failed_at` and `delivery_failed_by` to event and poll
+  participants and changes no data.
+- Every email gets the header `X-Eventletter-Message` with the id of its
+  message. Nothing to configure.
+- SMTP senders have a button **Check connection**. It only connects to the
+  ports 25, 465, 587 and 2525. Nothing to configure.
+- **Backup first** also for the trash: a second migration
+  (`20261219090000_trash_entries_create`) adds the table `trash_entries` and
+  changes no data. From then on deleted contacts, campaigns, event drafts and
+  date poll drafts stay in that table for 30 days, so the database and its
+  backups keep them that long. A daily job at 02:45 removes expired entries.
+  Nothing to configure.
+
 ### 0.3.6
 
 - **Backup first.** One migration runs on the first start

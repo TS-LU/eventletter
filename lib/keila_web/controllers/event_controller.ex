@@ -10,13 +10,26 @@ defmodule KeilaWeb.EventController do
 
   def index(conn, params) do
     project = current_project(conn)
-    period = if params["period"] == "past", do: :past, else: :upcoming
-    events = Events.get_project_events(project.id, period: period)
+    types = Events.get_project_types(project.id)
+    series = Events.project_series_options(project.id)
+    filters = EventView.list_filters(params, types, series)
+
+    events =
+      Events.get_project_events(project.id,
+        period: filters.period,
+        type_id: filters.type && filters.type.id,
+        series_id: filters.series_id,
+        states: List.wrap(filters.state),
+        query: filters.query
+      )
 
     conn
     |> assign(:events, events)
     |> assign(:counts, Map.new(events, &{&1.id, Events.counts(&1)}))
-    |> assign(:period, period)
+    |> assign(:period, filters.period)
+    |> assign(:filters, filters)
+    |> assign(:types, types)
+    |> assign(:series_options, series)
     |> put_meta(:title, dgettext("eventletter", "Events"))
     |> render("index.html")
   end
@@ -59,13 +72,21 @@ defmodule KeilaWeb.EventController do
     filter = EventView.parse_filter(event, params["filter"])
     query = String.trim(params["q"] || "")
 
+    all_participants = Events.get_event_participants(event)
+    delivery = Events.delivery_statuses(event, all_participants)
+    delivery_failed? = params["delivery"] == "failed"
+
     participants =
-      event
-      |> Events.get_event_participants()
+      all_participants
       |> EventView.filter_participants(filter, query)
+      |> Enum.filter(&(not delivery_failed? or delivery[&1.id] == :failed))
 
     conn
+    |> assign(:tab, EventView.tab(event, params))
     |> assign(:participants, participants)
+    |> assign(:delivery, delivery)
+    |> assign(:delivery_failed?, delivery_failed?)
+    |> assign(:delivery_failed_count, Enum.count(delivery, fn {_id, s} -> s == :failed end))
     |> assign(:filter, filter)
     |> assign(:query, query)
     |> assign(:counts, Events.counts(event))
@@ -74,6 +95,7 @@ defmodule KeilaWeb.EventController do
     |> assign(:pending_update?, pending_update?(event))
     |> assign(:reminders, Events.Reminders.planned(event))
     |> assign(:messages, Events.EventMessages.list_messages(event))
+    |> assign(:attendance_counts, Events.attendance_counts(event))
     |> put_meta(:title, event.title)
     |> render("show.html")
   end
@@ -324,7 +346,7 @@ defmodule KeilaWeb.EventController do
            Events.reply(participant, String.to_existing_atom(action), actor: actor(conn)) do
       conn
       |> put_flash(:info, dgettext("eventletter", "Reply saved."))
-      |> redirect(to: show_path(conn, event) <> "#participants")
+      |> redirect(to: show_path(conn, event, :participants))
     else
       nil ->
         raise KeilaWeb.NotFoundError
@@ -348,7 +370,30 @@ defmodule KeilaWeb.EventController do
 
         conn
         |> put_flash(:info, dgettext("eventletter", "Participant removed."))
-        |> redirect(to: show_path(conn, event) <> "#participants")
+        |> redirect(to: show_path(conn, event, :participants))
+    end
+  end
+
+  def mark_delivery(conn, %{"participant_id" => participant_id} = params) do
+    event = conn.assigns.event
+
+    case Events.get_event_participant(event, participant_id) do
+      nil ->
+        raise KeilaWeb.NotFoundError
+
+      participant ->
+        failed? = params["failed"] == "true"
+        {:ok, _} = Events.set_delivery_failed(participant, failed?, actor(conn))
+
+        conn
+        |> put_flash(
+          :info,
+          if(failed?,
+            do: dgettext("eventletter", "Marked: the email did not arrive."),
+            else: dgettext("eventletter", "The mark was removed.")
+          )
+        )
+        |> redirect(to: show_path(conn, event, :participants))
     end
   end
 
@@ -370,7 +415,7 @@ defmodule KeilaWeb.EventController do
             "The old link no longer works. The next email contains a new link."
           )
         )
-        |> redirect(to: show_path(conn, event) <> "#participants")
+        |> redirect(to: show_path(conn, event, :participants))
     end
   end
 
@@ -403,7 +448,7 @@ defmodule KeilaWeb.EventController do
       {:error, reason} ->
         put_flash(conn, :error, attachment_error(reason))
     end
-    |> redirect(to: Routes.event_path(conn, :show, event.project_id, event.id))
+    |> redirect(to: show_path(conn, event, :files))
   end
 
   def add_attachment(conn, _params) do
@@ -411,7 +456,7 @@ defmodule KeilaWeb.EventController do
 
     conn
     |> put_flash(:error, dgettext("eventletter", "Please choose a PDF file."))
-    |> redirect(to: Routes.event_path(conn, :show, event.project_id, event.id))
+    |> redirect(to: show_path(conn, event, :files))
   end
 
   def attachment(conn, %{"file_id" => file_id}) do
@@ -436,7 +481,7 @@ defmodule KeilaWeb.EventController do
       nil -> conn
       {:error, reason} -> put_flash(conn, :error, attachment_error(reason))
     end
-    |> redirect(to: Routes.event_path(conn, :show, event.project_id, event.id))
+    |> redirect(to: show_path(conn, event, :files))
   end
 
   def add_reminder(conn, %{"reminder" => params}) do
@@ -448,19 +493,19 @@ defmodule KeilaWeb.EventController do
         {:error, _changeset} -> put_flash(conn, :error, EventView.reminder_error())
       end
 
-    redirect(conn, to: show_path(conn, event) <> "#reminders")
+    redirect(conn, to: show_path(conn, event, :messages))
   end
 
   def toggle_reminder(conn, %{"rule_id" => rule_id} = params) do
     event = conn.assigns.event
     Events.Reminders.set_enabled(event, rule_id, params["enabled"] == "true")
-    redirect(conn, to: show_path(conn, event) <> "#reminders")
+    redirect(conn, to: show_path(conn, event, :messages))
   end
 
   def delete_reminder(conn, %{"rule_id" => rule_id}) do
     event = conn.assigns.event
     Events.Reminders.delete_rule(event, rule_id)
-    redirect(conn, to: show_path(conn, event) <> "#reminders")
+    redirect(conn, to: show_path(conn, event, :messages))
   end
 
   def attendance(conn, _params) do
@@ -579,6 +624,9 @@ defmodule KeilaWeb.EventController do
 
   defp show_path(conn, event),
     do: Routes.event_path(conn, :show, current_project(conn).id, event.id)
+
+  defp show_path(conn, event, tab),
+    do: Routes.event_path(conn, :show, current_project(conn).id, event.id, tab: tab)
 
   defp index_path(conn), do: Routes.event_path(conn, :index, current_project(conn).id)
   defp current_project(conn), do: conn.assigns.current_project

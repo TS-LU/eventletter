@@ -22,7 +22,9 @@ defmodule KeilaWeb.SenderEditLive do
      |> maybe_put_sender(sender)
      |> assign(:current_project, session["current_project"])
      |> assign(:shared_senders, Mailings.get_shared_senders())
-     |> assign(:current_user, session["current_user"])}
+     |> assign(:current_user, session["current_user"])
+     # Eventletter: result of the SMTP connection check
+     |> assign(:connection_check, nil)}
   end
 
   @impl true
@@ -30,7 +32,20 @@ defmodule KeilaWeb.SenderEditLive do
     Phoenix.View.render(KeilaWeb.SenderView, "edit_live.html", assigns)
   end
 
+  # Eventletter: the button "Check connection" submits the form without saving.
   @impl true
+  def handle_event("save", %{"connection_check" => _, "sender" => sender_params}, socket) do
+    result =
+      Keila.Mailings.ConnectionCheck.check(
+        socket.assigns.sender,
+        socket.assigns.current_project.id,
+        sender_params,
+        socket.assigns.current_user.id
+      )
+
+    {:noreply, assign(socket, :connection_check, result)}
+  end
+
   def handle_event("save", %{"sender" => sender_params}, socket) do
     case create_or_update_sender(socket, sender_params) do
       {:ok, _sender} ->

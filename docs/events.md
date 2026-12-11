@@ -6,6 +6,20 @@ follows in 0.4.0. The design is described in
 [ADR 0001](adr/0001-fork-keila-with-in-tree-events.md) and
 [ADR 0002](adr/0002-events-module-design.md).
 
+## Event list
+
+**Events** shows an agenda grouped by month: date, title, status, type, place
+and the number of expected people. Filters above the list:
+
+- **Period**: upcoming (default), past or all.
+- **Type** and **Series**: only the types and series of the project.
+- **Status**: draft, invitations sent, cancelled or archived. Archived events
+  only appear when this filter is set.
+- **Title**: a part of the title.
+
+The filters are part of the address, so a filtered list can be bookmarked.
+**Reset filters** shows all events of the period again.
+
 ## Reply modes
 
 Each event has one reply mode:
@@ -141,6 +155,31 @@ Points marked ✗ stop the sending until they are fixed. Warnings can be
 confirmed with a checkbox. Sending again is never blocked. The server runs the
 same check again when the button is pressed.
 
+## Event page
+
+The page of an event has the title, date and place at the top, then the
+buttons and the counters, then five tabs:
+
+- **Overview**: description, deadlines, entry code, invitation text and the
+  series.
+- **Participants**: the list with search, filters and the email delivery.
+- **Messages**: messages to participants and the reminders.
+- **Files**: the PDF files sent with the emails.
+- **History**: the change history.
+
+One main button follows the state of the event: **Send invitations** for a
+draft, **Send update** after a change that was not sent yet, **Remind now**
+before the start and **Attendance** after the start. **Edit** and **Add
+invitees** stay next to it; everything else (preview, save as template,
+duplicate, archive, cancel, delete) is in the **More** menu. Cancelling,
+archiving and deleting ask for a confirmation.
+
+The page opens on the participants once invitations were sent, before that
+on the overview. Each tab has its own address (`?tab=participants` and so
+on), so links and the back button work. The counter **Present** appears
+once attendance was taken, the counter **Email did not arrive** when an email
+failed.
+
 ## Participant list
 
 The counters above the list (for example **Accepted** or **No reply**) filter
@@ -148,12 +187,36 @@ the participant list; **Show all** removes the filter. The search field
 filters by a part of the name or the email address. The actions of a row
 (reply on behalf, new link, remove) are in its **More** menu.
 
-**Remind now** (next to the heading of a published event) sends the reminder
+**Remind now** (the main button of a published event before its start, or
+next to the list) sends the reminder
 email at once to everyone who was invited and has not replied yet. It first
 shows the check from "Check before sending" with the number of people, and
 the reminder can be previewed there. Nobody gets a second reminder by hand on
 the same day (UTC); the planned reminders are not affected. The sending is
 listed in the change history.
+
+## Email delivery
+
+The column **Email** shows what happened to the latest email of each
+person:
+
+- **Waiting**: the email is still in the outbox.
+- **Sent**: the mail server of the sender accepted it. This does not tell
+  whether it arrived or was read.
+- **Failed**: the mail server refused it, or a bounce was recorded.
+- **Did not arrive (marked)**: an organiser marked the person by hand.
+
+When someone tells you that the invitation did not arrive, or a returned
+email lands in the sender's mailbox, choose **Email did not arrive** in the
+**More** menu of the row and confirm. **Email arrives again** removes the
+mark. Both are listed in the change history with the organiser who did it.
+The mark does not change the contact in the
+newsletter part. Above the list, **… emails did not arrive** shows only
+these people, for example to call them.
+
+Returned emails (bounces) that arrive later by email are not read yet. Every
+email carries the header `X-Eventletter-Message` with the id of its message,
+so a later version can match them.
 
 ## Message to participants
 

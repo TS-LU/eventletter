@@ -264,7 +264,9 @@ defmodule KeilaWeb.EventControllerTest do
         "attachment" => upload
       })
 
-    assert redirected_to(conn) == Routes.event_path(conn, :show, project.id, event.id)
+    assert redirected_to(conn) ==
+             Routes.event_path(conn, :show, project.id, event.id, tab: :files)
+
     assert [attachment] = Events.get_event_attachments(event)
 
     body = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
@@ -349,7 +351,11 @@ defmodule KeilaWeb.EventControllerTest do
     event = create_event(conn, project, sender, %{"type_id" => type.id})
     assert [rule] = Events.Reminders.list_rules(event)
 
-    html = conn |> get(Routes.event_path(conn, :show, project.id, event.id)) |> html_response(200)
+    html =
+      conn
+      |> get(Routes.event_path(conn, :show, project.id, event.id, tab: :messages))
+      |> html_response(200)
+
     assert html =~ "72 hours before the start"
     assert html =~ "currently 0 recipients"
 
@@ -368,7 +374,7 @@ defmodule KeilaWeb.EventControllerTest do
     assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "could not be added"
 
     conn = delete(conn, Routes.event_path(conn, :delete_reminder, project.id, event.id, rule.id))
-    assert redirected_to(conn) =~ "#reminders"
+    assert redirected_to(conn) =~ "tab=messages"
     assert [] == Events.Reminders.list_rules(event)
   end
 end

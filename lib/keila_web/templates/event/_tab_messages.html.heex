@@ -1,0 +1,58 @@
+<% project_id = @current_project.id %>
+<div id="messages" class="flex flex-col gap-6">
+  <section>
+    <div class="flex flex-wrap items-center gap-4 mb-2">
+      <h2 class="text-xl">{dgettext("eventletter", "Messages to participants")}</h2>
+      <%!-- ADR 0009: message to a group of participants --%>
+      <%= if @event.state == :published do %>
+        <a
+          href={Routes.event_message_path(@conn, :new, project_id, @event.id)}
+          class="button button--text"
+          data-test="new-message"
+        >
+          {render_icon(:chat_alt)}
+          {dgettext("eventletter", "Message to participants")}
+        </a>
+      <% end %>
+    </div>
+    <%= if @messages == [] do %>
+      <p class="text-gray-400">{dgettext("eventletter", "No messages yet.")}</p>
+    <% end %>
+    <%= if @messages != [] do %>
+      <ul class="flex flex-col gap-1 mb-4" data-test="messages">
+        <%= for message <- @messages do %>
+          <li>
+            <a
+              href={Routes.event_message_path(@conn, :show, project_id, @event.id, message.id)}
+              class="underline"
+            >
+              {message.subject}
+            </a>
+            <span class="text-sm text-gray-400">
+              · {KeilaWeb.EventMessageView.group_label(message.group)} · {if message.state ==
+                                                                               :sent,
+                                                                             do:
+                                                                               dgettext(
+                                                                                 "eventletter",
+                                                                                 "sent on %{date}",
+                                                                                 date:
+                                                                                   Calendar.strftime(
+                                                                                     message.sent_at,
+                                                                                     "%d.%m.%Y"
+                                                                                   )
+                                                                               ),
+                                                                             else:
+                                                                               dgettext(
+                                                                                 "eventletter",
+                                                                                 "draft"
+                                                                               )}
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+  <section>
+    {render("_reminders.html", event_reminder_assigns(@conn, @event, @reminders))}
+  </section>
+</div>

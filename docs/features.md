@@ -253,10 +253,10 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Reminders before the event or the deadline | 0.3.0 | Available |
 | Attendance list on the day, printable list | 0.3.0 | Available |
 | Organiser screens fully in German and French | 0.3.1 | Available |
-| Open registration with email confirmation | 0.4.0 | Planned |
-| Guests (number of accompanying persons) | 0.4.0 | Planned |
-| Capacity limit and waiting list | 0.4.0 | Planned |
-| External events and meeting points | 0.4.0 | Planned |
+| Open registration with email confirmation | 0.4.1 | Planned |
+| Guests (number of accompanying persons) | 0.4.1 | Planned |
+| Capacity limit and waiting list | 0.4.1 | Planned |
+| External events and meeting points | 0.4.1 | Planned |
 | Event block in newsletters | 0.5.0 | Planned |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
 | Calendar attachment (ICS) in emails | later | Idea |
@@ -280,7 +280,8 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | "Use as new poll" with the same texts, settings and invitees (ADR 0011, step 4) | 0.3.3 | Available |
 | Poll cards with answers, closing time and best date so far; drafts first (ADR 0011, step 4) | 0.3.3 | Available |
 | Choosing a different date informs the invitees again or points to the event (ADR 0011, step 4) | 0.3.3 | Available |
-| Choice polls and votes, poll block in newsletters | 0.6.0 | Planned |
+| Choice polls and votes | 0.4.0 | Planned |
+| Poll block in newsletters | 0.6.0 | Planned |
 
 ## Newsletters
 
@@ -321,14 +322,23 @@ These come unchanged from Keila.
 | Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | 0.3.7, Available |
 | Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | 0.3.7, Available |
 | Menu and project overview in four groups (contacts, newsletter, events and polls, project), all entries on every page; overview with the number of upcoming events and open date polls | 0.3.6, Available |
-| Campaign groups: collect campaigns that belong together, a campaign can be in several groups, filter and labels in the campaign list | Next release |
-| Statistics per campaign group: sums, rates, rates per month, one row per campaign | Next release |
+| Dossiers: collect campaigns that belong together, a campaign can be in several dossiers, filter and labels in the campaign list | Next release |
+| Statistics per dossier: sums, rates, rates per month, one row per campaign | Next release |
 | Statistics per project and, for administrators, across all projects (numbers only) | Next release |
-| "What's new" window once per version after signing in, with a link to the changelog | Planned (0.3.8) |
+| "What's new" window after an update and a page with the notes of all versions | Next release |
 | Visual email editor (drag and drop, club blocks in the theme colours, locked header and footer) | Planned (0.3.9) |
 | Fill-in mode for writing campaigns on a phone: form, photo upload, phone preview, test email | Planned (0.3.9) |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
+| Dossiers with events and date polls, timeline of a topic | Planned (0.3.11) |
+| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.11) |
+| Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.12) |
+| Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.12) |
+| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.12) |
+| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.13) |
+| Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
+| Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |
+| Automatic export of archive PDFs to Nextcloud | Idea |
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned, not scheduled |
 | Sign-in with a passkey alone | Idea |
 | Preview, test email and check before sending for event emails | Available |

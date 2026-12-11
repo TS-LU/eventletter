@@ -24,9 +24,12 @@ Built or being built, not released yet. The order is the planned order.
 
 | Version | Content |
 |---|---|
-| 0.3.8 | **Done:** campaign groups with a filter in the campaign list, statistics per group, per project and, for administrators, across all projects; administrators can remove the second factor of a user who lost the phone, after confirming with their own password and code. **Next:** a short "What's new" window once per version after signing in, with a link to the changelog |
+| 0.3.8 | **Done:** dossiers (collections of campaigns) with a filter in the campaign list, statistics per dossier, per project and, for administrators, across all projects; administrators can remove the second factor of a user who lost the phone, after confirming with their own password and code; a short "What's new" window once per version after signing in, with a link to all changes |
 | 0.3.9 | Visual email editor: drag and drop with club blocks in the colours, fonts and logo of the theme, locked header and footer, MJML code only for administrators; fill-in mode for phones with a form, photo upload, phone preview and test email ([ADR 0017](adr/0017-visual-email-editor.md)) |
 | 0.3.10 | Passkeys (WebAuthn) as a second factor next to the authenticator app; page "Backups" (last run and status, read-only) and a project export as a ZIP file |
+| 0.3.11 | Dossiers with events and date polls next to campaigns: a timeline of all emails and dates of a topic, tabs per kind; more statistics: clicks per link, opens and clicks over seven days, reply and attendance rates of events, participation in date polls, comparison per dossier. Only sums and rates, no profiles of single people |
+| 0.3.12 | Archive as PDF for a campaign, an event, a date poll or a whole dossier: content, what was sent when and to how many people, replies and results, change history, attached PDF files page by page and the original email inside the PDF. A list of recipients only when chosen. The same data and the statistics also as CSV and XLSX. Exports are numbers only by default; lists of people only where the instance and the project allow it, after a warning, with a purpose and a log |
+| 0.3.13 | Roles per project: responsible (everything, also sending), editing (drafts, preview, test email, no sending), helpers (participant lists, attendance) and read-only (statistics, archive); without a role nothing changes |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -35,15 +38,18 @@ Ideas and wishes are welcome as Discussions on GitHub.
 | Version | Content |
 |---|---|
 | Not scheduled | Reading returned emails (bounces) from a mailbox through IMAP and matching them to the participant, with a hint where the mail server reports a delivery |
+| Not scheduled | Automatic export of archive PDFs to Nextcloud (new files only) |
+| Not scheduled | Device groups of opens and clicks (phone, computer, privacy proxy) as sums, without storing the user agent |
 | Not scheduled | Sign-in with a passkey alone, without a password |
 | Not scheduled | Change history for date polls, like the one of events (for example for marks that an email did not arrive) |
 | Not scheduled | Date polls: progress on phones ("3 of 8 answered"), result page that explains the recommended date, a calendar-style grid to pick dates |
 | Not scheduled | Event form in sections, event template library, search across events, polls and campaigns |
 | Not scheduled | Luxembourgish for the whole interface, step by step: sign-in and account first, then events and polls |
 | Not scheduled | Documentation site generated from the `docs` folder; public demo instance with invented data |
-| 0.4.0 | Open registration with email confirmation, guests, capacity and waiting list, external events and meeting points |
+| 0.4.0 | Polls beyond dates, as simple as common poll tools: choice polls with text or image options, single or multiple choice, yes/no/abstain votes (as an opinion poll unless the statutes allow online votes), a limit per option, results hidden until closing; helper lists with tasks or shifts and places, sign-up and sign-off by personal link, reminder the day before. Creation in three steps with templates, answer pages made for phones |
+| 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points |
 | 0.5.0 | Event block in newsletters, calendar attachment (ICS) in emails |
-| 0.6.0 | Choice polls and votes with personal links, poll block in newsletters |
+| 0.6.0 | Poll block in newsletters |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
 
 ## Dependencies

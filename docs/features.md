@@ -177,6 +177,8 @@ phone. Wrong codes lock the step for a while, and the user gets an email
 when the second factor is turned on or off. Changing the password needs the
 current password and a code. After a lost phone or a key change on the server,
 users set up a new app entry with the password and a recovery code.
+Whoever lost both can ask an administrator, who removes the second factor
+in the user management after confirming with their own password and code.
 
 Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md).
 
@@ -315,14 +317,17 @@ These come unchanged from Keila.
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
+| Administrators remove the second factor of a user who lost the phone, with their own password and code | Next release |
 | Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | 0.3.7, Available |
 | Trash: deleted contacts, campaigns, event drafts and date poll drafts can be restored for 30 days, also after a delete through the API | 0.3.7, Available |
 | Menu and project overview in four groups (contacts, newsletter, events and polls, project), all entries on every page; overview with the number of upcoming events and open date polls | 0.3.6, Available |
 | Campaign groups: collect campaigns that belong together, a campaign can be in several groups, filter and labels in the campaign list | Next release |
-| Statistics per campaign group, per project and, for administrators, across all projects | Planned (0.3.8) |
-| Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.8) |
+| Statistics per campaign group: sums, rates, rates per month, one row per campaign | Next release |
+| Statistics per project and, for administrators, across all projects (numbers only) | Next release |
+| "What's new" window once per version after signing in, with a link to the changelog | Planned (0.3.8) |
 | Visual email editor (drag and drop, club blocks in the theme colours, locked header and footer) | Planned (0.3.9) |
 | Fill-in mode for writing campaigns on a phone: form, photo upload, phone preview, test email | Planned (0.3.9) |
+| Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned, not scheduled |
 | Sign-in with a passkey alone | Idea |

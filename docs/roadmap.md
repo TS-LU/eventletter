@@ -24,9 +24,9 @@ Built or being built, not released yet. The order is the planned order.
 
 | Version | Content |
 |---|---|
-| 0.3.8 | **Done:** campaign groups with a filter in the campaign list. **Next:** statistics for a group, for a project and, for administrators, across all projects; passkeys (WebAuthn) as a second factor next to the authenticator app |
+| 0.3.8 | **Done:** campaign groups with a filter in the campaign list, statistics per group, per project and, for administrators, across all projects; administrators can remove the second factor of a user who lost the phone, after confirming with their own password and code. **Next:** a short "What's new" window once per version after signing in, with a link to the changelog |
 | 0.3.9 | Visual email editor: drag and drop with club blocks in the colours, fonts and logo of the theme, locked header and footer, MJML code only for administrators; fill-in mode for phones with a form, photo upload, phone preview and test email ([ADR 0017](adr/0017-visual-email-editor.md)) |
-| 0.3.10 | Page "Backups" (last run and status, read-only) and a project export as a ZIP file |
+| 0.3.10 | Passkeys (WebAuthn) as a second factor next to the authenticator app; page "Backups" (last run and status, read-only) and a project export as a ZIP file |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 

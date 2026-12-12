@@ -31,6 +31,8 @@ Built or being built, not released yet. The order is the planned order.
 | 0.3.12 | Dossiers with events and date polls next to campaigns: a timeline of all emails and dates of a topic, tabs per kind; more statistics: clicks per link, opens and clicks over seven days, reply and attendance rates of events, participation in date polls, comparison per dossier. Only sums and rates, no profiles of single people; project settings tab "Texts": signature and footer for the whole project |
 | 0.3.13 | Archive as PDF for a campaign, an event, a date poll or a whole dossier: content, what was sent when and to how many people, replies and results, change history, attached PDF files page by page and the original email inside the PDF. A list of recipients only when chosen. The same data and the statistics also as CSV and XLSX. Exports are numbers only by default; lists of people only where the instance and the project allow it, after a warning, with a purpose and a log; project settings tab "Data": days in the trash and the level of exports, never looser than the instance allows |
 | 0.3.14 | Roles per project: responsible (everything, also sending), editing (drafts, preview, test email, no sending), helpers (participant lists, attendance) and read-only (statistics, archive); without a role nothing changes |
+| 0.4.0 | Polls beyond dates, as simple as common poll tools: choice polls with text or image options, single or multiple choice, yes/no/abstain votes (as an opinion poll unless the statutes allow online votes), a limit per option, results hidden until closing; helper lists with tasks or shifts and places, sign-up and sign-off by personal link, reminder the day before. Creation in three steps with templates, answer pages made for phones |
+| 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -43,31 +45,26 @@ without secrets, server names or personal data (the same snapshot check as for
 every release). Findings are fixed before new features start.
 
 Features that are discussed from 11 December 2026 on are collected here and
-built after the code check, not added to the versions above.
+built after the code check, not added to the versions above. The order is the
+planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| Not scheduled | Simple placeholders for emails: names without code, adapted to the language, for example `%Vorname%`, `%Name%`, `%E-Mail%` in German and `%Prénom%`, `%Nom%`, `%E-mail%` in French (English and Luxembourgish in the same way). All variants point to the same Liquid fields (`{{ contact.first_name }}` and so on) and can have a fallback value. Buttons "Insert placeholder" in the visual editor, in the fill-in mode and in the subject line, labelled in the language of the interface |
+| 0.4.2 | Fixes from the code check: findings are fixed first, with tests, before anything new is added |
+| 0.5.0 | Writing without code: simple placeholders for emails, names without code and adapted to the language, for example `%Vorname%`, `%Name%`, `%E-Mail%` in German and `%Prénom%`, `%Nom%`, `%E-mail%` in French (English and Luxembourgish in the same way). All variants point to the same Liquid fields (`{{ contact.first_name }}` and so on) and can have a fallback value. Buttons "Insert placeholder" in the visual editor, in the fill-in mode and in the subject line, labelled in the language of the interface. With it: event block in newsletters and a calendar attachment (ICS) in emails |
+| 0.5.1 | Luxembourgish for the whole interface, step by step: sign-in and account first, then events, polls and settings; the dates in the French interface follow the interface language instead of the browser language |
+| 0.5.2 | Delivery and sign-in: reading returned emails (bounces) from a mailbox through IMAP and matching them to the participant, with a hint where the mail server reports a delivery; device groups of opens and clicks (phone, computer, privacy proxy) as sums, without storing the user agent; sign-in with a passkey alone, without a password |
+| 0.5.3 | Easier planning: date polls with progress on phones ("3 of 8 answered"), a result page that explains the recommended date, a calendar-style grid to pick dates and a change history like the one of events; event form in sections, an event template library, search across events, polls and campaigns |
+| 0.6.0 | Poll block in newsletters; documentation site generated from the `docs` folder |
+| 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
 
 ## Later
 
+Not planned for a date. Frozen on purpose until the versions above are done.
+
 | Version | Content |
 |---|---|
-| Not scheduled | Reading returned emails (bounces) from a mailbox through IMAP and matching them to the participant, with a hint where the mail server reports a delivery |
-| Not scheduled | Automatic export of archive PDFs to Nextcloud (new files only) |
-| Not scheduled | Device groups of opens and clicks (phone, computer, privacy proxy) as sums, without storing the user agent |
-| Not scheduled | Sign-in with a passkey alone, without a password |
-| Not scheduled | Change history for date polls, like the one of events (for example for marks that an email did not arrive) |
-| Not scheduled | Date polls: progress on phones ("3 of 8 answered"), result page that explains the recommended date, a calendar-style grid to pick dates |
-| Not scheduled | Event form in sections, event template library, search across events, polls and campaigns |
-| Not scheduled | Luxembourgish for the whole interface, step by step: sign-in and account first, then events and polls |
-| Not scheduled | Documentation site generated from the `docs` folder; public demo instance with invented data |
-| Not scheduled | Dates in the French interface: Keila's local time element follows the browser language instead of the interface language, so a French screen can show a German date |
-| 0.4.0 | Polls beyond dates, as simple as common poll tools: choice polls with text or image options, single or multiple choice, yes/no/abstain votes (as an opinion poll unless the statutes allow online votes), a limit per option, results hidden until closing; helper lists with tasks or shifts and places, sign-up and sign-off by personal link, reminder the day before. Creation in three steps with templates, answer pages made for phones |
-| 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points |
-| 0.5.0 | Event block in newsletters, calendar attachment (ICS) in emails |
-| 0.6.0 | Poll block in newsletters |
-| 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation |
+| Not scheduled | Nextcloud integration (see the section below), including the automatic export of archive PDFs to Nextcloud (new files only) |
 
 ## Dependencies and upkeep
 
@@ -90,9 +87,9 @@ built after the code check, not added to the versions above.
 - Further languages are welcome as contributions, see
   [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## Nextcloud integration (planned)
+## Nextcloud integration (later)
 
-Postponed: the items above come first.
+Frozen, no date: the versions above come first.
 
 Many clubs already keep their files and calendars in Nextcloud. EventLetter
 should work with it instead of next to it. Planned steps, the first two first:

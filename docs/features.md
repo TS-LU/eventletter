@@ -260,9 +260,9 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | External events and meeting points | 0.4.1 | Planned |
 | Event block in newsletters | 0.5.0 | Planned |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
-| Calendar attachment (ICS) in emails | later | Idea |
-| Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-planned) |
-| XLSX export | later | Idea |
+| Calendar attachment (ICS) in emails | 0.5.0 | Planned |
+| Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-later) |
+| XLSX export | 0.3.13 | Planned |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
 
 ## Date polls
@@ -352,12 +352,12 @@ These come unchanged from Keila.
 | Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.13) |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.13) |
 | Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.14) |
-| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (after the code check) |
+| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.0, after the code check) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
 | Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |
-| Automatic export of archive PDFs to Nextcloud | Idea |
-| Reading returned emails (bounces) from a mailbox through IMAP | Planned, not scheduled |
-| Sign-in with a passkey alone | Idea |
+| Automatic export of archive PDFs to Nextcloud | Later, frozen |
+| Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.5.2, after the code check) |
+| Sign-in with a passkey alone | Planned (0.5.2, after the code check) |
 | Preview, test email and check before sending for event emails | Available |
 | All EventLetter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
 | Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |
@@ -383,7 +383,7 @@ These come unchanged from Keila.
 | Theming: logo, colours, fonts and name per instance and per project | Available |
 | CI: compile, format, tests, Docker build on every pull request | Available |
 | Monthly check for new Keila releases | Available |
-| Nextcloud integration (files, calendar, contacts, login) | Planned, see [roadmap](roadmap.md#nextcloud-integration-planned) |
+| Nextcloud integration (files, calendar, contacts, login) | Later, frozen, see [roadmap](roadmap.md#nextcloud-integration-later) |
 | Upgrade path from an existing Keila installation | Planned (1.0.0) |
 
 ## Based on Keila

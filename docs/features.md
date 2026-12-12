@@ -342,7 +342,8 @@ These come unchanged from Keila.
 | Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | 0.3.10, Available |
 | Project settings, tabs "Sending" (default sender and layout for the first campaign and for events and polls without a sender) and "Appointments and polls" (time zone and language of new events and polls) | 0.3.10, Available |
 | Project settings: default reply address, language of new contacts, reply deadline and reminders | Idea |
-| Assistants for new campaigns and new events: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full form | Planned (0.3.11) |
+| Assistant for a new email: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full editor | Next release |
+| Assistant for a new event, in the same way | Planned (0.3.11) |
 | Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
 | Dossiers with events and date polls, timeline of a topic | Planned (0.3.12) |

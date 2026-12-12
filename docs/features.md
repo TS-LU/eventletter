@@ -172,8 +172,8 @@ The copy is a draft with the same files; it is sent with `actions/send` or `acti
 read the member list and write to every member.
 
 **With EventLetter:** each user can turn on a second step at sign-in: a
-six-digit code from an authenticator app, with recovery codes for a lost
-phone. Wrong codes lock the step for a while, and the user gets an email
+six-digit code from an authenticator app or a passkey (fingerprint, face or
+device PIN), with recovery codes for a lost phone. Wrong codes lock the step for a while, and the user gets an email
 when the second factor is turned on or off. Changing the password needs the
 current password and a code. After a lost phone or a key change on the server,
 users set up a new app entry with the password and a recovery code.
@@ -181,7 +181,7 @@ After five wrong passwords, sign-in pauses for a few minutes and the owner
 gets an email. Whoever lost both can ask an administrator, who removes the second factor
 in the user management after confirming with their own password and code.
 
-Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md).
+Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md), passkeys: [ADR 0014](adr/0014-passkeys.md).
 
 ### Languages
 
@@ -333,16 +333,16 @@ These come unchanged from Keila.
 | Images of the visual editor go to the file storage | Planned |
 | Fill-in mode for writing campaigns on a phone: a form with the texts (bold, italic, link, list), buttons and images of the email, in order; parts can be moved, removed and added (moving swaps a part with its neighbour, also across columns); texts with other formatting than bold, italic, links and lists stay in the code view; the default on phones, a view of its own on larger screens | 0.3.9, Available |
 | Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
-| Passkeys (WebAuthn) as a second factor next to the authenticator app | Planned (0.3.10) |
+| Passkeys (WebAuthn) as a second factor next to the authenticator app | Next release |
 | Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
 | Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
 | Sessions are extended while they are used; "Stay signed in on this device" at sign-in (14 days, at most 30) and a notice after an expired session | 0.3.9, Available |
 | Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | Planned (0.3.10) |
-| Project settings in tabs for phone and computer: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
+| Project settings, further tabs: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
 | Assistants for new campaigns and new events: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full form | Planned (0.3.11) |
-| Project settings: signature and footer for the whole project | Planned (0.3.12) |
+| Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | Next release |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
 | Dossiers with events and date polls, timeline of a topic | Planned (0.3.12) |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.12) |

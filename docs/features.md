@@ -262,7 +262,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
 | Calendar attachment (ICS) in emails | 0.5.0 | Planned |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-later) |
-| XLSX export | 0.3.13 | Planned |
+| XLSX export | 0.3.14 | Planned |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
 
 ## Date polls
@@ -347,13 +347,15 @@ These come unchanged from Keila.
 | Assistant for a new event, in the same way | 0.3.11, Available |
 | Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
 | Signature and footer text of the project also at the end of the emails of events and date polls | In progress |
-| Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
+| Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.14) |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | In progress |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | In progress |
-| Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.13) |
-| Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.13) |
-| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.13) |
-| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.14) |
+| New look "Dark, refined" with a start page of the project built around tasks (next event, main actions, recent activity), on phone, tablet and computer | Planned (0.3.13) |
+| Update check against the releases of EventLetter on GitHub (page "Version"), made by the server, kept for a day and can be turned off | Planned (0.3.13) |
+| Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.14) |
+| Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.14) |
+| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.14) |
+| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.15) |
 | Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.0, after the code check) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
 | Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |

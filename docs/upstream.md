@@ -105,19 +105,19 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `assets/static/images/og_image.png` | EventLetter name and images |
 | `assets/static/images/og_image.svg` | EventLetter name and images |
 | `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004) |
-| `config/config.exs` | Oban cron entries for reminders, series and emptying the trash (ADR 0015); filtered request parameters (codes, tokens); esbuild entries `js/visual-editor.js` and `js/fill-in.js` (ADR 0017) |
+| `config/config.exs` | Oban cron entries for reminders, series and emptying the trash (ADR 0015); filtered request parameters (codes, tokens); esbuild entries `js/visual-editor.js` and `js/fill-in.js` (ADR 0017) and `js/passkey.js` (ADR 0014) |
 | `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings |
 | `lib/keila/auth/emails.ex` | EventLetter name in system emails |
-| `lib/keila/auth/token.ex` | Token scope `auth.two_factor` for the code step at sign-in (ADR 0013, one line) |
+| `lib/keila/auth/token.ex` | Token scopes `auth.two_factor` for the code step at sign-in (ADR 0013) and `auth.passkey_challenge` for a passkey challenge (ADR 0014) |
 | `lib/keila/contacts/contacts.ex` | Copy into the trash before contacts are deleted (ADR 0015, one call in each delete function) |
-| `lib/keila/mailer.ex` | Newer Swoosh versions (1.31 for idna 8) return the parse error of an invalid address instead of raising it; it is mapped to `:invalid_email` as before |
+| `lib/keila/mailer.ex` | Newer Swoosh versions (1.31 for idna 8) return the parse error of an invalid address instead of raising it; it is mapped to `:invalid_email` as before; in the demo instance `deliver/2` drops the email (ADR 0021, one function) |
 | `lib/keila/mailings/campaign_renderer.ex` | MJML of a visual campaign goes through `KeilaWeb.VisualEditor.prepare_for_render/1` (unsubscribe footer, font without download; ADR 0017, one call) |
 | `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005); header `X-Eventletter-Message` with the message id (one call of `Keila.Delivery.put_header/2`) |
 | `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005); copy into the trash before a campaign is deleted (ADR 0015, one call in each delete function) |
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
 | `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember` |
-| `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017) |
+| `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`) |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/controllers/account_controller.ex` | Changing the password needs the current password and, with two-factor sign-in, a code; the new session keeps the choice to stay signed in |
 | `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form |
@@ -126,8 +126,10 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/helpers/auth_session/auth_session_plug.ex` | Extends the session token while it is used; marks an expired session |
 | `lib/keila_web/helpers/auth_session/require_auth_plug.ex` | Notice "You were signed out" after an expired session |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line) |
-| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash, campaign groups, two-factor reset by an administrator, "What's new" plug and page; `KeilaWeb.LoginCsrfPlug` instead of `protect_from_forgery` in the browser pipeline |
-| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010) |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash, campaign groups, two-factor reset by an administrator, "What's new" plug and page, settings of a project in tabs (ADR 0019), page "Backups" and export of a project as ZIP (ADR 0020), `KeilaWeb.DemoPlug` in the browser pipeline (ADR 0021); `KeilaWeb.LoginCsrfPlug` instead of `protect_from_forgery` in the browser pipeline |
+| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010); upload size limit in the demo instance (ADR 0021, one line) |
+| `lib/keila_web/live/content_template_edit_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
+| `lib/keila_web/components/file_manager_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open; box "Stay signed in on this device" |
 | `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
@@ -143,6 +145,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
 | `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; one small row with the name and four links (`_eventletter_footer.scss`) |
 | `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; the content of the `<nav>` is one call of `_eventletter_menu.html.heex` (class `evm`, label "Main menu"; class `evm-brand` on the logo block). The entries come from `KeilaWeb.EventletterMenu`: four project groups and "Account and info" with administration, account, "What's new", sign out and the footer links. On an upstream merge, move new Keila menu entries into `KeilaWeb.EventletterMenu` |
+| `lib/keila_web/templates/layout/app.html.heex` | Banner of the demo instance (ADR 0021, one component call) |
 | `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "What's new" window (one component call) |
 | `lib/keila_web/templates/project/delete.html.heex` | Note that nothing of a deleted project goes to the trash (ADR 0015) |
 | `lib/keila_web/templates/project/show.html.heex` | Cards replaced by one call of `_eventletter_overview.html.heex` (four groups); setup hints only while a sender or contacts are missing. On an upstream merge, keep the call and move new Keila cards into the EventLetter file |
@@ -160,7 +163,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/user_admin/index.html.heex` | Button per user to reset the second factor (ADR 0013, one link next to "Login as"); the table scrolls on its own on narrow screens |
 | `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |
-| `mix.exs` | Name, version and dependencies (TOTP and QR code for ADR 0013; swoosh 1.31 and hackney 4.12 for idna 8) |
+| `mix.exs` | Name, version and dependencies (TOTP and QR code for ADR 0013; `wax_` pinned to 0.7.2 for passkeys, ADR 0014; swoosh 1.31 and hackney 4.12 for idna 8) |
 | `mix.lock` | Dependency changes |
 | `priv/gettext/de/LC_MESSAGES/default.po` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
 | `priv/gettext/default.pot` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
@@ -185,7 +188,9 @@ in `NOTICE.md`. Once a month, and within a week for a security release:
 4. Add one entry to [upstream-log.md](upstream-log.md), also for a skipped release.
 
 **Maintenance day.** Once a month, independent of Keila: `mix hex.audit`,
-`mix hex.outdated`, `npm audit` in `assets`, rebuild the image on the current
+`mix hex.outdated`, `npm audit` in `assets`, check the pinned
+`wax_` and its dependencies (`cbor`, `x509`, `asn1_compiler`) for new
+versions by hand, rebuild the image on the current
 Elixir and Erlang base, update dependencies that have fixes, and publish a patch
 release when something relevant to security changed.
 

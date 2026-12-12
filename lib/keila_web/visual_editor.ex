@@ -77,8 +77,12 @@ defmodule KeilaWeb.VisualEditor do
   @spec club(Keila.Projects.Project.id() | nil) :: map()
   def club(project_id \\ nil) do
     theme = Keila.Themes.get_theme(project_id)
+    settings = if project_id, do: Keila.ProjectSettings.get_or_new(project_id)
 
     %{
+      language: settings && settings.language,
+      signature: settings && settings.signature,
+      footer_text: settings && settings.footer_text,
       name: theme.name,
       logo: absolute(theme.logo_url),
       accent: theme.accent_color,
@@ -102,6 +106,16 @@ defmodule KeilaWeb.VisualEditor do
   @doc "MJML of a new visual campaign, in the language of the interface."
   @spec starter_body(map() | nil) :: String.t()
   def starter_body(club \\ nil) do
+    with_language(club, fn -> do_starter_body(club) end)
+  end
+
+  # The texts of a project can be in another language than the interface
+  defp with_language(%{language: language}, fun) when language in ~w(de en fr lb),
+    do: Gettext.with_locale(KeilaWeb.Gettext.Backend, language, fun)
+
+  defp with_language(_club, fun), do: fun.()
+
+  defp do_starter_body(club) do
     greeting = escape(dgettext("editor", "Hello"))
     text = escape(dgettext("editor", "Write your text here."))
 
@@ -112,10 +126,10 @@ defmodule KeilaWeb.VisualEditor do
         #{logo_section(club)}<mj-section>
           <mj-column>
             <mj-text #{heading_attributes(club)}>#{greeting} {{ contact.first_name }}</mj-text>
-            <mj-text>#{text}</mj-text>
+            <mj-text>#{text}</mj-text>#{signature(club)}
           </mj-column>
         </mj-section>
-        #{footer()}
+        #{footer(club)}
       </mj-body>
     </mjml>
     """
@@ -192,8 +206,23 @@ defmodule KeilaWeb.VisualEditor do
 
   defp logo_section(_club), do: ""
 
-  defp footer do
-    note = escape(dgettext("editor", "You receive this email because you subscribed."))
+  defp signature(%{signature: signature}) when is_binary(signature) and signature != "" do
+    html = signature |> escape() |> String.replace(~r/\r?\n/, "<br/>")
+    "\n            <mj-text>#{html}</mj-text>"
+  end
+
+  defp signature(_club), do: ""
+
+  defp footer(club \\ nil)
+
+  defp footer(%{footer_text: text}) when is_binary(text) and text != "" do
+    footer_html(escape(text))
+  end
+
+  defp footer(_club),
+    do: footer_html(escape(dgettext("editor", "You receive this email because you subscribed.")))
+
+  defp footer_html(note) do
     link = escape(dgettext("editor", "Unsubscribe"))
 
     """

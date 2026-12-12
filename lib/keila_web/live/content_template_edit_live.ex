@@ -34,7 +34,8 @@ defmodule KeilaWeb.ContentTemplateEditLive do
       |> allow_upload(:file,
         accept: [".pdf"],
         max_entries: 1,
-        max_file_size: Keila.Events.Attachment.max_byte_size(),
+        # Eventletter: no uploads in the demo instance (ADR 0021)
+        max_file_size: Keila.Demo.max_upload_size(Keila.Events.Attachment.max_byte_size()),
         auto_upload: true,
         progress: &handle_file_progress/3
       )

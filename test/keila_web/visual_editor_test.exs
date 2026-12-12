@@ -94,6 +94,30 @@ defmodule KeilaWeb.VisualEditorTest do
       refute VisualEditor.starter_body(%{VisualEditor.club(nil) | logo: nil}) =~ "<mj-image"
     end
 
+    test "a new campaign starts with the language, footer and signature of the project" do
+      club = %{
+        VisualEditor.club(nil)
+        | language: "lb",
+          signature: "Beschte Gruss\nDe Comité",
+          footer_text: "Eis Fousszeil"
+      }
+
+      body = VisualEditor.starter_body(club)
+
+      assert body =~ "Eis Fousszeil"
+      assert body =~ "Ofmellen"
+      assert body =~ "Moien {{ contact.first_name }}"
+      assert body =~ "Schreif hei däin Text."
+      assert body =~ "Beschte Gruss<br/>De Comité"
+      assert {:ok, _} = Mjml.to_html(body)
+    end
+
+    test "without a footer text the standard text comes in the language of the project" do
+      club = %{VisualEditor.club(nil) | language: "lb"}
+
+      assert VisualEditor.starter_body(club) =~ "Du kriss dës E-Mail, well du dech ugemellt hues."
+    end
+
     test "the club settings are valid JSON" do
       assert {:ok, %{"accent" => _, "logo" => _}} =
                nil |> VisualEditor.club_json() |> Jason.decode()

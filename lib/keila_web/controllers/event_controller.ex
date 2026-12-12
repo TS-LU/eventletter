@@ -39,17 +39,21 @@ defmodule KeilaWeb.EventController do
     types = Events.get_project_types(project.id)
     type = params["type_id"] && Enum.find(types, &(&1.id == params["type_id"]))
 
+    # Eventletter: time zone, language and sender set for the project (ADR 0019)
+    %Event{} = defaults = struct(%Event{}, Keila.ProjectSettings.appointment_defaults(project.id))
+
     event =
       if type do
         %Event{
-          type_id: type.id,
-          reply_mode: type.reply_mode,
-          allow_maybe: type.allow_maybe,
-          language: type.language,
-          sender_id: type.sender_id
+          defaults
+          | type_id: type.id,
+            reply_mode: type.reply_mode,
+            allow_maybe: type.allow_maybe,
+            language: type.language || defaults.language,
+            sender_id: type.sender_id || defaults.sender_id
         }
       else
-        %Event{}
+        defaults
       end
 
     render_form(conn, Ecto.Changeset.change(event), :new)

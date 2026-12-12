@@ -2,14 +2,15 @@ defmodule Keila.TwoFactor.NoticeWorker do
   @moduledoc """
   Sends a short email to a user when the second factor was turned on or off,
   a recovery code was used to sign in, or the code step was locked after too
-  many wrong codes (ADR 0013), so an unexpected change is noticed.
+  many wrong codes (ADR 0013), or a passkey was added or removed (ADR 0014),
+  so an unexpected change is noticed.
   """
   use Oban.Worker, queue: :system_mailer, max_attempts: 5
   use Gettext, backend: KeilaWeb.Gettext.Backend
   import Swoosh.Email, except: [new: 0, new: 1]
   require Logger
 
-  @kinds ~w(enabled disabled reset recovery_code_used locked password_changed sign_in_locked)
+  @kinds ~w(enabled disabled reset recovery_code_used locked password_changed sign_in_locked passkey_added passkey_removed)
 
   @doc """
   Queues the notice `kind` for the user. A failure is logged, so a missing
@@ -25,7 +26,9 @@ defmodule Keila.TwoFactor.NoticeWorker do
           | :recovery_code_used
           | :locked
           | :password_changed
-          | :sign_in_locked,
+          | :sign_in_locked
+          | :passkey_added
+          | :passkey_removed,
           map()
         ) ::
           {:ok, Oban.Job.t()} | {:error, term()}
@@ -157,6 +160,44 @@ defmodule Keila.TwoFactor.NoticeWorker do
         the password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.
 
         If you did not do this, reset your password right away with "Forgot password" on the sign-in page and contact the administrator of your instance.
+        """,
+        email: user.email
+      )
+    )
+  end
+
+  def build(user, :passkey_added) do
+    Swoosh.Email.new()
+    |> to(user.email)
+    |> subject(dgettext("passkeys", "Passkey added"))
+    |> text_body(
+      dgettext(
+        "passkeys",
+        """
+        Hello,
+
+        a passkey was just added to your account %{email}. You can now confirm your sign-in with it.
+
+        If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.
+        """,
+        email: user.email
+      )
+    )
+  end
+
+  def build(user, :passkey_removed) do
+    Swoosh.Email.new()
+    |> to(user.email)
+    |> subject(dgettext("passkeys", "Passkey removed"))
+    |> text_body(
+      dgettext(
+        "passkeys",
+        """
+        Hello,
+
+        a passkey was just removed from your account %{email}.
+
+        If you did not do this, change your password right away and contact the administrator of your instance.
         """,
         email: user.email
       )

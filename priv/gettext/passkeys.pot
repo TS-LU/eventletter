@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+
+msgid "The passkey was added."
+msgstr ""
+
+msgid "The passkey was removed."
+msgstr ""
+
+msgid "The password is not correct."
+msgstr ""
+
+msgid "This passkey does not exist any more."
+msgstr ""
+
+msgid "Passkey added"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"a passkey was just added to your account %{email}. You can now confirm your sign-in with it.\n"
+"\n"
+"If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid "Passkey removed"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"a passkey was just removed from your account %{email}.\n"
+"\n"
+"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+
+msgid "Passkeys"
+msgstr ""
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+msgstr ""
+
+msgid "Added %{date}"
+msgstr ""
+
+msgid "Last used %{date}"
+msgstr ""
+
+msgid "Current password"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "The passkey was not created. Try again."
+msgstr ""
+
+msgid "The passkey could not be saved. Try again."
+msgstr ""
+
+msgid "This passkey is already saved."
+msgstr ""
+
+msgid "This browser does not support passkeys."
+msgstr ""
+
+msgid "Something went wrong. Try again."
+msgstr ""
+
+msgid "Name of the passkey"
+msgstr ""
+
+msgid "For example: Phone"
+msgstr ""
+
+msgid "Add a passkey"
+msgstr ""
+
+msgid "The passkey was not confirmed. Try again or use a code."
+msgstr ""
+
+msgid "This passkey did not work. Try again or use a code."
+msgstr ""
+
+msgid "Too many wrong tries. Wait a few minutes."
+msgstr ""
+
+msgid "This browser does not support passkeys. Use a code."
+msgstr ""
+
+msgid "Something went wrong. Try again or use a code."
+msgstr ""
+
+msgid "The code is not correct."
+msgstr ""
+
+msgid "Too many wrong codes. Wait a few minutes."
+msgstr ""
+
+msgid "Code from the app or recovery code"
+msgstr ""
+
+msgid "Confirm with a passkey"
+msgstr ""
+
+msgid "Or enter a code from your authenticator app:"
+msgstr ""
+

@@ -1,4 +1,6 @@
 <main role="main" class="static-container flex-grow bg-gray-950 text-gray-300 min-h-screen">
+  <%!-- Eventletter: banner of the demo instance (ADR 0021) --%>
+  <KeilaWeb.DemoBanner.banner :if={Keila.Demo.enabled?()} signed_in?={!!assigns[:current_user]} />
   <%= if Phoenix.Flash.get(@flash, :info) do %>
     <div class="bg-emerald-200 text-black" role="alert">
       <p class="container py-5 my-0">{Phoenix.Flash.get(@flash, :info)}</p>

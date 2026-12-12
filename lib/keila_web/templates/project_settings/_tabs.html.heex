@@ -1,0 +1,20 @@
+<%!-- Eventletter: tab bar of the project settings (ADR 0019) --%>
+<nav
+  class="project-settings__tabs container max-w-3xl mb-6"
+  aria-label={dgettext("eventletter", "Project settings")}
+>
+  <ul class="flex gap-2 overflow-x-auto">
+    <li :for={tab <- KeilaWeb.ProjectSettingsController.tabs()}>
+      <a
+        href={Routes.project_settings_path(@conn, :show, @current_project.id, tab)}
+        class={[
+          "button button--large whitespace-nowrap min-h-[2.75rem]",
+          if(tab == @tab, do: "button--cta", else: "button--text")
+        ]}
+        aria-current={if tab == @tab, do: "page"}
+      >
+        {tab_title(tab)}
+      </a>
+    </li>
+  </ul>
+</nav>

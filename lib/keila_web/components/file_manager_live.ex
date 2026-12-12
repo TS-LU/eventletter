@@ -5,7 +5,11 @@ defmodule KeilaWeb.FileManagerLiveComponent do
   def mount(socket) do
     {:ok,
      socket
-     |> allow_upload(:files, accept: ~w(.jpg .jpeg .png .gif .webp))
+     # Eventletter: no uploads in the demo instance (ADR 0021)
+     |> allow_upload(:files,
+       accept: ~w(.jpg .jpeg .png .gif .webp),
+       max_file_size: Keila.Demo.max_upload_size(8_000_000)
+     )
      |> assign(:files, [])
      |> assign(:page, 0)}
   end

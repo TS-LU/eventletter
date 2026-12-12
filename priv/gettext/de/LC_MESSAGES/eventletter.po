@@ -1936,3 +1936,156 @@ msgstr "Du wurdest abgemeldet, bitte melde dich neu an."
 
 msgid "Your session expired. Please sign in again."
 msgstr "Die Sitzung ist abgelaufen, bitte melde dich erneut an."
+
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+msgid "Project settings"
+msgstr "Projekteinstellungen"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Texts"
+msgstr "Texte"
+
+msgid "Language of the interface"
+msgstr "Sprache der Oberfläche"
+
+msgid "The settings of %{project} are on these pages."
+msgstr "Die Einstellungen von %{project} stehen auf diesen Seiten."
+
+msgid "Name and deleting the project"
+msgstr "Name und Löschen des Projekts"
+
+msgid "Logo, colours and fonts"
+msgstr "Logo, Farben und Schriften"
+
+msgid "Senders"
+msgstr "Absender"
+
+msgid "Texts of new emails"
+msgstr "Texte neuer E-Mails"
+
+msgid "These texts are used when you start a new visual email. Emails that already exist are not changed."
+msgstr "Diese Texte werden verwendet, wenn du eine neue visuelle E-Mail beginnst. Bestehende E-Mails werden nicht geändert."
+
+msgid "Language of the texts"
+msgstr "Sprache der Texte"
+
+msgid "Text in the footer"
+msgstr "Text in der Fußzeile"
+
+msgid "The link to unsubscribe always follows this text. Leave the field empty to use the standard text in the language above."
+msgstr "Der Link zum Abmelden folgt immer auf diesen Text. Lass das Feld leer, um den Standardtext in der oben gewählten Sprache zu verwenden."
+
+msgid "Best regards, the committee"
+msgstr "Beste Grüße, der Vorstand"
+
+msgid "Added at the end of the text of a new visual email. Line breaks are kept."
+msgstr "Wird am Ende des Textes einer neuen visuellen E-Mail eingefügt. Zeilenumbrüche bleiben erhalten."
+
+msgid "Backups"
+msgstr "Datensicherungen"
+
+msgid "The export could not be created."
+msgstr "Der Export konnte nicht erstellt werden."
+
+msgid "Take your data along"
+msgstr "Daten mitnehmen"
+
+msgid "A ZIP file with contacts, emails, events, date polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
+msgstr "Eine ZIP-Datei mit Kontakten, E-Mails, Terminen, Terminumfragen sowie den Teilnehmerlisten und Ergebnissen als CSV-Dateien. Sie enthält personenbezogene Daten, bewahre sie deshalb sicher auf. Sie ist keine Datensicherung der Instanz."
+
+msgid "Download the data of this project"
+msgstr "Daten dieses Projekts herunterladen"
+
+msgid "The last backup worked"
+msgstr "Die letzte Datensicherung hat funktioniert"
+
+msgid "The last backup is too old"
+msgstr "Die letzte Datensicherung ist zu alt"
+
+msgid "The last backup failed"
+msgstr "Die letzte Datensicherung ist fehlgeschlagen"
+
+msgid "No backup found yet"
+msgstr "Noch keine Datensicherung gefunden"
+
+msgid "Backups are not set up"
+msgstr "Datensicherungen sind nicht eingerichtet"
+
+msgid "Last run:"
+msgstr "Letzter Lauf:"
+
+msgid "The last successful backup is more than %{hours} hours old. Check the schedule on the server."
+msgstr "Die letzte erfolgreiche Datensicherung ist älter als %{hours} Stunden. Prüfe den Zeitplan auf dem Server."
+
+msgid "Database"
+msgstr "Datenbank"
+
+msgid "Uploads"
+msgstr "Hochgeladene Dateien"
+
+msgid "The status file does not exist or cannot be read. Run the backup script once."
+msgstr "Die Statusdatei fehlt oder kann nicht gelesen werden. Führe das Sicherungsskript einmal aus."
+
+msgid "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
+msgstr "Setze die Variable BACKUP_STATUS_FILE und führe das Sicherungsskript per Cron aus."
+
+msgid "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
+msgstr "Diese Seite zeigt nur das Ergebnis. EventLetter erstellt keine Datensicherungen selbst und kann sie weder ändern noch löschen. Die Anleitung zu Sicherung und Wiederherstellung steht in der Datei docs/backup.md des Projekts."
+
+msgid "Sending"
+msgstr "Versand"
+
+msgid "Appointments and polls"
+msgstr "Termine und Umfragen"
+
+msgid "Same as the language of the texts"
+msgstr "Wie die Sprache der Texte"
+
+msgid "None, ask each time"
+msgstr "Keiner, jedes Mal fragen"
+
+msgid "Europe/Luxembourg (standard)"
+msgstr "Europe/Luxembourg (Standard)"
+
+msgid "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
+msgstr "Eine neue E-Mail beginnt mit Absender und Layout der vorherigen. Diese beiden Einstellungen gelten für die erste E-Mail des Projekts und für neue Veranstaltungen und Umfragen ohne eigenen Absender."
+
+msgid "Default sender"
+msgstr "Standardabsender"
+
+msgid "Manage senders"
+msgstr "Absender verwalten"
+
+msgid "Default layout"
+msgstr "Standardlayout"
+
+msgid "New events and polls start with these values. An event type or the previous poll can set its own; existing events and polls are not changed."
+msgstr "Neue Veranstaltungen und Umfragen beginnen mit diesen Werten. Eine Veranstaltungsart oder die vorherige Umfrage kann eigene Werte setzen; bestehende Veranstaltungen und Umfragen werden nicht geändert."
+
+msgid "Language of invitations and reply pages"
+msgstr "Sprache der Einladungen und Antwortseiten"
+
+msgid "Default sender and layout"
+msgstr "Standardabsender und Standardlayout"
+
+msgid "Time zone and language of events and polls"
+msgstr "Zeitzone und Sprache von Veranstaltungen und Umfragen"
+
+msgid "Locked in the demo."
+msgstr "In der Demo gesperrt."
+
+msgid "Demo"
+msgstr "Demo"
+
+msgid "Everything here is invented, and no email is sent. The data is reset at %{time} (UTC)."
+msgstr "Alles hier ist erfunden, und es wird keine E-Mail verschickt. Die Daten werden um %{time} Uhr (UTC) zurückgesetzt."
+
+msgid "Sign in with %{email} and the password %{password}."
+msgstr "Melde dich mit %{email} und dem Passwort %{password} an."
+
+msgid "No emails are sent in the demo."
+msgstr "In der Demo werden keine E-Mails verschickt."

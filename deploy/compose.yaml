@@ -57,8 +57,12 @@ services:
       THEME_BODY_FONT: "${THEME_BODY_FONT:-}"
       TWO_FACTOR: "${TWO_FACTOR:-optional}"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1,::1}"
+      # The page "Backups" reads the status file that ops/backup.sh writes.
+      BACKUP_STATUS_FILE: /backup-status/backup-status.json
     volumes:
       - uploads:/data/uploads
+      # Only the status file; the backups themselves stay out of reach.
+      - ./backup-status:/backup-status:ro
     networks: [internal]
 
 volumes:

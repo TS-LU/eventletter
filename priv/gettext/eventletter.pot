@@ -1199,6 +1199,8 @@ msgid "Send now"
 msgstr ""
 
 msgid "Sent to more recipients"
+msgstr ""
+
 msgid "A project can have up to %{count} templates."
 msgstr ""
 
@@ -1931,4 +1933,157 @@ msgid "You were signed out. Please sign in again."
 msgstr ""
 
 msgid "Your session expired. Please sign in again."
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Project settings"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Texts"
+msgstr ""
+
+msgid "Language of the interface"
+msgstr ""
+
+msgid "The settings of %{project} are on these pages."
+msgstr ""
+
+msgid "Name and deleting the project"
+msgstr ""
+
+msgid "Logo, colours and fonts"
+msgstr ""
+
+msgid "Senders"
+msgstr ""
+
+msgid "Texts of new emails"
+msgstr ""
+
+msgid "These texts are used when you start a new visual email. Emails that already exist are not changed."
+msgstr ""
+
+msgid "Language of the texts"
+msgstr ""
+
+msgid "Text in the footer"
+msgstr ""
+
+msgid "The link to unsubscribe always follows this text. Leave the field empty to use the standard text in the language above."
+msgstr ""
+
+msgid "Best regards, the committee"
+msgstr ""
+
+msgid "Added at the end of the text of a new visual email. Line breaks are kept."
+msgstr ""
+
+msgid "Backups"
+msgstr ""
+
+msgid "The export could not be created."
+msgstr ""
+
+msgid "Take your data along"
+msgstr ""
+
+msgid "A ZIP file with contacts, emails, events, date polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
+msgstr ""
+
+msgid "Download the data of this project"
+msgstr ""
+
+msgid "The last backup worked"
+msgstr ""
+
+msgid "The last backup is too old"
+msgstr ""
+
+msgid "The last backup failed"
+msgstr ""
+
+msgid "No backup found yet"
+msgstr ""
+
+msgid "Backups are not set up"
+msgstr ""
+
+msgid "Last run:"
+msgstr ""
+
+msgid "The last successful backup is more than %{hours} hours old. Check the schedule on the server."
+msgstr ""
+
+msgid "Database"
+msgstr ""
+
+msgid "Uploads"
+msgstr ""
+
+msgid "The status file does not exist or cannot be read. Run the backup script once."
+msgstr ""
+
+msgid "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
+msgstr ""
+
+msgid "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
+msgstr ""
+
+msgid "Sending"
+msgstr ""
+
+msgid "Appointments and polls"
+msgstr ""
+
+msgid "Same as the language of the texts"
+msgstr ""
+
+msgid "None, ask each time"
+msgstr ""
+
+msgid "Europe/Luxembourg (standard)"
+msgstr ""
+
+msgid "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
+msgstr ""
+
+msgid "Default sender"
+msgstr ""
+
+msgid "Manage senders"
+msgstr ""
+
+msgid "Default layout"
+msgstr ""
+
+msgid "New events and polls start with these values. An event type or the previous poll can set its own; existing events and polls are not changed."
+msgstr ""
+
+msgid "Language of invitations and reply pages"
+msgstr ""
+
+msgid "Default sender and layout"
+msgstr ""
+
+msgid "Time zone and language of events and polls"
+msgstr ""
+
+msgid "Locked in the demo."
+msgstr ""
+
+msgid "Demo"
+msgstr ""
+
+msgid "Everything here is invented, and no email is sent. The data is reset at %{time} (UTC)."
+msgstr ""
+
+msgid "Sign in with %{email} and the password %{password}."
+msgstr ""
+
+msgid "No emails are sent in the demo."
 msgstr ""

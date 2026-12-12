@@ -15,7 +15,7 @@ defmodule Keila.TwoFactor do
   import Ecto.Query
   alias Keila.Repo
   alias Keila.Auth.{Token, User}
-  alias Keila.TwoFactor.{NoticeWorker, RecoveryCode, SecondFactor, Vault}
+  alias Keila.TwoFactor.{NoticeWorker, Passkey, RecoveryCode, SecondFactor, Vault}
 
   @period 30
   @max_failed_attempts 5
@@ -206,6 +206,8 @@ defmodule Keila.TwoFactor do
 
       with {:ok, :recovery_code} <- do_verify(user_id, recovery_code, now, recovery_only: true) do
         from(c in RecoveryCode, where: c.user_id == ^user_id) |> Repo.delete_all()
+        # The lost device may hold a passkey, so passkeys end with the entry.
+        from(p in Passkey, where: p.user_id == ^user_id) |> Repo.delete_all()
         from(f in SecondFactor, where: f.user_id == ^user_id) |> Repo.delete_all()
         # Until the new entry is confirmed the second factor is off; the
         # confirmation sends the "turned on" notice.
@@ -345,6 +347,7 @@ defmodule Keila.TwoFactor do
     Repo.transaction(fn ->
       lock_user(user_id)
       from(c in RecoveryCode, where: c.user_id == ^user_id) |> Repo.delete_all()
+      from(p in Passkey, where: p.user_id == ^user_id) |> Repo.delete_all()
       from(f in SecondFactor, where: f.user_id == ^user_id) |> Repo.delete_all()
     end)
 
@@ -368,6 +371,7 @@ defmodule Keila.TwoFactor do
 
       if enabled?(user_id) or setup_started?(user_id) do
         from(c in RecoveryCode, where: c.user_id == ^user_id) |> Repo.delete_all()
+        from(p in Passkey, where: p.user_id == ^user_id) |> Repo.delete_all()
         from(f in SecondFactor, where: f.user_id == ^user_id) |> Repo.delete_all()
 
         from(t in Token,
@@ -619,13 +623,43 @@ defmodule Keila.TwoFactor do
     |> Repo.one()
   end
 
-  defp lock_code_step_token(key) when is_binary(key) do
+  @doc false
+  # Runs `fun` as one attempt at the second factor with the lock and the
+  # counter of the code step (ADR 0014). `fun` returns `{:ok, result}` or
+  # `{:error, :invalid_passkey}`; the second counts as a wrong try. Must be
+  # called inside a transaction, and errors are returned as values so the
+  # counter is kept.
+  def attempt(user_id, now, fun) do
+    case get_second_factor(user_id, lock: true) do
+      %SecondFactor{confirmed_at: %DateTime{}} = factor ->
+        with :ok <- check_lock(factor, now) do
+          case fun.() do
+            {:ok, result} ->
+              factor
+              |> Ecto.Changeset.change(failed_attempts: 0, locked_until: nil)
+              |> Repo.update!()
+
+              {:ok, result}
+
+            {:error, :invalid_passkey} ->
+              register_failure(factor, now)
+              {:error, :invalid_passkey}
+          end
+        end
+
+      _ ->
+        {:error, :not_enabled}
+    end
+  end
+
+  @doc false
+  def lock_code_step_token(key) when is_binary(key) do
     Token.find_token_query(key, "auth.two_factor")
     |> lock("FOR UPDATE")
     |> Repo.one()
   end
 
-  defp lock_code_step_token(_key), do: nil
+  def lock_code_step_token(_key), do: nil
 
   defp get_second_factor(user_id, opts \\ []) do
     query = from(f in SecondFactor, where: f.user_id == ^user_id)

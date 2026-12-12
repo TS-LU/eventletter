@@ -1,0 +1,57 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-3xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {dgettext("eventletter", "Project settings")}
+    </h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <button form="settings-form" class="button button--cta button--large min-h-[2.75rem]">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+{render("_tabs.html", assigns)}
+
+<div class="container max-w-3xl">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:settings}
+    id="settings-form"
+    action={Routes.project_settings_path(@conn, :update, @current_project.id, "sending")}
+    method="put"
+    class="flex flex-col gap-4"
+  >
+    <p class="text-gray-300">
+      {dgettext(
+        "eventletter",
+        "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
+      )}
+    </p>
+    <div class="form-row">
+      {label(f, :default_sender_id, dgettext("eventletter", "Default sender"))}
+      <%= with_validation(f, :default_sender_id) do %>
+        {select(f, :default_sender_id, sender_options(@senders),
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        <a
+          class="underline inline-flex items-center min-h-[2.75rem]"
+          href={Routes.sender_path(@conn, :index, @current_project.id)}
+        >
+          {dgettext("eventletter", "Manage senders")}
+        </a>
+      </p>
+    </div>
+    <div class="form-row">
+      {label(f, :default_template_id, dgettext("eventletter", "Default layout"))}
+      <%= with_validation(f, :default_template_id) do %>
+        {select(f, :default_template_id, template_options(@templates),
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+    </div>
+  </.form>
+</div>

@@ -17,6 +17,39 @@ Run the backup from cron at a fixed time. Keep 7 days locally and copy the
 backups off the server. Store the dumps in a directory that only root can read
 (mode 700).
 
+### Script and page "Backups"
+
+The script `ops/backup.sh` does the two commands above, deletes files older
+than `BACKUP_KEEP_DAYS` (default 7) and writes the file
+`backup-status/backup-status.json` after every run, also after a failure. Copy it
+next to your `compose.yaml` and run it from cron in that folder:
+
+```sh
+15 3 * * *  cd /srv/eventletter && ./backup.sh
+```
+
+The compose file in `deploy/` mounts only the folder `backup-status`
+read-only into the application and sets `BACKUP_STATUS_FILE`; the application
+cannot reach the backups in `backups`. Administrators then see on the
+page "Backups" (menu "Account and info") when the last backup ran, and
+whether it worked. The page shows "too old" after 36 hours without a
+successful run. It is read-only: it cannot start, change or delete a backup,
+and it shows no paths or secrets. Without the variable the page says that
+backups are not set up.
+
+The names of the services and the database are set with the variables
+`DB_SERVICE`, `DB_USER`, `DB_NAME`, `APP_SERVICE` and `UPLOADS_PATH`; the
+defaults fit `deploy/compose.yaml`. The script does not copy the files off the
+server; do that with the tool you already use.
+
+## Export of a project
+
+For one project, administrators find "Download the data of this project" on
+the tab "General" of the project settings. The ZIP file holds the contacts,
+emails, events, date polls and the lists of participants and results as CSV
+files. It is meant to take the data along or to open it in a spreadsheet. It
+is not a backup: it has no images, files, layouts, senders or settings.
+
 Store backups encrypted and outside the server. They contain personal data.
 
 ## Restore

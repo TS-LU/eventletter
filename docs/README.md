@@ -12,6 +12,7 @@
 - [Configuration](configuration.md): environment variables, email sending, sender domain
 - [Upgrading](upgrading.md): update to a new version and roll back
 - [Backup and restore](backup.md)
+- [Demo instance](demo.md)
 - [Troubleshooting](troubleshooting.md): common problems and how to fix them
 
 ## For users

@@ -10,6 +10,51 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-12
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Page "Backups" for administrators (ADR 0020): shows when the last backup
+  ran and whether it worked, is too old or failed. It only reads a status
+  file and cannot change backups. The new script `ops/backup.sh` makes the
+  backup of the database and the uploads and writes that file
+- Export of a project as a ZIP file with contacts, emails, events, date polls
+  and the lists of participants and results as CSV files; for administrators,
+  on the tab "General" of the project settings
+- Demo data and a guide to run a demo that resets itself (ADR 0021):
+  `Keila.Demo.Seed` creates the project "Example Club" with invented contacts,
+  groups, dossiers, emails with opens and clicks, events with replies, a date
+  poll and trash entries; `deploy/compose.demo.yaml` and `deploy/demo/reset.sh`
+  run it in its own compose project without a route to the Internet;
+  [docs/demo.md](docs/demo.md) explains the setup
+- Demo mode (`DEMO_MODE`, ADR 0021): no email leaves the instance, pages that
+  change accounts, senders, API keys or the project are locked, exports of
+  lists of people, the CSV import and uploads of files are locked, and a banner
+  shows the time of the next reset and the public demo login
+- Settings of a project in tabs (ADR 0019): "General" links the name, the
+  theme and the senders; "Texts" sets the language, the footer text and the
+  signature of new visual emails. A project in Luxembourgish gets the footer
+  sentence in Luxembourgish. Existing emails are not changed
+- Project settings, tabs "Sending" (default sender and layout) and
+  "Appointments and polls" (time zone and language): new campaigns, events and
+  polls start with these values when there is nothing to take over from a
+  previous one. Existing campaigns, events and polls are not changed
+- Passkeys (WebAuthn) as a second factor next to the authenticator app (ADR
+  0014): add them in the two-factor settings with the password and a code, confirm the
+  sign-in with fingerprint, face or device PIN instead of a code, and remove
+  them again. Wrong passkeys count like wrong codes, and the owner gets an
+  email when one is added or removed. Needs a turned-on second factor
+
+### Security
+
+- earmark 1.4.50 fixes EEF-CVE-2026-48591 (stored XSS through unescaped
+  attribute values in rendered Markdown). decimal 3.2.0 (EEF-CVE-2026-137152,
+  denial of service when parsing a long number) and hpax 1.1.0 (three
+  advisories about HTTP/2 header compression, a part of the HTTP client)
+  have no fixed release yet
+
 ## [0.3.9] - 2026-12-11
 
 Based on Keila 0.40.2.
@@ -663,7 +708,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.9...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.10...main
+[0.3.10]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.10
 [0.3.9]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.9
 [0.3.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.8
 [0.3.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.7

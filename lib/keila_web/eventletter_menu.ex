@@ -150,8 +150,11 @@ defmodule KeilaWeb.EventletterMenu do
         )
       ]),
       group(:project, dgettext("eventletter", "Project"), :cog, [
-        item(:settings, gettext("Project settings"), :cog, Routes.project_path(conn, :edit, id),
-          exact: true
+        item(
+          :settings,
+          gettext("Project settings"),
+          :cog,
+          Routes.project_settings_path(conn, :index, id)
         ),
         item(:senders, gettext("Senders"), :speakerphone, Routes.sender_path(conn, :index, id)),
         item(:theme, gettext("Theme"), :color_swatch, Routes.theme_path(conn, :edit, id),
@@ -193,6 +196,12 @@ defmodule KeilaWeb.EventletterMenu do
             dgettext("eventletter", "Campaign statistics"),
             :chart_bar,
             Routes.campaign_stats_path(conn, :instance)
+          ),
+          item(
+            :backups,
+            dgettext("eventletter", "Backups"),
+            :archive,
+            Routes.backup_path(conn, :show)
           ),
           item(
             :system_info,

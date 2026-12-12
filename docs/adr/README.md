@@ -19,7 +19,11 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0011](0011-easier-date-polls.md) | Easier date polls | Accepted |
 | [0012](0012-events-api.md) | REST API for event types and events | Accepted |
 | [0013](0013-two-factor-sign-in.md) | Two-factor sign-in | Accepted |
+| [0014](0014-passkeys.md) | Passkeys as a second factor | Accepted |
 | [0015](0015-trash.md) | Trash for deleted items | Accepted |
 | [0016](0016-campaign-groups.md) | Campaign groups (UI name: Dossiers) | Accepted |
 | [0017](0017-visual-email-editor.md) | Visual email editor and a fill-in mode for phones | Accepted |
 | [0018](0018-soft-fork-with-zones.md) | Soft fork with zones | Accepted |
+| [0019](0019-project-settings.md) | Settings of a project in tabs | Accepted |
+| [0020](0020-backups-and-project-export.md) | Backups page and export of a project | Accepted |
+| [0021](0021-demo-instance.md) | Demo instance | Accepted |

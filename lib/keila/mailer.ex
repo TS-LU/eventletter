@@ -3,6 +3,12 @@ defmodule Keila.Mailer do
   alias Keila.Mailings.Sender
   alias Keila.Mailings.SharedSender
 
+  # Eventletter: in the demo instance no email leaves the application, whatever
+  # the sender or the system mailer says (ADR 0021).
+  def deliver(email, config) do
+    if Keila.Demo.enabled?(), do: Keila.Demo.discard(email), else: super(email, config)
+  end
+
   @doc """
   Delivers an email using a given sender.
   """

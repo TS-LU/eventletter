@@ -1,0 +1,88 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <h1 class="text-2xl md:text-3xl text-gray-100">
+    {dgettext("eventletter", "Project settings")}
+  </h1>
+</div>
+
+{render("_tabs.html", assigns)}
+
+<div class="container max-w-3xl flex flex-col gap-4">
+  <p class="text-gray-300">
+    {dgettext(
+      "eventletter",
+      "The settings of %{project} are on these pages.",
+      project: @current_project.name
+    )}
+  </p>
+  <ul class="flex flex-col gap-2">
+    <li>
+      <a
+        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        href={Routes.project_path(@conn, :edit, @current_project.id)}
+      >
+        {dgettext("eventletter", "Name and deleting the project")}
+      </a>
+    </li>
+    <li>
+      <a
+        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        href={Routes.theme_path(@conn, :edit, @current_project.id)}
+      >
+        {dgettext("eventletter", "Logo, colours and fonts")}
+      </a>
+    </li>
+    <li>
+      <a
+        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        href={Routes.sender_path(@conn, :index, @current_project.id)}
+      >
+        {dgettext("eventletter", "Senders")}
+      </a>
+    </li>
+    <li>
+      <a
+        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        href={Routes.project_settings_path(@conn, :show, @current_project.id, "texts")}
+      >
+        {dgettext("eventletter", "Texts of new emails")}
+      </a>
+    </li>
+    <li>
+      <a
+        class="button button--large button--white w-full justify-start"
+        href={Routes.project_settings_path(@conn, :show, @current_project.id, "sending")}
+      >
+        {dgettext("eventletter", "Default sender and layout")}
+      </a>
+    </li>
+    <li>
+      <a
+        class="button button--large button--white w-full justify-start"
+        href={Routes.project_settings_path(@conn, :show, @current_project.id, "appointments")}
+      >
+        {dgettext("eventletter", "Time zone and language of events and polls")}
+      </a>
+    </li>
+  </ul>
+
+  <%= if assigns[:is_admin?] == true do %>
+    <section class="flex flex-col gap-2 mt-4" aria-labelledby="export-title">
+      <h2 id="export-title" class="text-xl text-gray-100">
+        {dgettext("eventletter", "Take your data along")}
+      </h2>
+      <p class="text-gray-300">
+        {dgettext(
+          "eventletter",
+          "A ZIP file with contacts, emails, events, date polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
+        )}
+      </p>
+      <a
+        class="button button--large button--white min-h-[2.75rem] w-full justify-start sm:w-auto"
+        href={Routes.project_export_path(@conn, :show, @current_project.id)}
+        download
+      >
+        {dgettext("eventletter", "Download the data of this project")}
+      </a>
+    </section>
+  <% end %>
+</div>

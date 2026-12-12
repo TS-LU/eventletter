@@ -10,7 +10,8 @@ defmodule KeilaWeb.LoginBrake do
   `X-Forwarded-For` when the request comes from a trusted proxy
   (`TRUSTED_PROXIES`, default `127.0.0.1,::1`). Otherwise only the email
   address is counted, so that all visitors behind one proxy do not lock each
-  other out.
+  other out. The public login of a demo instance is not counted by its email
+  address (ADR 0021).
   """
   use Gettext, backend: KeilaWeb.Gettext.Backend
   require Logger
@@ -94,9 +95,11 @@ defmodule KeilaWeb.LoginBrake do
   end
 
   defp subjects(conn, email) do
+    account = if Keila.Demo.public_login?(email), do: [], else: [{:account, email}]
+
     case client_ip(conn) do
-      nil -> [{:account, email}]
-      ip -> [{:account, email}, {:ip, ip}]
+      nil -> account
+      ip -> account ++ [{:ip, ip}]
     end
   end
 

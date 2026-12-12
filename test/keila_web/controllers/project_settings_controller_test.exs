@@ -1,0 +1,236 @@
+defmodule KeilaWeb.ProjectSettingsControllerTest do
+  use KeilaWeb.ConnCase
+
+  alias Keila.ProjectSettings
+  @endpoint KeilaWeb.Endpoint
+
+  setup %{conn: conn} do
+    {u1, u2} = with_seed()
+    {conn, project} = with_login_and_project(conn, user: u1)
+    %{conn: conn, project: project, other_user: u2}
+  end
+
+  test "the start page leads to the general tab", %{conn: conn, project: project} do
+    conn = get(conn, Routes.project_settings_path(conn, :index, project.id))
+    assert redirected_to(conn) == Routes.project_settings_path(conn, :show, project.id, "general")
+  end
+
+  test "the general tab links the pages of the settings", %{conn: conn, project: project} do
+    body =
+      html_response(
+        get(conn, Routes.project_settings_path(conn, :show, project.id, "general")),
+        200
+      )
+
+    assert body =~ Routes.project_path(conn, :edit, project.id)
+    assert body =~ Routes.theme_path(conn, :edit, project.id)
+    assert body =~ Routes.sender_path(conn, :index, project.id)
+    assert body =~ ~s(aria-current="page")
+  end
+
+  test "an unknown tab shows the general tab", %{conn: conn, project: project} do
+    conn = get(conn, Routes.project_settings_path(conn, :show, project.id, "nope"))
+    assert redirected_to(conn) == Routes.project_settings_path(conn, :show, project.id, "general")
+  end
+
+  test "the texts are saved and shown again", %{conn: conn, project: project} do
+    conn =
+      put(conn, Routes.project_settings_path(conn, :update, project.id, "texts"), %{
+        "settings" => %{
+          "language" => "lb",
+          "footer_text" => "Du kriss dës E-Mail.",
+          "signature" => "Beschte Gruss\nDe Comité"
+        }
+      })
+
+    assert redirected_to(conn) == Routes.project_settings_path(conn, :show, project.id, "texts")
+
+    settings = ProjectSettings.get_or_new(project.id)
+    assert settings.language == "lb"
+    assert settings.signature == "Beschte Gruss\nDe Comité"
+
+    body =
+      html_response(
+        get(recycle(conn), Routes.project_settings_path(conn, :show, project.id, "texts")),
+        200
+      )
+
+    assert body =~ "Du kriss dës E-Mail."
+    assert body =~ "Beschte Gruss"
+  end
+
+  test "an unknown language is rejected", %{conn: conn, project: project} do
+    conn =
+      put(conn, Routes.project_settings_path(conn, :update, project.id, "texts"), %{
+        "settings" => %{"language" => "xx"}
+      })
+
+    assert html_response(conn, 400)
+    assert ProjectSettings.get_or_new(project.id).language == nil
+  end
+
+  test "the settings need a login", %{project: project} do
+    conn =
+      get(build_conn(), Routes.project_settings_path(build_conn(), :show, project.id, "texts"))
+
+    assert redirected_to(conn) =~ "/auth/login"
+  end
+
+  test "the settings of another project are not found", %{conn: conn, other_user: other_user} do
+    {_conn2, other} = with_login_and_project(build_conn(), user: other_user)
+
+    assert_raise KeilaWeb.NotFoundError, fn ->
+      get(conn, Routes.project_settings_path(conn, :show, other.id, "texts"))
+    end
+
+    assert_raise KeilaWeb.NotFoundError, fn ->
+      put(conn, Routes.project_settings_path(conn, :update, other.id, "texts"), %{
+        "settings" => %{"language" => "de"}
+      })
+    end
+
+    assert Keila.ProjectSettings.get_or_new(other.id).language == nil
+  end
+
+  test "empty fields mean the default" do
+    changeset =
+      ProjectSettings.change(%ProjectSettings.Settings{}, %{
+        "language" => "",
+        "signature" => "  ",
+        "footer_text" => ""
+      })
+
+    assert changeset.valid?
+    assert Ecto.Changeset.apply_changes(changeset).language == nil
+    assert Ecto.Changeset.apply_changes(changeset).signature == nil
+  end
+
+  describe "tab sending" do
+    test "the default sender and layout are saved", %{conn: conn, project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+      template = insert!(:template, project_id: project.id)
+
+      conn =
+        put(conn, Routes.project_settings_path(conn, :update, project.id, "sending"), %{
+          "settings" => %{
+            "default_sender_id" => sender.id,
+            "default_template_id" => template.id
+          }
+        })
+
+      assert redirected_to(conn) ==
+               Routes.project_settings_path(conn, :show, project.id, "sending")
+
+      settings = ProjectSettings.get_or_new(project.id)
+      assert settings.default_sender_id == sender.id
+      assert settings.default_template_id == template.id
+
+      body =
+        conn
+        |> recycle()
+        |> get(Routes.project_settings_path(conn, :show, project.id, "sending"))
+        |> html_response(200)
+
+      assert body =~ sender.name
+    end
+
+    test "a sender of another project is refused", %{
+      conn: conn,
+      project: project,
+      other_user: other_user
+    } do
+      {_conn, other} = with_login_and_project(build_conn(), user: other_user)
+      foreign = insert!(:mailings_sender, project_id: other.id)
+
+      conn =
+        put(conn, Routes.project_settings_path(conn, :update, project.id, "sending"), %{
+          "settings" => %{"default_sender_id" => foreign.id}
+        })
+
+      assert html_response(conn, 400)
+      assert ProjectSettings.get_or_new(project.id).default_sender_id == nil
+    end
+
+    test "an empty choice removes the default", %{conn: conn, project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+      {:ok, _} = ProjectSettings.update(project.id, %{"default_sender_id" => sender.id})
+
+      conn =
+        put(conn, Routes.project_settings_path(conn, :update, project.id, "sending"), %{
+          "settings" => %{"default_sender_id" => ""}
+        })
+
+      assert redirected_to(conn)
+      assert ProjectSettings.get_or_new(project.id).default_sender_id == nil
+    end
+
+    test "the first campaign starts with the default sender and layout", %{
+      conn: conn,
+      project: project
+    } do
+      sender = insert!(:mailings_sender, project_id: project.id)
+      template = insert!(:template, project_id: project.id)
+
+      {:ok, _} =
+        ProjectSettings.update(project.id, %{
+          "default_sender_id" => sender.id,
+          "default_template_id" => template.id
+        })
+
+      body = conn |> get(Routes.campaign_path(conn, :new, project.id)) |> html_response(200)
+      assert selected?(body, sender.id)
+      assert selected?(body, template.id)
+    end
+  end
+
+  describe "tab appointments" do
+    test "time zone and language are saved", %{conn: conn, project: project} do
+      conn =
+        put(conn, Routes.project_settings_path(conn, :update, project.id, "appointments"), %{
+          "settings" => %{"time_zone" => "Europe/Berlin", "appointment_language" => "lb"}
+        })
+
+      assert redirected_to(conn)
+      settings = ProjectSettings.get_or_new(project.id)
+      assert settings.time_zone == "Europe/Berlin"
+      assert settings.appointment_language == "lb"
+    end
+
+    test "an unknown time zone is refused", %{conn: conn, project: project} do
+      conn =
+        put(conn, Routes.project_settings_path(conn, :update, project.id, "appointments"), %{
+          "settings" => %{"time_zone" => "Mars/Olympus"}
+        })
+
+      assert html_response(conn, 400)
+      assert ProjectSettings.get_or_new(project.id).time_zone == nil
+    end
+
+    test "new events and polls start with the values", %{conn: conn, project: project} do
+      {:ok, _} =
+        ProjectSettings.update(project.id, %{
+          "time_zone" => "Europe/Berlin",
+          "appointment_language" => "fr"
+        })
+
+      assert %{time_zone: "Europe/Berlin", language: "fr"} =
+               Keila.Polls.new_poll(project.id)
+
+      body = conn |> get(Routes.event_path(conn, :new, project.id)) |> html_response(200)
+      assert selected?(body, "Europe/Berlin")
+      assert selected?(body, "fr")
+    end
+
+    test "the language of appointments follows the texts when not set", %{project: project} do
+      {:ok, _} = ProjectSettings.update(project.id, %{"language" => "lb"})
+      assert ProjectSettings.appointment_defaults(project.id).language == "lb"
+    end
+  end
+
+  defp selected?(body, value) do
+    Regex.match?(
+      ~r/<option[^>]*value="#{Regex.escape(value)}"[^>]*selected|<option[^>]*selected[^>]*value="#{Regex.escape(value)}"/,
+      body
+    )
+  end
+end

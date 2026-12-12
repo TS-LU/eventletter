@@ -16,6 +16,38 @@
     <p :if={@error} class="text-red-300" role="alert" data-test="two-factor-error">
       {error_text(@error, @lock_minutes)}
     </p>
+    <div
+      :if={@passkeys?}
+      class="flex flex-col gap-2"
+      data-passkey="login"
+      data-options-url={Routes.passkey_path(@conn, :sign_in_options)}
+      data-submit-url={Routes.passkey_path(@conn, :sign_in)}
+      data-csrf={Plug.CSRFProtection.get_csrf_token()}
+      data-msg-cancelled={
+        dgettext("passkeys", "The passkey was not confirmed. Try again or use a code.")
+      }
+      data-msg-invalid={
+        dgettext("passkeys", "This passkey did not work. Try again or use a code.")
+      }
+      data-msg-locked={dgettext("passkeys", "Too many wrong tries. Wait a few minutes.")}
+      data-msg-unsupported={
+        dgettext("passkeys", "This browser does not support passkeys. Use a code.")
+      }
+      data-msg-generic={dgettext("passkeys", "Something went wrong. Try again or use a code.")}
+    >
+      <button
+        type="button"
+        class="button button--cta button--large min-h-[2.75rem]"
+        data-passkey-start
+      >
+        {render_icon(:key)}
+        {dgettext("passkeys", "Confirm with a passkey")}
+      </button>
+      <p class="text-red-300" role="alert" data-passkey-message hidden></p>
+      <p class="text-sm text-gray-300">
+        {dgettext("passkeys", "Or enter a code from your authenticator app:")}
+      </p>
+    </div>
     <div class="flex flex-col">
       {label(f, :code, dgettext("two_factor", "Code"))}
       {text_input(f, :code,
@@ -36,7 +68,7 @@
       )}
     </p>
     <div class="flex justify-end mt-8">
-      <button class="button button--cta button--large">
+      <button class="button button--cta button--large min-h-[2.75rem]">
         {render_icon(:key)}
         {dgettext("two_factor", "Confirm")}
       </button>
@@ -48,3 +80,5 @@
     </p>
   </.form>
 </div>
+<script :if={@passkeys?} defer src={Routes.static_path(@conn, "/js/passkey.js")}>
+</script>

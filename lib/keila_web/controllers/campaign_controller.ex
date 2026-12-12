@@ -46,8 +46,12 @@ defmodule KeilaWeb.CampaignController do
       %Mailings.Campaign.Settings{}
       |> change((previous_settings || @default_settings) |> Map.take(@inherited_settings_fields))
 
+    # Eventletter: the first campaign starts with the sender and layout set for the project (ADR 0019)
     inherited_attrs =
-      Map.take(previous_campaign || %{}, @inherited_campaign_fields)
+      Map.take(
+        previous_campaign || Keila.ProjectSettings.campaign_defaults(project.id),
+        @inherited_campaign_fields
+      )
 
     %Mailings.Campaign{}
     |> change(inherited_attrs)

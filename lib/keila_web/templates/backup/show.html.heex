@@ -1,0 +1,63 @@
+<%!-- Eventletter: page "Backups", read-only (ADR 0020) --%>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <h1 class="text-2xl md:text-3xl text-gray-100">
+    {dgettext("eventletter", "Backups")}
+  </h1>
+</div>
+
+<div class="container max-w-3xl flex flex-col gap-6">
+  <section class={["border-l-4 bg-gray-800 p-4 flex flex-col gap-2", state_class(@status.state)]}>
+    <h2 class="text-xl text-gray-100">{state_title(@status.state)}</h2>
+
+    <%= case @status.state do %>
+      <% state when state in [:ok, :stale, :failed] -> %>
+        <p class="text-gray-300">
+          {dgettext("eventletter", "Last run:")}
+          <%= if @status.finished_at do %>
+            {local_datetime_tag(@status.finished_at)}
+          <% else %>
+            –
+          <% end %>
+        </p>
+        <%= if @status.message do %>
+          <p class="text-gray-300">{@status.message}</p>
+        <% end %>
+        <%= if state == :stale do %>
+          <p class="text-gray-300">
+            {dgettext(
+              "eventletter",
+              "The last successful backup is more than %{hours} hours old. Check the schedule on the server.",
+              hours: @stale_after_hours
+            )}
+          </p>
+        <% end %>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-gray-300">
+          <dt>{dgettext("eventletter", "Database")}</dt>
+          <dd>{size(@status.database_bytes)}</dd>
+          <dt>{dgettext("eventletter", "Uploads")}</dt>
+          <dd>{size(@status.uploads_bytes)}</dd>
+        </dl>
+      <% :unknown -> %>
+        <p class="text-gray-300">
+          {dgettext(
+            "eventletter",
+            "The status file does not exist or cannot be read. Run the backup script once."
+          )}
+        </p>
+      <% :not_configured -> %>
+        <p class="text-gray-300">
+          {dgettext(
+            "eventletter",
+            "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
+          )}
+        </p>
+    <% end %>
+  </section>
+
+  <p class="text-gray-300">
+    {dgettext(
+      "eventletter",
+      "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
+    )}
+  </p>
+</div>

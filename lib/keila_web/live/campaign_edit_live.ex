@@ -35,11 +35,14 @@ defmodule KeilaWeb.CampaignEditLive do
       |> allow_upload(:attachment,
         accept: [".pdf"],
         max_entries: 1,
-        max_file_size: Keila.Events.Attachment.max_byte_size(),
+        # Eventletter: no uploads in the demo instance (ADR 0021)
+        max_file_size: Keila.Demo.max_upload_size(Keila.Events.Attachment.max_byte_size()),
         auto_upload: true,
         progress: &handle_attachment_progress/3
       )
       |> put_recipient_count()
+      # Eventletter: no sending in the demo instance (ADR 0021)
+      |> Keila.Demo.lock_live_sending()
 
     {:ok, socket}
   end

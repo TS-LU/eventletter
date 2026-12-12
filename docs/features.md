@@ -333,16 +333,17 @@ These come unchanged from Keila.
 | Images of the visual editor go to the file storage | Planned |
 | Fill-in mode for writing campaigns on a phone: a form with the texts (bold, italic, link, list), buttons and images of the email, in order; parts can be moved, removed and added (moving swaps a part with its neighbour, also across columns); texts with other formatting than bold, italic, links and lists stay in the code view; the default on phones, a view of its own on larger screens | 0.3.9, Available |
 | Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
-| Passkeys (WebAuthn) as a second factor next to the authenticator app | Next release |
-| Page "Backups" (last run, status) and project export as a ZIP file | Planned (0.3.10) |
+| Passkeys (WebAuthn) as a second factor next to the authenticator app | 0.3.10, Available |
+| Page "Backups" (last run, status) and project export as a ZIP file (administrators) | 0.3.10, Available |
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
 | Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
 | Sessions are extended while they are used; "Stay signed in on this device" at sign-in (14 days, at most 30) and a notice after an expired session | 0.3.9, Available |
-| Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | Planned (0.3.10) |
-| Project settings, further tabs: default sender and reply address, default layout, language of new contacts, time zone, reply deadline and reminders | Planned (0.3.10) |
+| Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | 0.3.10, Available |
+| Project settings, tabs "Sending" (default sender and layout for the first campaign and for events and polls without a sender) and "Appointments and polls" (time zone and language of new events and polls) | 0.3.10, Available |
+| Project settings: default reply address, language of new contacts, reply deadline and reminders | Idea |
 | Assistants for new campaigns and new events: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full form | Planned (0.3.11) |
-| Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | Next release |
+| Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
 | Dossiers with events and date polls, timeline of a topic | Planned (0.3.12) |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.12) |

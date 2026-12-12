@@ -9,7 +9,7 @@ defmodule KeilaWeb.TwoFactorController do
   """
   use KeilaWeb, :controller
   alias Keila.{Auth, TwoFactor}
-  alias Keila.TwoFactor.NoticeWorker
+  alias Keila.TwoFactor.{NoticeWorker, Passkeys}
 
   @session_key :two_factor_token
   @setup_key :two_factor_setup
@@ -45,7 +45,7 @@ defmodule KeilaWeb.TwoFactorController do
   def code(conn, _params) do
     with %Auth.Token{} = token <- code_step_token(conn) do
       cond do
-        TwoFactor.enabled?(token.user_id) -> render_code(conn, 200, nil)
+        TwoFactor.enabled?(token.user_id) -> render_code(conn, 200, nil, token.user_id)
         TwoFactor.mode() == :required -> render_required_setup(conn, 200, token.user_id, nil)
         true -> back_to_login(conn)
       end
@@ -132,10 +132,10 @@ defmodule KeilaWeb.TwoFactorController do
         |> redirect(to: Routes.project_path(conn, :index))
 
       {:error, :locked} ->
-        render_code(conn, 429, :locked)
+        render_code(conn, 429, :locked, code_step_user_id(conn))
 
       {:error, :invalid_code} ->
-        render_code(conn, 400, :invalid_code)
+        render_code(conn, 400, :invalid_code, code_step_user_id(conn))
 
       {:error, _expired_or_not_enabled} ->
         back_to_login(conn)
@@ -157,9 +157,17 @@ defmodule KeilaWeb.TwoFactorController do
     |> redirect(to: Routes.auth_path(conn, :login))
   end
 
-  defp render_code(conn, status, error) do
+  defp code_step_user_id(conn) do
+    case code_step_token(conn) do
+      %Auth.Token{user_id: user_id} -> user_id
+      _ -> nil
+    end
+  end
+
+  defp render_code(conn, status, error, user_id) do
     conn
     |> put_status(status)
+    |> assign(:passkeys?, user_id != nil and Passkeys.count(user_id) > 0)
     |> assign(:error, error)
     |> assign(:lock_minutes, TwoFactor.lock_minutes())
     |> put_meta(:title, dgettext("two_factor", "Sign-in code"))
@@ -316,6 +324,8 @@ defmodule KeilaWeb.TwoFactorController do
     |> assign(:mode, TwoFactor.mode())
     |> assign(:codes_left, if(enabled?, do: TwoFactor.recovery_codes_left(user_id), else: 0))
     |> assign(:unreadable?, enabled? and TwoFactor.secret_unreadable?(user_id))
+    |> assign(:passkeys, if(enabled?, do: Passkeys.list(user_id), else: []))
+    |> assign(:max_passkeys, Passkeys.max_passkeys())
     |> assign(:error, error)
     |> assign(:lock_minutes, TwoFactor.lock_minutes())
     |> put_meta(:title, dgettext("two_factor", "Two-factor sign-in"))

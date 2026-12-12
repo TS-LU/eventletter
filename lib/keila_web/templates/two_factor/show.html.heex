@@ -108,6 +108,127 @@
         </div>
       </.form>
 
+      <section class="flex flex-col gap-4 mt-4" data-test="passkeys">
+        <h2 class="text-2xl font-bold">{dgettext("passkeys", "Passkeys")}</h2>
+        <p class="text-gray-200">
+          {dgettext(
+            "passkeys",
+            "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+          )}
+        </p>
+        <ul :if={@passkeys != []} class="flex flex-col gap-2" data-test="passkey-list">
+          <li
+            :for={passkey <- @passkeys}
+            class="flex flex-wrap items-end gap-4 bg-gray-800 rounded p-4"
+          >
+            <div class="flex-1 min-w-[12rem]">
+              <p class="font-bold">{passkey.name}</p>
+              <p class="text-sm text-gray-300">
+                {dgettext("passkeys", "Added %{date}",
+                  date: Calendar.strftime(passkey.inserted_at, "%Y-%m-%d")
+                )}
+                <%= if passkey.last_used_at do %>
+                  · {dgettext("passkeys", "Last used %{date}",
+                    date: Calendar.strftime(passkey.last_used_at, "%Y-%m-%d")
+                  )}
+                <% end %>
+              </p>
+            </div>
+            <.form
+              :let={f}
+              for={%{}}
+              as={:two_factor}
+              action={Routes.passkey_path(@conn, :delete, passkey.id)}
+              method="post"
+              class="flex flex-wrap items-end gap-2"
+            >
+              <div class="flex flex-col">
+                {label(f, :password, dgettext("passkeys", "Current password"),
+                  for: "passkey_delete_#{passkey.id}"
+                )}
+                {password_input(f, :password,
+                  id: "passkey_delete_#{passkey.id}",
+                  class: "text-black min-h-[2.75rem]",
+                  autocomplete: "current-password",
+                  required: true
+                )}
+              </div>
+              <button class="button button--warn min-h-[2.75rem]" data-test="passkey-delete">
+                {dgettext("passkeys", "Remove")}
+              </button>
+            </.form>
+          </li>
+        </ul>
+        <div
+          :if={length(@passkeys) < @max_passkeys}
+          class="flex flex-col gap-2"
+          data-passkey="register"
+          data-options-url={Routes.passkey_path(@conn, :options)}
+          data-submit-url={Routes.passkey_path(@conn, :create)}
+          data-csrf={Plug.CSRFProtection.get_csrf_token()}
+          data-msg-cancelled={dgettext("passkeys", "The passkey was not created. Try again.")}
+          data-msg-invalid={dgettext("passkeys", "The passkey could not be saved. Try again.")}
+          data-msg-wrong-password={dgettext("passkeys", "The password is not correct.")}
+          data-msg-invalid-code={dgettext("passkeys", "The code is not correct.")}
+          data-msg-locked={dgettext("passkeys", "Too many wrong codes. Wait a few minutes.")}
+          data-msg-already-registered={dgettext("passkeys", "This passkey is already saved.")}
+          data-msg-unsupported={dgettext("passkeys", "This browser does not support passkeys.")}
+          data-msg-generic={dgettext("passkeys", "Something went wrong. Try again.")}
+        >
+          <div class="flex flex-col">
+            <label for="passkey_name">{dgettext("passkeys", "Name of the passkey")}</label>
+            <input
+              id="passkey_name"
+              type="text"
+              name="name"
+              maxlength="60"
+              placeholder={dgettext("passkeys", "For example: Phone")}
+              class="text-black min-h-[2.75rem]"
+              autocomplete="off"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label for="passkey_password">{dgettext("passkeys", "Current password")}</label>
+            <input
+              id="passkey_password"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              class="text-black min-h-[2.75rem]"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label for="passkey_code">
+              {dgettext("passkeys", "Code from the app or recovery code")}
+            </label>
+            <input
+              id="passkey_code"
+              type="text"
+              name="code"
+              autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              class="text-black min-h-[2.75rem]"
+            />
+          </div>
+          <p class="text-red-300" role="alert" data-passkey-message hidden></p>
+          <div class="flex justify-end">
+            <button
+              type="button"
+              class="button button--cta min-h-[2.75rem]"
+              data-passkey-start
+              data-test="passkey-add"
+            >
+              {render_icon(:key)}
+              {dgettext("passkeys", "Add a passkey")}
+            </button>
+          </div>
+        </div>
+      </section>
+      <script defer src={Routes.static_path(@conn, "/js/passkey.js")}>
+      </script>
+
       <p :if={@mode == :required} class="text-gray-200" data-test="two-factor-required">
         {dgettext("two_factor", "Two-factor sign-in is required on this instance.")}
       </p>

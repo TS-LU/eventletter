@@ -1,0 +1,92 @@
+# Demo instance of EventLetter that resets itself (ADR 0021, docs/demo.md).
+# Own compose project, own database, own volumes. Share nothing with a real
+# instance. The application has no route to the Internet: it sits in a network
+# marked `internal`, and only the small proxy in front of it is also in a normal
+# network, to publish one port on 127.0.0.1.
+#
+# Copy demo/.env.example to .env next to this file and fill it in.
+
+name: eventletter-demo
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eventletter
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+      POSTGRES_DB: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventletter -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    mem_limit: 256m
+    pids_limit: 128
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    networks: [internal]
+
+  app:
+    image: "ghcr.io/ts-lu/eventletter:${EVENTLETTER_VERSION:?set EVENTLETTER_VERSION in .env}"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "4000"
+      URL_HOST: "${URL_HOST:?set URL_HOST in .env}"
+      URL_SCHEMA: https
+      URL_PORT: "443"
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}"
+      DB_URL: "postgres://eventletter:${POSTGRES_PASSWORD}@db/demo"
+      DISABLE_REGISTRATION: "true"
+      TWO_FACTOR: "off"
+      # The first administrator exists, but nobody knows the password.
+      KEILA_USER: "operator@example.invalid"
+      KEILA_PASSWORD: "${OPERATOR_PASSWORD:?set OPERATOR_PASSWORD in .env}"
+      USER_CONTENT_DIR: /data/uploads
+      # The mailer needs a setting to start. Nothing is ever delivered.
+      MAILER_SMTP_FROM_EMAIL: "demo@example.invalid"
+      MAILER_SMTP_HOST: "smtp.example.invalid"
+      MAILER_SMTP_AUTH_METHOD: "none"
+      MAILER_SMTP_TLS_MODE: "none"
+      DEMO_MODE: "true"
+      DEMO_RESET_HOURS: "${DEMO_RESET_HOURS:-3}"
+      DEMO_LOGIN_EMAIL: "${DEMO_LOGIN_EMAIL:-demo@example.org}"
+      DEMO_LOGIN_PASSWORD: "${DEMO_LOGIN_PASSWORD:?set DEMO_LOGIN_PASSWORD in .env}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    volumes:
+      - uploads:/data/uploads
+    cpus: 1.0
+    mem_limit: 768m
+    pids_limit: 256
+    logging: *logging
+    networks: [internal]
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      # Reachable from the host only. Put a reverse proxy with TLS in front.
+      - "127.0.0.1:${HOST_PORT:-4010}:8080"
+    volumes:
+      - ./demo/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 64m
+    pids_limit: 64
+    logging: *logging
+    networks: [internal, edge]
+
+volumes:
+  db_data:
+  uploads:
+
+networks:
+  # No route to the outside: containers here cannot reach the Internet.
+  internal:
+    internal: true
+  edge:

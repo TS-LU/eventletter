@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The passkey was added."
+msgstr "Der Passkey wurde hinzugefügt."
+
+msgid "The passkey was removed."
+msgstr "Der Passkey wurde entfernt."
+
+msgid "The password is not correct."
+msgstr "Das Passwort stimmt nicht."
+
+msgid "This passkey does not exist any more."
+msgstr "Diesen Passkey gibt es nicht mehr."
+
+msgid "Passkey added"
+msgstr "Passkey hinzugefügt"
+
+msgid ""
+"Hello,\n"
+"\n"
+"a passkey was just added to your account %{email}. You can now confirm your sign-in with it.\n"
+"\n"
+"If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"zu deinem Konto %{email} wurde gerade ein Passkey hinzugefügt. Damit kannst du jetzt deine Anmeldung bestätigen.\n"
+"\n"
+"Wenn du das nicht warst, ändere sofort dein Passwort, entferne den Passkey in den Kontoeinstellungen und melde dich bei der Administration deiner Instanz.\n"
+
+msgid "Passkey removed"
+msgstr "Passkey entfernt"
+
+msgid ""
+"Hello,\n"
+"\n"
+"a passkey was just removed from your account %{email}.\n"
+"\n"
+"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr ""
+"Hallo,\n"
+"\n"
+"von deinem Konto %{email} wurde gerade ein Passkey entfernt.\n"
+"\n"
+"Wenn du das nicht warst, ändere sofort dein Passwort und melde dich bei der Administration deiner Instanz.\n"
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+msgstr "Ein Passkey bestätigt deine Anmeldung per Fingerabdruck, Gesicht oder Geräte-PIN. Nach dem Passwort kannst du statt eines Codes einen Passkey wählen. Bewahre deine Wiederherstellungscodes auf und füge einen zweiten Passkey hinzu oder einen, den dein Gerät synchronisiert."
+
+msgid "Added %{date}"
+msgstr "Hinzugefügt am %{date}"
+
+msgid "Last used %{date}"
+msgstr "Zuletzt verwendet am %{date}"
+
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "The passkey was not created. Try again."
+msgstr "Der Passkey wurde nicht erstellt. Versuche es noch einmal."
+
+msgid "The passkey could not be saved. Try again."
+msgstr "Der Passkey konnte nicht gespeichert werden. Versuche es noch einmal."
+
+msgid "This passkey is already saved."
+msgstr "Dieser Passkey ist schon gespeichert."
+
+msgid "This browser does not support passkeys."
+msgstr "Dieser Browser unterstützt keine Passkeys."
+
+msgid "Something went wrong. Try again."
+msgstr "Etwas ist schiefgelaufen. Versuche es noch einmal."
+
+msgid "Name of the passkey"
+msgstr "Name des Passkeys"
+
+msgid "For example: Phone"
+msgstr "Zum Beispiel: Handy"
+
+msgid "Add a passkey"
+msgstr "Passkey hinzufügen"
+
+msgid "The passkey was not confirmed. Try again or use a code."
+msgstr "Der Passkey wurde nicht bestätigt. Versuche es noch einmal oder nimm einen Code."
+
+msgid "This passkey did not work. Try again or use a code."
+msgstr "Dieser Passkey hat nicht funktioniert. Versuche es noch einmal oder nimm einen Code."
+
+msgid "Too many wrong tries. Wait a few minutes."
+msgstr "Zu viele Fehlversuche. Warte ein paar Minuten."
+
+msgid "This browser does not support passkeys. Use a code."
+msgstr "Dieser Browser unterstützt keine Passkeys. Nimm einen Code."
+
+msgid "Something went wrong. Try again or use a code."
+msgstr "Etwas ist schiefgelaufen. Versuche es noch einmal oder nimm einen Code."
+
+msgid "The code is not correct."
+msgstr "Der Code stimmt nicht."
+
+msgid "Too many wrong codes. Wait a few minutes."
+msgstr "Zu viele falsche Codes. Warte ein paar Minuten."
+
+msgid "Code from the app or recovery code"
+msgstr "Code aus der App oder Wiederherstellungscode"
+
+msgid "Confirm with a passkey"
+msgstr "Mit einem Passkey bestätigen"
+
+msgid "Or enter a code from your authenticator app:"
+msgstr "Oder gib einen Code aus deiner Authenticator-App ein:"
+

@@ -4,7 +4,7 @@ defmodule Keila.MixProject do
   def project do
     [
       app: :keila,
-      version: "0.3.9",
+      version: "0.3.10",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
@@ -100,6 +100,8 @@ defmodule Keila.MixProject do
       {:ex_cldr, "~> 2.44"},
       {:ex_cldr_territories, "~> 2.11"},
       {:nimble_totp, "~> 1.0"},
+      # Eventletter: passkeys as a second factor (ADR 0014)
+      {:wax_, "== 0.7.2"},
       {:eqrcode, "~> 0.3.0"},
       {:lazy_html, ">= 0.0.0", only: :test}
     ]

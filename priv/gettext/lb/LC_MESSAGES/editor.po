@@ -9,3 +9,9 @@ msgstr "Du kriss dës E-Mail, well du dech ugemellt hues."
 
 msgid "Unsubscribe"
 msgstr "Ofmellen"
+
+msgid "Hello"
+msgstr "Moien"
+
+msgid "Write your text here."
+msgstr "Schreif hei däin Text."

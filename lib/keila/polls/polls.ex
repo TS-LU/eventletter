@@ -187,7 +187,7 @@ defmodule Keila.Polls do
           limit: 1,
           select: map(e, ^fields)
         )
-        |> Repo.one() || %{}
+        |> Repo.one() || Keila.ProjectSettings.appointment_defaults(project_id)
 
     struct(
       %Poll{options: [], closes_at: default_closes_at(now)},

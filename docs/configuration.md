@@ -128,6 +128,17 @@ The older names `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY`, `HCAPTCHA_URL` and
 | `SESSION_MAX_DAYS` | `30` | *EventLetter.* Days after sign-in when every session ends, used or not. From 1 to 30, the lifetime of the session cookie |
 | `TWO_FACTOR` | `optional` | *EventLetter.* `optional`: every user can turn on a code from an authenticator app. `required`: users without a second factor have to set it up at their next sign-in before they get in. `off`: no code step and no setup; stored second factors are kept and work again with `optional` or `required`. Any other value stops the start with an error. See [two-factor.md](two-factor.md) |
 
+### Demo instance
+
+These settings are only for an instance that is a public demo
+([ADR 0021](adr/0021-demo-instance.md)). Do not set them on a real instance.
+
+| Variable | Default | Description |
+|---|---|---|
+| `DEMO_MODE` | off | *EventLetter.* `true` or `1`: no email leaves the instance (every delivery is dropped, whatever the sender says), pages that change accounts, senders, API keys or the project are locked ("Locked in the demo."), the buttons that send (invitations, updates, reminders, test emails, sending and scheduling a campaign) are locked with "No emails are sent in the demo.", exports of lists of people, the CSV import and uploads of files are locked, and a banner shows the time of the next reset |
+| `DEMO_RESET_HOURS` | `3` | *EventLetter.* From 1 to 24. Only changes the time that the banner shows; the reset itself is made by the operator |
+| `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD` | empty | *EventLetter.* A public demo login. When both are set, the banner on the sign-in page shows them |
+
 Before you set `required`, tell your users and make sure system email works,
 because users get notices by email. Keep `SECRET_KEY_BASE` unchanged; the
 secrets are encrypted with a key derived from it.

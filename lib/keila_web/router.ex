@@ -12,6 +12,8 @@ defmodule KeilaWeb.Router do
     plug :put_secure_browser_headers
     plug KeilaWeb.Meta.Plug
     plug KeilaWeb.AuthSession.Plug
+    # Eventletter: locked pages of the demo instance (ADR 0021)
+    plug KeilaWeb.DemoPlug
     plug KeilaWeb.PutLocalePlug
     plug KeilaWeb.InstanceInfoPlug
     # Eventletter: "What's new" window after an update
@@ -50,6 +52,10 @@ defmodule KeilaWeb.Router do
     get "/auth/two-factor", TwoFactorController, :code
     post "/auth/two-factor", TwoFactorController, :post_code
     post "/auth/two-factor/setup", TwoFactorController, :post_required_setup
+
+    # Eventletter: passkey at the code step (ADR 0014)
+    get "/auth/two-factor/passkey", PasskeyController, :sign_in_options
+    post "/auth/two-factor/passkey", PasskeyController, :sign_in
   end
 
   # Authenticated Routes without activation requirement
@@ -83,6 +89,11 @@ defmodule KeilaWeb.Router do
     post "/account/two-factor/disable", TwoFactorController, :post_disable
     post "/account/two-factor/recovery-codes", TwoFactorController, :post_recovery_codes
     post "/account/two-factor/replace", TwoFactorController, :post_replace
+
+    # Eventletter: passkeys in the account settings (ADR 0014)
+    get "/account/two-factor/passkeys/options", PasskeyController, :options
+    post "/account/two-factor/passkeys", PasskeyController, :create
+    post "/account/two-factor/passkeys/:id/delete", PasskeyController, :delete
 
     Keila.if_cloud do
       get "/account/onboarding", CloudAccountController, :onboarding
@@ -132,6 +143,9 @@ defmodule KeilaWeb.Router do
     get "/admin/shared-senders/:id/delete", SharedSenderAdminController, :delete_confirmation
 
     get "/admin/instance", InstanceAdminController, :show
+
+    # Eventletter: page "Backups" (ADR 0020)
+    get "/admin/backups", BackupController, :show
   end
 
   # Authenticated Routes within a Project context
@@ -423,6 +437,14 @@ defmodule KeilaWeb.Router do
     get "/projects/:project_id/theme", ThemeController, :edit
     put "/projects/:project_id/theme", ThemeController, :update
     delete "/projects/:project_id/theme/logo", ThemeController, :delete_logo
+
+    # Eventletter: settings of a project in tabs (ADR 0019)
+    get "/projects/:project_id/settings", ProjectSettingsController, :index
+    get "/projects/:project_id/settings/:tab", ProjectSettingsController, :show
+    put "/projects/:project_id/settings/:tab", ProjectSettingsController, :update
+
+    # Eventletter: export of a project as a ZIP file (ADR 0020)
+    get "/projects/:project_id/export.zip", ProjectExportController, :show
   end
 
   # Public Routes

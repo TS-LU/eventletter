@@ -1936,3 +1936,156 @@ msgstr "Tu as été déconnecté, merci de te reconnecter."
 
 msgid "Your session expired. Please sign in again."
 msgstr "La session a expiré, merci de te reconnecter."
+
+msgid "Settings saved."
+msgstr "Paramètres enregistrés."
+
+msgid "Project settings"
+msgstr "Paramètres du projet"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Texts"
+msgstr "Textes"
+
+msgid "Language of the interface"
+msgstr "Langue de l’interface"
+
+msgid "The settings of %{project} are on these pages."
+msgstr "Les paramètres de %{project} se trouvent sur ces pages."
+
+msgid "Name and deleting the project"
+msgstr "Nom et suppression du projet"
+
+msgid "Logo, colours and fonts"
+msgstr "Logo, couleurs et polices"
+
+msgid "Senders"
+msgstr "Expéditeurs"
+
+msgid "Texts of new emails"
+msgstr "Textes des nouveaux e-mails"
+
+msgid "These texts are used when you start a new visual email. Emails that already exist are not changed."
+msgstr "Ces textes sont utilisés quand tu commences un nouvel e-mail visuel. Les e-mails existants ne sont pas modifiés."
+
+msgid "Language of the texts"
+msgstr "Langue des textes"
+
+msgid "Text in the footer"
+msgstr "Texte du pied de page"
+
+msgid "The link to unsubscribe always follows this text. Leave the field empty to use the standard text in the language above."
+msgstr "Le lien de désinscription suit toujours ce texte. Laisse le champ vide pour utiliser le texte standard dans la langue choisie ci-dessus."
+
+msgid "Best regards, the committee"
+msgstr "Cordialement, le comité"
+
+msgid "Added at the end of the text of a new visual email. Line breaks are kept."
+msgstr "Ajoutée à la fin du texte d’un nouvel e-mail visuel. Les retours à la ligne sont conservés."
+
+msgid "Backups"
+msgstr "Sauvegardes"
+
+msgid "The export could not be created."
+msgstr "L'export n'a pas pu être créé."
+
+msgid "Take your data along"
+msgstr "Emporter vos données"
+
+msgid "A ZIP file with contacts, emails, events, date polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
+msgstr "Un fichier ZIP avec les contacts, les e-mails, les événements, les sondages de dates ainsi que les listes de participants et de résultats en fichiers CSV. Il contient des données personnelles, conservez-le donc en lieu sûr. Ce n'est pas une sauvegarde de l'instance."
+
+msgid "Download the data of this project"
+msgstr "Télécharger les données de ce projet"
+
+msgid "The last backup worked"
+msgstr "La dernière sauvegarde a réussi"
+
+msgid "The last backup is too old"
+msgstr "La dernière sauvegarde est trop ancienne"
+
+msgid "The last backup failed"
+msgstr "La dernière sauvegarde a échoué"
+
+msgid "No backup found yet"
+msgstr "Aucune sauvegarde trouvée pour le moment"
+
+msgid "Backups are not set up"
+msgstr "Les sauvegardes ne sont pas configurées"
+
+msgid "Last run:"
+msgstr "Dernière exécution :"
+
+msgid "The last successful backup is more than %{hours} hours old. Check the schedule on the server."
+msgstr "La dernière sauvegarde réussie date de plus de %{hours} heures. Vérifiez la planification sur le serveur."
+
+msgid "Database"
+msgstr "Base de données"
+
+msgid "Uploads"
+msgstr "Fichiers téléversés"
+
+msgid "The status file does not exist or cannot be read. Run the backup script once."
+msgstr "Le fichier d'état n'existe pas ou ne peut pas être lu. Exécutez une fois le script de sauvegarde."
+
+msgid "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
+msgstr "Définissez la variable BACKUP_STATUS_FILE et exécutez le script de sauvegarde depuis cron."
+
+msgid "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
+msgstr "Cette page n'affiche que le résultat. EventLetter ne fait pas de sauvegardes lui-même et ne peut ni les modifier ni les supprimer. Le guide de sauvegarde et de restauration se trouve dans le fichier docs/backup.md du projet."
+
+msgid "Sending"
+msgstr "Envoi"
+
+msgid "Appointments and polls"
+msgstr "Rendez-vous et sondages"
+
+msgid "Same as the language of the texts"
+msgstr "Comme la langue des textes"
+
+msgid "None, ask each time"
+msgstr "Aucun, demander à chaque fois"
+
+msgid "Europe/Luxembourg (standard)"
+msgstr "Europe/Luxembourg (standard)"
+
+msgid "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
+msgstr "Un nouvel e-mail commence avec l'expéditeur et la mise en page du précédent. Ces deux réglages valent pour le premier e-mail du projet et pour les nouveaux événements et sondages sans expéditeur propre."
+
+msgid "Default sender"
+msgstr "Expéditeur par défaut"
+
+msgid "Manage senders"
+msgstr "Gérer les expéditeurs"
+
+msgid "Default layout"
+msgstr "Mise en page par défaut"
+
+msgid "New events and polls start with these values. An event type or the previous poll can set its own; existing events and polls are not changed."
+msgstr "Les nouveaux événements et sondages commencent avec ces valeurs. Un type d'événement ou le sondage précédent peut en définir d'autres ; les événements et sondages existants ne sont pas modifiés."
+
+msgid "Language of invitations and reply pages"
+msgstr "Langue des invitations et des pages de réponse"
+
+msgid "Default sender and layout"
+msgstr "Expéditeur et mise en page par défaut"
+
+msgid "Time zone and language of events and polls"
+msgstr "Fuseau horaire et langue des événements et sondages"
+
+msgid "Locked in the demo."
+msgstr "Verrouillé dans la démo."
+
+msgid "Demo"
+msgstr "Démo"
+
+msgid "Everything here is invented, and no email is sent. The data is reset at %{time} (UTC)."
+msgstr "Tout est inventé ici et aucun e-mail n'est envoyé. Les données sont réinitialisées à %{time} (UTC)."
+
+msgid "Sign in with %{email} and the password %{password}."
+msgstr "Connectez-vous avec %{email} et le mot de passe %{password}."
+
+msgid "No emails are sent in the demo."
+msgstr "Dans la démo, aucun e-mail n'est envoyé."

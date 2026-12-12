@@ -25,7 +25,7 @@ defmodule KeilaWeb.NavigationTest do
       Routes.poll_path(conn, :index, project_id),
       Routes.event_type_path(conn, :index, project_id),
       Routes.event_template_path(conn, :index, project_id),
-      Routes.project_path(conn, :edit, project_id),
+      Routes.project_settings_path(conn, :index, project_id),
       Routes.sender_path(conn, :index, project_id),
       Routes.theme_path(conn, :edit, project_id),
       Routes.api_key_path(conn, :index, project_id)

@@ -39,6 +39,35 @@ start again with the password.
 
 A code works once. If it was just used, wait for the next one.
 
+## Passkeys
+
+A passkey is a second way to confirm the sign-in: with your fingerprint, face
+or the PIN of your device, instead of a code. Passkeys are an addition to the
+authenticator app, not a replacement; they need a turned-on second factor and
+do not replace the password. Design: [ADR 0014](adr/0014-passkeys.md).
+
+Add one on the two-factor page under **Passkeys**: give it a name (for
+example "Phone"), enter your current password and a current code (or a
+recovery code), and choose **Add a passkey**.
+Your browser or device asks you to confirm. You can add up to ten passkeys,
+for example one per device. Passkeys that your device synchronises (for
+example through the password manager of the platform) work on your other
+devices too. It is a good idea to have two, and to keep the recovery codes.
+
+At sign-in, the code page offers **Confirm with a passkey** above the code
+field. You can still use a code from the app or a recovery code instead. A
+wrong passkey counts like a wrong code: after five wrong tries the step is
+locked for 15 minutes. You get an email when a passkey is added or removed.
+
+Remove a passkey on the same page with your current password. A browser
+without passkey support shows a hint; the code works as before.
+
+A passkey is tied to the host name of your instance (`URL_HOST`). If the
+operator changes the address, the old passkeys stop working; sign in with a
+code and add them again. With `TWO_FACTOR=required`, a passkey counts only
+if the device checked you too (PIN, fingerprint or face); the page asks for
+that.
+
 ## Recovery codes
 
 If you lose your phone or the app, enter one of your recovery codes on the
@@ -127,7 +156,7 @@ is refused and asked to set it up first, so a stolen password alone is not
 enough. The own account cannot be reset there. At most ten attempts per
 administrator in 15 minutes are allowed.
 
-The reset deletes the secret and the recovery codes, ends all sessions of
+The reset deletes the secret, the passkeys and the recovery codes, ends all sessions of
 the user and sends them an email. The log notes which administrator reset
 which user, by id, without email addresses or secrets. The user then signs
 in with the password and sets up two-factor sign-in again (with

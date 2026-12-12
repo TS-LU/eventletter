@@ -82,7 +82,7 @@ msgstr "E-post"
 #: lib/keila_web/templates/user_admin/index.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Here you can manage other users on your Keila instance."
-msgstr "Här kan du hantera andra användare på den här Keila-installationen."
+msgstr "Här kan du hantera andra användare på den här EventLetter-installationen."
 
 #: lib/keila_web/templates/shared_sender_admin/edit.html.heex:9
 #, elixir-autogen, elixir-format
@@ -107,7 +107,7 @@ msgstr "Delade avsändare"
 #: lib/keila_web/templates/shared_sender_admin/index.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Shared Senders are available to all users on this instance of Keila."
-msgstr "Delade avsändare är tillgängliga för alla användare på den här Keila-installationen."
+msgstr "Delade avsändare är tillgängliga för alla användare på den här EventLetter-installationen."
 
 #: lib/keila_web/templates/user_admin/index.html.heex:25
 #, elixir-autogen, elixir-format
@@ -127,7 +127,7 @@ msgstr "Logga in som"
 #: lib/keila_web/templates/layout/app.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "A new version of Keila is available."
-msgstr "En ny version av Keila finns tillgänglig."
+msgstr "En ny version av EventLetter finns tillgänglig."
 
 #: lib/keila_web/templates/layout/app.html.heex:17
 #, elixir-autogen, elixir-format
@@ -142,12 +142,12 @@ msgstr "Systeminformation"
 #: lib/keila_web/templates/instance_admin/show.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "You are currently running Keila %{version} on %{host}."
-msgstr "Du kör för närvarande Keila %{version} på %{host}."
+msgstr "Du kör för närvarande EventLetter %{version} på %{host}."
 
 #: lib/keila_web/templates/instance_admin/show.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "There are updates available for your Keila instance!"
-msgstr "Det finns uppdateringar för din Keila-installation!"
+msgstr "Det finns uppdateringar för din EventLetter-installation!"
 
 #: lib/keila_web/templates/instance_admin/show.html.heex:42
 #, elixir-autogen, elixir-format
@@ -157,7 +157,7 @@ msgstr "Sökning efter uppdateringar är inaktiverad."
 #: lib/keila_web/templates/instance_admin/show.html.heex:37
 #, elixir-autogen, elixir-format
 msgid "You seem to be running the most recent version of Keila!"
-msgstr "Du verkar köra den senaste versionen av Keila!"
+msgstr "Du verkar köra den senaste versionen av EventLetter!"
 
 #: extra/keila_cloud_web/templates/cloud_admin/user_account_status.html.heex:47
 #, elixir-autogen, elixir-format

@@ -52,6 +52,8 @@ event.
 
 The texts are per project, not per template: a club has one signature and one
 footer. They apply to new visual emails and never change an existing email.
+Since 0.3.12 they also end the emails of events and date polls without a
+Keila template of their own; a template brings its own closing.
 
 ## Consequences
 

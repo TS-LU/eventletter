@@ -1,17 +1,22 @@
 defmodule Keila.CampaignGroups do
   @moduledoc """
-  Groups of campaigns per project. A group is only a label: deleting a group
-  never deletes its campaigns. A campaign can be in several groups. Groups and
-  campaigns must belong to the same project.
+  Groups of campaigns, events and date polls per project (ADR 0016, ADR 0023).
+  A group is only a label: deleting a group never deletes what is in it. An
+  item can be in several groups. Groups and their items must belong to the same
+  project.
   """
 
   import Ecto.Query
 
   alias Keila.CampaignGroups.Group
+  alias Keila.Events.Event
   alias Keila.Mailings.Campaign
+  alias Keila.Polls.Poll
   alias Keila.Repo
 
   @members "campaign_group_members"
+  @event_members "campaign_group_events"
+  @poll_members "campaign_group_polls"
 
   @doc "Returns the groups of a project, ordered by position and name."
   @spec list_groups(Keila.Projects.Project.id()) :: [Group.t()]
@@ -23,18 +28,39 @@ defmodule Keila.CampaignGroups do
     |> Repo.all()
   end
 
-  @doc "Returns the groups of a project with the number of their campaigns."
-  @spec list_groups_with_counts(Keila.Projects.Project.id()) :: [{Group.t(), non_neg_integer()}]
+  @doc """
+  Returns the groups of a project with the numbers of their campaigns, events
+  and date polls.
+  """
+  @spec list_groups_with_counts(Keila.Projects.Project.id()) :: [
+          {Group.t(),
+           %{campaigns: non_neg_integer(), events: non_neg_integer(), polls: non_neg_integer()}}
+        ]
   def list_groups_with_counts(project_id) do
+    campaigns = member_counts(project_id, @members)
+    events = member_counts(project_id, @event_members)
+    polls = member_counts(project_id, @poll_members)
+
+    Enum.map(list_groups(project_id), fn group ->
+      {group,
+       %{
+         campaigns: Map.get(campaigns, group.id, 0),
+         events: Map.get(events, group.id, 0),
+         polls: Map.get(polls, group.id, 0)
+       }}
+    end)
+  end
+
+  defp member_counts(project_id, table) do
     from(g in Group,
-      where: g.project_id == ^project_id,
-      left_join: m in @members,
+      join: m in ^table,
       on: m.group_id == g.id,
+      where: g.project_id == ^project_id,
       group_by: g.id,
-      order_by: [asc: g.position, asc: fragment("lower(?)", g.name)],
-      select: {g, count(m.campaign_id)}
+      select: {g.id, count()}
     )
     |> Repo.all()
+    |> Map.new()
   end
 
   @doc "Returns a group of the project, or `nil`."
@@ -114,7 +140,7 @@ defmodule Keila.CampaignGroups do
   """
   @spec set_campaigns(Group.t(), [Campaign.id()]) :: {:ok, non_neg_integer()}
   def set_campaigns(%Group{} = group, campaign_ids) do
-    campaign_ids = project_campaign_ids(group.project_id, campaign_ids)
+    campaign_ids = project_item_ids(Campaign, group.project_id, campaign_ids)
     group_id = raw_group_id(group)
 
     Repo.transaction(fn ->
@@ -131,7 +157,7 @@ defmodule Keila.CampaignGroups do
   """
   @spec put_campaign(Group.t(), Campaign.id(), boolean()) :: :ok | {:error, :not_found}
   def put_campaign(%Group{} = group, campaign_id, member?) do
-    case project_campaign_ids(group.project_id, [campaign_id]) do
+    case project_item_ids(Campaign, group.project_id, [campaign_id]) do
       [raw_campaign_id] ->
         group_id = raw_group_id(group)
 
@@ -153,21 +179,129 @@ defmodule Keila.CampaignGroups do
     end
   end
 
-  # Raw integer IDs of the given campaigns that belong to the project.
-  defp project_campaign_ids(_project_id, []), do: []
+  @doc "Returns the events of a group, latest date first."
+  @spec list_events(Group.t()) :: [Event.t()]
+  def list_events(%Group{} = group) do
+    from(e in Event,
+      join: m in @event_members,
+      on: m.event_id == e.id,
+      join: g in Group,
+      on: g.id == m.group_id,
+      where: g.id == ^group.id and e.project_id == g.project_id,
+      order_by: [desc: e.starts_at]
+    )
+    |> Repo.all()
+  end
 
-  defp project_campaign_ids(project_id, campaign_ids) do
-    campaign_ids =
-      Enum.flat_map(campaign_ids, fn id ->
-        case Ecto.Type.cast(Campaign.Id, id) do
-          {:ok, id} -> if match?({:ok, _}, Campaign.Id.dump(id)), do: [id], else: []
+  @doc "Returns the date polls of a group, newest first."
+  @spec list_polls(Group.t()) :: [Poll.t()]
+  def list_polls(%Group{} = group) do
+    from(p in Poll,
+      join: m in @poll_members,
+      on: m.poll_id == p.id,
+      join: g in Group,
+      on: g.id == m.group_id,
+      where: g.id == ^group.id and p.project_id == g.project_id,
+      order_by: [desc: p.inserted_at, desc: p.id]
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  Sets the events of a group. Events of other projects are ignored. Returns
+  the number of events in the group.
+  """
+  @spec set_events(Group.t(), [Event.id()]) :: {:ok, non_neg_integer()}
+  def set_events(%Group{} = group, ids),
+    do: set_members(group, @event_members, :event_id, Event, ids)
+
+  @doc """
+  Sets the date polls of a group. Polls of other projects are ignored. Returns
+  the number of polls in the group.
+  """
+  @spec set_polls(Group.t(), [Poll.id()]) :: {:ok, non_neg_integer()}
+  def set_polls(%Group{} = group, ids),
+    do: set_members(group, @poll_members, :poll_id, Poll, ids)
+
+  defp set_members(group, table, column, schema, ids) do
+    ids = project_item_ids(schema, group.project_id, ids)
+    group_id = raw_group_id(group)
+    rows = Enum.map(ids, &%{:group_id => group_id, column => &1})
+
+    Repo.transaction(fn ->
+      from(m in table, where: m.group_id == ^group_id) |> Repo.delete_all()
+      Repo.insert_all(table, rows)
+      length(rows)
+    end)
+  end
+
+  @typedoc "One point in the timeline of a group."
+  @type timeline_entry :: %{kind: atom(), at: DateTime.t(), item: struct()}
+
+  @doc """
+  Returns the emails and dates of the given items of a group, newest first:
+  campaigns, the invitations and the date of each event, the start and the end
+  of each date poll.
+  """
+  @spec timeline([Campaign.t()], [Event.t()], [Poll.t()]) :: [timeline_entry()]
+  def timeline(campaigns, events, polls) do
+    (Enum.map(campaigns, &campaign_entry/1) ++
+       Enum.flat_map(events, &event_entries/1) ++ Enum.flat_map(polls, &poll_entries/1))
+    |> Enum.sort_by(& &1.at, {:desc, DateTime})
+  end
+
+  defp campaign_entry(%Campaign{sent_at: %DateTime{} = at} = campaign),
+    do: entry(:campaign_sent, at, campaign)
+
+  defp campaign_entry(%Campaign{scheduled_for: %DateTime{} = at} = campaign),
+    do: entry(:campaign_scheduled, at, campaign)
+
+  defp campaign_entry(campaign), do: entry(:campaign_draft, campaign.updated_at, campaign)
+
+  defp event_entries(event) do
+    invitation =
+      if event.invitations_sent_at,
+        do: [entry(:invitation, event.invitations_sent_at, event)],
+        else: []
+
+    [entry(:event, event.starts_at, event) | invitation]
+  end
+
+  defp poll_entries(%Poll{opened_at: nil} = poll),
+    do: [entry(:poll_draft, poll.inserted_at, poll)]
+
+  defp poll_entries(poll) do
+    ending =
+      case poll.closed_at || poll.closes_at do
+        nil -> []
+        at -> [entry(:poll_end, at, poll)]
+      end
+
+    [entry(:poll_start, poll.opened_at, poll) | ending]
+  end
+
+  defp entry(kind, %NaiveDateTime{} = at, item),
+    do: entry(kind, DateTime.from_naive!(at, "Etc/UTC"), item)
+
+  defp entry(kind, at, item), do: %{kind: kind, at: at, item: item}
+
+  # Raw integer IDs of the given items that belong to the project.
+  defp project_item_ids(_schema, _project_id, []), do: []
+
+  defp project_item_ids(schema, project_id, ids) do
+    id_type = schema.__schema__(:type, :id)
+
+    ids =
+      Enum.flat_map(ids, fn id ->
+        case Ecto.Type.cast(id_type, id) do
+          {:ok, id} -> if match?({:ok, _}, id_type.dump(id)), do: [id], else: []
           _ -> []
         end
       end)
 
-    from(c in Campaign,
-      where: c.project_id == ^project_id and c.id in ^campaign_ids,
-      select: type(c.id, :integer)
+    from(i in schema,
+      where: i.project_id == ^project_id and i.id in ^ids,
+      select: type(i.id, :integer)
     )
     |> Repo.all()
   end

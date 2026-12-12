@@ -1,0 +1,25 @@
+<p :if={@timeline == []} class="text-gray-400" id="group-timeline-empty">
+  {dgettext(
+    "eventletter",
+    "Nothing in this dossier yet. Choose emails, events and date polls in the tabs."
+  )}
+</p>
+<ol :if={@timeline != []} class="flex flex-col gap-2" id="group-timeline">
+  <li
+    :for={entry <- @timeline}
+    class="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 bg-gray-800 p-3"
+    data-kind={entry.kind}
+  >
+    <span class="sm:w-56 shrink-0 text-sm text-gray-400">{entry_time(entry)}</span>
+    <span class="flex-grow min-w-0 break-words">
+      <span class="block text-sm text-gray-400">{entry_label(entry.kind)}</span>
+      {entry_title(entry)}
+    </span>
+    <a
+      href={entry_path(@conn, @current_project.id, entry)}
+      class="button button--text button--small"
+    >
+      {dgettext("eventletter", "Open")}
+    </a>
+  </li>
+</ol>

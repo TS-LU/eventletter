@@ -1,17 +1,23 @@
 defmodule KeilaWeb.CampaignGroupController do
   @moduledoc """
-  Campaign groups of a project (ADR 0016): list, create, rename, delete and
-  choose the campaigns of a group. Groups and campaigns of other projects are
-  never found.
+  Dossiers of a project (ADR 0016, ADR 0023): list, create, rename, delete and
+  choose the campaigns, events and date polls of a dossier. Dossiers and items
+  of other projects are never found.
   """
   use KeilaWeb, :controller
 
   alias Keila.CampaignGroups
-  alias Keila.CampaignStats
   alias Keila.CampaignGroups.Group
+  alias Keila.CampaignStats
+  alias Keila.DossierStats
+  alias Keila.Events
   alias Keila.Mailings
+  alias Keila.Polls
 
-  plug :load_group when action in [:show, :update, :delete, :set_campaigns]
+  @tabs [:timeline, :emails, :events, :polls, :statistics, :settings]
+
+  plug :load_group
+       when action in [:show, :update, :delete, :set_campaigns, :set_events, :set_polls]
 
   def index(conn, _params) do
     render_index(conn, Group.changeset(%Group{}, %{}))
@@ -33,39 +39,79 @@ defmodule KeilaWeb.CampaignGroupController do
     end
   end
 
-  def show(conn, _params) do
+  def show(conn, params) do
     group = conn.assigns.group
-    project = current_project(conn)
+    tab = Enum.find(@tabs, :timeline, &(to_string(&1) == params["tab"]))
     campaigns = CampaignGroups.list_campaigns(group)
-    member_ids = campaigns |> Enum.map(& &1.id) |> MapSet.new()
-    rows = CampaignStats.rows(campaigns)
+    events = CampaignGroups.list_events(group)
+    polls = CampaignGroups.list_polls(group)
 
     conn
+    |> assign(:tabs, @tabs)
+    |> assign(:tab, tab)
     |> assign(:campaigns, campaigns)
-    |> assign(:stats_rows, rows)
-    |> assign(:stats_summary, CampaignStats.summary(rows))
-    |> assign(:stats_months, CampaignStats.by_month(rows))
-    |> assign(:all_campaigns, Mailings.get_project_campaigns(project.id))
-    |> assign(:member_ids, member_ids)
+    |> assign(:events, events)
+    |> assign(:polls, polls)
+    |> assign_tab(tab)
     |> assign(:changeset, Group.changeset(group, %{}))
     |> put_meta(:title, group.name)
     |> render("show.html")
   end
 
+  defp assign_tab(conn, :timeline) do
+    %{campaigns: campaigns, events: events, polls: polls} = conn.assigns
+    assign(conn, :timeline, CampaignGroups.timeline(campaigns, events, polls))
+  end
+
+  defp assign_tab(conn, :emails),
+    do: assign(conn, :all_items, Mailings.get_project_campaigns(current_project(conn).id))
+
+  defp assign_tab(conn, :statistics) do
+    rows = CampaignStats.rows(conn.assigns.campaigns)
+
+    conn
+    |> assign(:stats_rows, rows)
+    |> assign(:stats_summary, CampaignStats.summary(rows))
+    |> assign(:stats_months, CampaignStats.by_month(rows))
+    |> assign(:stats_days, DossierStats.first_week(rows))
+    |> assign(:stats_links, DossierStats.links(rows))
+    |> assign(:stats_events, DossierStats.events(conn.assigns.events))
+    |> assign(:stats_polls, DossierStats.polls(conn.assigns.polls))
+  end
+
+  defp assign_tab(conn, :events) do
+    events =
+      Events.get_project_events(current_project(conn).id, period: :all, include_archived: true)
+
+    assign(conn, :all_items, Enum.sort_by(events, & &1.starts_at, {:desc, DateTime}))
+  end
+
+  defp assign_tab(conn, :polls) do
+    project_id = current_project(conn).id
+
+    assign(
+      conn,
+      :all_items,
+      Polls.list_project_polls(project_id) ++
+        Polls.list_project_polls(project_id, archived: true)
+    )
+  end
+
+  defp assign_tab(conn, :settings), do: conn
+
   def update(conn, params) do
     group = conn.assigns.group
-    project = current_project(conn)
 
     case CampaignGroups.update_group(group, params["group"] || %{}) do
       {:ok, group} ->
         conn
         |> put_flash(:info, dgettext("eventletter", "Dossier saved."))
-        |> redirect(to: Routes.campaign_group_path(conn, :show, project.id, group.id))
+        |> redirect(to: tab_path(conn, group, :settings))
 
       {:error, changeset} ->
         conn
         |> put_flash(:error, error_message(changeset))
-        |> redirect(to: Routes.campaign_group_path(conn, :show, project.id, group.id))
+        |> redirect(to: tab_path(conn, group, :settings))
     end
   end
 
@@ -73,14 +119,13 @@ defmodule KeilaWeb.CampaignGroupController do
     :ok = CampaignGroups.delete_group(conn.assigns.group)
 
     conn
-    |> put_flash(:info, dgettext("eventletter", "Dossier deleted. Its campaigns stay."))
+    |> put_flash(:info, dgettext("eventletter", "Dossier deleted. What was in it stays."))
     |> redirect(to: Routes.campaign_group_path(conn, :index, current_project(conn).id))
   end
 
   def set_campaigns(conn, params) do
     group = conn.assigns.group
-    ids = params |> Map.get("campaign_ids", []) |> List.wrap() |> Enum.filter(&is_binary/1)
-    {:ok, count} = CampaignGroups.set_campaigns(group, ids)
+    {:ok, count} = CampaignGroups.set_campaigns(group, ids(params, "campaign_ids"))
 
     conn
     |> put_flash(
@@ -92,12 +137,56 @@ defmodule KeilaWeb.CampaignGroupController do
         count
       )
     )
-    |> redirect(to: Routes.campaign_group_path(conn, :show, current_project(conn).id, group.id))
+    |> redirect(to: tab_path(conn, group, :emails))
+  end
+
+  def set_events(conn, params) do
+    group = conn.assigns.group
+    {:ok, count} = CampaignGroups.set_events(group, ids(params, "event_ids"))
+
+    conn
+    |> put_flash(
+      :info,
+      dngettext(
+        "eventletter",
+        "The dossier now has %{count} event.",
+        "The dossier now has %{count} events.",
+        count
+      )
+    )
+    |> redirect(to: tab_path(conn, group, :events))
+  end
+
+  def set_polls(conn, params) do
+    group = conn.assigns.group
+    {:ok, count} = CampaignGroups.set_polls(group, ids(params, "poll_ids"))
+
+    conn
+    |> put_flash(
+      :info,
+      dngettext(
+        "eventletter",
+        "The dossier now has %{count} date poll.",
+        "The dossier now has %{count} date polls.",
+        count
+      )
+    )
+    |> redirect(to: tab_path(conn, group, :polls))
+  end
+
+  defp ids(params, key),
+    do: params |> Map.get(key, []) |> List.wrap() |> Enum.filter(&is_binary/1)
+
+  defp tab_path(conn, group, tab) do
+    Routes.campaign_group_path(conn, :show, current_project(conn).id, group.id, tab: tab)
   end
 
   defp render_index(conn, changeset) do
+    groups = CampaignGroups.list_groups_with_counts(current_project(conn).id)
+
     conn
-    |> assign(:groups, CampaignGroups.list_groups_with_counts(current_project(conn).id))
+    |> assign(:groups, groups)
+    |> assign(:comparison, DossierStats.comparison(Enum.map(groups, &elem(&1, 0))))
     |> assign(:changeset, changeset)
     |> put_meta(:title, dgettext("eventletter", "Dossiers"))
     |> render("index.html")

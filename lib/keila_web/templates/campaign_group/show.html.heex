@@ -1,6 +1,6 @@
 <div class="container flex py-8 sm:py-11 mb-4">
   <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
-    <div class="flex-grow">
+    <div class="flex-grow min-w-0">
       <p class="text-sm text-gray-400">
         <a
           href={Routes.campaign_group_path(@conn, :index, @current_project.id)}
@@ -9,9 +9,9 @@
           {dgettext("eventletter", "Dossiers")}
         </a>
       </p>
-      <h1 class="text-2xl sm:text-3xl text-gray-100">{@group.name}</h1>
+      <h1 class="text-2xl sm:text-3xl text-gray-100 break-words">{@group.name}</h1>
     </div>
-    <div class="flex flex-wrap gap-4">
+    <div>
       <a
         href={Routes.campaign_path(@conn, :index, @current_project.id, dossier: @group.id)}
         class="button button--text"
@@ -19,168 +19,35 @@
         {render_icon(:at_symbol)}
         {dgettext("eventletter", "Show in campaign list")}
       </a>
-      <.form
-        for={%{}}
-        action={Routes.campaign_group_path(@conn, :delete, @current_project.id, @group.id)}
-        method="delete"
-        id="delete-campaign-group"
-      >
-        <button
-          class="button button--text"
-          type="submit"
-          data-confirm={
-            dgettext(
-              "eventletter",
-              "Delete this dossier? Its campaigns stay. The dossier does not go to the trash."
-            )
-          }
-        >
-          {render_icon(:trash)}
-          {dgettext("eventletter", "Delete dossier")}
-        </button>
-      </.form>
     </div>
   </div>
 </div>
 
-<div class="container flex flex-col gap-8">
-  <section aria-labelledby="group-stats-heading" id="group-stats">
-    <h2 id="group-stats-heading" class="text-xl mb-4">
-      {dgettext("eventletter", "Statistics of the dossier")}
-    </h2>
-    <%= if @stats_rows == [] do %>
-      <p class="text-gray-400" id="group-stats-empty">
-        {dgettext("eventletter", "No campaign of this dossier was sent yet.")}
-      </p>
-    <% else %>
-      <div class="flex flex-col gap-6">
-        <KeilaWeb.CampaignStatsComponents.summary summary={@stats_summary} />
-        <%= if length(@stats_months) > 1 do %>
-          <div>
-            <h3 class="text-lg mb-2">{dgettext("eventletter", "Rates per month")}</h3>
-            <KeilaWeb.CampaignStatsComponents.months months={@stats_months} />
-          </div>
-        <% end %>
-        <div>
-          <h3 class="text-lg mb-2">{dgettext("eventletter", "Per campaign")}</h3>
-          <KeilaWeb.CampaignStatsComponents.table
-            rows={@stats_rows}
-            conn={@conn}
-            project_id={@current_project.id}
-          />
-        </div>
-      </div>
-    <% end %>
-  </section>
-
-  <section aria-labelledby="group-campaigns-heading">
-    <h2 id="group-campaigns-heading" class="text-xl mb-4">
-      {dgettext("eventletter", "Campaigns in this dossier")}
-    </h2>
-    <%= if @campaigns == [] do %>
-      <p class="text-gray-400" id="group-campaigns-empty">
-        {dgettext("eventletter", "No campaigns in this dossier yet. Choose them below.")}
-      </p>
-    <% else %>
-      <ul class="flex flex-col gap-2" id="group-campaigns">
-        <%= for campaign <- @campaigns do %>
-          <li class="flex flex-wrap items-center gap-x-4 gap-y-1 bg-gray-800 p-3">
-            <span class="flex-grow">{campaign.subject}</span>
-            <span class="text-sm text-gray-400">
-              <%= if campaign.sent_at do %>
-                {gettext("Sent at:")} {local_datetime_tag(campaign.sent_at)}
-              <% else %>
-                {dgettext("eventletter", "Draft")}
-              <% end %>
-            </span>
-            <%= if campaign.sent_at do %>
-              <a
-                href={Routes.campaign_path(@conn, :stats, @current_project.id, campaign.id)}
-                class="button button--text button--small"
-              >
-                {gettext("Stats")}
-              </a>
-            <% else %>
-              <a
-                href={Routes.campaign_path(@conn, :edit, @current_project.id, campaign.id)}
-                class="button button--text button--small"
-              >
-                {gettext("Edit")}
-              </a>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% end %>
-  </section>
-
-  <section aria-labelledby="choose-campaigns-heading">
-    <h2 id="choose-campaigns-heading" class="text-xl mb-4">
-      {dgettext("eventletter", "Choose campaigns")}
-    </h2>
-    <%= if @all_campaigns == [] do %>
-      <p class="text-gray-400">{dgettext("eventletter", "The project has no campaigns yet.")}</p>
-    <% else %>
-      <.form
-        for={%{}}
-        action={Routes.campaign_group_path(@conn, :set_campaigns, @current_project.id, @group.id)}
-        method="put"
-        id="choose-campaigns"
-        class="flex flex-col gap-4"
+<nav
+  class="container mb-6 border-b border-gray-700"
+  aria-label={dgettext("eventletter", "Sections of the dossier")}
+  id="group-tabs"
+>
+  <ul class="flex flex-wrap gap-1">
+    <li :for={tab <- @tabs}>
+      <a
+        href={Routes.campaign_group_path(@conn, :show, @current_project.id, @group.id, tab: tab)}
+        class={[
+          "inline-block px-3 py-3 min-w-11 text-center border-b-2 hover:text-white",
+          if(@tab == tab,
+            do: "border-emerald-500 text-white",
+            else: "border-transparent text-gray-400"
+          )
+        ]}
+        aria-current={if @tab == tab, do: "page"}
+        data-tab={tab}
       >
-        <input type="hidden" name="campaign_ids[]" value="" />
-        <fieldset class="flex flex-col gap-2">
-          <legend class="sr-only">{dgettext("eventletter", "Campaigns of the project")}</legend>
-          <%= for campaign <- @all_campaigns do %>
-            <label class="flex items-center gap-3 touch-target">
-              <input
-                type="checkbox"
-                name="campaign_ids[]"
-                value={campaign.id}
-                checked={MapSet.member?(@member_ids, campaign.id)}
-                class="text-emerald-500"
-              />
-              <span>{campaign.subject}</span>
-              <span class="text-sm text-gray-400">
-                <%= if campaign.sent_at do %>
-                  {local_datetime_tag(campaign.sent_at)}
-                <% else %>
-                  {dgettext("eventletter", "Draft")}
-                <% end %>
-              </span>
-            </label>
-          <% end %>
-        </fieldset>
-        <div>
-          <button type="submit" class="button">
-            {render_icon(:check)}
-            {dgettext("eventletter", "Save selection")}
-          </button>
-        </div>
-      </.form>
-    <% end %>
-  </section>
+        {tab_label(tab)}{tab_count(tab, assigns)}
+      </a>
+    </li>
+  </ul>
+</nav>
 
-  <section aria-labelledby="rename-group-heading">
-    <h2 id="rename-group-heading" class="text-xl mb-4">
-      {dgettext("eventletter", "Rename dossier")}
-    </h2>
-    <.form
-      :let={f}
-      for={@changeset}
-      as={:group}
-      action={Routes.campaign_group_path(@conn, :update, @current_project.id, @group.id)}
-      method="put"
-      id="rename-campaign-group"
-      class="max-w-xl flex flex-col sm:flex-row sm:items-end gap-4"
-    >
-      <div class="form-row flex-grow">
-        {label(f, :name, dgettext("eventletter", "Name"))}
-        {text_input(f, :name, class: "text-black", maxlength: 80)}
-      </div>
-      <button type="submit" class="button button--text">
-        {dgettext("eventletter", "Save")}
-      </button>
-    </.form>
-  </section>
+<div class="container mb-8">
+  {render("_tab_#{@tab}.html", assigns)}
 </div>

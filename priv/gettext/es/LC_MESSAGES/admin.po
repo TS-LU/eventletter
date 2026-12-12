@@ -80,7 +80,7 @@ msgstr "Correo electrónico"
 #: lib/keila_web/templates/user_admin/index.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Here you can manage other users on your Keila instance."
-msgstr "Aquí puedes gestionar otros usuarios en tu instancia de Keila."
+msgstr "Aquí puedes gestionar otros usuarios en tu instancia de EventLetter."
 
 #: lib/keila_web/templates/shared_sender_admin/edit.html.heex:9
 #, elixir-autogen, elixir-format
@@ -105,7 +105,7 @@ msgstr "Remitentes compartidos"
 #: lib/keila_web/templates/shared_sender_admin/index.html.heex:17
 #, elixir-autogen, elixir-format
 msgid "Shared Senders are available to all users on this instance of Keila."
-msgstr "Los remitentes compartidos están disponibles para todos los usuarios en esta instancia de Keila."
+msgstr "Los remitentes compartidos están disponibles para todos los usuarios en esta instancia de EventLetter."
 
 #: lib/keila_web/templates/user_admin/index.html.heex:25
 #, elixir-autogen, elixir-format
@@ -125,7 +125,7 @@ msgstr "Iniciar sesión como"
 #: lib/keila_web/templates/layout/app.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "A new version of Keila is available."
-msgstr "Hay una nueva versión de Keila disponible."
+msgstr "Hay una nueva versión de EventLetter disponible."
 
 #: lib/keila_web/templates/layout/app.html.heex:17
 #, elixir-autogen, elixir-format
@@ -140,12 +140,12 @@ msgstr "Información del sistema"
 #: lib/keila_web/templates/instance_admin/show.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "You are currently running Keila %{version} on %{host}."
-msgstr "Actualmente estás ejecutando Keila %{version} en %{host}."
+msgstr "Actualmente estás ejecutando EventLetter %{version} en %{host}."
 
 #: lib/keila_web/templates/instance_admin/show.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "There are updates available for your Keila instance!"
-msgstr "¡Hay actualizaciones disponibles para tu instancia de Keila!"
+msgstr "¡Hay actualizaciones disponibles para tu instancia de EventLetter!"
 
 #: lib/keila_web/templates/instance_admin/show.html.heex:42
 #, elixir-autogen, elixir-format
@@ -155,7 +155,7 @@ msgstr "Las comprobaciones de actualizaciones están deshabilitadas."
 #: lib/keila_web/templates/instance_admin/show.html.heex:37
 #, elixir-autogen, elixir-format
 msgid "You seem to be running the most recent version of Keila!"
-msgstr "Parece que estás ejecutando la versión más reciente de Keila."
+msgstr "Parece que estás ejecutando la versión más reciente de EventLetter."
 
 #: extra/keila_cloud_web/templates/cloud_admin/user_account_status.html.heex:47
 #, elixir-autogen, elixir-format

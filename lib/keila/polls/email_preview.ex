@@ -162,7 +162,12 @@ defmodule Keila.Polls.EmailPreview do
     poll = Repo.preload(poll, :options)
     template = EmailMessage.template(poll)
     colors = if template, do: Emails.template_colors(template.assigns), else: %{}
-    content = Keila.Polls.Emails.build(kind, poll, participant, colors)
+
+    content =
+      kind
+      |> Keila.Polls.Emails.build(poll, participant, colors)
+      |> Emails.with_closing(poll.project_id, template)
+
     {EmailMessage.content_params(poll, template, nil, content), content}
   end
 

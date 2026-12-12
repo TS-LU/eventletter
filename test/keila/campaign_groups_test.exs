@@ -39,7 +39,9 @@ defmodule Keila.CampaignGroupsTest do
     assert CampaignGroups.campaign_ids(a) == [campaign.id]
     assert %{} = map = CampaignGroups.groups_by_campaign([campaign])
     assert map[campaign.id] |> Enum.map(& &1.name) == ["A", "B"]
-    assert [{_, 1}, {_, 1}] = CampaignGroups.list_groups_with_counts(project.id)
+
+    assert [{_, %{campaigns: 1}}, {_, %{campaigns: 1}}] =
+             CampaignGroups.list_groups_with_counts(project.id)
 
     assert :ok = CampaignGroups.put_campaign(b, campaign.id, false)
     assert CampaignGroups.campaign_ids(b) == []

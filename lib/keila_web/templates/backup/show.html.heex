@@ -57,7 +57,29 @@
   <p class="text-gray-300">
     {dgettext(
       "eventletter",
-      "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
+      "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
     )}
   </p>
+
+  <section class="flex flex-col gap-2 text-gray-300" id="backups-yourself">
+    <h2 class="text-xl text-gray-100">{dgettext("eventletter", "What you can do yourself")}</h2>
+    <p>
+      {dgettext(
+        "eventletter",
+        "Download the data of one project as a ZIP file with CSV files of contacts, emails, events, date polls and participants: in the project settings, tab \"General\", \"Download the data of this project\"."
+      )}
+    </p>
+    <p>
+      {dgettext(
+        "eventletter",
+        "That file is not a complete backup: images, layouts, senders and settings are missing."
+      )}
+    </p>
+    <p>
+      {dgettext(
+        "eventletter",
+        "Contacts can be imported again from a CSV file, on the page \"Contacts\". The export of a project cannot be imported as a whole."
+      )}
+    </p>
+  </section>
 </div>

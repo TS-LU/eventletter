@@ -93,6 +93,40 @@ defmodule Keila.Events.Emails do
     }
   end
 
+  @doc """
+  Adds the signature and the footer text of the project (ADR 0019) to the end
+  of an email. With a Keila HTML template the email stays as it is, because the
+  template brings its own closing.
+  """
+  @spec with_closing(%Content{}, Keila.Projects.Project.id(), struct() | nil) :: %Content{}
+  def with_closing(%Content{} = content, project_id, nil) do
+    settings = Keila.ProjectSettings.get_or_new(project_id)
+    signature = present(settings.signature)
+    footer = present(settings.footer_text)
+    closing = [signature && {:paragraphs, signature}, footer && {:footer, footer}]
+
+    case Enum.filter(closing, & &1) do
+      [] ->
+        content
+
+      parts ->
+        html_content =
+          content.html_content <> Enum.map_join(parts, "\n", &html_part(&1, style(%{})))
+
+        %{
+          content
+          | html_content: html_content,
+            html_body: html(html_content),
+            text_body: content.text_body <> "\n" <> text(parts)
+        }
+    end
+  end
+
+  def with_closing(%Content{} = content, _project_id, _template), do: content
+
+  defp present(text) when is_binary(text), do: if(String.trim(text) != "", do: text)
+  defp present(_text), do: nil
+
   @doc "Runs `fun` with the Gettext locale of the event."
   def with_event_locale(%Event{} = event, fun) do
     Gettext.with_locale(KeilaWeb.Gettext.Backend, locale(event), fun)
@@ -366,6 +400,10 @@ defmodule Keila.Events.Emails do
     """
   end
 
+  defp html_part({:footer, footer}, _style) do
+    ~s(<p style="margin:24px 0 0;font-size:12px;color:#6b7280;">#{escape(footer)}</p>)
+  end
+
   defp html_part({:access_code, code}, _style) do
     """
     <div style="margin:24px 0 0;padding-top:16px;border-top:2px dotted #9ca3af;">
@@ -421,6 +459,8 @@ defmodule Keila.Events.Emails do
     |> Enum.reject(&is_nil/1)
     |> Enum.join("\n")
   end
+
+  defp text_part({:footer, footer}), do: "-- \n" <> footer
 
   defp text_part({:access_code, code}) do
     "........................................\n" <>

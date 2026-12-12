@@ -28,3 +28,5 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0020](0020-backups-and-project-export.md) | Backups page and export of a project | Accepted |
 | [0021](0021-demo-instance.md) | Demo instance | Accepted |
 | [0022](0022-assistants.md) | Assistants for new emails and events | Accepted |
+| [0023](0023-dossiers-with-events-and-polls.md) | Events and date polls in dossiers | Accepted |
+| [0024](0024-backup-download.md) | Download of the full backup | Proposed |

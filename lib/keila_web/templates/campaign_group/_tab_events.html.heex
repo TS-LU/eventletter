@@ -1,0 +1,43 @@
+<div class="flex flex-col gap-8">
+  <section aria-labelledby="group-events-heading">
+    <h2 id="group-events-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "Events in this dossier")}
+    </h2>
+    <p :if={@events == []} class="text-gray-400" id="group-events-empty">
+      {dgettext("eventletter", "No events in this dossier yet. Choose them below.")}
+    </p>
+    <ul :if={@events != []} class="flex flex-col gap-2" id="group-events">
+      <li
+        :for={event <- @events}
+        class="flex flex-wrap items-center gap-x-4 gap-y-1 bg-gray-800 p-3"
+      >
+        <span class="flex-grow min-w-0 break-words">{event.title}</span>
+        <span class="text-sm text-gray-400">{event_note(event)}</span>
+        <a
+          href={Routes.event_path(@conn, :show, @current_project.id, event.id)}
+          class="button button--text button--small"
+        >
+          {dgettext("eventletter", "Open")}
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="choose-events-heading">
+    <h2 id="choose-events-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "Choose events")}
+    </h2>
+    <%= if @all_items == [] do %>
+      <p class="text-gray-400">{dgettext("eventletter", "The project has no events yet.")}</p>
+    <% else %>
+      {render("_choose.html",
+        id: "choose-events",
+        action: Routes.campaign_group_path(@conn, :set_events, @current_project.id, @group.id),
+        name: "event_ids[]",
+        legend: dgettext("eventletter", "Events of the project"),
+        selected: MapSet.new(@events, & &1.id),
+        options: Enum.map(@all_items, &event_option/1)
+      )}
+    <% end %>
+  </section>
+</div>

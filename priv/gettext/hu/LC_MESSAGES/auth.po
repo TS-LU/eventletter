@@ -74,7 +74,7 @@ msgid "Hey there,\n\nyou have requested a password reset for your Keila account.
 msgstr ""
 "Üdvözöljük!\n"
 "\n"
-"jelszó-visszaállítást kért a Keila-fiókjához.\n"
+"jelszó-visszaállítást kért a EventLetter-fiókjához.\n"
 "\n"
 "Új jelszót az alábbi link meglátogatásával állíthat be:\n"
 "\n"
@@ -222,13 +222,13 @@ msgstr "Elküldtünk egy ellenőrző linket a(z) %{email} címre."
 #: lib/keila_web/templates/auth/reset_change_password_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You can now continue using Keila."
-msgstr "Most már folytathatja a Keila használatát."
+msgstr "Most már folytathatja a EventLetter használatát."
 
 #: lib/keila_web/templates/auth/activate_required.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You need to verify your email before you can use Keila. Please check your inbox."
 msgstr ""
-"A Keila használatához előbb meg kell erősítenie e-mail címét. Kérjük, "
+"A EventLetter használatához előbb meg kell erősítenie e-mail címét. Kérjük, "
 "ellenőrizze beérkező leveleit."
 
 #: lib/keila/auth/emails.ex:101

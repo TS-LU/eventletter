@@ -664,7 +664,7 @@ msgstr "Címsor 3"
 #: lib/keila_web/templates/account/edit.html.heex:45
 #, elixir-autogen, elixir-format
 msgid "Here you can update your Keila password."
-msgstr "Itt frissítheti Keila-jelszavát."
+msgstr "Itt frissítheti EventLetter-jelszavát."
 
 #: lib/keila_web/views/public_form_view.ex:126
 #, elixir-autogen, elixir-format
@@ -837,7 +837,7 @@ msgstr "Az én kampánytárgyam"
 #: lib/keila_web/templates/project/new.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "My Keila Project"
-msgstr "Az én Keila projektem"
+msgstr "Az én EventLetter projektem"
 
 #: lib/keila/contacts/contacts.ex:309
 #, elixir-autogen, elixir-format
@@ -1590,7 +1590,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Keila organizes contacts, forms, and campaigns in *projects*.\n\nYou can create multiple projects, e.g. if you want\nto separate your gardening business newsletter from\nyour chess club member list.\n"
 msgstr ""
-"A Keila a kontaktokat, űrlapokat és kampányokat *projektekbe* szervezi.\n"
+"A EventLetter a kontaktokat, űrlapokat és kampányokat *projektekbe* szervezi.\n"
 "\n"
 "Több projektet is létrehozhat, például ha el szeretné különíteni\n"
 "kertészeti vállalkozása hírlevelét\n"
@@ -1679,7 +1679,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "You can get started sending campaigns with Keila’s default template now.\n\nTo create your design, you can use the template editor.\n"
 msgstr ""
-"A Keila alapértelmezett sablonjával már most elkezdheti a kampányok küldését.\n"
+"A EventLetter alapértelmezett sablonjával már most elkezdheti a kampányok küldését.\n"
 "\n"
 "A dizájn elkészítéséhez használhatja a sablonszerkesztőt.\n"
 
@@ -2126,7 +2126,7 @@ msgstr "Kattintás/megnyitás követésének engedélyezése"
 #: lib/keila_web/templates/account/edit.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Here you can change the language for the Keila interface."
-msgstr "Itt módosíthatja a Keila felületének nyelvét."
+msgstr "Itt módosíthatja a EventLetter felületének nyelvét."
 
 #: lib/keila_web/views/template_view.ex:59
 #, elixir-autogen, elixir-format
@@ -2184,7 +2184,7 @@ msgstr "Használd a feltöltési űrlapot az első képed feltöltéséhez.\n"
 #, elixir-autogen, elixir-format
 msgid "With API keys, you can use the Keila API to manage campaigns\nand contacts programmatically.\n"
 msgstr ""
-"API-kulcsokkal programozottan kezelheted a Keila API-val a kampányokat\n"
+"API-kulcsokkal programozottan kezelheted a EventLetter API-val a kampányokat\n"
 "és a kapcsolattartókat.\n"
 
 #: lib/keila_web/views/template_view.ex:204
@@ -2934,7 +2934,7 @@ msgstr "Erősítse meg e-mail címét a Keilához"
 msgid "Please click on the following link to verify your email address %{email} for use with Keila."
 msgstr ""
 "Kérjük, kattintson az alábbi linkre, hogy megerősítse %{email} e-mail-"
-"címét a Keila használatához."
+"címét a EventLetter használatához."
 
 #: lib/keila_web/templates/sender/_shared_ses_config.html.heex:7
 #, elixir-autogen, elixir-format
@@ -3094,7 +3094,7 @@ msgstr "Címzettek"
 #, elixir-autogen, elixir-format
 msgid "Register your Keila account now and start your newsletter project within minutes."
 msgstr ""
-"Regisztrálja Keila-fiókját most, és indítsa el hírlevélprojektjét perceken "
+"Regisztrálja EventLetter-fiókját most, és indítsa el hírlevélprojektjét perceken "
 "belül."
 
 #: lib/keila_web/templates/campaign/edit_live.html.heex:55
@@ -3847,7 +3847,7 @@ msgstr "Sablontípus egyszerű szöveges e-mailekhez."
 #: lib/keila_web/templates/template/new.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "The classic Keila template with easy options for adjusting styles."
-msgstr "A klasszikus Keila-sablon, amelynek stílusai egyszerűen módosíthatók."
+msgstr "A klasszikus EventLetter-sablon, amelynek stílusai egyszerűen módosíthatók."
 
 #: lib/keila_web/templates/form/edit_live.html.heex:587
 #, elixir-autogen, elixir-format

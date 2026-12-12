@@ -70,7 +70,7 @@ msgid "Hey there,\n\nyou can login to Keila with the following link:\n\n%{url}\n
 msgstr ""
 "Hallo,\n"
 "\n"
-"du kannst dich mit dem folgenden Link bei Keila einloggen:\n"
+"du kannst dich mit dem folgenden Link bei EventLetter einloggen:\n"
 "\n"
 "%{url}\n"
 "\n"
@@ -82,7 +82,7 @@ msgid "Hey there,\n\nyou have requested a password reset for your Keila account.
 msgstr ""
 "Hallo,\n"
 "\n"
-"du hast eine Passwort-Zurücksetzung für deinen Keila-Account angefordert.\n"
+"du hast eine Passwort-Zurücksetzung für deinen EventLetter-Account angefordert.\n"
 "\n"
 "Du kannst ein neues Passwort vergeben, indem du folgenden Link besuchst:\n"
 "%{url}\n"
@@ -202,13 +202,13 @@ msgstr "Das hat nicht geklappt :-("
 #: lib/keila_web/templates/auth/activate_success.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila!"
-msgstr "Willkommen bei Keila!"
+msgstr "Willkommen bei EventLetter!"
 
 #: lib/keila/auth/emails.ex:58
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila,\n\nplease confirm your new account by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to create an account, simply ignore this message.\n"
 msgstr ""
-"Willkommen bei Keila,\n"
+"Willkommen bei EventLetter,\n"
 "\n"
 "bitte bestätige deinen neuen Account, indem du folgenden Link besuchst:\n"
 "\n"
@@ -229,12 +229,12 @@ msgstr "Wir haben dir einen Bestätigungs-Link an %{email} gesendet."
 #: lib/keila_web/templates/auth/reset_change_password_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You can now continue using Keila."
-msgstr "Du kannst nun Keila wieder benutzen."
+msgstr "Du kannst nun EventLetter wieder benutzen."
 
 #: lib/keila_web/templates/auth/activate_required.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You need to verify your email before you can use Keila. Please check your inbox."
-msgstr "Du musst deine E-Mail bestätigen, bevor du Keila benutzen kannst. Bitte überprüfe deinen Posteingang."
+msgstr "Du musst deine E-Mail bestätigen, bevor du EventLetter benutzen kannst. Bitte überprüfe deinen Posteingang."
 
 #: lib/keila/auth/emails.ex:101
 #, elixir-autogen, elixir-format
@@ -259,4 +259,4 @@ msgstr "Hallo,\n\nbitte bestätige deine Sender-E-Mail-Adresse, indem du den fol
 #: lib/keila/auth/emails.ex:148
 #, elixir-autogen, elixir-format
 msgid "Please Verify Your Email for Keila"
-msgstr "Bitte bestätige deine E-Mail-Adresse für Keila"
+msgstr "Bitte bestätige deine E-Mail-Adresse für EventLetter"

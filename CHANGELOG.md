@@ -10,6 +10,38 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-12
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Luxembourgish texts for the assistants. The interface itself cannot be set
+  to Luxembourgish yet, so they are not visible until it can
+- Dossiers hold events and date polls next to campaigns (ADR 0023). The page
+  of a dossier has the tabs "Timeline", "Emails", "Events", "Date polls" and
+  "Settings"; the timeline lists the emails and dates of a topic, newest first
+- Statistics of a dossier on a tab of their own: open and click rates over the
+  first seven days, clicks per link, reply and attendance rates of events,
+  participation in date polls, and a comparison of the dossiers on the list of
+  dossiers. Only sums and rates
+
+### Changed
+
+- The signature and the footer text of the project settings now also end the
+  emails of events and date polls that use no template of their own
+- The page "Backups" explains that it only shows the result, that backups are
+  restored on the server, and what can be exported and imported in the app
+
+### Fixed
+
+- The interface and the account emails say "EventLetter" where they said
+  "Keila", for example on the version page, which now also links to the
+  releases
+- Three places in the editor scripts clean or escape text more strictly (tags
+  in the label of a button, backslashes in an image of the Markdown editor,
+  labels of the social icon block), as reported by the code scanning
+
 ## [0.3.11] - 2026-12-12
 
 Based on Keila 0.40.2.
@@ -727,7 +759,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.11...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.12...main
+[0.3.12]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.12
 [0.3.11]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.11
 [0.3.10]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.10
 [0.3.9]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.9

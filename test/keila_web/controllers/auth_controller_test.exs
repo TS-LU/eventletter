@@ -16,7 +16,7 @@ defmodule KeilaWeb.AuthControllerTest do
     @tag :auth_controller
     test "shows form", %{conn: conn} do
       conn = get(conn, Routes.auth_path(conn, :register))
-      assert html_response(conn, 200) =~ "Register your Keila account now"
+      assert html_response(conn, 200) =~ "Register your EventLetter account now"
     end
 
     @tag :auth_controller
@@ -44,16 +44,16 @@ defmodule KeilaWeb.AuthControllerTest do
     @tag :auth_controller
     test "shows error with invalid params", %{conn: conn} do
       conn = post(conn, Routes.auth_path(conn, :register))
-      assert html_response(conn, 400) =~ "Register your Keila account now"
+      assert html_response(conn, 400) =~ "Register your EventLetter account now"
 
       params = %{user: %{}, "h-captcha-response": @valid_hcaptcha}
       conn = post(conn, Routes.auth_path(conn, :register), params)
-      assert html_response(conn, 400) =~ "Register your Keila account now"
+      assert html_response(conn, 400) =~ "Register your EventLetter account now"
 
       params = %{user: %{"email" => "", "password" => ""}, "h-captcha-response": @valid_hcaptcha}
       conn = post(conn, Routes.auth_path(conn, :register), params)
 
-      assert html_response(conn, 400) =~ "Register your Keila account now"
+      assert html_response(conn, 400) =~ "Register your EventLetter account now"
 
       params = %{
         user: Map.put(@sign_up_params, "email", ""),
@@ -62,7 +62,7 @@ defmodule KeilaWeb.AuthControllerTest do
 
       conn = post(conn, Routes.auth_path(conn, :register), params)
 
-      assert html_response(conn, 400) =~ "Register your Keila account now"
+      assert html_response(conn, 400) =~ "Register your EventLetter account now"
 
       params = %{
         user: Map.put(@sign_up_params, "password", ""),
@@ -71,7 +71,7 @@ defmodule KeilaWeb.AuthControllerTest do
 
       conn = post(conn, Routes.auth_path(conn, :register), params)
 
-      assert html_response(conn, 400) =~ "Register your Keila account now"
+      assert html_response(conn, 400) =~ "Register your EventLetter account now"
 
       params = %{
         user: Map.put(@sign_up_params, "password", "too-short"),
@@ -80,7 +80,7 @@ defmodule KeilaWeb.AuthControllerTest do
 
       conn = post(conn, Routes.auth_path(conn, :register), params)
 
-      assert html_response(conn, 400) =~ "Register your Keila account now"
+      assert html_response(conn, 400) =~ "Register your EventLetter account now"
     end
   end
 
@@ -94,7 +94,7 @@ defmodule KeilaWeb.AuthControllerTest do
         [_, key] = Regex.run(~r{~~key(.+)~~}, email.text_body)
         conn = get(conn, Routes.auth_path(conn, :activate, key))
 
-        assert html_response(conn, 200) =~ ~r{Welcome to Keila!\s*</h1>}
+        assert html_response(conn, 200) =~ ~r{Welcome to EventLetter!\s*</h1>}
         assert %{activated_at: %DateTime{}} = Repo.get(Auth.User, user.id)
     end
   end

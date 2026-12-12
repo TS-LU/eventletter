@@ -2031,9 +2031,6 @@ msgstr ""
 msgid "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
 msgstr ""
 
-msgid "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
-msgstr ""
-
 msgid "Sending"
 msgstr ""
 
@@ -2167,4 +2164,220 @@ msgid "Nobody is invited yet. On the page of the event you choose who is invited
 msgstr ""
 
 msgid "Open the event and invite"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Dossier deleted. What was in it stays."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Delete this dossier? What is in it stays. The dossier does not go to the trash."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "A dossier collects what belongs together, for example the emails, the event and the date poll of a general assembly. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sections of the dossier"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Timeline"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email sent"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email scheduled"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Email draft"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date of the event"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date poll, draft"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date poll started"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date poll ends"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nothing in this dossier yet. Choose emails, events and date polls in the tabs."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Events in this dossier"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choose events"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No events in this dossier yet. Choose them below."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The project has no events yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Events of the project"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date polls in this dossier"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choose date polls"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No date polls in this dossier yet. Choose them below."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The project has no date polls yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date polls of the project"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The dossier now has %{count} event."
+msgid_plural "The dossier now has %{count} events."
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "The dossier now has %{count} date poll."
+msgid_plural "The dossier now has %{count} date polls."
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} event"
+msgid_plural "%{count} events"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} date poll"
+msgid_plural "%{count} date polls"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "Statistics"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Day %{day}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The first seven days"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Share of the sent emails that were opened or clicked within so many days after sending. Emails sent less than seven days ago still count."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Clicks per link"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Clicks"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Emails with a click"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Share of sent emails"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No invitations of an event in this dossier were sent yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nobody was invited to a date poll of this dossier yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Invited"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Reply rate"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Attendance rate"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Answered"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Participation"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Comparison of the dossiers"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "These texts are used when you start a new visual email, and at the end of the emails of events and date polls without their own template. Emails that already exist are not changed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Added at the end of the text of a new visual email and of the emails of events and date polls. Line breaks are kept."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "What you can do yourself"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Download the data of one project as a ZIP file with CSV files of contacts, emails, events, date polls and participants: in the project settings, tab \"General\", \"Download the data of this project\"."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "That file is not a complete backup: images, layouts, senders and settings are missing."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Contacts can be imported again from a CSV file, on the page \"Contacts\". The export of a project cannot be imported as a whole."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "New versions and what changed in them:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter releases"
 msgstr ""

@@ -6,7 +6,7 @@
     <p class="text-gray-300 max-w-2xl">
       {dgettext(
         "eventletter",
-        "A dossier collects campaigns that belong together, for example all issues of the club newsletter. A campaign can be in several dossiers. Deleting a dossier keeps its campaigns."
+        "A dossier collects what belongs together, for example the emails, the event and the date poll of a general assembly. An item can be in several dossiers. Deleting a dossier keeps what is in it."
       )}
     </p>
   </div>
@@ -55,7 +55,17 @@
             </a>
           </h2>
           <p class="text-gray-300">
-            {dngettext("eventletter", "%{count} campaign", "%{count} campaigns", count)}
+            {dngettext("eventletter", "%{count} campaign", "%{count} campaigns", count.campaigns)} · {dngettext(
+              "eventletter",
+              "%{count} event",
+              "%{count} events",
+              count.events
+            )} · {dngettext(
+              "eventletter",
+              "%{count} date poll",
+              "%{count} date polls",
+              count.polls
+            )}
           </p>
           <div class="flex gap-2 mt-4">
             <a
@@ -77,4 +87,14 @@
       <% end %>
     </ul>
   <% end %>
+
+  <section :if={length(@comparison) > 1} aria-labelledby="comparison-heading">
+    <h2 id="comparison-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "Comparison of the dossiers")}
+    </h2>
+    <KeilaWeb.DossierStatsComponents.figures
+      id="dossier-comparison"
+      entries={comparison_entries(@conn, @current_project.id, @comparison)}
+    />
+  </section>
 </div>

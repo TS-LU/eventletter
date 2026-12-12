@@ -65,4 +65,4 @@ settings. Restoring an instance always uses a backup.
 - Contacts are loaded into memory for the ZIP. A project with hundreds of
   thousands of contacts needs a streaming ZIP; that is a later change.
 - The rules for who may export what (setting `EXPORTS`, roles) follow with
-  version 0.3.13 and replace the check "administrator".
+  version 0.3.14 and replace the check "administrator".

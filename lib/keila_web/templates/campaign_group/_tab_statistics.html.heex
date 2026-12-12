@@ -1,0 +1,75 @@
+<div class="flex flex-col gap-10">
+  <section aria-labelledby="group-stats-heading" id="group-stats">
+    <h2 id="group-stats-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "Emails")}
+    </h2>
+    <%= if @stats_rows == [] do %>
+      <p class="text-gray-400" id="group-stats-empty">
+        {dgettext("eventletter", "No campaign of this dossier was sent yet.")}
+      </p>
+    <% else %>
+      <div class="flex flex-col gap-6">
+        <KeilaWeb.CampaignStatsComponents.summary summary={@stats_summary} />
+        <%= if length(@stats_months) > 1 do %>
+          <div>
+            <h3 class="text-lg mb-2">{dgettext("eventletter", "Rates per month")}</h3>
+            <KeilaWeb.CampaignStatsComponents.months months={@stats_months} />
+          </div>
+        <% end %>
+        <div>
+          <h3 class="text-lg mb-2">{dgettext("eventletter", "Per campaign")}</h3>
+          <KeilaWeb.CampaignStatsComponents.table
+            rows={@stats_rows}
+            conn={@conn}
+            project_id={@current_project.id}
+          />
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <section :if={@stats_days != []} aria-labelledby="first-week-heading">
+    <h2 id="first-week-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "The first seven days")}
+    </h2>
+    <KeilaWeb.DossierStatsComponents.first_week days={@stats_days} />
+    <p class="text-sm text-gray-400 mt-4 max-w-3xl">
+      {dgettext(
+        "eventletter",
+        "Share of the sent emails that were opened or clicked within so many days after sending. Emails sent less than seven days ago still count."
+      )}
+    </p>
+  </section>
+
+  <section :if={@stats_links != []} aria-labelledby="links-heading">
+    <h2 id="links-heading" class="text-xl mb-4">{dgettext("eventletter", "Clicks per link")}</h2>
+    <KeilaWeb.DossierStatsComponents.figures
+      id="stats-links"
+      entries={link_entries(@stats_links)}
+    />
+  </section>
+
+  <section aria-labelledby="event-stats-heading">
+    <h2 id="event-stats-heading" class="text-xl mb-4">{gettext("Events")}</h2>
+    <p :if={@stats_events == []} class="text-gray-400" id="stats-events-empty">
+      {dgettext("eventletter", "No invitations of an event in this dossier were sent yet.")}
+    </p>
+    <KeilaWeb.DossierStatsComponents.figures
+      :if={@stats_events != []}
+      id="stats-events"
+      entries={event_entries(@conn, @current_project.id, @stats_events)}
+    />
+  </section>
+
+  <section aria-labelledby="poll-stats-heading">
+    <h2 id="poll-stats-heading" class="text-xl mb-4">{dgettext("polls", "Date polls")}</h2>
+    <p :if={@stats_polls == []} class="text-gray-400" id="stats-polls-empty">
+      {dgettext("eventletter", "Nobody was invited to a date poll of this dossier yet.")}
+    </p>
+    <KeilaWeb.DossierStatsComponents.figures
+      :if={@stats_polls != []}
+      id="stats-polls"
+      entries={poll_entries(@conn, @current_project.id, @stats_polls)}
+    />
+  </section>
+</div>

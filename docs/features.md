@@ -346,10 +346,10 @@ These come unchanged from Keila.
 | Assistant for a new email: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full editor | 0.3.11, Available |
 | Assistant for a new event, in the same way | 0.3.11, Available |
 | Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
-| Signature and footer text of the project also at the end of the emails of events and date polls | In progress |
+| Signature and footer text of the project also at the end of the emails of events and date polls | 0.3.12, Available |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.14) |
-| Dossiers with events and date polls, timeline of a topic, tabs per kind | In progress |
-| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | In progress |
+| Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
+| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available |
 | New look "Dark, refined" with a start page of the project built around tasks (next event, main actions, recent activity), on phone, tablet and computer | Planned (0.3.13) |
 | Update check against the releases of EventLetter on GitHub (page "Version"), made by the server, kept for a day and can be turned off | Planned (0.3.13) |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.14) |

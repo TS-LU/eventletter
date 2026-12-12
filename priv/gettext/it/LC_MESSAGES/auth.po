@@ -71,7 +71,7 @@ msgid "Hey there,\n\nyou can login to Keila with the following link:\n\n%{url}\n
 msgstr ""
 "Ciao,\n"
 "\n"
-"puoi effettuare il login a Keila con il seguente link:\n"
+"puoi effettuare il login a EventLetter con il seguente link:\n"
 "\n"
 "%{url}\n"
 "\n"
@@ -83,7 +83,7 @@ msgid "Hey there,\n\nyou have requested a password reset for your Keila account.
 msgstr ""
 "Ciao,\n"
 "\n"
-"hai richiesto la reimpostazione della password per il tuo account Keila.\n"
+"hai richiesto la reimpostazione della password per il tuo account EventLetter.\n"
 "\n"
 "Puoi impostare una nuova password visitando il seguente link:\n"
 "\n"
@@ -205,13 +205,13 @@ msgstr "Non ha funzionato :-("
 #: lib/keila_web/templates/auth/activate_success.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila!"
-msgstr "Benvenuto in Keila!"
+msgstr "Benvenuto in EventLetter!"
 
 #: lib/keila/auth/emails.ex:58
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila,\n\nplease confirm your new account by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to create an account, simply ignore this message.\n"
 msgstr ""
-"Benvenuto in Keila,\n"
+"Benvenuto in EventLetter,\n"
 "\n"
 "conferma il tuo nuovo account visitando il seguente link:\n"
 "\n"
@@ -233,13 +233,13 @@ msgstr "Ti abbiamo inviato un link di verifica a %{email}."
 #: lib/keila_web/templates/auth/reset_change_password_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You can now continue using Keila."
-msgstr "Puoi ora continuare ad usare Keila."
+msgstr "Puoi ora continuare ad usare EventLetter."
 
 #: lib/keila_web/templates/auth/activate_required.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You need to verify your email before you can use Keila. Please check your inbox."
 msgstr ""
-"Devi verificare la tua email prima di poter usare Keila. Controlla la tua "
+"Devi verificare la tua email prima di poter usare EventLetter. Controlla la tua "
 "posta in arrivo."
 
 #: lib/keila/auth/emails.ex:101
@@ -273,4 +273,4 @@ msgstr ""
 #: lib/keila/auth/emails.ex:148
 #, elixir-autogen, elixir-format
 msgid "Please Verify Your Email for Keila"
-msgstr "Verifica la tua Email per Keila"
+msgstr "Verifica la tua Email per EventLetter"

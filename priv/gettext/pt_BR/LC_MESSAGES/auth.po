@@ -50,12 +50,12 @@ msgstr "Olá,\n\npor favor, confirme seu novo endereço de e-mail visitando o se
 #: lib/keila/auth/emails.ex:128
 #, elixir-autogen, elixir-format
 msgid "Hey there,\n\nyou can login to Keila with the following link:\n\n%{url}\n\nIf you haven’t requested a login, simply ignore this message.\n"
-msgstr "Olá,\n\nvocê pode fazer login no Keila com o seguinte link:\n\n%{url}\n\nSe você não solicitou um login, simplesmente ignore esta mensagem.\n"
+msgstr "Olá,\n\nvocê pode fazer login no EventLetter com o seguinte link:\n\n%{url}\n\nSe você não solicitou um login, simplesmente ignore esta mensagem.\n"
 
 #: lib/keila/auth/emails.ex:104
 #, elixir-autogen, elixir-format
 msgid "Hey there,\n\nyou have requested a password reset for your Keila account.\n\nYou can set a new password by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to reset your password, simply ignore this message.\n"
-msgstr "Olá,\n\nvocê solicitou a redefinição de senha para sua conta Keila.\n\nVocê pode definir uma nova senha visitando o seguinte link:\n\n%{url}\n\nSe você não estava tentando redefinir sua senha, simplesmente ignore esta mensagem.\n"
+msgstr "Olá,\n\nvocê solicitou a redefinição de senha para sua conta EventLetter.\n\nVocê pode definir uma nova senha visitando o seguinte link:\n\n%{url}\n\nSe você não estava tentando redefinir sua senha, simplesmente ignore esta mensagem.\n"
 
 #: lib/keila_web/templates/auth/reset_success.html.heex:7
 #, elixir-autogen, elixir-format
@@ -170,12 +170,12 @@ msgstr "Isso não funcionou :-("
 #: lib/keila_web/templates/auth/activate_success.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila!"
-msgstr "Bem-vindo ao Keila!"
+msgstr "Bem-vindo ao EventLetter!"
 
 #: lib/keila/auth/emails.ex:58
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila,\n\nplease confirm your new account by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to create an account, simply ignore this message.\n"
-msgstr "Bem-vindo ao Keila,\n\npor favor, confirme sua nova conta visitando o seguinte link:\n\n%{url}\n\nSe você não estava tentando criar uma conta, simplesmente ignore esta mensagem.\n"
+msgstr "Bem-vindo ao EventLetter,\n\npor favor, confirme sua nova conta visitando o seguinte link:\n\n%{url}\n\nSe você não estava tentando criar uma conta, simplesmente ignore esta mensagem.\n"
 
 #: lib/keila_web/templates/auth/activate_resend_success.html.heex:7
 #, elixir-autogen, elixir-format
@@ -190,12 +190,12 @@ msgstr "Enviamos um link de verificação para %{email}."
 #: lib/keila_web/templates/auth/reset_change_password_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You can now continue using Keila."
-msgstr "Agora você pode continuar usando o Keila."
+msgstr "Agora você pode continuar usando o EventLetter."
 
 #: lib/keila_web/templates/auth/activate_required.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You need to verify your email before you can use Keila. Please check your inbox."
-msgstr "Você precisa verificar seu e-mail antes de poder usar o Keila. Por favor, verifique sua caixa de entrada."
+msgstr "Você precisa verificar seu e-mail antes de poder usar o EventLetter. Por favor, verifique sua caixa de entrada."
 
 #: lib/keila/auth/emails.ex:101
 #, elixir-autogen, elixir-format
@@ -220,4 +220,4 @@ msgstr "Olá,\n\npor favor, verifique seu endereço de e-mail de remetente visit
 #: lib/keila/auth/emails.ex:148
 #, elixir-autogen, elixir-format
 msgid "Please Verify Your Email for Keila"
-msgstr "Por favor, verifique seu e-mail para o Keila"
+msgstr "Por favor, verifique seu e-mail para o EventLetter"

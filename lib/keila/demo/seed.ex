@@ -103,6 +103,7 @@ defmodule Keila.Demo.Seed do
     campaigns!(project, sender, contacts)
     events!(project, sender, contacts)
     poll!(project, sender, contacts)
+    party_dossier!(project)
     trash!(project, contacts)
     project
   end
@@ -360,6 +361,23 @@ defmodule Keila.Demo.Seed do
 
       {:ok, _} = Polls.answer_all(participant, answers)
     end)
+  end
+
+  # One dossier with an event and a date poll next to an email draft.
+  defp party_dossier!(project) do
+    {:ok, dossier} = CampaignGroups.create_group(project.id, %{name: "Summer party"})
+
+    events = Events.get_project_events(project.id, period: :all)
+    party = Enum.find(events, &(&1.title == "Summer party"))
+    {:ok, _} = CampaignGroups.set_events(dossier, [party.id])
+
+    {:ok, _} =
+      CampaignGroups.set_polls(dossier, Enum.map(Polls.list_project_polls(project.id), & &1.id))
+
+    drafts =
+      Enum.filter(Mailings.get_project_campaigns(project.id), &(&1.subject == "News of December"))
+
+    {:ok, _} = CampaignGroups.set_campaigns(dossier, Enum.map(drafts, & &1.id))
   end
 
   defp trash!(project, contacts) do

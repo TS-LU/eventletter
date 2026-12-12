@@ -1,0 +1,95 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "New email"
+msgstr "Nei E-Mail"
+
+msgid "Start"
+msgstr "Ufank"
+
+msgid "Recipients"
+msgstr "Empfänger"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Check"
+msgstr "Kontrolléieren"
+
+msgid "Save and continue"
+msgstr "Späicheren a weider"
+
+msgid "All options"
+msgstr "All Optiounen"
+
+msgid "How do you want to write?"
+msgstr "Wéi wëlls du schreiwen?"
+
+msgid "Texts, pictures and buttons in the look of your project. Good on the phone too."
+msgstr "Texter, Biller a Knäpp am Look vun dengem Projet. Och um Handy gutt ze benotzen."
+
+msgid "Simple text"
+msgstr "Einfachen Text"
+
+msgid "Write like in a letter, with a layout around it."
+msgstr "Schreiwe wéi an engem Bréif, mat engem Layout dorëmmer."
+
+msgid "Who gets the email?"
+msgstr "Wie kritt d'E-Mail?"
+
+msgid "There is no sender yet."
+msgstr "Et gëtt nach keen Ofsender."
+
+msgid "Write the email in the editor. Save there, then use the link back to the assistant."
+msgstr "Schreif d'E-Mail am Editor. Späicher do a gitt dann iwwer de Link zréck bei den Assistent."
+
+msgid "Write the email"
+msgstr "E-Mail schreiwen"
+
+msgid "Continue to the check"
+msgstr "Weider bei d'Kontroll"
+
+msgid "No sender chosen yet."
+msgstr "Nach keen Ofsender gewielt."
+
+msgid "Nothing is sent yet. In the editor you can send yourself a test email and then send it."
+msgstr "Et gëtt nach näischt verschéckt. Am Editor kanns du dir eng Test-E-Mail schécken an d'E-Mail dann verschécken."
+
+msgid "Test and send"
+msgstr "Testen a verschécken"
+
+msgid "Keep as a draft"
+msgstr "Als Brouillon halen"
+
+msgid "Continue with the assistant"
+msgstr "Weider mam Assistent"
+
+msgid "Step by step with the assistant"
+msgstr "Schrëtt fir Schrëtt mam Assistent"
+
+msgid "New event"
+msgstr "Neien Event"
+
+msgid "What and when"
+msgstr "Termin"
+
+msgid "Replies"
+msgstr "Äntwerten"
+
+msgid "Invitation"
+msgstr "Aluedung"
+
+msgid "Reply until, days before the start (optional)"
+msgstr "Äntwert bis, Deeg virum Ufank (fakultativ)"
+
+msgid "Date, time and place are added below the text."
+msgstr "Datum, Zäit a Plaz ginn ënnert dem Text derbäigesat."
+
+msgid "Nobody is invited yet. On the page of the event you choose who is invited, look at the email and send it."
+msgstr "Et ass nach keen agelueden. Op der Säit vum Event wiels du aus, wie agelueden ass, kucks dir d'E-Mail un a verschécks se."
+
+msgid "Open the event and invite"
+msgstr "Event opmaachen an alueden"

@@ -66,10 +66,13 @@ function createIconColorSelect(selectedValue = "white") {
 
   const select = document.createElement("select")
   select.className = "w-full px bg-white hover:bg-emerald-100 text-black mb-6"
-  select.innerHTML = `
-    <option value="black">${getText("color-black")}</option>
-    <option value="white">${getText("color-white")}</option>
-  `
+  // Eventletter: options as elements, so that the labels are never read as HTML
+  for (const color of ["black", "white"]) {
+    const option = document.createElement("option")
+    option.value = color
+    option.textContent = getText(`color-${color}`)
+    select.appendChild(option)
+  }
   select.value = selectedValue
 
   return { label, select }

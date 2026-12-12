@@ -25,7 +25,11 @@ defmodule Keila.Events.EmailMessage do
   def params(kind, %Event{} = event, %Participant{} = participant, attachments) do
     template = event_template(event)
     colors = if template, do: Emails.template_colors(template.assigns), else: %{}
-    content = Emails.build(kind, event, participant, attachments, colors)
+
+    content =
+      kind
+      |> Emails.build(event, participant, attachments, colors)
+      |> Emails.with_closing(event.project_id, template)
 
     {message_params(kind, event, template, participant.contact_id, content), content}
   end

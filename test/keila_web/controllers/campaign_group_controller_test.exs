@@ -88,10 +88,10 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
 
     html =
       conn
-      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id))
+      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id, tab: :settings))
       |> html_response(200)
 
-    assert html =~ "Its campaigns stay"
+    assert html =~ "What is in it stays"
 
     put(conn, Routes.campaign_group_path(conn, :update, project.id, group.id), %{
       "group" => %{"name" => "New"}
@@ -100,7 +100,7 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
     assert CampaignGroups.get_project_group(project.id, group.id).name == "New"
 
     conn = delete(conn, Routes.campaign_group_path(conn, :delete, project.id, group.id))
-    assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Its campaigns stay"
+    assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "What was in it stays"
     assert Keila.Mailings.get_campaign(campaign.id)
   end
 
@@ -144,7 +144,7 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
 
     html =
       conn
-      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id))
+      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id, tab: :statistics))
       |> html_response(200)
 
     assert html =~ ~s|id="group-stats-empty"|
@@ -172,7 +172,7 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
 
     html =
       conn
-      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id))
+      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id, tab: :statistics))
       |> html_response(200)
 
     assert html =~ ~s|id="campaign-stats-summary"|
@@ -180,5 +180,81 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
     assert html =~ "SMTP senders do not report them"
     assert html =~ ~s|id="campaign-stats-table"|
     assert html =~ "Issue one"
+  end
+
+  test "events and date polls are chosen, listed and shown in the timeline", %{
+    conn: conn,
+    project: project,
+    other: other
+  } do
+    {:ok, group} = CampaignGroups.create_group(project.id, %{"name" => "Assembly"})
+    {:ok, event} = Keila.Events.create_event(project.id, event_params("General assembly"))
+    {:ok, theirs} = Keila.Events.create_event(other.id, event_params("Their meeting"))
+    poll = insert_poll(project.id, "Which evening")
+    their_poll = insert_poll(other.id, "Their evening")
+
+    html =
+      conn
+      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id))
+      |> html_response(200)
+
+    assert html =~ ~s|id="group-timeline-empty"|
+
+    put(conn, Routes.campaign_group_path(conn, :set_events, project.id, group.id), %{
+      "event_ids" => ["", event.id, theirs.id]
+    })
+
+    put(conn, Routes.campaign_group_path(conn, :set_polls, project.id, group.id), %{
+      "poll_ids" => ["", poll.id, their_poll.id]
+    })
+
+    assert [%{title: "General assembly"}] = CampaignGroups.list_events(group)
+    assert [%{title: "Which evening"}] = CampaignGroups.list_polls(group)
+
+    for {tab, expected} <- [events: "General assembly", polls: "Which evening"] do
+      html =
+        conn
+        |> get(Routes.campaign_group_path(conn, :show, project.id, group.id, tab: tab))
+        |> html_response(200)
+
+      assert html =~ expected
+      refute html =~ "Their"
+    end
+
+    html =
+      conn
+      |> get(Routes.campaign_group_path(conn, :show, project.id, group.id))
+      |> html_response(200)
+
+    assert html =~ ~s|data-kind="event"|
+    assert html =~ ~s|data-kind="poll_draft"|
+
+    index =
+      conn |> get(Routes.campaign_group_path(conn, :index, project.id)) |> html_response(200)
+
+    assert index =~ "1 event"
+    assert index =~ "1 date poll"
+  end
+
+  test "a deleted draft event is in the dossier again after restoring it", %{project: project} do
+    {:ok, group} = CampaignGroups.create_group(project.id, %{"name" => "Assembly"})
+    {:ok, event} = Keila.Events.create_event(project.id, event_params("General assembly"))
+    {:ok, 1} = CampaignGroups.set_events(group, [event.id])
+
+    :ok = Keila.Trash.put_event(event)
+    Keila.Repo.delete!(event)
+    assert CampaignGroups.list_events(group) == []
+
+    [entry] = Keila.Trash.list(project.id).data
+    {:ok, _} = Keila.Trash.restore(project.id, entry.id)
+
+    assert [%{title: "General assembly"}] = CampaignGroups.list_events(group)
+  end
+
+  defp event_params(title),
+    do: %{"title" => title, "starts_at" => ~U[2027-03-01 18:00:00Z], "time_zone" => "Etc/UTC"}
+
+  defp insert_poll(project_id, title) do
+    Keila.Repo.insert!(%Keila.Polls.Poll{project_id: project_id, title: title})
   end
 end

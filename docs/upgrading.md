@@ -19,6 +19,37 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.12
+
+- **Backup first.** One migration runs on the first start:
+  `20261226090000_campaign_groups_add_events_and_polls` adds the tables that
+  put events and date polls into dossiers and changes no data.
+- Nothing else is required besides the restart.
+- The signature and the footer text of the project settings now also end the
+  emails of events and date polls that use no template of their own. Check
+  the settings of your projects if you do not want that.
+
+### 0.3.11
+
+- **Backup first.** No migration runs.
+- Nothing is required besides the restart.
+
+### 0.3.10
+
+- **Backup first.** Three migrations run on the first start.
+  `20261223090000_project_settings_create` adds the table
+  `project_settings`, `20261224090000_user_passkeys_create` the table
+  `user_passkeys`, and
+  `20261225090000_project_settings_add_sending_and_appointments` adds columns
+  to `project_settings`. No data is changed.
+- Nothing else is required besides the restart.
+- Optional: for the page "Backups", run `ops/backup.sh` from cron and take
+  over the mount and `BACKUP_STATUS_FILE` from `deploy/compose.yaml`
+  ([backup.md](backup.md)).
+- Optional, for a demo instance only: `DEMO_MODE` and the files in
+  `deploy/demo/` ([demo.md](demo.md)). Never set `DEMO_MODE` on an instance
+  with real data.
+
 ### 0.3.9
 
 - Sessions are extended while they are used, and the sign-in page has a

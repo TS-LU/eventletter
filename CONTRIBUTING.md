@@ -91,8 +91,11 @@ are kept but may miss strings for new features.
 
 Emails and reply pages of events are also in Luxembourgish (`lb`, domain
 `events`). Address readers with the polite form and these spellings:
-"Däer" (not "Dir"), "Äech" (not "Iech"), "mir" (not "mär") and "wgl."
-(not "w.e.g.").
+"Däer" (not "Dir"), "Äech" (not "Iech"), "Mäer" (not "mir" or "mär", written
+"mäer" inside a sentence) and "wgl." (not "w.e.g.").
+
+Help with translations is welcome. Open tasks are listed under
+[good first issue](https://github.com/TS-LU/eventletter/labels/good%20first%20issue).
 
 ## License of contributions
 

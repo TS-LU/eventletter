@@ -1,0 +1,50 @@
+<div class="flex flex-col gap-8">
+  <section aria-labelledby="rename-group-heading">
+    <h2 id="rename-group-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "Rename dossier")}
+    </h2>
+    <.form
+      :let={f}
+      for={@changeset}
+      as={:group}
+      action={Routes.campaign_group_path(@conn, :update, @current_project.id, @group.id)}
+      method="put"
+      id="rename-campaign-group"
+      class="max-w-xl flex flex-col sm:flex-row sm:items-end gap-4"
+    >
+      <div class="form-row flex-grow">
+        {label(f, :name, dgettext("eventletter", "Name"))}
+        {text_input(f, :name, class: "text-black", maxlength: 80)}
+      </div>
+      <button type="submit" class="button button--text">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </.form>
+  </section>
+
+  <section aria-labelledby="delete-group-heading">
+    <h2 id="delete-group-heading" class="text-xl mb-4">
+      {dgettext("eventletter", "Delete dossier")}
+    </h2>
+    <.form
+      for={%{}}
+      action={Routes.campaign_group_path(@conn, :delete, @current_project.id, @group.id)}
+      method="delete"
+      id="delete-campaign-group"
+    >
+      <button
+        class="button button--text"
+        type="submit"
+        data-confirm={
+          dgettext(
+            "eventletter",
+            "Delete this dossier? What is in it stays. The dossier does not go to the trash."
+          )
+        }
+      >
+        {render_icon(:trash)}
+        {dgettext("eventletter", "Delete dossier")}
+      </button>
+    </.form>
+  </section>
+</div>

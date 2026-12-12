@@ -660,7 +660,7 @@ msgstr "Título 3"
 #: lib/keila_web/templates/account/edit.html.heex:45
 #, elixir-autogen, elixir-format
 msgid "Here you can update your Keila password."
-msgstr "Aqui você pode atualizar sua senha do Keila."
+msgstr "Aqui você pode atualizar sua senha do EventLetter."
 
 #: lib/keila_web/views/public_form_view.ex:126
 #, elixir-autogen, elixir-format
@@ -832,7 +832,7 @@ msgstr "Assunto da Minha Campanha"
 #: lib/keila_web/templates/project/new.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "My Keila Project"
-msgstr "Meu Projeto Keila"
+msgstr "Meu Projeto EventLetter"
 
 #: lib/keila/contacts/contacts.ex:309
 #, elixir-autogen, elixir-format
@@ -1083,7 +1083,7 @@ msgstr "Enviado em:"
 #: lib/keila_web/templates/auth/reset_change_password.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "Set a new secure password to keep using Keila."
-msgstr "Defina uma nova senha segura para continuar usando o Keila."
+msgstr "Defina uma nova senha segura para continuar usando o EventLetter."
 
 #: lib/keila_web/templates/campaign/_settings_dialog.html.heex:28
 #: lib/keila_web/templates/campaign/edit_live.html.heex:46
@@ -1191,7 +1191,7 @@ msgstr "Obrigado por se inscrever!"
 #: lib/keila_web/templates/sender/verification_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Thank you for verifying your sender. You can now start sending emails with Keila."
-msgstr "Obrigado por verificar seu remetente. Agora você pode começar a enviar e-mails com o Keila."
+msgstr "Obrigado por verificar seu remetente. Agora você pode começar a enviar e-mails com o EventLetter."
 
 #: lib/keila_web/templates/form/edit_live.html.heex:147
 #, elixir-autogen, elixir-format
@@ -1208,7 +1208,7 @@ msgstr "Obrigado!"
 #: lib/keila_web/templates/form/edit_live.html.heex:684
 #, elixir-autogen, elixir-format
 msgid "Thanks for trying out Keila!"
-msgstr "Obrigado por experimentar o Keila!"
+msgstr "Obrigado por experimentar o EventLetter!"
 
 #: lib/keila/contacts/import.ex:42
 #, elixir-autogen, elixir-format
@@ -1330,7 +1330,7 @@ msgstr "Usuários"
 #: lib/keila_web/templates/project/index.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila!"
-msgstr "Bem-vindo ao Keila!"
+msgstr "Bem-vindo ao EventLetter!"
 
 #: lib/keila_web/views/public_form_view.ex:358
 #, elixir-autogen, elixir-format
@@ -1512,7 +1512,7 @@ msgstr "Crie seu próprio design"
 #: lib/keila_web/templates/project/_empty_state_forms_contacts.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "Grow your audience with Keila!"
-msgstr "Aumente seu público com o Keila!"
+msgstr "Aumente seu público com o EventLetter!"
 
 #: lib/keila_web/templates/project/_empty_state_forms_contacts.html.heex:8
 #, elixir-autogen, elixir-format
@@ -1533,12 +1533,12 @@ msgstr "Importar"
 #: lib/keila_web/templates/template/_empty_state.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Keila comes with a great default template so you don’t have\nto become a designer before you start sending emails.\n\nBut if you want a more personalized look for your campaigns,\ncreate your own design with the template editor.\n"
-msgstr "O Keila vem com um ótimo modelo padrão para que você não precise\nse tornar um designer antes de começar a enviar e-mails.\n\nMas se você quiser um visual mais personalizado para suas campanhas,\ncrie seu próprio design com o editor de modelos.\n"
+msgstr "O EventLetter vem com um ótimo modelo padrão para que você não precise\nse tornar um designer antes de começar a enviar e-mails.\n\nMas se você quiser um visual mais personalizado para suas campanhas,\ncrie seu próprio design com o editor de modelos.\n"
 
 #: lib/keila_web/templates/project/index.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "Keila organizes contacts, forms, and campaigns in *projects*.\n\nYou can create multiple projects, e.g. if you want\nto separate your gardening business newsletter from\nyour chess club member list.\n"
-msgstr "O Keila organiza contatos, formulários e campanhas em *projetos*.\n\nVocê pode criar vários projetos, por exemplo, se desejar\nseparar a newsletter do seu negócio de jardinagem da\nlista de membros do seu clube de xadrez.\n"
+msgstr "O EventLetter organiza contatos, formulários e campanhas em *projetos*.\n\nVocê pode criar vários projetos, por exemplo, se desejar\nseparar a newsletter do seu negócio de jardinagem da\nlista de membros do seu clube de xadrez.\n"
 
 #: lib/keila_web/templates/project/_empty_state_senders.html.heex:6
 #, elixir-autogen, elixir-format
@@ -1613,12 +1613,12 @@ msgstr "Você pode criar um ou vários formulários para permitir que novos cont
 #: lib/keila_web/templates/project/_empty_state_templates_campaigns.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "You can get started sending campaigns with Keila’s default template now.\n\nTo create your design, you can use the template editor.\n"
-msgstr "Você pode começar a enviar campanhas com o modelo padrão do Keila agora.\n\nPara criar seu próprio design, você pode usar o editor de modelos.\n"
+msgstr "Você pode começar a enviar campanhas com o modelo padrão do EventLetter agora.\n\nPara criar seu próprio design, você pode usar o editor de modelos.\n"
 
 #: lib/keila_web/templates/project/_empty_state_campaigns.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "You’re ready to send your first campaign with Keila.\n"
-msgstr "Você está pronto para enviar sua primeira campanha com o Keila.\n"
+msgstr "Você está pronto para enviar sua primeira campanha com o EventLetter.\n"
 
 #: lib/keila_web/templates/contact/_tabs.html.heex:9
 #, elixir-autogen, elixir-format
@@ -1961,7 +1961,7 @@ msgstr "Inserir Código"
 #: lib/keila_web/templates/email_editor/_wysiwyg_dialogs.html.heex:278
 #, elixir-autogen, elixir-format
 msgid "Read more about [how to use Liquid in Keila](https://www.keila.io/docs/campaigns#liquid-templating)\nor about [custom contact data](https://www.keila.io/docs/contacts#contact-data).\n"
-msgstr "Leia mais sobre [como usar Liquid no Keila](https://www.keila.io/docs/campaigns#liquid-templating)\nou sobre [dados de contato personalizados](https://www.keila.io/docs/contacts#contact-data).\n"
+msgstr "Leia mais sobre [como usar Liquid no EventLetter](https://www.keila.io/docs/campaigns#liquid-templating)\nou sobre [dados de contato personalizados](https://www.keila.io/docs/contacts#contact-data).\n"
 
 #: lib/keila_web/templates/email_editor/_wysiwyg_dialogs.html.heex:239
 #, elixir-autogen, elixir-format
@@ -2044,7 +2044,7 @@ msgstr "Ativar rastreamento de cliques/aberturas"
 #: lib/keila_web/templates/account/edit.html.heex:80
 #, elixir-autogen, elixir-format
 msgid "Here you can change the language for the Keila interface."
-msgstr "Aqui você pode alterar o idioma da interface do Keila."
+msgstr "Aqui você pode alterar o idioma da interface do EventLetter."
 
 #: lib/keila_web/views/template_view.ex:59
 #, elixir-autogen, elixir-format
@@ -2101,7 +2101,7 @@ msgstr "Use o formulário de upload para carregar sua primeira imagem.\n"
 #: lib/keila_web/templates/api_key/_empty_state.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "With API keys, you can use the Keila API to manage campaigns\nand contacts programmatically.\n"
-msgstr "Com chaves de API, você pode usar a API do Keila para gerenciar campanhas\ne contatos programaticamente.\n"
+msgstr "Com chaves de API, você pode usar a API do EventLetter para gerenciar campanhas\ne contatos programaticamente.\n"
 
 #: lib/keila_web/views/template_view.ex:204
 #, elixir-autogen, elixir-format
@@ -2828,12 +2828,12 @@ msgstr "Conjunto de Configuração"
 #: lib/keila/mailings/sender_adapters/shared_ses.ex:61
 #, elixir-autogen, elixir-format
 msgid "Verify Your Email for Keila"
-msgstr "Verifique seu e-mail para o Keila"
+msgstr "Verifique seu e-mail para o EventLetter"
 
 #: lib/keila/mailings/sender_adapters/shared_ses.ex:64
 #, elixir-autogen, elixir-format
 msgid "Please click on the following link to verify your email address %{email} for use with Keila."
-msgstr "Clique no link a seguir para verificar seu endereço de e-mail %{email} para uso com o Keila."
+msgstr "Clique no link a seguir para verificar seu endereço de e-mail %{email} para uso com o EventLetter."
 
 #: lib/keila_web/templates/sender/_shared_ses_config.html.heex:7
 #, elixir-autogen, elixir-format
@@ -2983,7 +2983,7 @@ msgstr "Destinatários"
 #: lib/keila_web/templates/auth/register.html.heex:12
 #, elixir-autogen, elixir-format
 msgid "Register your Keila account now and start your newsletter project within minutes."
-msgstr "Registre sua conta Keila agora e comece seu projeto de newsletter em minutos."
+msgstr "Registre sua conta EventLetter agora e comece seu projeto de newsletter em minutos."
 
 #: lib/keila_web/templates/campaign/edit_live.html.heex:55
 #, elixir-autogen, elixir-format
@@ -2999,7 +2999,7 @@ msgstr "Enviar visualização"
 #: lib/keila_web/templates/auth/register.html.heex:9
 #, elixir-autogen, elixir-format
 msgid "Start sending emails with Keila now"
-msgstr "Comece a enviar e-mails com o Keila agora"
+msgstr "Comece a enviar e-mails com o EventLetter agora"
 
 #: lib/keila_web/templates/contact/edit.html.heex:125
 #, elixir-autogen, elixir-format
@@ -3678,7 +3678,7 @@ msgstr "Tipo de modelo para e-mails em texto simples."
 #: lib/keila_web/templates/template/new.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "The classic Keila template with easy options for adjusting styles."
-msgstr "O modelo clássico do Keila, com opções fáceis para ajustar estilos."
+msgstr "O modelo clássico do EventLetter, com opções fáceis para ajustar estilos."
 
 #: lib/keila_web/templates/form/edit_live.html.heex:587
 #, elixir-autogen, elixir-format

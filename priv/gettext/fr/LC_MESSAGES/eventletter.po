@@ -507,9 +507,6 @@ msgstr "Avec désinscription et capacité limitée, il ne peut pas y avoir plus 
 msgid "Opt-out: everyone is planned, people decline if they cannot come"
 msgstr "Désinscription : tout le monde est prévu et refuse s’il ne peut pas venir"
 
-msgid "Optional Keila HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
-msgstr "Modèle HTML Keila facultatif. Ses slots sont remplis avec : main (salutation ou texte d’invitation), infos (date, lieu, code d’accès), dagesuerdnung (description et fichiers), schluss (bouton de réponse). Le contenu d’un slot manquant va dans main. Le modèle peut utiliser {{ signatur }} et {{ unsubscribe_link }}."
-
 msgid "PDF only, up to %{count} files and %{max} together. The files are sent with every email of this campaign and with test emails. Attached files make each email about a third larger than the files themselves, and many providers refuse emails above 10 to 25 MB."
 msgstr "PDF uniquement, jusqu'à %{count} fichiers et %{max} au total. Les fichiers sont envoyés avec chaque e-mail de cette campagne et avec les e-mails de test. Les pièces jointes rendent chaque e-mail environ un tiers plus lourd que les fichiers eux-mêmes, et de nombreux fournisseurs refusent les e-mails de plus de 10 à 25 Mo."
 
@@ -2033,9 +2030,6 @@ msgstr "Le fichier d'état n'existe pas ou ne peut pas être lu. Exécutez une f
 msgid "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
 msgstr "Définissez la variable BACKUP_STATUS_FILE et exécutez le script de sauvegarde depuis cron."
 
-msgid "This page only shows the result. EventLetter does not make backups itself and cannot change or delete them. The guide to backups and restore is in the file docs/backup.md of the project."
-msgstr "Cette page n'affiche que le résultat. EventLetter ne fait pas de sauvegardes lui-même et ne peut ni les modifier ni les supprimer. Le guide de sauvegarde et de restauration se trouve dans le fichier docs/backup.md du projet."
-
 msgid "Sending"
 msgstr "Envoi"
 
@@ -2170,3 +2164,222 @@ msgstr "Personne n’est encore invité. Sur la page de l’événement, tu choi
 
 msgid "Open the event and invite"
 msgstr "Ouvrir l’événement et inviter"
+
+#, elixir-autogen, elixir-format
+msgid "Dossier deleted. What was in it stays."
+msgstr "Dossier supprimé. Son contenu est conservé."
+
+#, elixir-autogen, elixir-format
+msgid "Delete this dossier? What is in it stays. The dossier does not go to the trash."
+msgstr "Supprimer ce dossier ? Son contenu est conservé. Le dossier ne va pas dans la corbeille."
+
+#, elixir-autogen, elixir-format
+msgid "A dossier collects what belongs together, for example the emails, the event and the date poll of a general assembly. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr "Un dossier rassemble ce qui va ensemble, par exemple les e-mails, l’événement et le sondage de dates d’une assemblée générale. Un élément peut être dans plusieurs dossiers. Supprimer un dossier conserve son contenu."
+
+#, elixir-autogen, elixir-format
+msgid "Sections of the dossier"
+msgstr "Sections du dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Timeline"
+msgstr "Chronologie"
+
+#, elixir-autogen, elixir-format
+msgid "Email sent"
+msgstr "E-mail envoyé"
+
+#, elixir-autogen, elixir-format
+msgid "Email scheduled"
+msgstr "E-mail planifié"
+
+#, elixir-autogen, elixir-format
+msgid "Email draft"
+msgstr "Brouillon d’e-mail"
+
+#, elixir-autogen, elixir-format
+msgid "Date of the event"
+msgstr "Date de l’événement"
+
+#, elixir-autogen, elixir-format
+msgid "Date poll, draft"
+msgstr "Sondage de dates, brouillon"
+
+#, elixir-autogen, elixir-format
+msgid "Date poll started"
+msgstr "Sondage de dates lancé"
+
+#, elixir-autogen, elixir-format
+msgid "Date poll ends"
+msgstr "Fin du sondage de dates"
+
+#, elixir-autogen, elixir-format
+msgid "Nothing in this dossier yet. Choose emails, events and date polls in the tabs."
+msgstr "Rien dans ce dossier pour l’instant. Choisis des e-mails, des événements et des sondages de dates dans les onglets."
+
+#, elixir-autogen, elixir-format
+msgid "Events in this dossier"
+msgstr "Événements de ce dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Choose events"
+msgstr "Choisir des événements"
+
+#, elixir-autogen, elixir-format
+msgid "No events in this dossier yet. Choose them below."
+msgstr "Aucun événement dans ce dossier. Choisis-les ci-dessous."
+
+#, elixir-autogen, elixir-format
+msgid "The project has no events yet."
+msgstr "Le projet n’a pas encore d’événements."
+
+#, elixir-autogen, elixir-format
+msgid "Events of the project"
+msgstr "Événements du projet"
+
+#, elixir-autogen, elixir-format
+msgid "Date polls in this dossier"
+msgstr "Sondages de dates de ce dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Choose date polls"
+msgstr "Choisir des sondages de dates"
+
+#, elixir-autogen, elixir-format
+msgid "No date polls in this dossier yet. Choose them below."
+msgstr "Aucun sondage de dates dans ce dossier. Choisis-les ci-dessous."
+
+#, elixir-autogen, elixir-format
+msgid "The project has no date polls yet."
+msgstr "Le projet n’a pas encore de sondages de dates."
+
+#, elixir-autogen, elixir-format
+msgid "Date polls of the project"
+msgstr "Sondages de dates du projet"
+
+#, elixir-autogen, elixir-format
+msgid "The dossier now has %{count} event."
+msgid_plural "The dossier now has %{count} events."
+msgstr[0] "Le dossier contient maintenant %{count} événement."
+msgstr[1] "Le dossier contient maintenant %{count} événements."
+
+#, elixir-autogen, elixir-format
+msgid "The dossier now has %{count} date poll."
+msgid_plural "The dossier now has %{count} date polls."
+msgstr[0] "Le dossier contient maintenant %{count} sondage de dates."
+msgstr[1] "Le dossier contient maintenant %{count} sondages de dates."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} event"
+msgid_plural "%{count} events"
+msgstr[0] "%{count} événement"
+msgstr[1] "%{count} événements"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} date poll"
+msgid_plural "%{count} date polls"
+msgstr[0] "%{count} sondage de dates"
+msgstr[1] "%{count} sondages de dates"
+
+#, elixir-autogen, elixir-format
+msgid "Statistics"
+msgstr "Statistiques"
+
+#, elixir-autogen, elixir-format
+msgid "Day %{day}"
+msgstr "Jour %{day}"
+
+#, elixir-autogen, elixir-format
+msgid "The first seven days"
+msgstr "Les sept premiers jours"
+
+#, elixir-autogen, elixir-format
+msgid "Share of the sent emails that were opened or clicked within so many days after sending. Emails sent less than seven days ago still count."
+msgstr "Part des e-mails envoyés qui ont été ouverts ou cliqués dans ce nombre de jours après l’envoi. Les e-mails envoyés il y a moins de sept jours comptent encore."
+
+#, elixir-autogen, elixir-format
+msgid "Clicks per link"
+msgstr "Clics par lien"
+
+#, elixir-autogen, elixir-format
+msgid "Clicks"
+msgstr "Clics"
+
+#, elixir-autogen, elixir-format
+msgid "Emails with a click"
+msgstr "E-mails avec un clic"
+
+#, elixir-autogen, elixir-format
+msgid "Share of sent emails"
+msgstr "Part des envois"
+
+#, elixir-autogen, elixir-format
+msgid "No invitations of an event in this dossier were sent yet."
+msgstr "Aucune invitation à un événement de ce dossier n’a encore été envoyée."
+
+#, elixir-autogen, elixir-format
+msgid "Nobody was invited to a date poll of this dossier yet."
+msgstr "Personne n’a encore été invité à un sondage de dates de ce dossier."
+
+#, elixir-autogen, elixir-format
+msgid "Invited"
+msgstr "Invités"
+
+#, elixir-autogen, elixir-format
+msgid "Reply rate"
+msgstr "Taux de réponse"
+
+#, elixir-autogen, elixir-format
+msgid "Attendance rate"
+msgstr "Taux de présence"
+
+#, elixir-autogen, elixir-format
+msgid "Answered"
+msgstr "Ont répondu"
+
+#, elixir-autogen, elixir-format
+msgid "Participation"
+msgstr "Participation"
+
+#, elixir-autogen, elixir-format
+msgid "Comparison of the dossiers"
+msgstr "Comparaison des dossiers"
+
+#, elixir-autogen, elixir-format
+msgid "These texts are used when you start a new visual email, and at the end of the emails of events and date polls without their own template. Emails that already exist are not changed."
+msgstr "Ces textes sont utilisés pour les nouveaux e-mails visuels et à la fin des e-mails d’événements et de sondages de dates sans modèle propre. Les e-mails existants ne sont pas modifiés."
+
+#, elixir-autogen, elixir-format
+msgid "Added at the end of the text of a new visual email and of the emails of events and date polls. Line breaks are kept."
+msgstr "Ajoutée à la fin du texte d’un nouvel e-mail visuel et des e-mails d’événements et de sondages de dates. Les retours à la ligne sont conservés."
+
+#, elixir-autogen, elixir-format
+msgid "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+msgstr "Cette page indique seulement si la sauvegarde automatique a fonctionné. Les sauvegardes sont créées sur le serveur et restaurées là par son administrateur, pas dans EventLetter. Le guide se trouve dans le fichier docs/backup.md du projet."
+
+#, elixir-autogen, elixir-format
+msgid "What you can do yourself"
+msgstr "Ce que tu peux faire toi-même"
+
+#, elixir-autogen, elixir-format
+msgid "Download the data of one project as a ZIP file with CSV files of contacts, emails, events, date polls and participants: in the project settings, tab \"General\", \"Download the data of this project\"."
+msgstr "Télécharger les données d’un projet en fichier ZIP avec des fichiers CSV des contacts, e-mails, événements, sondages de dates et participants : dans les paramètres du projet, onglet « Général », « Télécharger les données de ce projet »."
+
+#, elixir-autogen, elixir-format
+msgid "That file is not a complete backup: images, layouts, senders and settings are missing."
+msgstr "Ce fichier n’est pas une sauvegarde complète : les images, les mises en page, les expéditeurs et les réglages manquent."
+
+#, elixir-autogen, elixir-format
+msgid "Contacts can be imported again from a CSV file, on the page \"Contacts\". The export of a project cannot be imported as a whole."
+msgstr "Les contacts peuvent être importés depuis un fichier CSV, sur la page « Contacts ». L’export d’un projet ne peut pas être réimporté en entier."
+
+msgid "Optional Keila HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
+msgstr "Modèle HTML EventLetter facultatif. Ses slots sont remplis avec : main (salutation ou texte d’invitation), infos (date, lieu, code d’accès), dagesuerdnung (description et fichiers), schluss (bouton de réponse). Le contenu d’un slot manquant va dans main. Le modèle peut utiliser {{ signatur }} et {{ unsubscribe_link }}."
+
+#, elixir-autogen, elixir-format
+msgid "New versions and what changed in them:"
+msgstr "Les nouvelles versions et leurs changements :"
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter releases"
+msgstr "Versions d’EventLetter"

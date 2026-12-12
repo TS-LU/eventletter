@@ -317,6 +317,9 @@ defmodule KeilaWeb.Router do
         CampaignGroupController,
         :set_campaigns
 
+    put "/projects/:project_id/dossiers/:id/events", CampaignGroupController, :set_events
+    put "/projects/:project_id/dossiers/:id/polls", CampaignGroupController, :set_polls
+
     # Eventletter: trash (ADR 0015)
     get "/projects/:project_id/trash", TrashController, :index
     post "/projects/:project_id/trash", TrashController, :apply

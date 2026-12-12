@@ -52,7 +52,12 @@ defmodule Keila.Polls.NotificationWorker do
   defp deliver(notification, poll, participant) do
     template = EmailMessage.template(poll)
     colors = if template, do: Emails.template_colors(template.assigns), else: %{}
-    content = Keila.Polls.Emails.build(notification.kind, poll, participant, colors)
+
+    content =
+      notification.kind
+      |> Keila.Polls.Emails.build(poll, participant, colors)
+      |> Emails.with_closing(poll.project_id, template)
+
     params = EmailMessage.content_params(poll, template, participant.contact_id, content)
 
     case TransactionalMessage.deliver(poll.project_id, params) do

@@ -15,7 +15,19 @@ const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;
 
 /** Plain text of the inner content of a button: tags dropped, entities decoded. */
 export const decodeText = (html) =>
-  html.replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity])
+  stripTags(html).replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity])
+
+// Removing one tag must not leave a new one behind, so repeat until nothing
+// changes. A "<" without its ">" is text and stays.
+const stripTags = (html) => {
+  let text = html
+  let previous
+  do {
+    previous = text
+    text = text.replace(/<[^<>]*>/g, "")
+  } while (text !== previous)
+  return text
+}
 
 /** Plain text as inner content of a button. */
 export const encodeText = (text) =>

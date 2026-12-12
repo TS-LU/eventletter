@@ -1,0 +1,23 @@
+<.form for={%{}} action={@action} method="put" id={@id} class="flex flex-col gap-4">
+  <input type="hidden" name={@name} value="" />
+  <fieldset class="flex flex-col gap-2">
+    <legend class="sr-only">{@legend}</legend>
+    <label :for={option <- @options} class="flex flex-wrap items-center gap-x-3 touch-target">
+      <input
+        type="checkbox"
+        name={@name}
+        value={option.id}
+        checked={MapSet.member?(@selected, option.id)}
+        class="text-emerald-500"
+      />
+      <span class="min-w-0 break-words">{option.title}</span>
+      <span class="text-sm text-gray-400">{option.note}</span>
+    </label>
+  </fieldset>
+  <div>
+    <button type="submit" class="button">
+      {render_icon(:check)}
+      {dgettext("eventletter", "Save selection")}
+    </button>
+  </div>
+</.form>

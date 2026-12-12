@@ -98,6 +98,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004); imports of `_eventletter_footer.scss`, `_eventletter_touch.scss` (touch targets of at least 44 px on touch screens; nothing wider than the screen) and `_eventletter_menu.scss` (side menu in groups; page columns follow the width of the bar; page footer hidden for signed-in users); import of `_eventletter_visual_editor.scss` (ADR 0017) |
 | `assets/package-lock.json` | Dependency changes for the build |
 | `assets/js/campaign-editors/mjml/index.js` | Code editor as insert target; takes over the source after the visual editor changed it (ADR 0017) |
+| `assets/js/campaign-editors/block/blocks/social-icons/index.js` | The colour options are built as elements instead of HTML |
+| `assets/js/campaign-editors/markdown/markdown-serializer.js` | Backslashes in the address and title of an image are escaped |
 | `lib/keila_web/components/email_editor_live.ex` | Assign `visual_editor` (ADR 0017) |
 | `lib/keila_web/templates/email_editor/email_editor.html.heex` | Visual campaigns render `_visual_editor.html` (ADR 0017) |
 | `assets/package.json` | Dependency changes for the build; grapesjs and grapesjs-mjml for the visual editor, TipTap for its fill-in mode (ADR 0017) |
@@ -116,6 +118,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005); copy into the trash before a campaign is deleted (ADR 0015, one call in each delete function) |
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
+| `lib/keila_web/templates/instance_admin/show.html.heex` | Link to the EventLetter releases instead of the note about Keila's update check |
+| `priv/gettext/*/LC_MESSAGES/{default,admin,auth}.po` | The translations say "EventLetter" where the source text says "Keila"; the source texts stay |
 | `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember` |
 | `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`); passes on that the editor was opened from the assistant (ADR 0022) |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |

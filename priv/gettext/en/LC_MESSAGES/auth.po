@@ -51,12 +51,12 @@ msgstr ""
 #: lib/keila/auth/emails.ex:128
 #, elixir-autogen, elixir-format
 msgid "Hey there,\n\nyou can login to Keila with the following link:\n\n%{url}\n\nIf you haven’t requested a login, simply ignore this message.\n"
-msgstr ""
+msgstr "Hey there,\n\nyou can login to EventLetter with the following link:\n\n%{url}\n\nIf you haven’t requested a login, simply ignore this message.\n"
 
 #: lib/keila/auth/emails.ex:104
 #, elixir-autogen, elixir-format
 msgid "Hey there,\n\nyou have requested a password reset for your Keila account.\n\nYou can set a new password by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to reset your password, simply ignore this message.\n"
-msgstr ""
+msgstr "Hey there,\n\nyou have requested a password reset for your EventLetter account.\n\nYou can set a new password by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to reset your password, simply ignore this message.\n"
 
 #: lib/keila_web/templates/auth/reset_success.html.heex:7
 #, elixir-autogen, elixir-format
@@ -171,12 +171,12 @@ msgstr ""
 #: lib/keila_web/templates/auth/activate_success.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila!"
-msgstr ""
+msgstr "Welcome to EventLetter!"
 
 #: lib/keila/auth/emails.ex:58
 #, elixir-autogen, elixir-format
 msgid "Welcome to Keila,\n\nplease confirm your new account by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to create an account, simply ignore this message.\n"
-msgstr ""
+msgstr "Welcome to EventLetter,\n\nplease confirm your new account by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to create an account, simply ignore this message.\n"
 
 #: lib/keila_web/templates/auth/activate_resend_success.html.heex:7
 #, elixir-autogen, elixir-format
@@ -191,12 +191,12 @@ msgstr ""
 #: lib/keila_web/templates/auth/reset_change_password_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You can now continue using Keila."
-msgstr ""
+msgstr "You can now continue using EventLetter."
 
 #: lib/keila_web/templates/auth/activate_required.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You need to verify your email before you can use Keila. Please check your inbox."
-msgstr ""
+msgstr "You need to verify your email before you can use EventLetter. Please check your inbox."
 
 #: lib/keila/auth/emails.ex:101
 #, elixir-autogen, elixir-format
@@ -221,4 +221,4 @@ msgstr ""
 #: lib/keila/auth/emails.ex:148
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Please Verify Your Email for Keila"
-msgstr ""
+msgstr "Please Verify Your Email for EventLetter"

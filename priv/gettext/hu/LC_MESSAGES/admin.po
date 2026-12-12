@@ -82,7 +82,7 @@ msgstr "E-mail"
 #: lib/keila_web/templates/user_admin/index.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "Here you can manage other users on your Keila instance."
-msgstr "Itt kezelheti a Keila példányán lévő többi felhasználót."
+msgstr "Itt kezelheti a EventLetter példányán lévő többi felhasználót."
 
 #: lib/keila_web/templates/shared_sender_admin/edit.html.heex:9
 #, elixir-autogen, elixir-format
@@ -108,7 +108,7 @@ msgstr "Megosztott feladók"
 #, elixir-autogen, elixir-format
 msgid "Shared Senders are available to all users on this instance of Keila."
 msgstr ""
-"A megosztott feladók a Keila ezen példányának minden felhasználója számára "
+"A megosztott feladók a EventLetter ezen példányának minden felhasználója számára "
 "elérhetők."
 
 #: lib/keila_web/templates/user_admin/index.html.heex:25
@@ -129,7 +129,7 @@ msgstr "Bejelentkezés mint"
 #: lib/keila_web/templates/layout/app.html.heex:16
 #, elixir-autogen, elixir-format
 msgid "A new version of Keila is available."
-msgstr "A Keila új verziója elérhető."
+msgstr "A EventLetter új verziója elérhető."
 
 #: lib/keila_web/templates/layout/app.html.heex:17
 #, elixir-autogen, elixir-format
@@ -144,12 +144,12 @@ msgstr "Rendszerinformáció"
 #: lib/keila_web/templates/instance_admin/show.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "You are currently running Keila %{version} on %{host}."
-msgstr "Jelenleg a Keila %{version} verzióját futtatja a(z) %{host} hoszton."
+msgstr "Jelenleg a EventLetter %{version} verzióját futtatja a(z) %{host} hoszton."
 
 #: lib/keila_web/templates/instance_admin/show.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "There are updates available for your Keila instance!"
-msgstr "Frissítések érhetők el a Keila példányához!"
+msgstr "Frissítések érhetők el a EventLetter példányához!"
 
 #: lib/keila_web/templates/instance_admin/show.html.heex:42
 #, elixir-autogen, elixir-format
@@ -159,7 +159,7 @@ msgstr "A frissítésellenőrzések le vannak tiltva."
 #: lib/keila_web/templates/instance_admin/show.html.heex:37
 #, elixir-autogen, elixir-format
 msgid "You seem to be running the most recent version of Keila!"
-msgstr "Úgy tűnik, a Keila legfrissebb verzióját futtatja!"
+msgstr "Úgy tűnik, a EventLetter legfrissebb verzióját futtatja!"
 
 #: extra/keila_cloud_web/templates/cloud_admin/user_account_status.html.heex:47
 #, elixir-autogen, elixir-format

@@ -30,4 +30,8 @@ assert.equal(decodeText(encodeText("a & b < c > d &amp; e")), "a & b < c > d &am
 assert(isSimpleText("<p>Hi <strong>you</strong> <a href=\"https://x\" target=\"_blank\">link</a></p><ul><li>a</li></ul>"))
 assert(isSimpleText("Plain {{ contact.first_name }} text"))
 for (const bad of ["<h2>T</h2>", "<p><u>x</u></p>", "<p><s>x</s></p>", "<span style=\"color:red\">x</span>", "<p style=\"x\">x</p>", "<table></table>", "<a href=\"x\" style=\"y\">z</a>", "<div>x</div>"]) assert(!isSimpleText(bad), bad)
+assert.equal(decodeText("<b>Jetzt</b> &amp; hier"), "Jetzt & hier")
+assert.equal(decodeText("a<<i>>b"), "ab")
+assert.equal(decodeText("1 < 2"), "1 < 2")
+assert.equal(decodeText("&lt;b&gt;"), "<b>")
 console.log("parts ok")

@@ -26,8 +26,18 @@ defmodule Keila.Trash do
     campaign: {"mailings_campaigns", "subject", [{"campaign_group_members", "campaign_id"}]},
     event:
       {"events_events", "title",
-       [{"events_participants", "event_id"}, {"events_reminder_rules", "event_id"}]},
-    poll: {"polls", "title", [{"poll_options", "poll_id"}, {"poll_participants", "poll_id"}]}
+       [
+         {"events_participants", "event_id"},
+         {"events_reminder_rules", "event_id"},
+         {"campaign_group_events", "event_id"}
+       ]},
+    poll:
+      {"polls", "title",
+       [
+         {"poll_options", "poll_id"},
+         {"poll_participants", "poll_id"},
+         {"campaign_group_polls", "poll_id"}
+       ]}
   }
 
   # References that are set to NULL on restore when the referenced row no
@@ -56,7 +66,9 @@ defmodule Keila.Trash do
   # Rows that are left out on restore when the referenced row no longer
   # exists, because they mean nothing without it.
   @required_refs %{
-    "campaign_group_members" => [{"group_id", "campaign_groups"}]
+    "campaign_group_members" => [{"group_id", "campaign_groups"}],
+    "campaign_group_events" => [{"group_id", "campaign_groups"}],
+    "campaign_group_polls" => [{"group_id", "campaign_groups"}]
   }
 
   @doc "Number of days an entry stays in the trash."

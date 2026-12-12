@@ -39,6 +39,12 @@
       <br />
     <% end %>
   <% else %>
-    <p>{dgettext("admin", "Update checks are disabled.")}</p>
+    <%!-- Eventletter: link to the releases instead of Keila's update check --%>
+    <p>
+      {dgettext("eventletter", "New versions and what changed in them:")}
+      <a href="https://github.com/TS-LU/eventletter/releases" class="underline touch-target">
+        {dgettext("eventletter", "EventLetter releases")}
+      </a>
+    </p>
   <% end %>
 </div>

@@ -351,7 +351,7 @@ These come unchanged from Keila.
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available |
 | New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | Planned (0.3.13) |
-| Update check against the releases of EventLetter on GitHub (page "Version"), made by the server, kept for a day and can be turned off | Planned (0.3.13) |
+| Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | Planned (0.3.13) |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.14) |
 | Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.14) |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.14) |

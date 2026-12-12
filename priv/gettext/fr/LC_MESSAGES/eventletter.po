@@ -2089,3 +2089,84 @@ msgstr "Connectez-vous avec %{email} et le mot de passe %{password}."
 
 msgid "No emails are sent in the demo."
 msgstr "Dans la démo, aucun e-mail n'est envoyé."
+
+msgid "Progress"
+msgstr "Progression"
+
+msgid "Content"
+msgstr "Contenu"
+
+msgid "Check"
+msgstr "Vérifier"
+
+msgid "New email"
+msgstr "Nouvel e-mail"
+
+msgid "Save and continue"
+msgstr "Enregistrer et continuer"
+
+msgid "All options"
+msgstr "Toutes les options"
+
+msgid "How do you want to write?"
+msgstr "Comment veux-tu écrire ?"
+
+msgid "Texts, pictures and buttons in the look of your project. Good on the phone too."
+msgstr "Textes, images et boutons aux couleurs de ton projet. Pratique aussi sur le téléphone."
+
+msgid "Simple text"
+msgstr "Texte simple"
+
+msgid "Write like in a letter, with a layout around it."
+msgstr "Écrire comme dans une lettre, avec une mise en page autour."
+
+msgid "Who gets the email?"
+msgstr "Qui reçoit l’e-mail ?"
+
+msgid "There is no sender yet."
+msgstr "Il n’y a pas encore d’expéditeur."
+
+msgid "Write the email in the editor. Save there, then use the link back to the assistant."
+msgstr "Écris l’e-mail dans l’éditeur. Enregistre-le, puis suis le lien pour revenir à l’assistant."
+
+msgid "Write the email"
+msgstr "Écrire l’e-mail"
+
+msgid "Continue to the check"
+msgstr "Continuer vers la vérification"
+
+msgid "No sender chosen yet."
+msgstr "Aucun expéditeur choisi."
+
+msgid "Nothing is sent yet. In the editor you can send yourself a test email and then send it."
+msgstr "Rien n’est encore envoyé. Dans l’éditeur, tu peux t’envoyer un e-mail de test puis l’envoyer."
+
+msgid "Test and send"
+msgstr "Tester et envoyer"
+
+msgid "Keep as a draft"
+msgstr "Garder comme brouillon"
+
+msgid "Continue with the assistant"
+msgstr "Continuer avec l’assistant"
+
+msgid "Step by step with the assistant"
+msgstr "Pas à pas avec l’assistant"
+
+msgid "What and when"
+msgstr "Date"
+
+msgid "Reply until, days before the start (optional)"
+msgstr "Réponse jusqu’à, jours avant le début (facultatif)"
+
+msgid "Date, time and place are added below the text."
+msgstr "La date, l’heure et le lieu sont ajoutés sous le texte."
+
+msgid "Reply until"
+msgstr "Réponse jusqu’au"
+
+msgid "Nobody is invited yet. On the page of the event you choose who is invited, look at the email and send it."
+msgstr "Personne n’est encore invité. Sur la page de l’événement, tu choisis les invités, tu regardes l’e-mail et tu l’envoies."
+
+msgid "Open the event and invite"
+msgstr "Ouvrir l’événement et inviter"

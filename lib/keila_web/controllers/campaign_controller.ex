@@ -215,7 +215,9 @@ defmodule KeilaWeb.CampaignController do
           "templates" => templates,
           "segments" => segments,
           "account" => account,
-          "locale" => Gettext.get_locale()
+          "locale" => Gettext.get_locale(),
+          # Eventletter: link back to the assistant (ADR 0022)
+          "assistant" => conn.query_params["assistant"] == "1"
         }
       )
     else

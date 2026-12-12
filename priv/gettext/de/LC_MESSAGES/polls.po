@@ -273,7 +273,7 @@ msgid "Emails"
 msgstr "E-Mails"
 
 msgid "Sender"
-msgstr "Absender"
+msgstr "Sender"
 
 msgid "Language of emails"
 msgstr "Sprache der E-Mails"
@@ -364,7 +364,7 @@ msgid "Invitations can only be sent while the poll is open for answers."
 msgstr "Einladungen gehen nur, solange die Umfrage für Antworten offen ist."
 
 msgid "Please choose a sender for this poll first."
-msgstr "Wähle zuerst einen Absender für diese Umfrage."
+msgstr "Wähle zuerst einen Sender für diese Umfrage."
 
 msgid "%{count} invitation is being sent."
 msgid_plural "%{count} invitations are being sent."

@@ -6,6 +6,16 @@
   </div>
 </div>
 
+<%!-- Eventletter: assistant in steps (ADR 0022) --%>
+<div class="container mb-2">
+  <a
+    href={Routes.campaign_assistant_path(@conn, :new, @current_project.id)}
+    class="button button--large"
+  >
+    {dgettext("eventletter", "Step by step with the assistant")}
+  </a>
+</div>
+
 <%!-- Eventletter: start from a campaign template (ADR 0010) --%>
 <div class="container mb-4">
   <p class="max-w-xl text-gray-300">

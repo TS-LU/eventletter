@@ -2,6 +2,23 @@
   x-data="{activeDialog: null, showSendMenu: false}"
   x-init="Hooks.RememberUnsaved.mounted.call({el: $el})"
 >
+  <%!-- Eventletter: back to the assistant (ADR 0022) --%>
+  <div :if={@assistant} class="container pt-4">
+    <a
+      class="inline-flex items-center min-h-[2.75rem] underline"
+      href={
+        Routes.campaign_assistant_path(
+          @socket,
+          :show,
+          @current_project.id,
+          @campaign.id,
+          "review"
+        )
+      }
+    >
+      {dgettext("eventletter", "Continue with the assistant")}
+    </a>
+  </div>
   <div class="container flex py-8 sm:py-11 sm:mb-4">
     <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center">
       <h1 class="text-2xl md:text-3xl text-gray-100">

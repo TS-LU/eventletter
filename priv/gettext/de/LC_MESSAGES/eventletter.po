@@ -185,10 +185,10 @@ msgid "Changing the rule removes future drafts that no longer match it and creat
 msgstr "Eine geänderte Regel entfernt künftige Entwürfe, die nicht mehr passen, und legt fehlende Termine an. Termine mit Einladungen bleiben erhalten."
 
 msgid "Choose a sender"
-msgstr "Absender wählen"
+msgstr "Sender wählen"
 
 msgid "Choose a sender (Edit) before sending invitations."
-msgstr "Wähle unter „Bearbeiten“ einen Absender, bevor du Einladungen verschickst."
+msgstr "Wähle unter „Bearbeiten“ einen Sender, bevor du Einladungen verschickst."
 
 msgid "Choose one or more segments:"
 msgstr "Wähle eine oder mehrere Gruppen:"
@@ -535,7 +535,7 @@ msgid "Please choose a PDF file."
 msgstr "Bitte wähle eine PDF-Datei."
 
 msgid "Please choose a sender for this event first."
-msgstr "Bitte wähle zuerst einen Absender für diese Veranstaltung."
+msgstr "Bitte wähle zuerst einen Sender für diese Veranstaltung."
 
 msgid "Present"
 msgstr "Anwesend"
@@ -954,10 +954,10 @@ msgid "Nobody is waiting for this email. Add invitees first."
 msgstr "Niemand wartet auf diese E-Mail. Füge zuerst Eingeladene hinzu."
 
 msgid "A sender is set."
-msgstr "Ein Absender ist gesetzt."
+msgstr "Ein Sender ist gesetzt."
 
 msgid "No sender is set. Choose one in the event form."
-msgstr "Kein Absender gesetzt. Wähle einen im Formular der Veranstaltung."
+msgstr "Kein Sender gesetzt. Wähle einen im Formular der Veranstaltung."
 
 msgid "The event starts in the future."
 msgstr "Die Veranstaltung liegt in der Zukunft."
@@ -990,7 +990,7 @@ msgid "Segments: %{names}"
 msgstr "Gruppen: %{names}"
 
 msgid "Sender: %{sender}"
-msgstr "Absender: %{sender}"
+msgstr "Sender: %{sender}"
 
 msgid "none"
 msgstr "keiner"
@@ -1549,7 +1549,7 @@ msgid "Too many checks. Please wait 15 minutes."
 msgstr "Zu viele Prüfungen. Bitte warte 15 Minuten."
 
 msgid "Only SMTP senders can be checked."
-msgstr "Nur SMTP-Absender können geprüft werden."
+msgstr "Nur SMTP-Sender können geprüft werden."
 
 msgid "Please fill in the server and the connection security."
 msgstr "Bitte trage den Server und die Verbindungssicherheit ein."
@@ -1844,7 +1844,7 @@ msgid "Not available"
 msgstr "Nicht verfügbar"
 
 msgid "SMTP senders do not report them"
-msgstr "SMTP-Absender melden sie nicht"
+msgstr "SMTP-Sender melden sie nicht"
 
 msgid "Rates are based on the sent emails. Opens are not reliable: some email apps load images in advance, others block them. Clicks are more reliable."
 msgstr "Die Quoten beziehen sich auf die gesendeten E-Mails. Öffnungen sind unzuverlässig: Manche E-Mail-Programme laden Bilder vorab, andere blockieren sie. Klicks sind verlässlicher."
@@ -1962,7 +1962,7 @@ msgid "Logo, colours and fonts"
 msgstr "Logo, Farben und Schriften"
 
 msgid "Senders"
-msgstr "Absender"
+msgstr "Sender"
 
 msgid "Texts of new emails"
 msgstr "Texte neuer E-Mails"
@@ -2052,13 +2052,13 @@ msgid "Europe/Luxembourg (standard)"
 msgstr "Europe/Luxembourg (Standard)"
 
 msgid "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
-msgstr "Eine neue E-Mail beginnt mit Absender und Layout der vorherigen. Diese beiden Einstellungen gelten für die erste E-Mail des Projekts und für neue Veranstaltungen und Umfragen ohne eigenen Absender."
+msgstr "Eine neue E-Mail beginnt mit Sender und Layout der vorherigen. Diese beiden Einstellungen gelten für die erste E-Mail des Projekts und für neue Veranstaltungen und Umfragen ohne eigenen Sender."
 
 msgid "Default sender"
-msgstr "Standardabsender"
+msgstr "Standard-Sender"
 
 msgid "Manage senders"
-msgstr "Absender verwalten"
+msgstr "Sender verwalten"
 
 msgid "Default layout"
 msgstr "Standardlayout"
@@ -2070,7 +2070,7 @@ msgid "Language of invitations and reply pages"
 msgstr "Sprache der Einladungen und Antwortseiten"
 
 msgid "Default sender and layout"
-msgstr "Standardabsender und Standardlayout"
+msgstr "Standard-Sender und Standard-Layout"
 
 msgid "Time zone and language of events and polls"
 msgstr "Zeitzone und Sprache von Veranstaltungen und Umfragen"
@@ -2089,3 +2089,84 @@ msgstr "Melde dich mit %{email} und dem Passwort %{password} an."
 
 msgid "No emails are sent in the demo."
 msgstr "In der Demo werden keine E-Mails verschickt."
+
+msgid "Progress"
+msgstr "Fortschritt"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Check"
+msgstr "Prüfen"
+
+msgid "New email"
+msgstr "Neue E-Mail"
+
+msgid "Save and continue"
+msgstr "Speichern und weiter"
+
+msgid "All options"
+msgstr "Alle Optionen"
+
+msgid "How do you want to write?"
+msgstr "Wie möchtest du schreiben?"
+
+msgid "Texts, pictures and buttons in the look of your project. Good on the phone too."
+msgstr "Texte, Bilder und Knöpfe im Aussehen deines Projekts. Auch am Handy gut zu bedienen."
+
+msgid "Simple text"
+msgstr "Einfacher Text"
+
+msgid "Write like in a letter, with a layout around it."
+msgstr "Schreiben wie in einem Brief, mit einem Layout drumherum."
+
+msgid "Who gets the email?"
+msgstr "Wer bekommt die E-Mail?"
+
+msgid "There is no sender yet."
+msgstr "Es gibt noch keinen Sender."
+
+msgid "Write the email in the editor. Save there, then use the link back to the assistant."
+msgstr "Schreibe die E-Mail im Editor. Speichere dort und folge dann dem Link zurück zum Assistenten."
+
+msgid "Write the email"
+msgstr "E-Mail schreiben"
+
+msgid "Continue to the check"
+msgstr "Weiter zum Prüfen"
+
+msgid "No sender chosen yet."
+msgstr "Noch kein Sender gewählt."
+
+msgid "Nothing is sent yet. In the editor you can send yourself a test email and then send it."
+msgstr "Es wird noch nichts versendet. Im Editor kannst du dir eine Test-E-Mail schicken und die E-Mail dann versenden."
+
+msgid "Test and send"
+msgstr "Testen und versenden"
+
+msgid "Keep as a draft"
+msgstr "Als Entwurf behalten"
+
+msgid "Continue with the assistant"
+msgstr "Weiter mit dem Assistenten"
+
+msgid "Step by step with the assistant"
+msgstr "Schritt für Schritt mit dem Assistenten"
+
+msgid "What and when"
+msgstr "Termin"
+
+msgid "Reply until, days before the start (optional)"
+msgstr "Antwort bis, Tage vor Beginn (optional)"
+
+msgid "Date, time and place are added below the text."
+msgstr "Datum, Uhrzeit und Ort werden unter dem Text ergänzt."
+
+msgid "Reply until"
+msgstr "Antwort bis"
+
+msgid "Nobody is invited yet. On the page of the event you choose who is invited, look at the email and send it."
+msgstr "Noch ist niemand eingeladen. Auf der Seite der Veranstaltung wählst du aus, wer eingeladen wird, siehst dir die E-Mail an und versendest sie."
+
+msgid "Open the event and invite"
+msgstr "Veranstaltung öffnen und einladen"

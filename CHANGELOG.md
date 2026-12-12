@@ -10,6 +10,25 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-12
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Assistant for a new email in four steps: start, recipients and sender,
+  content in the editor, check (ADR 0022). Every step saves the draft and can
+  be opened again; testing and sending stay in the editor. The page "New
+  Campaign" links to it
+- Assistant for a new event in four steps: what and when, replies,
+  invitation, check (ADR 0022). Every step saves the draft; inviting stays on
+  the page of the event. The page "New event" links to it
+
+### Changed
+
+- The German interface says "Sender" everywhere for the sender of an email,
+  as Keila does
+
 ## [0.3.10] - 2026-12-12
 
 Based on Keila 0.40.2.
@@ -708,7 +727,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.10...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.11...main
+[0.3.11]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.11
 [0.3.10]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.10
 [0.3.9]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.9
 [0.3.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.8

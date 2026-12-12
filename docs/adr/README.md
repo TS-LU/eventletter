@@ -27,3 +27,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0019](0019-project-settings.md) | Settings of a project in tabs | Accepted |
 | [0020](0020-backups-and-project-export.md) | Backups page and export of a project | Accepted |
 | [0021](0021-demo-instance.md) | Demo instance | Accepted |
+| [0022](0022-assistants.md) | Assistants for new emails and events | Accepted |

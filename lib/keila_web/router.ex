@@ -339,6 +339,18 @@ defmodule KeilaWeb.Router do
     # Eventletter: layouts without HTML (ADR 0010, part 3)
     get "/projects/:project_id/layouts/new", LayoutWizardController, :new
 
+    # Eventletter: assistant for a new email (ADR 0022)
+    get "/projects/:project_id/assistant/campaign", CampaignAssistantController, :new
+    post "/projects/:project_id/assistant/campaign", CampaignAssistantController, :create
+    get "/projects/:project_id/assistant/campaign/:id/:step", CampaignAssistantController, :show
+    put "/projects/:project_id/assistant/campaign/:id/:step", CampaignAssistantController, :update
+
+    # Eventletter: assistant for a new event (ADR 0022)
+    get "/projects/:project_id/assistant/event", EventAssistantController, :new
+    post "/projects/:project_id/assistant/event", EventAssistantController, :create
+    get "/projects/:project_id/assistant/event/:id/:step", EventAssistantController, :show
+    put "/projects/:project_id/assistant/event/:id/:step", EventAssistantController, :update
+
     # Eventletter: campaign templates (ADR 0010)
     get "/projects/:project_id/content-templates", ContentTemplateController, :index
     get "/projects/:project_id/content-templates/new", ContentTemplateController, :new

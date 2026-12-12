@@ -1,0 +1,33 @@
+<div class="container py-8 sm:py-11 max-w-xl">
+  <h1 class="text-2xl md:text-3xl text-gray-100 mb-6">{dgettext("eventletter", "New event")}</h1>
+  <.progress steps={steps(@conn, @event)} current="basics" />
+
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:event}
+    method={if @event, do: "put", else: "post"}
+    action={
+      if @event,
+        do: Routes.event_assistant_path(@conn, :update, @current_project.id, @event.id, "basics"),
+        else: Routes.event_assistant_path(@conn, :create, @current_project.id)
+    }
+    class="flex flex-col gap-4"
+  >
+    <div :if={!@event and @types != []} class="flex flex-col">
+      {label(f, :type_id, dgettext("eventletter", "Event type"))}
+      {select(f, :type_id, type_options(@types), class: "text-black w-full min-w-0")}
+    </div>
+    {render("_basics_fields.html", f: f, changeset: @changeset)}
+    <button class="button button--cta button--large self-start">
+      {dgettext("eventletter", "Save and continue")}
+    </button>
+  </.form>
+  <a
+    :if={@event}
+    class="inline-flex items-center min-h-[2.75rem] underline mt-4"
+    href={full_form_path(@conn, @event)}
+  >
+    {dgettext("eventletter", "All options")}
+  </a>
+</div>

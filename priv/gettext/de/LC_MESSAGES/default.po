@@ -430,7 +430,7 @@ msgstr "Sender %{sender} löschen?"
 #: lib/keila_web/templates/sender/delete.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "Type in the sender name to confirm its deletion:"
-msgstr "Gib den Namen des Absenders ein, um die Löschung zu bestätigen:"
+msgstr "Gib den Namen des Senders ein, um die Löschung zu bestätigen:"
 
 #: lib/keila_web/templates/template/delete.html.heex:3
 #, elixir-autogen, elixir-format
@@ -3849,7 +3849,7 @@ msgid "Based on Keila"
 msgstr "Basiert auf Keila"
 
 msgid "Login to the mail server failed. Check the user name and password of the sender."
-msgstr "Die Anmeldung am Mailserver ist fehlgeschlagen. Prüfe Benutzername und Passwort des Absenders."
+msgstr "Die Anmeldung am Mailserver ist fehlgeschlagen. Prüfe Benutzername und Passwort des Senders."
 
 msgid "One of the email addresses is not valid."
 msgstr "Eine der E-Mail-Adressen ist ungültig."
@@ -3858,7 +3858,7 @@ msgid "The mail server did not answer in time. Please try again later."
 msgstr "Der Mailserver hat nicht rechtzeitig geantwortet. Bitte versuche es später noch einmal."
 
 msgid "The mail server did not accept the email. Check the settings of the sender."
-msgstr "Der Mailserver hat die E-Mail nicht angenommen. Prüfe die Einstellungen des Absenders."
+msgstr "Der Mailserver hat die E-Mail nicht angenommen. Prüfe die Einstellungen des Senders."
 
 msgid "Only PDF files can be attached."
 msgstr "Es können nur PDF-Dateien angehängt werden."

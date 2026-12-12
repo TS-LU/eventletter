@@ -1,0 +1,47 @@
+<div class="flex flex-col">
+  {label(@f, :title, dgettext("eventletter", "Title"))}
+  <%= with_validation(@f, :title) do %>
+    {text_input(@f, :title, class: "text-black w-full min-w-0", required: true)}
+  <% end %>
+</div>
+<div class="flex flex-col">
+  <label for="event_starts_at_local">{dgettext("eventletter", "Start")}</label>
+  <%= with_validation(@f, :starts_at) do %>
+    <input
+      type="datetime-local"
+      name="event[starts_at_local]"
+      id="event_starts_at_local"
+      value={local_value(@changeset, :starts_at)}
+      class="text-black w-full min-w-0"
+      required
+    />
+  <% end %>
+</div>
+<div class="flex flex-col">
+  <label for="event_ends_at_local">{dgettext("eventletter", "End (optional)")}</label>
+  <%= with_validation(@f, :ends_at) do %>
+    <input
+      type="datetime-local"
+      name="event[ends_at_local]"
+      id="event_ends_at_local"
+      value={local_value(@changeset, :ends_at)}
+      class="text-black w-full min-w-0"
+    />
+  <% end %>
+</div>
+<label class="flex items-center gap-2 min-h-[2.75rem]">
+  {checkbox(@f, :all_day)}
+  {dgettext("eventletter", "All-day event")}
+</label>
+<div class="flex flex-col">
+  {label(@f, :time_zone, dgettext("eventletter", "Time zone"))}
+  <%= with_validation(@f, :time_zone) do %>
+    {select(@f, :time_zone, time_zone_options(), class: "text-black w-full min-w-0")}
+  <% end %>
+</div>
+<div class="flex flex-col">
+  {label(@f, :location, dgettext("eventletter", "Location"))}
+  <%= with_validation(@f, :location) do %>
+    {text_input(@f, :location, class: "text-black w-full min-w-0")}
+  <% end %>
+</div>

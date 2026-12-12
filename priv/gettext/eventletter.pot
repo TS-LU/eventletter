@@ -2087,3 +2087,84 @@ msgstr ""
 
 msgid "No emails are sent in the demo."
 msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "New email"
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
+
+msgid "All options"
+msgstr ""
+
+msgid "How do you want to write?"
+msgstr ""
+
+msgid "Texts, pictures and buttons in the look of your project. Good on the phone too."
+msgstr ""
+
+msgid "Simple text"
+msgstr ""
+
+msgid "Write like in a letter, with a layout around it."
+msgstr ""
+
+msgid "Who gets the email?"
+msgstr ""
+
+msgid "There is no sender yet."
+msgstr ""
+
+msgid "Write the email in the editor. Save there, then use the link back to the assistant."
+msgstr ""
+
+msgid "Write the email"
+msgstr ""
+
+msgid "Continue to the check"
+msgstr ""
+
+msgid "No sender chosen yet."
+msgstr ""
+
+msgid "Nothing is sent yet. In the editor you can send yourself a test email and then send it."
+msgstr ""
+
+msgid "Test and send"
+msgstr ""
+
+msgid "Keep as a draft"
+msgstr ""
+
+msgid "Continue with the assistant"
+msgstr ""
+
+msgid "Step by step with the assistant"
+msgstr ""
+
+msgid "What and when"
+msgstr ""
+
+msgid "Reply until, days before the start (optional)"
+msgstr ""
+
+msgid "Date, time and place are added below the text."
+msgstr ""
+
+msgid "Reply until"
+msgstr ""
+
+msgid "Nobody is invited yet. On the page of the event you choose who is invited, look at the email and send it."
+msgstr ""
+
+msgid "Open the event and invite"
+msgstr ""

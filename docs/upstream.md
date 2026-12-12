@@ -117,7 +117,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
 | `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember` |
-| `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`) |
+| `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`); passes on that the editor was opened from the assistant (ADR 0022) |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/controllers/account_controller.ex` | Changing the password needs the current password and, with two-factor sign-in, a code; the new session keeps the choice to stay signed in |
 | `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form |
@@ -126,8 +126,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/helpers/auth_session/auth_session_plug.ex` | Extends the session token while it is used; marks an expired session |
 | `lib/keila_web/helpers/auth_session/require_auth_plug.ex` | Notice "You were signed out" after an expired session |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line) |
-| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash, campaign groups, two-factor reset by an administrator, "What's new" plug and page, settings of a project in tabs (ADR 0019), page "Backups" and export of a project as ZIP (ADR 0020), `KeilaWeb.DemoPlug` in the browser pipeline (ADR 0021); `KeilaWeb.LoginCsrfPlug` instead of `protect_from_forgery` in the browser pipeline |
-| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010); upload size limit in the demo instance (ADR 0021, one line) |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash, campaign groups, two-factor reset by an administrator, "What's new" plug and page, settings of a project in tabs (ADR 0019), page "Backups" and export of a project as ZIP (ADR 0020), assistants for a new email and a new event (ADR 0022), `KeilaWeb.DemoPlug` in the browser pipeline (ADR 0021); `KeilaWeb.LoginCsrfPlug` instead of `protect_from_forgery` in the browser pipeline |
+| `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010); upload size limit in the demo instance (ADR 0021, one line); link back to the assistant (ADR 0022) |
 | `lib/keila_web/live/content_template_edit_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/components/file_manager_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password |
@@ -135,11 +135,11 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/campaign/_settings_dialog.html.heex` | "Layout" label (ADR 0010) |
-| `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010); visual editor mode and insert target on the subject (ADR 0017) |
+| `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010); visual editor mode and insert target on the subject (ADR 0017); link back to the assistant (ADR 0022) |
 | `lib/keila_web/templates/campaign/_send_dialogs.html.heex` | Placeholder warning in the send and schedule dialogs (ADR 0010) |
 | `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call); filter by campaign group above the list and group labels per campaign (ADR 0016, two component calls, empty state only without a group filter) |
 | `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns |
-| `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017) |
+| `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017); link to the assistant (ADR 0022) |
 | `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |

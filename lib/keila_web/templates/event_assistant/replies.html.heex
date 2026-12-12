@@ -1,0 +1,56 @@
+<div class="container py-8 sm:py-11 max-w-xl">
+  <h1 class="text-2xl md:text-3xl text-gray-100 mb-6">{dgettext("eventletter", "New event")}</h1>
+  <.progress steps={steps(@conn, @event)} current="replies" />
+
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:event}
+    method="put"
+    action={
+      Routes.event_assistant_path(@conn, :update, @current_project.id, @event.id, "replies")
+    }
+    class="flex flex-col gap-4"
+  >
+    <div class="flex flex-col">
+      {label(f, :reply_mode, dgettext("eventletter", "Reply mode"))}
+      <%= with_validation(f, :reply_mode) do %>
+        {select(f, :reply_mode, reply_mode_options(), class: "text-black w-full min-w-0")}
+      <% end %>
+    </div>
+    <label class="flex items-center gap-2 min-h-[2.75rem]">
+      {checkbox(f, :allow_maybe)}
+      {dgettext("eventletter", "Allow \"maybe\" (explicit reply only)")}
+    </label>
+    <div class="flex flex-col">
+      <label for="event_reply_deadline_days">
+        {dgettext("eventletter", "Reply until, days before the start (optional)")}
+      </label>
+      <%= with_validation(f, :reply_deadline) do %>
+        <input
+          type="number"
+          min="0"
+          name="event[reply_deadline_days]"
+          id="event_reply_deadline_days"
+          value={days_value(@changeset, :reply_deadline)}
+          class="text-black w-32"
+        />
+      <% end %>
+    </div>
+    <div class="flex flex-col">
+      {label(f, :capacity, dgettext("eventletter", "Maximum number of participants (optional)"))}
+      <%= with_validation(f, :capacity) do %>
+        {number_input(f, :capacity, class: "text-black w-32", min: 1)}
+      <% end %>
+    </div>
+    <button class="button button--cta button--large self-start">
+      {dgettext("eventletter", "Save and continue")}
+    </button>
+  </.form>
+  <a
+    class="inline-flex items-center min-h-[2.75rem] underline mt-4"
+    href={full_form_path(@conn, @event)}
+  >
+    {dgettext("eventletter", "All options")}
+  </a>
+</div>

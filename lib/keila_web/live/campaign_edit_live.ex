@@ -32,6 +32,8 @@ defmodule KeilaWeb.CampaignEditLive do
       |> assign(:send_preview_error, nil)
       |> assign(:attachments, Mailings.CampaignAttachments.list(campaign))
       |> assign(:attachment_error, nil)
+      # Eventletter: link back to the assistant (ADR 0022)
+      |> assign(:assistant, session["assistant"] == true)
       |> allow_upload(:attachment,
         accept: [".pdf"],
         max_entries: 1,

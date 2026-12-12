@@ -346,7 +346,7 @@ These come unchanged from Keila.
 | Assistant for a new event, in the same way | 0.3.11, Available |
 | Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
-| Dossiers with events and date polls, timeline of a topic | Planned (0.3.12) |
+| Dossiers with events and date polls, timeline of a topic, tabs per kind | In progress |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.12) |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.13) |
 | Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.13) |

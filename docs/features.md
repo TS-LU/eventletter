@@ -350,7 +350,7 @@ These come unchanged from Keila.
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.14) |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available |
-| New look "Dark, refined" with a start page of the project built around tasks (next event, main actions, recent activity), on phone, tablet and computer | Planned (0.3.13) |
+| New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | Planned (0.3.13) |
 | Update check against the releases of EventLetter on GitHub (page "Version"), made by the server, kept for a day and can be turned off | Planned (0.3.13) |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.14) |
 | Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.14) |
@@ -385,7 +385,7 @@ These come unchanged from Keila.
 | Compose example with PostgreSQL, Mailpit override for test instances | Available |
 | Guides: installation, configuration, Plesk, upgrading, backup, tips, troubleshooting | Available |
 | Theming: logo, colours, fonts and name per instance and per project | Available |
-| CI: compile, format, tests, Docker build on every pull request | Available |
+| CI: compile, format and tests on every pull request; Docker build for pull requests that change the image and for every tag | Available |
 | Monthly check for new Keila releases | Available |
 | Nextcloud integration (files, calendar, contacts, login) | Later, frozen, see [roadmap](roadmap.md#nextcloud-integration-later) |
 | Upgrade path from an existing Keila installation | Planned (1.0.0) |

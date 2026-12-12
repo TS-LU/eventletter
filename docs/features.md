@@ -335,6 +335,7 @@ These come unchanged from Keila.
 | Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | 0.3.10, Available |
 | Page "Backups" (last run, status) and project export as a ZIP file (administrators) | 0.3.10, Available |
+| Download of the encrypted full backup from the page "Backups" (administrators, with confirmation again, warning, log entry and email to the owner), ADR 0024 (draft) | Planned (0.5.2, after the code check) |
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
 | Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
@@ -345,9 +346,10 @@ These come unchanged from Keila.
 | Assistant for a new email: steps with a progress bar, back at any time, draft saved after each step, "All options" for the full editor | 0.3.11, Available |
 | Assistant for a new event, in the same way | 0.3.11, Available |
 | Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
+| Signature and footer text of the project also at the end of the emails of events and date polls | In progress |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.13) |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | In progress |
-| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | Planned (0.3.12) |
+| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | In progress |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.13) |
 | Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.13) |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.13) |

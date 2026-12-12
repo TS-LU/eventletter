@@ -254,6 +254,20 @@ body.grid > aside:has(.evm) {
 
 // Phones: the drawer. Rows of at least 46 px, so every entry is easy to tap.
 @media (max-width: 639.98px) {
+    // The open menu takes the whole screen. Above the page, its last entries
+    // and links looked like a footer in the middle of it.
+    body.grid:has(#main-menu-toggle:checked) {
+        // The page sits in a wrapper next to the menu
+        > div {
+            display: none;
+        }
+
+        > aside {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+    }
+
     .evm {
         .evm-link,
         .evm-summary,

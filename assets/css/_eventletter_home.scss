@@ -114,6 +114,11 @@
     .evh-new__menu {
         bottom: 4rem;
     }
+
+    // The end of the page can be scrolled above the floating button
+    main:has(.evh-new) {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
 }
 
 .evh {

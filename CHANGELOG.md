@@ -10,6 +10,17 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.15] - 2026-12-12
+
+Based on Keila 0.40.2.
+
+### Fixed
+
+- On phones the open menu takes the whole screen. The page no longer follows
+  below it, where the links at the end of the menu looked like a footer in the
+  middle of the page
+- On phones the "New" button of the start page no longer covers the last entry
+
 ## [0.3.14] - 2026-12-12
 
 Based on Keila 0.40.2.
@@ -832,7 +843,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.14...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.15...main
+[0.3.15]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.15
 [0.3.14]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.14
 [0.3.13]: https://github.com/TS-LU/eventletter/tree/v0.3.13
 [0.3.12]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.12

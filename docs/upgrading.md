@@ -19,6 +19,12 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.15
+
+- **Backup first.** No migration runs.
+- Nothing is required besides the restart. This version only fixes the menu
+  and the start page on phones.
+
 ### 0.3.14
 
 - **Backup first.** No migration runs.

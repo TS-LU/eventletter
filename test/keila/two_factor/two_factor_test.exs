@@ -219,7 +219,9 @@ defmodule Keila.TwoFactorTest do
 
     test "an unfinished setup expires after 15 minutes", %{user: user} do
       {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
-      later = DateTime.add(@now, 16 * 60, :second)
+      # Counted from the real time: the setup is stamped by the database, and
+      # @now is fixed when the file is compiled.
+      later = DateTime.add(DateTime.utc_now(), 16 * 60, :second)
 
       assert TwoFactor.pending_secret(user.id, setup_id, later) == nil
 

@@ -10,9 +10,20 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
-## [0.3.13] - 2026-12-12
+## [0.3.14] - 2026-12-12
 
 Based on Keila 0.40.2.
+
+The first release with the changes of 0.3.13, which has no image.
+
+### Fixed
+
+- The release workflow starts again
+
+## [0.3.13] - 2026-12-12
+
+Based on Keila 0.40.2. Tagged only: no image and no release were published,
+because the release workflow did not start. Use 0.3.14.
 
 ### Added
 
@@ -821,8 +832,9 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.13...main
-[0.3.13]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.13
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.14...main
+[0.3.14]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.14
+[0.3.13]: https://github.com/TS-LU/eventletter/tree/v0.3.13
 [0.3.12]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.12
 [0.3.11]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.11
 [0.3.10]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.10

@@ -11,6 +11,11 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    # A called workflow cannot ask for more than its caller grants, or the
+    # whole run fails to start. The image job of CI reads pull requests.
+    permissions:
+      contents: read
+      pull-requests: read
 
   release:
     name: Build image and publish release

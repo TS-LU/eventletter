@@ -19,9 +19,10 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
-### 0.3.13
+### 0.3.14
 
 - **Backup first.** No migration runs.
+- There is no image of 0.3.13. Update from 0.3.12 straight to this version.
 - Nothing is required besides the restart.
 - The interface has a new look and can be light or dark. It follows the
   setting of the device until a user picks "Light" or "Dark". Your theme

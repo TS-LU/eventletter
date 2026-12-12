@@ -2,7 +2,7 @@
   <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
     <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("polls", "Date polls")}</h1>
     <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
-      <a href={Routes.poll_path(@conn, :new, @current_project.id)} class="button">
+      <a href={Routes.poll_path(@conn, :new, @current_project.id)} class="button button--cta">
         {render_icon(:document_add)}
         {dgettext("polls", "Create poll")}
       </a>
@@ -10,20 +10,28 @@
   </div>
 </div>
 
-<div class="container flex gap-4 mb-4">
-  <a
-    href={Routes.poll_path(@conn, :index, @current_project.id)}
-    class={"button button--text " <> if(@archived?, do: "", else: "underline")}
-  >
-    {dgettext("polls", "Current")}
-  </a>
-  <a
-    href={Routes.poll_path(@conn, :index, @current_project.id, archived: "true")}
-    class={"button button--text " <> if(@archived?, do: "underline", else: "")}
-  >
-    {dgettext("polls", "Archived")}
-  </a>
-</div>
+<nav class="container mb-6" aria-label={dgettext("polls", "Date polls")}>
+  <ul class="el-tabs">
+    <li>
+      <a
+        href={Routes.poll_path(@conn, :index, @current_project.id)}
+        class="el-tab"
+        aria-current={if !@archived?, do: "page"}
+      >
+        {dgettext("polls", "Current")}
+      </a>
+    </li>
+    <li>
+      <a
+        href={Routes.poll_path(@conn, :index, @current_project.id, archived: "true")}
+        class="el-tab"
+        aria-current={if @archived?, do: "page"}
+      >
+        {dgettext("polls", "Archived")}
+      </a>
+    </li>
+  </ul>
+</nav>
 
 <div class="container">
   <%= if @polls == [] do %>
@@ -39,7 +47,7 @@
             · {dgettext("polls", "Anonymous")}
           <% end %>
         </p>
-        <h2 class="font-light text-2xl mb-2">{poll.title}</h2>
+        <h2 class="el-card-title mb-2">{poll.title}</h2>
         <p>
           {dngettext("polls", "%{count} date", "%{count} dates", length(poll.options))}
         </p>

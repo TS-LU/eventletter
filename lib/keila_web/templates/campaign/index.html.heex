@@ -4,7 +4,7 @@
       {gettext("Campaigns")}
     </h1>
     <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
-      <a href={Routes.campaign_path(@conn, :new, @current_project.id)} class="button">
+      <a href={Routes.campaign_path(@conn, :new, @current_project.id)} class="button button--cta">
         {render_icon(:document_add)}
         {gettext("Create new campaign")}
       </a>
@@ -28,12 +28,15 @@
 <div class="container grid gap-4 md:grid-cols-2 md:gap-8">
   <%= for campaign <- @campaigns do %>
     <div class="card bg-gray-800">
-      <h2 class="font-light text-2xl flex items-center gap-2 mb-2">
+      <h2 class="el-card-title flex items-center gap-2 mb-2">
         {campaign.subject}
       </h2>
       <%!-- Eventletter: segment and recipients (internal only), groups (ADR 0016) --%>
       <KeilaWeb.CampaignAudience.line campaign={campaign} />
-      <KeilaWeb.CampaignGroupFilter.badges groups={Map.get(@campaign_group_map, campaign.id, [])} />
+      <KeilaWeb.CampaignGroupFilter.badges
+        project={@current_project}
+        groups={Map.get(@campaign_group_map, campaign.id, [])}
+      />
       <p class="text-sm flex items-center gap-2">
         {cond do
           campaign.sent_at ->

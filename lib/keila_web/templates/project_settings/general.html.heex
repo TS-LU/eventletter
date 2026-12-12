@@ -14,53 +14,59 @@
       project: @current_project.name
     )}
   </p>
-  <ul class="flex flex-col gap-2">
+  <ul class="el-rows">
     <li>
       <a
-        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        class="el-row"
         href={Routes.project_path(@conn, :edit, @current_project.id)}
       >
-        {dgettext("eventletter", "Name and deleting the project")}
+        <span>{dgettext("eventletter", "Name and deleting the project")}</span>
+        <span class="el-row__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
       </a>
     </li>
     <li>
       <a
-        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        class="el-row"
         href={Routes.theme_path(@conn, :edit, @current_project.id)}
       >
-        {dgettext("eventletter", "Logo, colours and fonts")}
+        <span>{dgettext("eventletter", "Logo, colours and fonts")}</span>
+        <span class="el-row__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
       </a>
     </li>
     <li>
       <a
-        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        class="el-row"
         href={Routes.sender_path(@conn, :index, @current_project.id)}
       >
-        {dgettext("eventletter", "Senders")}
+        <span>{dgettext("eventletter", "Senders")}</span>
+        <span class="el-row__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
       </a>
     </li>
     <li>
       <a
-        class="button button--large button--white min-h-[2.75rem] w-full justify-start"
+        class="el-row"
         href={Routes.project_settings_path(@conn, :show, @current_project.id, "texts")}
       >
-        {dgettext("eventletter", "Texts of new emails")}
+        <span>{dgettext("eventletter", "Texts of new emails")}</span>
+        <span class="el-row__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
       </a>
     </li>
     <li>
       <a
-        class="button button--large button--white w-full justify-start"
+        class="el-row"
         href={Routes.project_settings_path(@conn, :show, @current_project.id, "sending")}
       >
-        {dgettext("eventletter", "Default sender and layout")}
+        <span>{dgettext("eventletter", "Default sender and layout")}</span>
+        <span class="el-row__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
       </a>
     </li>
     <li>
       <a
-        class="button button--large button--white w-full justify-start"
+        class="el-row"
         href={Routes.project_settings_path(@conn, :show, @current_project.id, "appointments")}
       >
-        {dgettext("eventletter", "Time zone and language of events and polls")}
+        <span>{dgettext("eventletter", "Time zone and language of events and polls")}</span>
+        <span class="el-row__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
       </a>
     </li>
   </ul>
@@ -77,7 +83,7 @@
         )}
       </p>
       <a
-        class="button button--large button--white min-h-[2.75rem] w-full justify-start sm:w-auto"
+        class="button sm:self-start"
         href={Routes.project_export_path(@conn, :show, @current_project.id)}
         download
       >

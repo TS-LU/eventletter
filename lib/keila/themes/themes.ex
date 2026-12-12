@@ -26,6 +26,7 @@ defmodule Keila.Themes do
       :accent_color,
       :accent_dark_color,
       :accent_text_color,
+      :accent_on_color,
       :heading_font,
       :body_font,
       :logo_url,
@@ -78,6 +79,10 @@ defmodule Keila.Themes do
 
   # Minimum contrast: WCAG AA for large text and interface components.
   @min_contrast 3.0
+  # Text on a filled button: WCAG AA for text.
+  @min_text_contrast 4.5
+  # The lightest dark surface of the interface (--el-surface-2)
+  @dark_surface {28, 38, 54}
 
   @doc "Keys of the selectable fonts."
   @spec font_keys() :: [String.t()]
@@ -89,6 +94,9 @@ defmodule Keila.Themes do
 
   @doc "The minimum contrast ratio checked when settings are saved."
   def min_contrast, do: @min_contrast
+
+  @doc "The minimum contrast of an own text colour on the accent colour."
+  def min_text_contrast, do: @min_text_contrast
 
   # ---------------------------------------------------------------------------
   # Resolving
@@ -117,10 +125,14 @@ defmodule Keila.Themes do
 
     accent = pick.(:accent_color)
 
-    # Without an explicit dark accent, a custom accent gets a darkened one.
+    # Without an explicit dark accent, a custom accent gets a darkened one. The
+    # dark accent of the instance does not belong to a project's own accent.
     dark =
-      (settings && settings.accent_dark_color) || Keyword.get(instance, :accent_dark_color) ||
-        derived_dark(accent)
+      cond do
+        settings && settings.accent_dark_color -> settings.accent_dark_color
+        settings && settings.accent_color -> derived_dark(accent)
+        true -> Keyword.get(instance, :accent_dark_color) || derived_dark(accent)
+      end
 
     %Theme{
       project_id: project_id,
@@ -128,12 +140,69 @@ defmodule Keila.Themes do
       accent_color: accent,
       accent_dark_color: dark,
       accent_text_color: pick.(:accent_text_color),
+      accent_on_color: on_color(accent, settings, instance),
       heading_font: pick.(:heading_font),
       body_font: pick.(:body_font),
       logo_url: logo_url(settings, project_id, instance),
       heading_font_url: if(instance[:heading_font_file], do: "/theme/fonts/heading.woff2"),
       body_font_url: if(instance[:body_font_file], do: "/theme/fonts/body.woff2")
     }
+  end
+
+  # The text on a surface in the accent colour: the text colour that is set if
+  # it can be read there, otherwise white or a dark shade of the accent.
+  defp on_color(accent, settings, instance) do
+    {:ok, background} = Color.parse(accent)
+    set = (settings && settings.accent_text_color) || Keyword.get(instance, :accent_text_color)
+
+    with true <- is_binary(set),
+         {:ok, rgb} <- Color.parse(set),
+         true <- Color.contrast(rgb, background) >= @min_text_contrast do
+      set
+    else
+      _ -> readable_on(background)
+    end
+  end
+
+  defp readable_on(background) do
+    best =
+      [{255, 255, 255}, Color.mix(background, {0, 0, 0}, 0.8)]
+      |> Enum.max_by(&Color.contrast(&1, background))
+
+    if Color.contrast(best, background) >= @min_text_contrast,
+      do: Color.to_hex(best),
+      else: "#000000"
+  end
+
+  # The accent as colour of text and marks on the dark surfaces: lightened until
+  # it has the contrast for text.
+  defp ink(accent) do
+    {:ok, rgb} = Color.parse(accent)
+
+    Enum.reduce_while(0..10, "#ffffff", fn step, fallback ->
+      mixed = Color.mix(rgb, {255, 255, 255}, step / 10)
+
+      if Color.contrast(mixed, @dark_surface) >= @min_text_contrast,
+        do: {:halt, Color.to_hex(mixed)},
+        else: {:cont, fallback}
+    end)
+  end
+
+  # The accent colour as text in the light appearance: darkened until it can be
+  # read on white and on the tint of the marked menu entry.
+  defp light_ink(accent) do
+    {:ok, rgb} = Color.parse(accent)
+    white = {255, 255, 255}
+    tint = Color.mix(white, rgb, 0.12)
+
+    Enum.reduce_while(0..20, "#000000", fn step, fallback ->
+      mixed = Color.mix(rgb, {0, 0, 0}, step / 20)
+
+      if Color.contrast(mixed, white) >= @min_text_contrast and
+           Color.contrast(mixed, tint) >= @min_text_contrast,
+         do: {:halt, Color.to_hex(mixed)},
+         else: {:cont, fallback}
+    end)
   end
 
   defp derived_dark(accent) when accent == @defaults.accent_color, do: @defaults.accent_dark_color
@@ -195,6 +264,9 @@ defmodule Keila.Themes do
     (palette ++
        [
          "--accent-text: #{channels(theme.accent_text_color)}",
+         "--accent-on-500: #{channels(theme.accent_on_color)}",
+         "--accent-ink: #{channels(ink(theme.accent_color))}",
+         "--accent-ink-light: #{channels(light_ink(theme.accent_color))}",
          "--font-heading: #{font_stack(theme.heading_font)}",
          "--font-body: #{font_stack(theme.body_font)}"
        ])
@@ -294,8 +366,8 @@ defmodule Keila.Themes do
   @doc """
   Validates and saves the theme settings of a project. The resolved colours
   (with instance values and defaults for empty fields) must have a contrast
-  of at least #{@min_contrast}:1 between accent text and dark accent, and
-  between dark accent and white.
+  of at least #{@min_contrast}:1 between dark accent and white, and an own
+  text colour one of #{@min_text_contrast}:1 on the accent colour.
   """
   @spec update_project_settings(Keila.Projects.Project.id(), map()) ::
           {:ok, ThemeSettings.t()} | {:error, Ecto.Changeset.t()}
@@ -320,15 +392,9 @@ defmodule Keila.Themes do
   defp validate_contrast(changeset, project_id) do
     theme = resolve(Ecto.Changeset.apply_changes(changeset), project_id)
     {:ok, dark} = Color.parse(theme.accent_dark_color)
-    {:ok, text} = Color.parse(theme.accent_text_color)
 
     changeset
-    |> check_contrast(
-      :accent_text_color,
-      text,
-      dark,
-      "has too little contrast to the dark accent"
-    )
+    |> check_text_contrast(theme)
     |> check_contrast(
       :accent_dark_color,
       dark,
@@ -337,8 +403,22 @@ defmodule Keila.Themes do
     )
   end
 
-  defp check_contrast(changeset, field, a, b, message) do
-    if Color.contrast(a, b) >= @min_contrast do
+  # Only a text colour of the project itself: the colour chosen without one is
+  # always readable.
+  defp check_text_contrast(changeset, theme) do
+    if Ecto.Changeset.get_field(changeset, :accent_text_color) do
+      {:ok, text} = Color.parse(theme.accent_text_color)
+      {:ok, accent} = Color.parse(theme.accent_color)
+      message = "has too little contrast to the accent colour"
+
+      check_contrast(changeset, :accent_text_color, text, accent, message, @min_text_contrast)
+    else
+      changeset
+    end
+  end
+
+  defp check_contrast(changeset, field, a, b, message, minimum \\ @min_contrast) do
+    if Color.contrast(a, b) >= minimum do
       changeset
     else
       ratio = :erlang.float_to_binary(Color.contrast(a, b), decimals: 1)

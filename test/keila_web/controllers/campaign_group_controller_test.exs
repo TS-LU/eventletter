@@ -53,6 +53,9 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
     assert html =~ "Issue one"
     refute html =~ outside.subject
     assert html =~ ~s|data-campaign-groups|
+    # The label of the dossier leads to the dossier.
+    assert html =~
+             ~s|href="#{Routes.campaign_group_path(conn, :show, project.id, group.id)}" class="el-dossier"|
   end
 
   test "a filter without campaigns does not show the first-campaign hint", %{

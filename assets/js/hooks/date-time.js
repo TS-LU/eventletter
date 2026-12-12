@@ -40,6 +40,24 @@ const putLocalDateTime = el => {
   if (!rawDate) return
 
   const date = new Date(rawDate)
+
+  // Eventletter: a short form for cards ("short", or "day" without a time),
+  // optionally in a given time zone. The year only when it is not this one.
+  const resolution = el.dataset.resolution
+  if (resolution === "short" || resolution === "day") {
+    const time = resolution === "short" ? "2-digit" : undefined
+    el.innerText = date.toLocaleString(undefined, {
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit",
+      year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+      hour: time,
+      minute: time,
+      timeZone: el.dataset.timeZone || undefined
+    })
+    return
+  }
+
   el.innerText = date.toLocaleString(undefined, {
     weekday: "short",
     year: "numeric",

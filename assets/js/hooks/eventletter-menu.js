@@ -103,8 +103,52 @@ function initMenu() {
   nav.classList.add("evm--ready")
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initMenu)
-} else {
+// The switch of the drawer on phones: tells its state and closes with Escape.
+function initDrawer() {
+  const toggle = document.getElementById("main-menu-toggle")
+  if (!toggle) return
+
+  const buttons = ["show-main-menu", "hide-main-menu"].map((id) => document.getElementById(id))
+  const sync = () => {
+    const state = toggle.checked ? "true" : "false"
+    toggle.setAttribute("aria-expanded", state)
+    buttons.forEach((button) => button && button.setAttribute("aria-expanded", state))
+  }
+
+  toggle.addEventListener("change", sync)
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !toggle.checked) return
+    toggle.checked = false
+    sync()
+    toggle.focus()
+  })
+  sync()
+}
+
+// The button "New" of the start page: closes with Escape and on a tap
+// elsewhere.
+function initNewButton() {
+  const menu = document.querySelector("details[data-evm-new]")
+  if (!menu) return
+
+  document.addEventListener("click", (event) => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false
+  })
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return
+    menu.open = false
+    menu.querySelector("summary").focus()
+  })
+}
+
+function init() {
+  initNewButton()
+  initDrawer()
   initMenu()
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init)
+} else {
+  init()
 }

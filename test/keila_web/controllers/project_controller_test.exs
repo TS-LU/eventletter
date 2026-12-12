@@ -40,6 +40,21 @@ defmodule KeilaWeb.ProjectControllerTest do
   end
 
   @tag :project_controller
+  test "the list shows a card with figures for each project", %{conn: conn} do
+    conn =
+      conn
+      |> with_login()
+      |> post(Routes.project_path(conn, :post_new, project: %{name: "My Project"}))
+
+    html = conn |> recycle() |> get(Routes.project_path(conn, :index)) |> html_response(200)
+
+    assert html =~ "project-card__initial"
+    assert html =~ "My Project"
+    assert html =~ "None planned"
+    assert html =~ "project-card--new"
+  end
+
+  @tag :project_controller
   test "deleting a project requires confirmation", %{conn: conn} do
     conn = with_login(conn)
 

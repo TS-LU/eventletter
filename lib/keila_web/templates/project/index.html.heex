@@ -27,25 +27,24 @@
     </div>
   </div>
 <% else %>
-  <div class="container flex py-8 sm:py-11">
-    <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
-      <h1 class="text-2xl sm:text-3xl text-gray-100">
-        {gettext("Your Projects")}
-      </h1>
-      <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
-        <a href={Routes.project_path(@conn, :new)} class="button button--large">
-          {render_icon(:document_add)}
-          {gettext("Create a new project")}
-        </a>
-      </div>
-    </div>
+  <%!-- Eventletter: one card per project with a few figures --%>
+  <div class="container py-8 sm:py-11">
+    <h1 class="text-2xl sm:text-3xl text-gray-100">
+      {gettext("Your Projects")}
+    </h1>
   </div>
 
-  <div class="container grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8">
+  <div class="container project-cards mb-8">
     <%= for project <- @projects do %>
-      <a class="card bg-gray-800 text-2xl" href={Routes.project_path(@conn, :show, project.id)}>
-        {project.name}
-      </a>
+      <KeilaWeb.ProjectCards.card
+        href={Routes.project_path(@conn, :show, project.id)}
+        name={project.name}
+        summary={@summaries[project.id]}
+      />
     <% end %>
+    <KeilaWeb.ProjectCards.new_card
+      href={Routes.project_path(@conn, :new)}
+      label={gettext("Create a new project")}
+    />
   </div>
 <% end %>

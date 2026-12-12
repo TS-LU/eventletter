@@ -55,6 +55,7 @@ services:
       MAILER_SMTP_AUTH_METHOD: "none"
       MAILER_SMTP_TLS_MODE: "none"
       DEMO_MODE: "true"
+      DISABLE_UPDATE_CHECK: "true"
       DEMO_RESET_HOURS: "${DEMO_RESET_HOURS:-3}"
       DEMO_LOGIN_EMAIL: "${DEMO_LOGIN_EMAIL:-demo@example.org}"
       DEMO_LOGIN_PASSWORD: "${DEMO_LOGIN_PASSWORD:?set DEMO_LOGIN_PASSWORD in .env}"

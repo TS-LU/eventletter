@@ -10,7 +10,7 @@ defmodule Keila.Instance.Release do
   def changeset(struct \\ %__MODULE__{}, params) do
     struct
     |> cast(params, [:version, :published_at, :changelog])
-    |> validate_required([:version, :published_at, :changelog])
+    |> validate_required([:version, :published_at])
     |> validate_change(:version, fn :version, version ->
       case Version.parse(version) do
         {:ok, _} -> []

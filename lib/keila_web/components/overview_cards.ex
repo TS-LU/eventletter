@@ -14,7 +14,7 @@ defmodule KeilaWeb.OverviewCards do
   def group(assigns) do
     ~H"""
     <section class="flex flex-col gap-2" aria-labelledby={@id}>
-      <h2 id={@id} class="text-xs font-semibold uppercase tracking-wider text-gray-400">
+      <h2 id={@id} class="text-sm font-semibold text-gray-400">
         {@title}
       </h2>
       <div class="overview-tiles">

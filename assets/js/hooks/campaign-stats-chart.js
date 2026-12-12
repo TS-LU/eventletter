@@ -1,10 +1,14 @@
 import Chart from "chart.js/auto"
 
-const legendColor = "#F1F5F9"
-const gridColor = "#475569"
-const tickColor = "#94a3b8"
+// Legend, grid and axis follow the light or dark appearance.
+const color = (name, fallback) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 
 const chartOptions = (max) => {
+  const legendColor = color("--el-text", "#F1F5F9")
+  const gridColor = color("--el-line", "#475569")
+  const tickColor = color("--el-muted", "#94a3b8")
+
   return {
     responsive: true,
     plugins: {
@@ -114,8 +118,18 @@ const insertOrUpdateGraph = (el) => {
 export default {
   mounted() {
     insertOrUpdateGraph(this.el)
+    this.onTheme = () => {
+      const chart = Chart.getChart(this.el)
+      if (!chart) return
+      chart.options = chartOptions(chart.options.scales.y.max)
+      chart.update()
+    }
+    window.addEventListener("eventletter:theme", this.onTheme)
   },
   updated() {
     insertOrUpdateGraph(this.el)
+  },
+  destroyed() {
+    window.removeEventListener("eventletter:theme", this.onTheme)
   }
 }

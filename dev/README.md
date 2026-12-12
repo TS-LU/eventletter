@@ -73,6 +73,20 @@ docker compose -f dev/compose.dev.yaml --env-file dev/.env down -v
 The admin user is only created on an empty database. To change the admin
 password later, change it in the app, or reset the stack with `down -v`.
 
+## Screenshots of the documentation
+
+```sh
+dev/screenshots.sh
+```
+
+builds the image, starts a throwaway installation with demo data, takes all
+pictures in `docs/images` with Playwright (desktop 1180 px, phone 375 px) and
+removes the installation again. Run it after a change of the interface and
+look at every picture before you commit it. Requirements: Docker, Node.js with
+the `playwright` package and its Chromium (`npm install -g playwright`,
+`npx playwright install chromium`), and optionally `pngquant`. The data comes
+from the demo data (`Keila.Demo.Seed`) and `dev/screenshots_data.exs`.
+
 ## Running the test suite
 
 The tests need PostgreSQL and the Elixir tool chain. See

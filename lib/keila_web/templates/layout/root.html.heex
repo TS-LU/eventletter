@@ -4,6 +4,19 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <%!-- Eventletter: light or dark is set before the first paint --%>
+    <script>
+      (function () {
+        var choice = "auto"
+        try {
+          choice = window.localStorage.getItem("eventletter-theme") || "auto"
+        } catch (_error) {}
+        var light =
+          choice === "light" ||
+          (choice !== "dark" && window.matchMedia("(prefers-color-scheme: light)").matches)
+        document.documentElement.dataset.theme = light ? "light" : "dark"
+      })()
+    </script>
     {csrf_meta_tag()}
     <title>
       {get_meta(
@@ -32,6 +45,13 @@
     <body class="grid grid-cols-1 sm:grid-cols-[16em,1fr]">
       {render("_menu.html", Map.put(assigns, :theme, theme))}
       <div>
+        <%!-- Eventletter: on tablets the name of the project is above the page --%>
+        <div :if={assigns[:current_project]} class="container evm-page-chip">
+          <KeilaWeb.EventletterMenu.project_chip
+            href={Routes.project_path(@conn, :index)}
+            name={@current_project.name}
+          />
+        </div>
         {@inner_content}
         {render("_footer.html", Map.put(assigns, :theme, theme))}
       </div>

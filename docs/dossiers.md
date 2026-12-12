@@ -19,9 +19,9 @@ A copy of a campaign is not in any dossier. Add it on purpose.
 
 ## Find the campaigns of a dossier
 
-The campaign list shows the dossiers of every campaign and a row of links
-above the list: **All campaigns** and one link per dossier. The link of a
-dossier adds `?dossier=<id>` to the address of the campaign list.
+The campaign list shows the dossiers of every campaign under its subject; each
+name opens the dossier. A row of links above the list has **All campaigns**
+and one link per dossier. The link of a dossier adds `?dossier=<id>` to the address of the campaign list.
 
 ## Statistics of a dossier
 

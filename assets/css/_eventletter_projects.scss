@@ -1,0 +1,121 @@
+// Cards of the project list (KeilaWeb.ProjectCards). As many columns as fit.
+.project-cards {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+}
+
+.project-card {
+    @apply gap-4 p-4;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 1rem;
+    border: 1px solid var(--el-line);
+    background: var(--el-surface);
+    color: var(--el-text);
+    font-size: 0.9375rem;
+
+    &:hover {
+        background: var(--el-surface-2);
+    }
+}
+
+.project-card--new {
+    @apply gap-2;
+    align-items: center;
+    justify-content: center;
+    min-height: 6rem;
+    border: 1px dashed var(--el-border-control);
+    background: transparent;
+    color: var(--el-muted);
+
+    &:hover {
+        background: var(--el-surface);
+        color: var(--el-text);
+    }
+}
+
+.project-card__plus {
+    display: flex;
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.project-card__head {
+    @apply gap-3;
+    display: flex;
+    align-items: center;
+}
+
+.project-card__initial,
+.project-card__logo {
+    @apply rounded-md;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+}
+
+.project-card__initial {
+    @apply text-xl font-semibold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--el-surface-2);
+    color: var(--el-muted);
+}
+
+.project-card__logo {
+    @apply bg-white p-1;
+    object-fit: contain;
+}
+
+.project-card__name {
+    @apply text-xl font-semibold leading-tight;
+    flex-grow: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.project-card__arrow {
+    @apply text-gray-400;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+// On phones each label stands above its value.
+.project-card__figures {
+    display: flex;
+    flex-direction: column;
+}
+
+.project-card__label {
+    color: var(--el-muted);
+    font-size: 0.8125rem;
+}
+
+.project-card__value {
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.project-card__when {
+    color: var(--el-muted);
+    font-size: 0.8125rem;
+    display: block;
+}
+
+@media (min-width: 640px) {
+    .project-card__figures {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 1rem;
+        row-gap: 0.5rem;
+        align-items: baseline;
+    }
+
+    .project-card__value {
+        margin-bottom: 0;
+    }
+}

@@ -100,7 +100,7 @@
     </p>
   <% else %>
     <div class="overflow-x-auto">
-      <table class="w-full text-left">
+      <table class="el-people w-full text-left">
         <thead>
           <tr class="text-gray-400 text-sm">
             <th class="py-2 pr-4">{dgettext("eventletter", "Name")}</th>
@@ -113,26 +113,33 @@
         <tbody>
           <%= for p <- @participants do %>
             <tr class="border-t border-gray-700 align-top">
-              <td class="py-2 pr-4">
+              <td class="py-2 pr-4" data-cell="name">
                 {contact_name(p.contact)}
                 <%= if p.contact do %>
                   <span class="block text-sm text-gray-400">{p.contact.email}</span>
                 <% end %>
               </td>
-              <td class="py-2 pr-4">{reply_label(p.state)}</td>
-              <td class="py-2 pr-4">
+              <td class="py-2 pr-4" data-cell="reply">
+                <span class={["el-chip", "el-chip--#{p.state}"]}>{reply_label(p.state)}</span>
+              </td>
+              <td class="py-2 pr-4" data-cell="email">
                 <KeilaWeb.DeliveryStatus.label
                   status={@delivery[p.id]}
                   marked={not is_nil(p.delivery_failed_at)}
                 />
               </td>
-              <td class="py-2 pr-4 text-sm text-gray-300">
+              <td
+                class="py-2 pr-4 text-sm text-gray-300"
+                data-cell="changed"
+                data-empty={is_nil(p.replied_at)}
+              >
                 <%= if p.replied_at do %>
                   {local_datetime_tag(p.replied_at)} {replied_by_label(p.replied_by)}
                 <% end %>
               </td>
-              <td class="py-2">
-                <%= if p.contact && can_edit?(@event) && p.state != :cancelled_by_organiser do %>
+              <% actions? = p.contact && can_edit?(@event) && p.state != :cancelled_by_organiser %>
+              <td class="py-2" data-cell="actions" data-empty={!actions?}>
+                <%= if actions? do %>
                   <details class="relative">
                     <summary class="cursor-pointer text-sm">
                       {dgettext("eventletter", "More")}

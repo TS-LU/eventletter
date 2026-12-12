@@ -32,3 +32,11 @@ development. Never use real contact data for testing.
 
 The detailed upstream setup guide, including the dev container, is in
 [docs/keila/CONTRIBUTING.md](keila/CONTRIBUTING.md).
+
+## Where CI runs
+
+The jobs of `.github/workflows/ci.yml` run on GitHub-hosted `ubuntu-latest`
+runners. A fork or a maintainer can run them on their own runner instead: set
+the repository variable `CI_RUNNER` to the label of that runner. Without the
+variable nothing changes. Use a runner only for a private repository whose
+pull requests you trust, because a workflow can run any code on it.

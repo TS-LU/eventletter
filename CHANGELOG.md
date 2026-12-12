@@ -10,6 +10,68 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.13] - 2026-12-12
+
+Based on Keila 0.40.2.
+
+### Added
+
+- The interface can be light or dark. It follows the setting of the device
+  until "Dark" or "Light" is picked under "Appearance", in the menu under
+  "Account and info" or on the page "Account". The choice is stored in the
+  browser. Public pages, emails and their previews do not change
+- Administrators see when a newer version of EventLetter is out. The server
+  asks GitHub once a day for the releases; no data of the instance is sent.
+  `DISABLE_UPDATE_CHECK=true` turns this off
+- On tablets the name of the project is shown above the page and leads back to
+  the list of projects; the narrow bar shows a short name below each icon
+- The button that opens the menu on phones can be reached with the keyboard,
+  and Escape closes the menu
+- The start page of a project shows the next event with its replies and the
+  buttons to remind or to send the invitations, the three usual tasks
+  (newsletter, invitation, date poll), a button "New", a few numbers and what
+  happened last. Answers to date polls are only counted, without names
+- The list of projects shows one card per project with its logo or initial in
+  the colour of the project, the number of contacts, the next event and the
+  email sent last
+
+### Changed
+
+- The screenshots of the documentation show the new look. `dev/screenshots.sh`
+  takes all of them from demo data
+- The date poll of the demo data is at full hours and has a clear best date
+- The checks that run for each pull request cost less: the Docker image is
+  built only for pull requests that change what goes into it and for tags,
+  no longer after each merge, and two small checks share one job. The jobs
+  can run on a runner of your own through the variable `CI_RUNNER`
+- The list of campaigns shows the dossiers of each campaign clearly, with a
+  folder symbol; a tap on the name opens the dossier
+- A refined dark look as the basis of the new design: calmer surfaces, rounder
+  and at least 44 px high buttons, a clear focus ring for keyboard use and
+  heavier page titles. The main button of a page is filled with the accent
+  colour, with white or dark text, whichever can be read on it; other buttons
+  have a neutral border. The side bar is darker than the page and marks the
+  current page with a tint and a bar
+- The tiles of all areas are below the new start page and have shorter names;
+  on phones the menu offers them. The settings of the project are no longer a
+  button at the top of this page. The short names in the narrow bar are a
+  little larger
+- Every list has one filled button for a new entry. Tabs look the same
+  everywhere, the project settings list their pages as rows, and titles of
+  cards are smaller and bolder
+- The page of an event shows its figures larger with the expected number
+  marked, and the replies of the participants as coloured labels; on phones
+  each participant is a card
+- Without an own theme the accent colour is green instead of blue, also on
+  reply pages and forms, and the new button shape applies there as well
+- A text colour of your own for the accent colour needs a contrast of at least
+  4.5:1 when the theme of a project is saved
+
+### Fixed
+
+- A project with its own accent colour now uses it in the interface even when
+  the instance sets a dark accent colour
+
 ## [0.3.12] - 2026-12-12
 
 Based on Keila 0.40.2.
@@ -759,7 +821,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.12...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.13...main
+[0.3.13]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.13
 [0.3.12]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.12
 [0.3.11]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.11
 [0.3.10]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.10

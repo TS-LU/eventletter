@@ -1,0 +1,251 @@
+// Parts that pages share: tabs, rows of links and card titles.
+
+// Tabs: an underline in the accent colour marks the open one. They scroll
+// sideways when they do not fit.
+.el-tabs {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--el-line);
+}
+
+.el-tab {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-bottom: 2px solid transparent;
+    color: var(--el-muted);
+
+    &:hover {
+        color: var(--el-text);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+
+    &[aria-current="page"] {
+        @apply border-emerald-500;
+        color: var(--el-text);
+    }
+}
+
+// An action next to the tabs, not one of them.
+.el-tab--aside {
+    margin-left: auto;
+    font-size: 0.875rem;
+}
+
+// Links to further pages as rows.
+.el-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.el-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--el-surface);
+    color: var(--el-text);
+    overflow-wrap: anywhere;
+
+    &:hover {
+        background: var(--el-surface-2);
+    }
+}
+
+.el-row__arrow {
+    flex-shrink: 0;
+    width: 1.25rem;
+    color: var(--el-muted);
+}
+
+.el-card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+// Figures of an event; those that filter the list are links.
+.el-figures {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: 768px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.el-figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.875rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+    background: var(--el-surface);
+    overflow-wrap: anywhere;
+}
+
+a.el-figure:hover {
+    background: var(--el-surface-2);
+}
+
+.el-figure--main {
+    background: var(--el-accent-tint);
+}
+
+.el-figure--chosen {
+    @apply border-emerald-500;
+}
+
+.el-figure__label {
+    font-size: 0.875rem;
+    color: var(--el-muted);
+}
+
+.el-figure__number {
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+// The reply of a person as a label. The word carries the meaning, the colour
+// only helps to find it.
+.el-chip {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 99px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--el-surface-2);
+    color: var(--el-muted);
+}
+
+.el-chip--accepted {
+    background: var(--el-ok-tint);
+    color: var(--el-ok-text);
+}
+
+.el-chip--planned,
+.el-chip--maybe,
+.el-chip--waitlisted {
+    background: var(--el-planned-tint);
+    color: var(--el-planned-text);
+}
+
+.el-chip--declined {
+    background: var(--el-cancelled-tint);
+    color: var(--el-cancelled-text);
+}
+
+// On phones each person of a list is a card, so nothing scrolls sideways.
+@media (max-width: 639.98px) {
+    .el-people {
+        display: block;
+
+        thead {
+            @apply sr-only;
+        }
+
+        tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            column-gap: 0.75rem;
+            row-gap: 0.25rem;
+            padding: 0.75rem 1rem;
+            border: 0;
+            border-radius: 0.75rem;
+            background: var(--el-surface);
+        }
+
+        td {
+            display: block;
+            padding: 0;
+            overflow-wrap: anywhere;
+        }
+
+        td[data-cell="reply"] {
+            text-align: right;
+        }
+
+        td[data-cell="email"],
+        td[data-cell="changed"],
+        td[data-cell="actions"] {
+            grid-column: 1 / -1;
+            font-size: 0.8125rem;
+            color: var(--el-muted);
+        }
+
+        // Cells without content, marked by the template
+        td[data-empty] {
+            display: none;
+        }
+    }
+}
+
+// The dossiers of a campaign in the list: a label and one link each.
+.el-dossiers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.el-dossiers__label {
+    font-size: 0.8125rem;
+    color: var(--el-muted);
+}
+
+.el-dossier {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.875rem;
+    border: 1px solid var(--el-accent-text);
+    border-radius: 99px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--el-accent-text);
+    background: var(--el-accent-tint);
+    overflow-wrap: anywhere;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.el-dossier__icon {
+    display: flex;
+    flex-shrink: 0;
+
+    svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}

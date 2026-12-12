@@ -27,5 +27,8 @@ defmodule KeilaWeb.ThemeView do
     |> Jason.encode!()
   end
 
+  def min_text_contrast,
+    do: Themes.min_text_contrast() |> :erlang.float_to_binary(decimals: 1)
+
   def min_contrast, do: Themes.min_contrast() |> :erlang.float_to_binary(decimals: 0)
 end

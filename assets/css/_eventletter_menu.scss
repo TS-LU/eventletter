@@ -12,11 +12,11 @@
 // the footer is part of the group "Account and info".
 body.grid:has(> aside .evm) {
     @media (min-width: 640px) {
-        grid-template-columns: 4rem minmax(0, 1fr);
+        grid-template-columns: 4.75rem minmax(0, 1fr);
     }
 
     @media (min-width: 1024px) {
-        grid-template-columns: 15rem minmax(0, 1fr);
+        grid-template-columns: 15.5rem minmax(0, 1fr);
     }
 
     > div > .footer {
@@ -51,36 +51,52 @@ body.grid:has(> aside .evm) {
 
 @media (min-width: 1024px) {
     html.evm-collapsed body.grid:has(> aside .evm) {
-        grid-template-columns: 4rem minmax(0, 1fr);
+        grid-template-columns: 4.75rem minmax(0, 1fr);
     }
 }
 
 .evm {
     .evm-link,
     .evm-summary {
-        @apply gap-2 items-center w-full px-3 py-2 rounded-md text-sm font-medium text-white;
+        @apply gap-2 items-center w-full px-3 py-2 rounded-xl text-sm font-medium text-gray-200;
+        position: relative;
         display: flex;
         min-height: 2.5rem;
 
         &:hover {
-            @apply bg-emerald-800 text-white;
+            @apply text-white;
+            background: var(--el-hover);
         }
 
         &:focus-visible {
-            @apply outline-none ring-2 ring-inset ring-white;
+            outline-offset: -2px;
         }
     }
 
-    .evm-link--active {
-        @apply bg-emerald-800 text-white;
+    // The current page: tint and a bar at the left edge
+    .evm-link--active,
+    .evm-link--active:hover {
+        color: var(--el-accent-text);
+        background: var(--el-accent-tint);
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            bottom: 0.5rem;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--el-accent-text);
+        }
     }
 
     .evm-link--sub {
-        @apply pl-8 text-gray-200;
+        @apply pl-8;
+    }
 
-        &.evm-link--active {
-            @apply bg-emerald-900 text-white;
-        }
+    .evm-short {
+        display: none;
     }
 
     .evm-icon {
@@ -103,7 +119,7 @@ body.grid:has(> aside .evm) {
         }
 
         .evm-text {
-            @apply text-xs font-semibold uppercase tracking-wide;
+            @apply font-semibold;
             flex-grow: 1;
         }
     }
@@ -129,20 +145,6 @@ body.grid:has(> aside .evm) {
 
     .evm-pop-title {
         display: none;
-    }
-
-    .evm-back {
-        @apply items-center px-3 text-xs font-light text-white;
-        display: flex;
-        min-height: 2rem;
-
-        &:hover {
-            @apply underline;
-        }
-    }
-
-    .evm-project {
-        @apply px-3 pb-1 text-xs text-gray-400 truncate;
     }
 
     .evm-spacer {
@@ -179,24 +181,89 @@ body.grid:has(> aside .evm) {
     }
 }
 
+// The narrow bar needs its room for the names below the icons
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    #main-menu:has(.evm) {
+        padding-inline: 0.25rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    html.evm-collapsed #main-menu:has(.evm) {
+        padding-inline: 0.25rem;
+    }
+}
+
+// The bar is darker than the page, with a line between them.
+body.grid > aside:has(.evm) {
+    background: var(--el-side);
+    border-right: 1px solid var(--el-line);
+}
+
+// The chip with the project: in the bar and, on tablets, above the page.
+.evm-chip {
+    @apply gap-2 items-center px-2 py-1 mb-2 rounded-xl text-sm font-semibold text-gray-100;
+    display: flex;
+    min-width: 0;
+    min-height: 2.75rem;
+    background: var(--el-surface);
+
+    &:hover {
+        background: var(--el-surface-2);
+    }
+}
+
+.evm-chip__mark {
+    @apply rounded-lg text-sm;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--el-surface-2);
+}
+
+.evm-chip__name {
+    @apply truncate;
+    flex-grow: 1;
+}
+
+.evm-chip__arrow {
+    @apply text-gray-400;
+    display: flex;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+.evm-page-chip {
+    display: none;
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+    .evm-page-chip {
+        @apply pt-4;
+        display: flex;
+
+        .evm-chip {
+            @apply mb-0 pr-3 rounded-full;
+        }
+    }
+}
+
 // Phones: the drawer. Rows of at least 46 px, so every entry is easy to tap.
 @media (max-width: 639.98px) {
     .evm {
         .evm-link,
         .evm-summary,
-        .evm-back,
+        .evm-chip,
         .evm-info__link {
             min-height: 2.875rem;
         }
 
         .evm-summary {
             padding-block: 0.5rem;
-        }
-
-        /* The name of the project is shown on the overview; here it would
-           push the last group below the screen. */
-        .evm-project {
-            display: none;
         }
     }
 }
@@ -206,7 +273,7 @@ body.grid:has(> aside .evm) {
     .evm {
         .evm-link,
         .evm-summary,
-        .evm-back,
+        .evm-chip,
         .evm-info__link {
             min-height: 2.75rem;
         }
@@ -216,11 +283,16 @@ body.grid:has(> aside .evm) {
 // The narrow bar of icons. Each group opens as a panel to the right of the
 // bar; the script keeps only one panel open. The same rules apply from 640 to
 // 1023 px and to the collapsed bar from 1024 px.
+// The build knows no mixins, so the two blocks are written out: change both.
 @media (min-width: 640px) and (max-width: 1023.98px) {
     body.grid > aside:has(.evm) {
         overflow: visible;
     }
 
+    // The project is named above the page here
+    .evm .evm-chip {
+        display: none;
+    }
 
     .evm-brand {
         margin-inline: 0;
@@ -242,8 +314,6 @@ body.grid:has(> aside .evm) {
     }
 
     .evm {
-        .evm-back,
-        .evm-project,
         .evm-chevron {
             display: none;
         }
@@ -262,8 +332,45 @@ body.grid:has(> aside .evm) {
             min-height: 2.75rem;
         }
 
+        // Icon with a short name below it
+        > .evm-link,
+        .evm-summary {
+            flex-direction: column;
+            gap: 0.125rem;
+            min-height: 3.25rem;
+        }
+
+        > .evm-link .evm-short,
+        .evm-summary .evm-short {
+            display: block;
+            max-width: 100%;
+            font-size: 0.6875rem;
+            line-height: 1.2;
+            font-weight: 500;
+            text-align: center;
+            overflow-wrap: normal;
+        }
+
+        > .evm-link .evm-icon,
+        .evm-summary .evm-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
         .evm-summary--current {
-            @apply bg-emerald-800;
+            color: var(--el-accent-text);
+            background: var(--el-accent-tint);
+        }
+
+        // The chip shows the initial only
+        .evm-chip {
+            justify-content: center;
+            padding-inline: 0;
+
+            .evm-chip__name,
+            .evm-chip__arrow {
+                display: none;
+            }
         }
 
         .evm-group {
@@ -289,7 +396,7 @@ body.grid:has(> aside .evm) {
         }
 
         .evm-pop-title {
-            @apply px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400;
+            @apply px-3 pt-1 pb-2 text-sm font-semibold text-gray-400;
             display: block;
         }
 
@@ -303,7 +410,8 @@ body.grid:has(> aside .evm) {
 
 @media (min-width: 1024px) {
     .evm .evm-collapse {
-        @apply gap-2 items-center w-full px-3 py-2 mt-2 rounded-md text-sm text-gray-300 bg-gray-800;
+        @apply gap-2 items-center w-full px-3 py-2 mt-2 rounded-xl text-sm text-gray-300;
+        background: var(--el-side);
         display: flex;
         min-height: 2.75rem;
         position: sticky;
@@ -311,11 +419,8 @@ body.grid:has(> aside .evm) {
         z-index: 10;
 
         &:hover {
-            @apply bg-emerald-800 text-white;
-        }
-
-        &:focus-visible {
-            @apply outline-none ring-2 ring-inset ring-white;
+            @apply text-white;
+            background: var(--el-surface-2);
         }
     }
 
@@ -345,8 +450,6 @@ body.grid:has(> aside .evm) {
         }
 
         .evm {
-            .evm-back,
-            .evm-project,
             .evm-chevron {
                 display: none;
             }
@@ -365,8 +468,45 @@ body.grid:has(> aside .evm) {
                 min-height: 2.75rem;
             }
 
+            // Icon with a short name below it
+            > .evm-link,
+            .evm-summary {
+                flex-direction: column;
+                gap: 0.125rem;
+                min-height: 3.25rem;
+            }
+
+            > .evm-link .evm-short,
+            .evm-summary .evm-short {
+                display: block;
+                max-width: 100%;
+                font-size: 0.6875rem;
+                line-height: 1.2;
+                font-weight: 500;
+                text-align: center;
+                overflow-wrap: normal;
+            }
+
+            > .evm-link .evm-icon,
+            .evm-summary .evm-icon {
+                width: 1.25rem;
+                height: 1.25rem;
+            }
+
             .evm-summary--current {
-                @apply bg-emerald-800;
+                color: var(--el-accent-text);
+                background: var(--el-accent-tint);
+            }
+
+            // The chip shows the initial only
+            .evm-chip {
+                justify-content: center;
+                padding-inline: 0;
+
+                .evm-chip__name,
+                .evm-chip__arrow {
+                    display: none;
+                }
             }
 
             .evm-group {
@@ -392,7 +532,7 @@ body.grid:has(> aside .evm) {
             }
 
             .evm-pop-title {
-                @apply px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-gray-400;
+                @apply px-3 pt-1 pb-2 text-sm font-semibold text-gray-400;
                 display: block;
             }
 

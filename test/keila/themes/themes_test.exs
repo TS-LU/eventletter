@@ -87,6 +87,29 @@ defmodule Keila.ThemesTest do
     assert theme.accent_dark_color == "#214285"
   end
 
+  test "the dark accent of the instance does not override a project's own accent",
+       %{project: project} do
+    Application.put_env(:keila, Themes, accent_color: "#1ec8dc", accent_dark_color: "#1482a0")
+    {:ok, _} = Themes.update_project_settings(project.id, %{"accent_color" => "#3366cc"})
+
+    assert Themes.get_theme(project.id).accent_dark_color == "#214285"
+  end
+
+  test "buttons get a text colour that can be read on the accent colour", %{project: project} do
+    # White has 2.5:1 on the default emerald, so a dark shade is used
+    assert Themes.get_theme(project.id).accent_on_color == "#03251a"
+    assert Themes.css_variables(Themes.get_theme(project.id)) =~ "--accent-on-500: 3 37 26"
+
+    {:ok, _} = Themes.update_project_settings(project.id, %{"accent_color" => "#1d4ed8"})
+    assert Themes.get_theme(project.id).accent_on_color == "#ffffff"
+
+    assert {:error, changeset} =
+             Themes.update_project_settings(project.id, %{"accent_text_color" => "#3b82f6"})
+
+    assert {message, _} = changeset.errors[:accent_text_color]
+    assert message =~ "accent colour"
+  end
+
   test "colours must be #rrggbb and keep enough contrast", %{project: project} do
     assert {:error, changeset} =
              Themes.update_project_settings(project.id, %{"accent_color" => "blue"})
@@ -149,5 +172,19 @@ defmodule Keila.ThemesTest do
     {:ok, white} = Color.parse("#FFFFFF")
     assert_in_delta Color.contrast(black, white), 21.0, 0.01
     assert_in_delta Color.contrast(white, white), 1.0, 0.01
+  end
+
+  describe "accent colour as text in the light appearance" do
+    test "can be read on white for every accent colour" do
+      for accent <- ["#1ec8dc", "#ffee00", "#ffffff", "#10b981", "#1e3a8a"] do
+        theme = %{Themes.get_theme() | accent_color: accent}
+
+        [_, r, g, b] =
+          Regex.run(~r/--accent-ink-light: (\d+) (\d+) (\d+)/, Themes.css_variables(theme))
+
+        ink = {String.to_integer(r), String.to_integer(g), String.to_integer(b)}
+        assert Color.contrast(ink, {255, 255, 255}) >= 4.5, accent
+      end
+    end
   end
 end

@@ -94,6 +94,31 @@ defmodule KeilaWeb.NavigationTest do
     end
   end
 
+  test "the version page links the notes of newer releases", %{conn: conn, root: root} do
+    previous = Application.fetch_env(:keila, :update_checks_enabled)
+    Application.put_env(:keila, :update_checks_enabled, true)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(:keila, :update_checks_enabled, value)
+        :error -> Application.delete_env(:keila, :update_checks_enabled)
+      end
+    end)
+
+    release =
+      Keila.Instance.Release.new!(%{version: "999.0.0", published_at: "2026-12-01T10:00:00Z"})
+
+    Keila.Instance.get_instance()
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.put_embed(:available_updates, [release])
+    |> Keila.Repo.update!()
+
+    {conn, _project} = with_login_and_project(conn, user: root)
+    html = conn |> get(Routes.instance_admin_path(conn, :show)) |> html_response(200)
+
+    assert html =~ "https://github.com/TS-LU/eventletter/releases/tag/v999.0.0"
+  end
+
   test "admin entries are only shown to admins", %{conn: conn, root: root} do
     {conn, project} = with_login_and_project(conn, user: root)
 

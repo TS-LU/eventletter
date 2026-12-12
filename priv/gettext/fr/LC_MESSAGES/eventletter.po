@@ -193,8 +193,8 @@ msgstr "Choisis un expéditeur (Modifier) avant d’envoyer les invitations."
 msgid "Choose one or more segments:"
 msgstr "Choisis un ou plusieurs groupes :"
 
-msgid "Colours as #rrggbb. The dark accent is used for buttons and for text on white; it needs a contrast of at least %{ratio}:1 to white and to the text on accent."
-msgstr "Couleurs au format #rrggbb. L'accent foncé sert aux boutons et au texte sur fond blanc ; il doit avoir un contraste d'au moins %{ratio}:1 avec le blanc et avec le texte sur l'accent."
+msgid "Colours as #rrggbb. Buttons are filled with the accent colour. A text colour of your own needs a contrast of at least %{text}:1 to it; without one, white or a dark shade is used. The dark accent is used for text on white and needs at least %{ratio}:1."
+msgstr "Couleurs au format #rrggbb. Les boutons sont remplis avec la couleur d'accent. Une couleur de texte personnelle doit avoir un contraste d'au moins %{text}:1 avec elle ; sans cela, du blanc ou une teinte sombre est utilisé. L'accent foncé sert au texte sur fond blanc et demande au moins %{ratio}:1."
 
 msgid "Copy created. Check the date before inviting."
 msgstr "Copie créée. Vérifie la date avant d’inviter."
@@ -2383,3 +2383,117 @@ msgstr "Les nouvelles versions et leurs changements :"
 #, elixir-autogen, elixir-format
 msgid "EventLetter releases"
 msgstr "Versions d’EventLetter"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Templates"
+msgstr "Modèles"
+
+msgid "Types"
+msgstr "Types"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "All areas"
+msgstr "Toutes les rubriques"
+
+msgid "Next event"
+msgstr "Prochain événement"
+
+msgid "The invitations have not been sent yet."
+msgstr "Les invitations ne sont pas encore envoyées."
+
+msgid "Everyone has answered."
+msgstr "Tout le monde a répondu."
+
+msgid "What would you like to do?"
+msgstr "Que souhaitez-vous faire ?"
+
+msgid "Activity"
+msgstr "Activité"
+
+msgid "What is coming up?"
+msgstr "Qu’y a-t-il à venir ?"
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "Write a newsletter"
+msgstr "Écrire une newsletter"
+
+msgid "Send an invitation"
+msgstr "Envoyer une invitation"
+
+msgid "Find a date"
+msgstr "Trouver une date"
+
+msgid "New date poll"
+msgstr "Nouveau sondage de dates"
+
+msgid "Campaign “%{subject}” sent"
+msgstr "Campagne « %{subject} » envoyée"
+
+msgid "%{name} accepted “%{title}”"
+msgstr "%{name} a accepté « %{title} »"
+
+msgid "%{name} declined “%{title}”"
+msgstr "%{name} a décliné « %{title} »"
+
+msgid "%{name} replied to “%{title}”"
+msgstr "%{name} a répondu à « %{title} »"
+
+msgid "%{answered} of %{total} have answered, 1 answer is missing."
+msgid_plural "%{answered} of %{total} have answered, %{count} answers are missing."
+msgstr[0] "%{answered} sur %{total} ont répondu, il manque 1 réponse."
+msgstr[1] "%{answered} sur %{total} ont répondu, il manque %{count} réponses."
+
+msgid "contact"
+msgid_plural "contacts"
+msgstr[0] "contact"
+msgstr[1] "contacts"
+
+msgid "campaign"
+msgid_plural "campaigns"
+msgstr[0] "campagne"
+msgstr[1] "campagnes"
+
+msgid "open poll"
+msgid_plural "open polls"
+msgstr[0] "sondage ouvert"
+msgstr[1] "sondages ouverts"
+
+msgid "Date poll “%{title}”: 1 answer"
+msgid_plural "Date poll “%{title}”: %{count} answers"
+msgstr[0] "Sondage « %{title} » : 1 réponse"
+msgstr[1] "Sondage « %{title} » : %{count} réponses"
+
+msgid "None planned"
+msgstr "Rien de prévu"
+
+msgid "Last email"
+msgstr "Dernier e-mail"
+
+msgid "None sent yet"
+msgstr "Aucun envoi"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Automatic"
+msgstr "Auto"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dossier"
+msgid_plural "Dossiers"
+msgstr[0] "Dossier"
+msgstr[1] "Dossiers"
+
+msgid "What is new in version %{version}"
+msgstr "Nouveautés de la version %{version}"

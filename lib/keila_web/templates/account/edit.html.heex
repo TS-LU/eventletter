@@ -119,6 +119,12 @@
       </a>
     </div>
   </div>
+  <%!-- Eventletter: light or dark, stored in the browser --%>
+  <div class="rounded shadow p-8 mt-8 max-w-5xl mx-auto bg-gray-900 text-gray-50">
+    <div class="max-w-sm">
+      <KeilaWeb.Appearance.switch id="account" />
+    </div>
+  </div>
   <.form
     :let={f}
     for={@changeset}

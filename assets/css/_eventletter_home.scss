@@ -1,0 +1,368 @@
+// Start page of a project (_eventletter_home.html.heex).
+
+.evh-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1rem;
+
+    @media (min-width: 640px) {
+        padding-top: 2rem;
+    }
+}
+
+.evh-head__text {
+    min-width: 0;
+}
+
+.evh-head__title {
+    font-size: 1.875rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--el-text);
+    overflow-wrap: anywhere;
+}
+
+.evh-head__sub {
+    color: var(--el-muted);
+}
+
+.evh-new {
+    position: relative;
+    flex-shrink: 0;
+
+    > summary {
+        cursor: pointer;
+        list-style: none;
+    }
+
+    > summary::-webkit-details-marker {
+        display: none;
+    }
+}
+
+.evh-new__menu {
+    position: absolute;
+    right: 0;
+    z-index: 20;
+    margin-top: 0.5rem;
+    min-width: 15rem;
+    padding: 0.375rem;
+    border-radius: 0.875rem;
+    background: var(--el-surface);
+    border: 1px solid var(--el-border-control);
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        border-radius: 0.625rem;
+        color: var(--el-text);
+    }
+
+    a:hover {
+        background: var(--el-surface-2);
+    }
+
+    // The icons carry no size of their own.
+    a > svg {
+        flex: 0 0 1.25rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--el-accent-text);
+    }
+}
+
+// On phones the header bar already shows the name of the project, and "New"
+// floats in the lower corner.
+@media (max-width: 639.98px) {
+    .evh-head__title {
+        @apply sr-only;
+    }
+
+    .evh-head__sub {
+        font-size: 1.625rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        color: var(--el-text);
+    }
+
+    .evh-new {
+        position: fixed;
+        right: 1rem;
+        bottom: calc(1rem + env(safe-area-inset-bottom));
+        z-index: 30;
+    }
+
+    .evh-new__button.button {
+        width: 3.5rem;
+        height: 3.5rem;
+        justify-content: center;
+        border-radius: 1.125rem;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .evh-new__label {
+        @apply sr-only;
+    }
+
+    .evh-new__menu {
+        bottom: 4rem;
+    }
+}
+
+.evh {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+    // Room for the floating button, so it covers nothing at the end.
+    padding-bottom: 1rem;
+}
+
+// Dark blue with light text in both appearances.
+.evh-hero {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    color: #f3f6fa;
+    background: linear-gradient(135deg, #0a5a72 0%, #0e2236 100%);
+    overflow-wrap: anywhere;
+}
+
+.evh-hero__kicker {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #a5f3fc;
+}
+
+.evh-hero__title {
+    margin: 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.evh-hero__note {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.evh-bar {
+    height: 0.5rem;
+    margin-top: 1rem;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+
+    span {
+        display: block;
+        height: 100%;
+        background: #fff;
+    }
+}
+
+.evh-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1rem;
+}
+
+.evh-hero__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.16);
+
+    svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.24);
+    }
+
+    &:focus-visible {
+        outline-color: #fff;
+    }
+}
+
+.evh-hero__button--main,
+.evh-hero__button--main:hover {
+    background: #fff;
+    color: #06303c;
+}
+
+.evh-label {
+    margin-bottom: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--el-muted);
+}
+
+.evh-tasks,
+.evh-numbers {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.evh-tasks {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.evh-numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.evh-task,
+.evh-number,
+.evh-activity {
+    border-radius: 1rem;
+    background: var(--el-surface);
+}
+
+.evh-task {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1rem;
+    color: var(--el-text);
+
+    &:hover {
+        background: var(--el-surface-2);
+    }
+}
+
+.evh-task__icon {
+    display: flex;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+    border-radius: 0.75rem;
+    background: var(--el-accent-tint);
+    color: var(--el-accent-text);
+}
+
+.evh-task__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.evh-task__title {
+    font-weight: 600;
+}
+
+.evh-task__detail {
+    color: var(--el-muted);
+    font-size: 0.875rem;
+}
+
+.evh-task__arrow {
+    width: 1.25rem;
+    color: var(--el-muted);
+}
+
+@media (min-width: 640px) {
+    .evh-tasks {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .evh-task {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .evh-task__text {
+        flex: none;
+    }
+
+    .evh-task__arrow {
+        display: none;
+    }
+}
+
+.evh-number {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1rem;
+    color: var(--el-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+
+    strong {
+        font-size: 1.75rem;
+        line-height: 1.2;
+        color: var(--el-text);
+    }
+
+    &:hover {
+        background: var(--el-surface-2);
+    }
+}
+
+.evh-activity {
+    padding: 0.25rem 1rem;
+
+    li + li {
+        border-top: 1px solid var(--el-line);
+    }
+
+    a {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        column-gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.625rem 0;
+        color: var(--el-text);
+    }
+}
+
+.evh-activity__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.evh-activity__time {
+    color: var(--el-muted);
+    font-size: 0.8125rem;
+}
+
+// The tiles of all areas; on phones the menu offers them.
+@media (max-width: 639.98px) {
+    .evh-areas.container {
+        display: none;
+    }
+}
+
+@media (max-width: 639.98px) {
+    .evh-hero {
+        padding: 1.25rem;
+    }
+
+    .evh-hero__button {
+        padding: 0 0.875rem;
+    }
+
+    // Three numbers side by side: long words stay in one piece.
+    .evh-number {
+        padding: 0.75rem 0.625rem;
+        font-size: 0.75rem;
+    }
+}

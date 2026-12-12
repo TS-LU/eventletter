@@ -34,6 +34,7 @@ Keila's newsletter features.
 | | Keila | EventLetter |
 |---|:---:|:---:|
 | Newsletters: campaign editors, email templates, contacts, segments, sign-up forms, senders, scheduling, archive, REST API | ✓ | ✓ |
+| [Start page built around tasks](#a-start-page-built-around-your-tasks), light or dark | – | ✓ |
 | [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |
 | [Date polls](#date-polls) with personal links and a results grid | – | ✓ |
 | [Campaign and event templates](#campaign-and-event-templates) | – | ✓ |
@@ -45,6 +46,22 @@ Keila's newsletter features.
 | [Copy a campaign through the API](#copy-a-campaign-through-the-api) | – | ✓ |
 | [All screens in German and French, public pages also in Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
 | [Logo, colours, fonts and name from the configuration](#your-own-look) | – | ✓ |
+
+### A start page built around your tasks
+
+**The usual way:** a tool greets you with menus and tables, and you search
+for what to do next.
+
+**With EventLetter:** the start page of a project shows the next event with
+its replies, the three usual tasks and what happened last. The interface is
+light or dark as your device is set, until you choose yourself.
+
+![Start page of a project with the next event, three tasks and the latest activity](images/start.png)
+
+| | |
+|---|---|
+| ![The same start page in the light appearance](images/start-light.png) | <img src="images/start-phone.png" alt="Start page on a phone" width="240"> |
+| Light appearance | On a phone |
 
 ### Events with replies
 
@@ -94,7 +111,7 @@ time someone searches last year's email and copies it by hand.
 A new campaign starts from a template with one click, and a meeting template
 only asks for the date.
 
-![Campaign and event templates](images/templates.png)
+![Campaign templates of a club](images/templates.png)
 
 Guide: [content-templates.md](content-templates.md). Design: [ADR 0010](adr/0010-content-templates.md).
 
@@ -350,8 +367,8 @@ These come unchanged from Keila.
 | Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.14) |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available |
-| New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | Planned (0.3.13) |
-| Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | Planned (0.3.13) |
+| New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | 0.3.13, Available |
+| Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | 0.3.13, Available |
 | Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.14) |
 | Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.14) |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.14) |

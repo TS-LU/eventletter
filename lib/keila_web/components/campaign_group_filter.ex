@@ -1,10 +1,11 @@
 defmodule KeilaWeb.CampaignGroupFilter do
   @moduledoc """
   Campaign groups in Keila's campaign list (ADR 0016): a filter by group
-  (`?dossier=`) and the groups of each campaign as small labels.
+  (`?dossier=`) and the groups of each campaign as links to the dossier.
   """
   use Phoenix.Component
   use Gettext, backend: KeilaWeb.Gettext.Backend
+  import KeilaWeb.IconHelper, only: [render_icon: 1]
 
   alias Keila.CampaignGroups
   alias KeilaWeb.Router.Helpers, as: Routes
@@ -48,13 +49,13 @@ defmodule KeilaWeb.CampaignGroupFilter do
     ~H"""
     <nav
       :if={@groups != []}
-      class="container flex flex-wrap items-center gap-x-4 gap-y-2 mb-4"
+      class="container el-tabs mb-4"
       aria-label={dgettext("eventletter", "Dossiers")}
       id="campaign-group-filter"
     >
       <a
         href={Routes.campaign_path(@conn, :index, @project.id)}
-        class={"button button--text " <> if(is_nil(@current), do: "underline", else: "")}
+        class="el-tab"
         aria-current={if is_nil(@current), do: "page"}
       >
         {dgettext("eventletter", "All campaigns")}
@@ -62,7 +63,7 @@ defmodule KeilaWeb.CampaignGroupFilter do
       <a
         :for={group <- @groups}
         href={Routes.campaign_path(@conn, :index, @project.id, dossier: group.id)}
-        class={"button button--text " <> if(@current && @current.id == group.id, do: "underline", else: "")}
+        class="el-tab"
         aria-current={if @current && @current.id == group.id, do: "page"}
         data-group={group.id}
       >
@@ -70,7 +71,7 @@ defmodule KeilaWeb.CampaignGroupFilter do
       </a>
       <a
         href={Routes.campaign_group_path(@conn, :index, @project.id)}
-        class="button button--text text-sm text-gray-400"
+        class="el-tab el-tab--aside"
       >
         {dgettext("eventletter", "Manage dossiers")}
       </a>
@@ -81,15 +82,24 @@ defmodule KeilaWeb.CampaignGroupFilter do
     """
   end
 
+  attr :project, :map, required: true
   attr :groups, :list, required: true
 
-  @doc "The groups of one campaign as small labels."
+  @doc "The dossiers of one campaign, each a link to the dossier."
   def badges(assigns) do
     ~H"""
-    <p :if={@groups != []} class="flex flex-wrap gap-2 mb-1" data-campaign-groups>
-      <span :for={group <- @groups} class="text-xs px-2 py-0.5 rounded bg-gray-700 text-gray-200">
-        {group.name}
+    <p :if={@groups != []} class="el-dossiers" data-campaign-groups>
+      <span class="el-dossiers__label">
+        {dngettext("eventletter", "Dossier", "Dossiers", length(@groups))}
       </span>
+      <a
+        :for={group <- @groups}
+        href={Routes.campaign_group_path(KeilaWeb.Endpoint, :show, @project.id, group.id)}
+        class="el-dossier"
+      >
+        <span class="el-dossier__icon">{render_icon(:folder)}</span>
+        <span class="el-dossier__name">{group.name}</span>
+      </a>
     </p>
     """
   end

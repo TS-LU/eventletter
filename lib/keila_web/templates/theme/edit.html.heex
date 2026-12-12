@@ -15,7 +15,7 @@
   x-data={"{
     accent: #{Jason.encode!(theme.accent_color)},
     dark: #{Jason.encode!(theme.accent_dark_color)},
-    text: #{Jason.encode!(theme.accent_text_color)},
+    text: #{Jason.encode!(theme.accent_on_color)},
     heading: #{Jason.encode!(theme.heading_font)},
     body: #{Jason.encode!(theme.body_font)},
     stacks: #{font_stacks_json()},
@@ -81,8 +81,9 @@
     <p class="text-sm text-gray-400">
       {dgettext(
         "eventletter",
-        "Colours as #rrggbb. The dark accent is used for buttons and for text on white; it needs a contrast of at least %{ratio}:1 to white and to the text on accent.",
-        ratio: min_contrast()
+        "Colours as #rrggbb. Buttons are filled with the accent colour. A text colour of your own needs a contrast of at least %{text}:1 to it; without one, white or a dark shade is used. The dark accent is used for text on white and needs at least %{ratio}:1.",
+        ratio: min_contrast(),
+        text: min_text_contrast()
       )}
     </p>
 
@@ -141,15 +142,9 @@
       <div class="flex gap-3 items-center">
         <span
           class="inline-block px-4 py-2 rounded font-bold"
-          x-bind:style="'background:' + dark + ';color:' + text"
-        >
-          {dgettext("eventletter", "Button")}
-        </span>
-        <span
-          class="inline-block px-4 py-2 rounded font-bold"
           x-bind:style="'background:' + accent + ';color:' + text"
         >
-          {dgettext("eventletter", "Accent")}
+          {dgettext("eventletter", "Button")}
         </span>
       </div>
     </div>

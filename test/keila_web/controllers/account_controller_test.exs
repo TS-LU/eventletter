@@ -9,6 +9,15 @@ defmodule KeilaWeb.AccountControllerTest do
       conn = get(conn, Routes.account_path(conn, :edit))
       assert html_response(conn, 200) =~ ~r{Change Password\s*</h2>}
     end
+
+    @tag :account_controller
+    test "offers light and dark, set before the first paint", %{conn: conn} do
+      html = conn |> with_login() |> get(Routes.account_path(conn, :edit)) |> html_response(200)
+
+      assert html =~ "document.documentElement.dataset.theme"
+      assert html =~ ~s(name="account-theme")
+      assert html =~ ~s(name="menu-theme")
+    end
   end
 
   describe "PUT /account" do

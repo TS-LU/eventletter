@@ -169,11 +169,11 @@
   </div>
 <% end %>
 
-<div class="container grid gap-4 grid-cols-2 md:grid-cols-4 mb-6" id="counts">
+<div class="container el-figures mb-6" id="counts">
   <%= if @event.reply_mode != :info do %>
-    <div class="card bg-gray-800">
-      <p class="text-sm text-gray-400">{expected_label(@event)}</p>
-      <p class="text-3xl">
+    <div class="el-figure el-figure--main">
+      <p class="el-figure__label">{expected_label(@event)}</p>
+      <p class="el-figure__number">
         {@counts.expected}
         <%= if @event.capacity do %>
           <span class="text-lg text-gray-400">/{@event.capacity}</span>
@@ -190,22 +190,22 @@
           filter: state
         )
       }
-      class={["card bg-gray-800 hover:ring", @filter == state && "ring ring-emerald-600"]}
+      class={["el-figure", @filter == state && "el-figure--chosen"]}
       aria-current={if @filter == state, do: "true"}
       data-filter={state}
     >
-      <p class="text-sm text-gray-400">{reply_label(state)}</p>
-      <p class="text-3xl">{@counts[state]}</p>
+      <p class="el-figure__label">{reply_label(state)}</p>
+      <p class="el-figure__number">{@counts[state]}</p>
     </a>
   <% end %>
   <%= if @attendance_counts.present > 0 do %>
     <a
       href={Routes.event_path(@conn, :attendance, project_id, @event.id)}
-      class="card bg-gray-800 hover:ring"
+      class="el-figure"
       data-count="present"
     >
-      <p class="text-sm text-gray-400">{dgettext("eventletter", "Present")}</p>
-      <p class="text-3xl">{@attendance_counts.present}</p>
+      <p class="el-figure__label">{dgettext("eventletter", "Present")}</p>
+      <p class="el-figure__number">{@attendance_counts.present}</p>
     </a>
   <% end %>
   <%= if @delivery_failed_count > 0 do %>
@@ -216,32 +216,26 @@
           delivery: "failed"
         )
       }
-      class={["card bg-gray-800 hover:ring", @delivery_failed? && "ring ring-emerald-600"]}
+      class={["el-figure", @delivery_failed? && "el-figure--chosen"]}
       data-count="delivery-failed"
     >
-      <p class="text-sm text-gray-400">{dgettext("eventletter", "Email did not arrive")}</p>
-      <p class="text-3xl text-red-300">{@delivery_failed_count}</p>
+      <p class="el-figure__label">{dgettext("eventletter", "Email did not arrive")}</p>
+      <p class="el-figure__number text-red-300">{@delivery_failed_count}</p>
     </a>
   <% end %>
 </div>
 
 <nav
-  class="container mb-6 border-b border-gray-700 overflow-x-auto"
+  class="container mb-6"
   aria-label={dgettext("eventletter", "Sections of the event")}
   id="event-tabs"
 >
-  <ul class="flex gap-1 whitespace-nowrap">
+  <ul class="el-tabs">
     <%= for tab <- tabs() do %>
       <li>
         <a
           href={Routes.event_path(@conn, :show, project_id, @event.id, tab: tab)}
-          class={[
-            "inline-block px-3 py-2 border-b-2 hover:text-white",
-            if(@tab == tab,
-              do: "border-emerald-500 text-white",
-              else: "border-transparent text-gray-400"
-            )
-          ]}
+          class="el-tab"
           aria-current={if @tab == tab, do: "page"}
           data-tab={tab}
         >

@@ -19,16 +19,17 @@
         {dgettext("admin", "There are updates available for your Keila instance!")}
       </div>
       <br /><br />
-      <%= for release <- @available_updates do %>
-        <div class="mb-4 max-w-prose">
-          <p class="p-4 italic bg-gray-700">
-            {local_datetime_tag(release.published_at)}
-          </p>
-          <div class="bg-gray-800 p-4 prose prose-lg prose-invert">
-            {raw(Earmark.as_html!(release.changelog))}
-          </div>
-        </div>
-      <% end %>
+      <%!-- Eventletter: the notes of a release are read on its page --%>
+      <ul class="flex flex-col gap-2 max-w-prose">
+        <li :for={release <- @available_updates} class="p-4 rounded-xl bg-gray-800">
+          <a href={Keila.WhatsNew.release_url(release.version)} class="underline touch-target">
+            {dgettext("eventletter", "What is new in version %{version}",
+              version: release.version
+            )}
+          </a>
+          <p class="text-sm text-gray-400">{local_datetime_tag(release.published_at)}</p>
+        </li>
+      </ul>
     <% else %>
       <div class="flex gap-4 items-center text-3xl max-w-xl">
         <div class="flex size-16">
@@ -39,7 +40,7 @@
       <br />
     <% end %>
   <% else %>
-    <%!-- Eventletter: link to the releases instead of Keila's update check --%>
+    <%!-- Eventletter: the link to the releases if the check is turned off --%>
     <p>
       {dgettext("eventletter", "New versions and what changed in them:")}
       <a href="https://github.com/TS-LU/eventletter/releases" class="underline touch-target">

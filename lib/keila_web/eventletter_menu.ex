@@ -18,6 +18,7 @@ defmodule KeilaWeb.EventletterMenu do
   @type item :: %{
           key: atom(),
           label: String.t(),
+          tile: String.t(),
           icon: atom(),
           path: String.t(),
           exact: boolean(),
@@ -25,7 +26,13 @@ defmodule KeilaWeb.EventletterMenu do
           sub: [item()]
         }
 
-  @type group :: %{key: atom(), label: String.t(), icon: atom(), items: [item()]}
+  @type group :: %{
+          key: atom(),
+          label: String.t(),
+          short: String.t(),
+          icon: atom(),
+          items: [item()]
+        }
 
   @doc """
   Groups and pages of the menu of `project`.
@@ -92,13 +99,15 @@ defmodule KeilaWeb.EventletterMenu do
           :campaign_stats,
           dgettext("eventletter", "Campaign statistics"),
           :chart_bar,
-          Routes.campaign_stats_path(conn, :project, id)
+          Routes.campaign_stats_path(conn, :project, id),
+          tile: dgettext("eventletter", "Statistics")
         ),
         item(
           :campaign_templates,
           dgettext("eventletter", "Campaign templates"),
           :bookmark,
-          Routes.content_template_path(conn, :index, id)
+          Routes.content_template_path(conn, :index, id),
+          tile: dgettext("eventletter", "Templates")
         ),
         item(
           :layouts,
@@ -140,13 +149,15 @@ defmodule KeilaWeb.EventletterMenu do
           :event_types,
           dgettext("eventletter", "Event types"),
           :template,
-          Routes.event_type_path(conn, :index, id)
+          Routes.event_type_path(conn, :index, id),
+          tile: dgettext("eventletter", "Types")
         ),
         item(
           :event_templates,
           dgettext("eventletter", "Event templates"),
           :bookmark,
-          Routes.event_template_path(conn, :index, id)
+          Routes.event_template_path(conn, :index, id),
+          tile: dgettext("eventletter", "Templates")
         )
       ]),
       group(:project, dgettext("eventletter", "Project"), :cog, [
@@ -154,7 +165,8 @@ defmodule KeilaWeb.EventletterMenu do
           :settings,
           gettext("Project settings"),
           :cog,
-          Routes.project_settings_path(conn, :index, id)
+          Routes.project_settings_path(conn, :index, id),
+          tile: dgettext("eventletter", "Settings")
         ),
         item(:senders, gettext("Senders"), :speakerphone, Routes.sender_path(conn, :index, id)),
         item(:theme, gettext("Theme"), :color_swatch, Routes.theme_path(conn, :edit, id),
@@ -302,7 +314,42 @@ defmodule KeilaWeb.EventletterMenu do
   end
 
   defp group(key, label, icon, items) do
-    %{key: key, label: label, icon: icon, items: Enum.filter(items, & &1.visible)}
+    %{
+      key: key,
+      label: label,
+      short: short_label(key),
+      icon: icon,
+      items: Enum.filter(items, & &1.visible)
+    }
+  end
+
+  @doc "A one-word name of a group, shown below its icon in the narrow bar."
+  @spec short_label(atom()) :: String.t()
+  def short_label(:contacts), do: gettext("Contacts")
+  def short_label(:newsletter), do: gettext("Newsletter")
+  def short_label(:events), do: dgettext("eventletter", "Dates")
+  def short_label(:project), do: dgettext("eventletter", "Project")
+  def short_label(:account), do: dgettext("eventletter", "Account")
+
+  @doc """
+  The chip with the initial and the name of the project. It leads back to the
+  list of projects.
+  """
+  attr :href, :string, required: true
+  attr :name, :string, required: true
+  attr :class, :string, default: nil
+
+  def project_chip(assigns) do
+    ~H"""
+    <a href={@href} class={["evm-chip", @class]} title={gettext("Back to projects overview")}>
+      <span class="evm-chip__mark" aria-hidden="true">
+        {@name |> String.trim() |> String.first() |> to_string() |> String.upcase()}
+      </span>
+      <span class="evm-chip__name">{@name}</span>
+      <span class="sr-only">{gettext("Back to projects overview")}</span>
+      <span class="evm-chip__arrow">{render_icon(:chevron_down)}</span>
+    </a>
+    """
   end
 
   defp item(key, label, icon, path, opts \\ []) do
@@ -314,7 +361,8 @@ defmodule KeilaWeb.EventletterMenu do
       exact: Keyword.get(opts, :exact, false),
       exclude: Keyword.get(opts, :exclude, []),
       sub: Keyword.get(opts, :sub, []),
-      visible: Keyword.get(opts, :visible, true)
+      visible: Keyword.get(opts, :visible, true),
+      tile: Keyword.get(opts, :tile, label)
     }
   end
 end

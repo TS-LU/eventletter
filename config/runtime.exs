@@ -402,9 +402,11 @@ if config_env() == :prod do
   config :keila, Keila.Accounts,
     credits_enabled: System.get_env("ENABLE_QUOTAS") in [1, "1", "true", "TRUE"]
 
-  # Update checks compare against upstream Keila releases, which does not apply
-  # to EventLetter version numbers. They are therefore always disabled.
-  config :keila, :update_checks_enabled, false
+  # Eventletter: once a day the server asks GitHub for new releases of
+  # EventLetter. DISABLE_UPDATE_CHECK=true turns this off.
+  config :keila,
+         :update_checks_enabled,
+         System.get_env("DISABLE_UPDATE_CHECK") in [nil, "", "0", "false", "FALSE"]
 
   # Instance theme (ADR 0004). Projects can override these values.
   theme =

@@ -42,40 +42,61 @@ defmodule Keila.Instance do
   """
   @spec updates_available? :: boolean()
   def updates_available? do
-    update_checks_enabled?() &&
-      Repo.exists?(
-        from i in Instance, where: fragment("jsonb_array_length(?) > 0", i.available_updates)
-      )
+    get_available_updates() != []
   end
 
+  # Eventletter: newer versions come from the releases of EventLetter. This is
+  # the only address the check calls.
+  @release_url "https://api.github.com/repos/TS-LU/eventletter/releases"
+
   @doc """
-  Fetches updates from the Keila GitHub update releases.
+  Fetches the releases of EventLetter that are newer than this instance.
   """
-  @release_url "https://api.github.com/repos/pentacent/keila/releases"
   @spec fetch_updates() :: [__MODULE__.Release.t()]
   def fetch_updates() do
-    with {:ok, %{body: release_attrs}} when is_list(release_attrs) <-
-           Req.get(@release_url, receive_timeout: 5_000) do
-      current_version = current_version() |> Version.parse!()
+    options =
+      Keyword.merge(
+        [receive_timeout: 5_000, retry: false],
+        Application.get_env(:keila, :update_check_request_options, [])
+      )
 
-      release_attrs
-      |> Enum.map(fn %{"tag_name" => version, "published_at" => published_at, "body" => changelog} ->
-        %{version: version, published_at: published_at, changelog: changelog}
-      end)
-      |> Enum.map(&Release.new!/1)
-      |> Enum.filter(fn %{version: version} ->
-        version |> Version.parse!() |> Version.compare(current_version) == :gt
-      end)
-    else
+    case Req.get(@release_url, options) do
+      {:ok, %{status: 200, body: releases}} when is_list(releases) ->
+        newer_releases(releases)
+
       other ->
         Logger.info("Unable to fetch updates. Got: #{inspect(other)}")
         []
     end
   end
 
+  # Releases are tagged "vX.Y.Z"; drafts and pre-releases are left out.
+  defp newer_releases(releases) do
+    for %{"tag_name" => "v" <> version, "published_at" => published_at} = release <- releases,
+        release["draft"] != true,
+        release["prerelease"] != true,
+        newer?(version) do
+      Release.new!(%{version: version, published_at: published_at})
+    end
+  end
+
+  defp newer?(version) do
+    case Version.parse(version) do
+      {:ok, parsed} -> Version.compare(parsed, Version.parse!(current_version())) == :gt
+      :error -> false
+    end
+  end
+
+  @doc """
+  The stored releases that are newer than this instance. Empty if the update
+  check is turned off.
+  """
+  @spec get_available_updates() :: [__MODULE__.Release.t()]
   def get_available_updates() do
     if update_checks_enabled?() do
-      Repo.one(from i in Instance, select: i.available_updates)
+      # An upgrade may have passed some of the stored releases already.
+      (Repo.one(from i in Instance, select: i.available_updates) || [])
+      |> Enum.filter(&newer?(&1.version))
     else
       []
     end

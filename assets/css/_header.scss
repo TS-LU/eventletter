@@ -12,6 +12,13 @@
     #main-menu-toggle:not(:checked) ~ * #hide-main-menu {
         display: none;
     }
+
+    // Eventletter: the focus of the hidden switch shows on the button
+    #main-menu-toggle:focus-visible ~ * #show-main-menu,
+    #main-menu-toggle:focus-visible ~ * #hide-main-menu {
+        outline: 2px solid rgb(var(--accent-400));
+        outline-offset: 2px;
+    }
 }
 
 .menu-link {

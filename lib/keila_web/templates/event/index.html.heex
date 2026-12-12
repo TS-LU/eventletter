@@ -7,7 +7,7 @@
         {render_icon(:template)}
         {dgettext("eventletter", "Event types")}
       </a>
-      <a href={Routes.event_path(@conn, :new, project_id)} class="button">
+      <a href={Routes.event_path(@conn, :new, project_id)} class="button button--cta">
         {render_icon(:document_add)}
         {dgettext("eventletter", "Create event")}
       </a>

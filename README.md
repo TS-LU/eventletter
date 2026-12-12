@@ -45,6 +45,7 @@ Keila's newsletter features.
 | | Keila | EventLetter |
 |---|:---:|:---:|
 | Newsletters: campaign editors, email templates, contacts, segments, sign-up forms, senders, scheduling, archive, REST API | ✓ | ✓ |
+| [Start page built around tasks](#a-start-page-built-around-your-tasks), light or dark | – | ✓ |
 | [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |
 | [Date polls](#date-polls) with personal links and a results grid | – | ✓ |
 | [Campaign and event templates](#campaign-and-event-templates) | – | ✓ |
@@ -57,6 +58,22 @@ Keila's newsletter features.
 | [Create and update events through the API](#create-and-update-events-through-the-api) | – | ✓ |
 | [All screens in German and French, public pages also in Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
 | [Logo, colours, fonts and name from the configuration](#your-own-look) | – | ✓ |
+
+### A start page built around your tasks
+
+**The usual way:** a tool greets you with menus and tables, and you search
+for what to do next.
+
+**With EventLetter:** the start page of a project shows the next event with
+its replies, the three usual tasks and what happened last. The interface is
+light or dark as your device is set, until you choose yourself.
+
+![Start page of a project with the next event, three tasks and the latest activity](docs/images/start.png)
+
+| | |
+|---|---|
+| ![The same start page in the light appearance](docs/images/start-light.png) | <img src="docs/images/start-phone.png" alt="Start page on a phone" width="240"> |
+| Light appearance | On a phone |
 
 ### Events with replies
 
@@ -102,7 +119,7 @@ time someone searches last year's email and copies it by hand.
 A new campaign starts from a template with one click, and a meeting template
 only asks for the date.
 
-![Campaign and event templates](docs/images/templates.png)
+![Campaign templates of a club](docs/images/templates.png)
 
 ### Layouts without HTML
 

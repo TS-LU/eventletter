@@ -10,10 +10,10 @@
   <% groups = KeilaWeb.EventletterMenu.project_groups(@conn, @current_project) %>
   <% current = KeilaWeb.EventletterMenu.active_group(@conn, groups) %>
   <% overview = Routes.project_path(@conn, :show, @current_project.id) %>
-  <a href={Routes.project_path(@conn, :index)} class="evm-back">
-    {gettext("Back to projects overview")}
-  </a>
-  <p class="evm-project">{@current_project.name}</p>
+  <KeilaWeb.EventletterMenu.project_chip
+    href={Routes.project_path(@conn, :index)}
+    name={@current_project.name}
+  />
   <a
     href={overview}
     class={["evm-link", @conn.request_path == overview && "evm-link--active"]}
@@ -22,6 +22,7 @@
   >
     <span class="evm-icon">{render_icon(:home)}</span>
     <span class="evm-text">{dgettext("eventletter", "Overview")}</span>
+    <span class="evm-short" aria-hidden="true">{dgettext("eventletter", "Overview")}</span>
   </a>
   <%= for group <- groups do %>
     <details
@@ -37,6 +38,7 @@
       >
         <span class="evm-icon">{render_icon(group.icon)}</span>
         <span class="evm-text">{group.label}</span>
+        <span class="evm-short" aria-hidden="true">{group.short}</span>
         <span class="evm-chevron">{render_icon(:chevron_down)}</span>
       </summary>
       <div class="evm-items" role="group" aria-label={group.label}>
@@ -69,6 +71,9 @@
   >
     <span class="evm-icon">{render_icon(:user_circle)}</span>
     <span class="evm-text">{dgettext("eventletter", "Account and info")}</span>
+    <span class="evm-short" aria-hidden="true">
+      {KeilaWeb.EventletterMenu.short_label(:account)}
+    </span>
     <span class="evm-chevron">{render_icon(:chevron_down)}</span>
   </summary>
   <div
@@ -91,6 +96,7 @@
         })
       end
     end}
+    <KeilaWeb.Appearance.switch id="menu" class="px-3 py-2" />
     <div class="evm-info">
       <p class="evm-info__brand">
         <span class="font-semibold">{@theme.name}</span>

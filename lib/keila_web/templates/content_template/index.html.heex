@@ -4,7 +4,10 @@
       {dgettext("eventletter", "Campaign templates")}
     </h1>
     <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
-      <a href={Routes.content_template_path(@conn, :new, @current_project.id)} class="button">
+      <a
+        href={Routes.content_template_path(@conn, :new, @current_project.id)}
+        class="button button--cta"
+      >
         {render_icon(:document_add)}
         {dgettext("eventletter", "Create template")}
       </a>

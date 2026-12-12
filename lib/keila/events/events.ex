@@ -163,6 +163,22 @@ defmodule Keila.Events do
     |> Repo.aggregate(:count)
   end
 
+  @doc """
+  Returns the event of a project that starts next, or is running, or `nil`.
+  Cancelled and archived events are left out.
+  """
+  @spec get_next_event(Keila.Projects.Project.id(), DateTime.t()) :: Event.t() | nil
+  def get_next_event(project_id, now \\ DateTime.utc_now()) do
+    from(e in Event,
+      where: e.project_id == ^project_id,
+      where: e.state not in [:cancelled, :archived],
+      where: coalesce(e.ends_at, e.starts_at) >= ^now,
+      order_by: [asc: e.starts_at, asc: e.id],
+      limit: 1
+    )
+    |> Repo.one()
+  end
+
   @spec get_project_event(Keila.Projects.Project.id(), Event.id()) :: Event.t() | nil
   def get_project_event(project_id, id) do
     Repo.get_by(Event, project_id: project_id, id: id)

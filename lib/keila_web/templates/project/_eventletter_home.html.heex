@@ -1,0 +1,128 @@
+<%!-- Start page of a project: the next event, the three usual tasks, a few
+     numbers and what happened last --%>
+<% project_id = @current_project.id %>
+<div class="container evh">
+  <%= if next = @home.next do %>
+    <section class="evh-hero" aria-labelledby="evh-next-title">
+      <p class="evh-hero__kicker">{dgettext("eventletter", "Next event")}</p>
+      <h2 id="evh-next-title" class="evh-hero__title">{next.event.title}</h2>
+      <p>
+        {KeilaWeb.EventView.format_when(next.event)}
+        <%= if next.event.location do %>
+          · {next.event.location}
+        <% end %>
+      </p>
+      <%= cond do %>
+        <% is_nil(next.event.invitations_sent_at) -> %>
+          <p class="evh-hero__note">
+            {dgettext("eventletter", "The invitations have not been sent yet.")}
+          </p>
+        <% next.event.reply_mode != :info and next.total > 0 -> %>
+          <div class="evh-bar" aria-hidden="true">
+            <span style={"width: #{round(next.answered * 100 / next.total)}%"}></span>
+          </div>
+          <p class="evh-hero__note">
+            <%= if next.answered == next.total do %>
+              {dgettext("eventletter", "Everyone has answered.")}
+            <% else %>
+              {dngettext(
+                "eventletter",
+                "%{answered} of %{total} have answered, 1 answer is missing.",
+                "%{answered} of %{total} have answered, %{count} answers are missing.",
+                next.total - next.answered,
+                answered: next.answered,
+                total: next.total
+              )}
+            <% end %>
+          </p>
+        <% true -> %>
+      <% end %>
+      <div class="evh-hero__actions">
+        <%= case KeilaWeb.EventView.main_action(next.event, false) do %>
+          <% :send_invitations -> %>
+            <a
+              href={
+                Routes.event_send_path(@conn, :new, project_id, next.event.id, kind: :invitation)
+              }
+              class="evh-hero__button evh-hero__button--main"
+            >
+              {render_icon(:mail)}
+              {dgettext("eventletter", "Send invitations")}
+            </a>
+          <% :remind when next.can_remind? -> %>
+            <a
+              href={
+                Routes.event_send_path(@conn, :new, project_id, next.event.id, kind: :reminder)
+              }
+              class="evh-hero__button evh-hero__button--main"
+            >
+              {render_icon(:bell)}
+              {dgettext("eventletter", "Remind now")}
+            </a>
+          <% _ -> %>
+        <% end %>
+        <a
+          href={Routes.event_path(@conn, :show, project_id, next.event.id)}
+          class="evh-hero__button"
+        >
+          {gettext("View")}
+        </a>
+      </div>
+    </section>
+  <% end %>
+
+  <section aria-labelledby="evh-tasks-title" class="evh-section">
+    <h2 id="evh-tasks-title" class="evh-label">
+      {dgettext("eventletter", "What would you like to do?")}
+    </h2>
+    <ul class="evh-tasks">
+      <%= for task <- KeilaWeb.ProjectView.tasks(@conn, project_id) do %>
+        <li>
+          <a href={task.href} class="evh-task">
+            <span class="evh-task__icon" aria-hidden="true">{render_icon(task.icon)}</span>
+            <span class="evh-task__text">
+              <span class="evh-task__title">{task.title}</span>
+              <span class="evh-task__detail">{task.detail}</span>
+            </span>
+            <span class="evh-task__arrow" aria-hidden="true">{render_icon(:chevron_right)}</span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <ul class="evh-numbers">
+    <li>
+      <a href={Routes.contact_path(@conn, :index, project_id)} class="evh-number">
+        <strong>{@contacts_count}</strong>
+        <span>{dngettext("eventletter", "contact", "contacts", @contacts_count)}</span>
+      </a>
+    </li>
+    <li>
+      <a href={Routes.campaign_path(@conn, :index, project_id)} class="evh-number">
+        <strong>{@campaigns_count}</strong>
+        <span>{dngettext("eventletter", "campaign", "campaigns", @campaigns_count)}</span>
+      </a>
+    </li>
+    <li>
+      <a href={Routes.poll_path(@conn, :index, project_id)} class="evh-number">
+        <strong>{@open_polls_count}</strong>
+        <span>{dngettext("eventletter", "open poll", "open polls", @open_polls_count)}</span>
+      </a>
+    </li>
+  </ul>
+
+  <section :if={@home.activity != []} aria-labelledby="evh-activity-title" class="evh-section">
+    <h2 id="evh-activity-title" class="evh-label">{dgettext("eventletter", "Activity")}</h2>
+    <ul class="evh-activity">
+      <%= for entry <- @home.activity do %>
+        <li>
+          <a href={KeilaWeb.ProjectView.activity_path(@conn, project_id, entry)}>
+            <span class="evh-activity__text">{KeilaWeb.ProjectView.activity_text(entry)}</span>
+            <span class="evh-activity__time">{local_datetime_tag(entry.at)}</span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

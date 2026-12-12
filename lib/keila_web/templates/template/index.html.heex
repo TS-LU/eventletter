@@ -5,7 +5,7 @@
     </h1>
     <%!-- Eventletter: the two buttons wrap on narrow screens --%>
     <div class="flex-grow flex flex-wrap flex-row-reverse justify-end gap-4 sm:flex-row">
-      <a href={Routes.template_path(@conn, :new, @current_project.id)} class="button">
+      <a href={Routes.template_path(@conn, :new, @current_project.id)} class="button button--cta">
         {render_icon(:document_add)}
         {dgettext("eventletter", "Create a new layout")}
       </a>

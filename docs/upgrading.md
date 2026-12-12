@@ -19,6 +19,21 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.13
+
+- **Backup first.** No migration runs.
+- Nothing is required besides the restart.
+- The interface has a new look and can be light or dark. It follows the
+  setting of the device until a user picks "Light" or "Dark". Your theme
+  stays in use. Without one, the accent colour is now green, also on the
+  reply pages and forms, and buttons are rounder everywhere. Saving the theme
+  of a project now asks for a contrast of at least 4.5:1 between an own text
+  colour and the accent colour.
+- Once a day the server now asks `api.github.com` for new releases of
+  EventLetter and tells administrators about them. Set
+  `DISABLE_UPDATE_CHECK=true` if your server must not do that. If you use the
+  compose file of the repository, take over the new variable.
+
 ### 0.3.12
 
 - **Backup first.** One migration runs on the first start:

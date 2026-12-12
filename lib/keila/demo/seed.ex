@@ -37,6 +37,20 @@ defmodule Keila.Demo.Seed do
   @default_email "demo@example.org"
   @default_password "Example-Demo-Login"
 
+  # Answers of nine invited people to the three dates of the poll; the second
+  # date suits most of them.
+  @poll_answers [
+    ~w(yes yes no),
+    ~w(maybe yes yes),
+    ~w(no yes maybe),
+    ~w(yes yes maybe),
+    ~w(no yes yes),
+    ~w(yes maybe no),
+    ~w(maybe yes no),
+    ~w(yes no yes),
+    ~w(no yes maybe)
+  ]
+
   @first_names ~w(Anna Ben Clara David Elena Felix Greta Hannah Ida Jonas Klara Leon Mia Noah Olivia
                   Paul Quinn Rosa Sven Tilda Uwe Vera Wilma Xaver Yara Zoe Aron Bella Carl Dora
                   Emil Fina Gustav Hanne Ivo Jette Kai Lara Moritz Nele)
@@ -288,11 +302,14 @@ defmodule Keila.Demo.Seed do
     invite!(past, Enum.take(contacts, 20), accept: 15, decline: 2)
   end
 
+  defp at(now, days, hour) do
+    now
+    |> DateTime.add(days * 86_400, :second)
+    |> Map.merge(%{hour: hour, minute: 0, second: 0})
+  end
+
   defp event!(project, sender, type, title, now, days, hour) do
-    starts_at =
-      now
-      |> DateTime.add(days * 86_400, :second)
-      |> Map.merge(%{hour: hour, minute: 0, second: 0})
+    starts_at = at(now, days, hour)
 
     {:ok, event} =
       Events.create_event(project.id, %{
@@ -339,9 +356,8 @@ defmodule Keila.Demo.Seed do
         "location" => "Club house",
         "time_zone" => "Europe/Luxembourg",
         "sender_id" => sender.id,
-        "closes_at" => DateTime.add(now, 7 * 86_400, :second),
-        "options" =>
-          for(d <- [58, 59, 65], do: %{"starts_at" => DateTime.add(now, d * 86_400, :second)})
+        "closes_at" => at(now, 7, 20),
+        "options" => for(d <- [58, 59, 65], do: %{"starts_at" => at(now, d, 17)})
       })
 
     {:ok, poll} = Polls.open_poll(Polls.get_poll(poll.id))
@@ -352,12 +368,12 @@ defmodule Keila.Demo.Seed do
     poll
     |> Polls.get_poll_participants()
     |> Enum.take(9)
-    |> Enum.with_index()
-    |> Enum.each(fn {participant, i} ->
+    |> Enum.zip(@poll_answers)
+    |> Enum.each(fn {participant, row} ->
       answers =
         option_ids
-        |> Enum.with_index()
-        |> Map.new(fn {id, j} -> {to_string(id), Enum.at(~w(yes maybe no), rem(i + j, 3))} end)
+        |> Enum.zip(row)
+        |> Map.new(fn {id, answer} -> {to_string(id), answer} end)
 
       {:ok, _} = Polls.answer_all(participant, answers)
     end)

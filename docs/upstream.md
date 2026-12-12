@@ -94,8 +94,10 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `CHANGELOG.md` | EventLetter changelog (Keila: CHANGELOG.keila.md) |
 | `CONTRIBUTING.md` | EventLetter contribution rules |
 | `README.md` | EventLetter readme |
-| `assets/js/app.js` | Marked imports of the date row script of date polls (ADR 0011), of the "What's new" window script, of the side menu script (`hooks/eventletter-menu.js`), of inserting at the cursor (`editor/insert-at-cursor.js`) and of the hook of the visual editor (`hooks/visual-editor.js`, ADR 0017) |
-| `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004); imports of `_eventletter_footer.scss`, `_eventletter_touch.scss` (touch targets of at least 44 px on touch screens; nothing wider than the screen) and `_eventletter_menu.scss` (side menu in groups; page columns follow the width of the bar; page footer hidden for signed-in users); import of `_eventletter_visual_editor.scss` (ADR 0017) |
+| `assets/js/app.js` | Marked imports of the date row script of date polls (ADR 0011), of the "What's new" window script, of the side menu script (`hooks/eventletter-menu.js`), of light and dark (`hooks/eventletter-theme.js`), of inserting at the cursor (`editor/insert-at-cursor.js`) and of the hook of the visual editor (`hooks/visual-editor.js`, ADR 0017) |
+| `assets/css/_header.scss` | Focus ring on the button of the hidden menu switch |
+| `assets/js/hooks/date-time.js` | Short form of the local date and time, with an optional time zone, for the cards of the project list |
+| `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004); imports of `_eventletter_footer.scss`, `_eventletter_touch.scss` (touch targets of at least 44 px on touch screens; nothing wider than the screen) and `_eventletter_menu.scss` (side menu in groups; page columns follow the width of the bar; page footer hidden for signed-in users); import of `_eventletter_visual_editor.scss` (ADR 0017); buttons filled with the accent colour or with a neutral border, at least 44 px high, wider page margins, import of `_eventletter_tokens.scss` |
 | `assets/package-lock.json` | Dependency changes for the build |
 | `assets/js/campaign-editors/mjml/index.js` | Code editor as insert target; takes over the source after the visual editor changed it (ADR 0017) |
 | `assets/js/campaign-editors/block/blocks/social-icons/index.js` | The colour options are built as elements instead of HTML |
@@ -106,9 +108,12 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `assets/static/favicon.ico` | EventLetter name and images |
 | `assets/static/images/og_image.png` | EventLetter name and images |
 | `assets/static/images/og_image.svg` | EventLetter name and images |
-| `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004) |
+| `assets/js/hooks/campaign-stats-chart.js` | Colours of legend, grid and axis follow light or dark |
+| `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004); the grey scale comes from custom properties too (`_eventletter_tokens.scss`), and so does the colour of `text-white` |
 | `config/config.exs` | Oban cron entries for reminders, series and emptying the trash (ADR 0015); filtered request parameters (codes, tokens); esbuild entries `js/visual-editor.js` and `js/fill-in.js` (ADR 0017) and `js/passkey.js` (ADR 0014) |
-| `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings |
+| `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings; update check with `DISABLE_UPDATE_CHECK` |
+| `lib/keila/instance.ex` | The update check reads the releases of EventLetter instead of those of Keila |
+| `lib/keila/instance/schemas/release.ex` | A release needs no changelog text |
 | `lib/keila/auth/emails.ex` | EventLetter name in system emails |
 | `lib/keila/auth/token.ex` | Token scopes `auth.two_factor` for the code step at sign-in (ADR 0013) and `auth.passkey_challenge` for a passkey challenge (ADR 0014) |
 | `lib/keila/contacts/contacts.ex` | Copy into the trash before contacts are deleted (ADR 0015, one call in each delete function) |
@@ -118,7 +123,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005); copy into the trash before a campaign is deleted (ADR 0015, one call in each delete function) |
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
-| `lib/keila_web/templates/instance_admin/show.html.heex` | Link to the EventLetter releases instead of the note about Keila's update check |
+| `lib/keila_web/templates/instance_admin/show.html.heex` | Newer versions as links to their release pages; without the update check a link to the EventLetter releases |
 | `priv/gettext/*/LC_MESSAGES/{default,admin,auth}.po` | The translations say "EventLetter" where the source text says "Keila"; the source texts stay |
 | `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember` |
 | `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`); passes on that the editor was opened from the assistant (ADR 0022) |
@@ -134,26 +139,28 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010); upload size limit in the demo instance (ADR 0021, one line); link back to the assistant (ADR 0022) |
 | `lib/keila_web/live/content_template_edit_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/components/file_manager_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
-| `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password |
+| `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password; the switch between light and dark |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open; box "Stay signed in on this device" |
 | `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/campaign/_settings_dialog.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010); visual editor mode and insert target on the subject (ADR 0017); link back to the assistant (ADR 0022) |
 | `lib/keila_web/templates/campaign/_send_dialogs.html.heex` | Placeholder warning in the send and schedule dialogs (ADR 0010) |
-| `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call); filter by campaign group above the list and group labels per campaign (ADR 0016, two component calls, empty state only without a group filter) |
+| `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call); filter by campaign group above the list and the dossiers of each campaign as links (ADR 0016, two component calls, empty state only without a group filter); filled button for a new campaign, card title style |
 | `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns |
 | `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017); link to the assistant (ADR 0022) |
 | `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
 | `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; one small row with the name and four links (`_eventletter_footer.scss`) |
-| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; the content of the `<nav>` is one call of `_eventletter_menu.html.heex` (class `evm`, label "Main menu"; class `evm-brand` on the logo block). The entries come from `KeilaWeb.EventletterMenu`: four project groups and "Account and info" with administration, account, "What's new", sign out and the footer links. On an upstream merge, move new Keila menu entries into `KeilaWeb.EventletterMenu` |
+| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; the content of the `<nav>` is one call of `_eventletter_menu.html.heex` (class `evm`, label "Main menu"; class `evm-brand` on the logo block). The entries come from `KeilaWeb.EventletterMenu`: four project groups and "Account and info" with administration, account, "What's new", sign out and the footer links. On an upstream merge, move new Keila menu entries into `KeilaWeb.EventletterMenu`; the switch of the menu on phones can be reached with the keyboard |
 | `lib/keila_web/templates/layout/app.html.heex` | Banner of the demo instance (ADR 0021, one component call) |
-| `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "What's new" window (one component call) |
+| `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "What's new" window (one component call); the chip with the project above the page on tablets; the script that sets light or dark before the first paint |
 | `lib/keila_web/templates/project/delete.html.heex` | Note that nothing of a deleted project goes to the trash (ADR 0015) |
-| `lib/keila_web/templates/project/show.html.heex` | Cards replaced by one call of `_eventletter_overview.html.heex` (four groups); setup hints only while a sender or contacts are missing. On an upstream merge, keep the call and move new Keila cards into the EventLetter file |
-| `lib/keila_web/controllers/project_controller.ex` | Numbers of upcoming events and open date polls for the overview |
+| `lib/keila_web/templates/project/show.html.heex` | Heading with the button "New" in place of "Settings"; cards replaced by one call of `_eventletter_home.html.heex` (start page) and one of `_eventletter_overview.html.heex` (four groups); setup hints only while a sender or contacts are missing. On an upstream merge, keep the call and move new Keila cards into the EventLetter file |
+| `lib/keila_web/controllers/project_controller.ex` | Numbers of upcoming events and open date polls for the overview; next event and activity of the start page (`Keila.ProjectHome`); figures for the cards of the project list |
+| `lib/keila_web/views/project_view.ex` | Tasks and activity texts of the start page |
+| `lib/keila_web/templates/project/index.html.heex` | The list of projects shows the cards of `KeilaWeb.ProjectCards`, the last one creates a project. On an upstream merge, keep the calls |
 | `lib/keila_web/views/layout_view.ex` | `show_project_submenu?/2` removed; the project menu shows all entries on every page |
 | `lib/keila_web/live/sender_edit_live.ex` | "Check connection" submits the form to `Keila.Mailings.ConnectionCheck` without saving |
 | `lib/keila_web/templates/sender/_smtp_config.html.heex` | Button "Check connection" (`KeilaWeb.ConnectionCheck`) |
@@ -163,7 +170,10 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/template/_empty_state.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/template/clone.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/template/edit_live.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
-| `lib/keila_web/templates/template/index.html.heex` | Layouts instead of templates in the interface (ADR 0010); links to the new layout form; the buttons wrap on narrow screens |
+| `lib/keila_web/templates/contact/index.html.heex` | Filled button for a new contact (one class) |
+| `lib/keila_web/templates/form/index.html.heex` | Filled button for a new form (one class) |
+| `lib/keila_web/templates/sender/index.html.heex` | Filled button for a new sender (one class) |
+| `lib/keila_web/templates/template/index.html.heex` | Layouts instead of templates in the interface (ADR 0010); links to the new layout form; the buttons wrap on narrow screens; filled button for a new layout |
 | `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/user_admin/index.html.heex` | Button per user to reset the second factor (ADR 0013, one link next to "Login as"); the table scrolls on its own on narrow screens |
 | `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |

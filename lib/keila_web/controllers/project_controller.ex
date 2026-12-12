@@ -9,6 +9,8 @@ defmodule KeilaWeb.ProjectController do
 
     conn
     |> assign(:projects, projects)
+    # Eventletter: figures for the cards of the list
+    |> assign(:summaries, Keila.ProjectOverview.summaries(projects))
     |> render("index.html")
   end
 
@@ -19,6 +21,8 @@ defmodule KeilaWeb.ProjectController do
     conn
     |> put_meta(:title, project.name)
     |> put_project_counts(project)
+    # Eventletter: the next event and what happened last (ProjectHome)
+    |> assign(:home, Keila.ProjectHome.load(project.id))
     |> render("show.html")
   end
 

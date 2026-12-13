@@ -89,31 +89,25 @@ defmodule KeilaWeb.ThemeHelpers do
   end
 
   @doc """
-  "based on Keila" under the name, only for the default EventLetter brand.
-  """
-  attr :theme, Theme, required: true
-  attr :class, :string, default: "block text-xs font-normal opacity-70"
-
-  def based_on_keila(assigns) do
-    ~H"""
-    <span :if={Themes.default_brand?(@theme)} class={@class}>based on Keila</span>
-    """
-  end
-
-  @doc """
-  Small brand line at the end of public pages, only for the default brand:
-  the EventLetter mark, the name and "based on Keila".
+  The end of public pages: the offer of the source code (AGPL-3.0 section 13)
+  and, for the default brand, the EventLetter mark and name.
   """
   attr :theme, Theme, required: true
 
   def public_brand_footer(assigns) do
     ~H"""
-    <footer
-      :if={Themes.default_brand?(@theme)}
-      class="mt-8 flex items-center justify-center gap-2 text-sm text-gray-500"
-    >
-      <span class="flex h-5 w-5">{KeilaWeb.IconHelper.render_icon(:logo)}</span>
-      <span>{@theme.name} · based on Keila</span>
+    <footer class="mt-8 flex items-center justify-center gap-2 text-sm text-gray-500">
+      <%= if Themes.default_brand?(@theme) do %>
+        <span class="flex h-5 w-5">{KeilaWeb.IconHelper.render_icon(:logo)}</span>
+        <span>{@theme.name}</span>
+        <span aria-hidden="true">·</span>
+      <% end %>
+      <a
+        href={Application.get_env(:keila, :source_code_url)}
+        class="underline inline-flex items-center min-h-[2.75rem]"
+      >
+        {Gettext.dgettext(KeilaWeb.Gettext.Backend, "eventletter", "Source code")}
+      </a>
     </footer>
     """
   end

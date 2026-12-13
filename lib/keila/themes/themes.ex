@@ -275,7 +275,7 @@ defmodule Keila.Themes do
 
   @doc """
   True if the theme shows the default EventLetter brand: the default name and
-  no logo. Pages then add "based on Keila" to the name.
+  no logo. Pages then show the name without a logo.
   """
   @spec default_brand?(Theme.t()) :: boolean()
   def default_brand?(%Theme{name: name, logo_url: logo_url}),

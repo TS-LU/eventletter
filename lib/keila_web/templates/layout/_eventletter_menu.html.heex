@@ -131,7 +131,6 @@
     <div class="evm-info">
       <p class="evm-info__brand">
         <span class="font-semibold">{@theme.name}</span>
-        <.based_on_keila theme={@theme} class="text-xs" />
         <br />
         <span class="text-gray-300">{gettext("Newsletters and events")}</span>
       </p>
@@ -146,9 +145,6 @@
       </a>
       <a class="evm-info__link" href={Application.get_env(:keila, :source_code_url)}>
         {gettext("Source code of this instance (AGPL-3.0)")}
-      </a>
-      <a class="evm-info__link" href="https://github.com/pentacent/keila">
-        {gettext("Based on Keila")}
       </a>
     </div>
   </div>

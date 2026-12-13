@@ -239,6 +239,12 @@ defmodule KeilaWeb.EventletterMenu do
           dgettext("eventletter", "What's new"),
           :sparkles,
           Routes.whats_new_path(conn, :index)
+        ),
+        item(
+          :licence,
+          dgettext("eventletter", "Licence and notices"),
+          :information_circle,
+          Routes.licence_path(conn, :index)
         )
       ]
     }

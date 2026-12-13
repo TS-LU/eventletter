@@ -39,7 +39,7 @@ defmodule Keila.WhatsNew do
       path = Path.join(dir(), "#{version}.#{language}.md")
 
       if valid_version?(version) and File.regular?(path) do
-        %{version: version, html: path |> File.read!() |> Earmark.as_html!()}
+        %{version: version, html: path |> File.read!() |> Keila.Markdown.to_html!()}
       end
     end)
   end

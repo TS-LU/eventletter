@@ -33,7 +33,7 @@ Built or being built, not released yet. The order is the planned order.
 |---|---|
 | 0.3.15 | Phones: the open menu takes the whole screen, and the "New" button of the start page no longer covers the last entry |
 | 0.3.16 | Archive as PDF for an email, an event, a date poll or a whole dossier: content, what was sent when and to how many people, replies and results, change history, attached PDF files page by page and the original email inside the PDF, without names of recipients. The same data and the statistics also as CSV and XLSX. Exports are numbers only by default; lists of people only where the instance and the project allow it, after a warning, with a purpose and a log; project settings tab "Data": days in the trash and the level of exports, never looser than the instance allows |
-| 0.3.17 | Markdown is rendered with MDEx instead of Earmark, which has an open security advisory and is no longer maintained |
+| 0.3.17 | Markdown is rendered with MDEx instead of Earmark, which has an open security advisory and is no longer maintained; Keila is named in one place of the interface, the page "Licence and notices"; neutral starting texts |
 | 0.3.18 | Roles per project: responsible (everything, also sending), editing (drafts, preview, test email, no sending), helpers (participant lists, attendance) and read-only (statistics, archive); without a role nothing changes |
 | 0.4.0 | Polls beyond dates, as simple as common poll tools: choice polls with text or image options, single or multiple choice, yes/no/abstain votes (as an opinion poll unless the statutes allow online votes), a limit per option, results hidden until closing; helper lists with tasks or shifts and places, sign-up and sign-off by personal link, reminder the day before. Creation in three steps with templates, answer pages made for phones |
 | 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points |
@@ -78,9 +78,6 @@ Not planned for a date. Frozen on purpose until the versions above are done.
   `mix hex.outdated` and `npm audit`, rebuild the image on the current Elixir
   and Erlang base, patch release when something relevant to security changed
   (ADR 0018).
-- **earmark** (Markdown rendering, from Keila) is no longer maintained and
-  has an open advisory (EEF-CVE-2026-48591) without a fixed version. EventLetter
-  replaces it with MDEx, without waiting for Keila.
 - **idna** stays at 7.1.0 (EEF-CVE-2026-117678) until hackney (`~> 7.1.0`) and
   swoosh (`< 8.0.0`) allow 8.0.
 

@@ -102,15 +102,11 @@ defmodule Keila.Templates.HybridTemplate do
 
   @signature """
   [Unsubscribe]({{ unsubscribe_link }})
-
-  Powered by [Keila - OpenSource Newsletters](https://www.keila.io/)
   """
 
   @text_signature """
   Unsubscribe:
   {{ unsubscribe_link }}
-
-  This newsletter is powered by Keila: https://www.keila.io
   """
 
   @spec styles() :: Keila.Templates.Css.t()

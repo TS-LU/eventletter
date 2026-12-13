@@ -15,7 +15,7 @@ defmodule KeilaWeb.Api.Schemas.ContactsSegment do
     filter: %{
       type: :map,
       description: "Filter JSON",
-      example: %{"email" => %{"$like" => "%keila.io"}}
+      example: %{"email" => %{"$like" => "%example.org"}}
     },
     inserted_at: %{
       type: :string,

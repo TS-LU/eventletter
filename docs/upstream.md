@@ -39,9 +39,10 @@ Then:
 Security releases of Keila are merged with priority. Every Keila release gets an
 entry in [upstream-log.md](upstream-log.md), also when it is skipped.
 
-At each merge, also check whether Keila has replaced `earmark` (no longer
-maintained, open advisory EEF-CVE-2026-48591), for example with MDEx, and
-whether `idna` can move to 8.0 (see the roadmap).
+EventLetter renders Markdown with MDEx through `Keila.Markdown`
+([ADR 0027](adr/0027-markdown-renderer.md)). When a merge adds a call to
+`Earmark`, point it to that module. At each merge, also check whether `idna`
+can move to 8.0 (see the roadmap).
 
 ## Zones
 
@@ -117,6 +118,10 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/auth/emails.ex` | EventLetter name in system emails |
 | `lib/keila/auth/token.ex` | Token scopes `auth.two_factor` for the code step at sign-in (ADR 0013) and `auth.passkey_challenge` for a passkey challenge (ADR 0014) |
 | `lib/keila/contacts/contacts.ex` | Copy into the trash before contacts are deleted (ADR 0015, one call in each delete function) |
+| `lib/keila/templates/default_template.ex`, `hybrid_template.ex`, `priv/email_templates/` | No "Powered by Keila" line in the signatures; the starting texts show neutral examples with pictures of this repository |
+| `priv/gettext/en/` | English texts say EventLetter where Keila names itself |
+| `lib/keila_web/api/`, `lib/keila/contacts/query.ex`, placeholders in `lib/keila_web/templates/` and `priv/gettext/` | Name EventLetter instead of Keila and use example.org as the example address |
+| `lib/keila/mailings/renderer/liquid_renderer.ex`, `lib/keila/mailings/renderer/body_renderer/block.ex`, `lib/keila_web/gettext/markdown_helpers.ex` | Markdown is rendered by `Keila.Markdown` (MDEx) instead of Earmark (ADR 0027) |
 | `lib/keila/mailer.ex` | Newer Swoosh versions (1.31 for idna 8) return the parse error of an invalid address instead of raising it; it is mapped to `:invalid_email` as before; in the demo instance `deliver/2` drops the email (ADR 0021, one function) |
 | `lib/keila/mailings/campaign_renderer.ex` | MJML of a visual campaign goes through `KeilaWeb.VisualEditor.prepare_for_render/1` (unsubscribe footer, font without download; ADR 0017, one call) |
 | `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005); header `X-Eventletter-Message` with the message id (one call of `Keila.Delivery.put_header/2`) |
@@ -151,9 +156,9 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017); link to the assistant (ADR 0022) |
 | `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
-| `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand |
-| `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; one small row with the name and four links (`_eventletter_footer.scss`) |
-| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); "based on Keila" for the default brand; the content of the `<nav>` is one call of `_eventletter_menu.html.heex` (class `evm`, label "Main menu"; class `evm-brand` on the logo block). The entries come from `KeilaWeb.EventletterMenu`: four project groups and "Account and info" with administration, account, "What's new", sign out and the footer links. On an upstream merge, move new Keila menu entries into `KeilaWeb.EventletterMenu`; the switch of the menu on phones can be reached with the keyboard |
+| `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004) |
+| `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); one small row with the name and three links (`_eventletter_footer.scss`) |
+| `lib/keila_web/templates/layout/_menu.html.heex` | Theme logo, name and colours (ADR 0004); the content of the `<nav>` is one call of `_eventletter_menu.html.heex` (class `evm`, label "Main menu"; class `evm-brand` on the logo block). The entries come from `KeilaWeb.EventletterMenu`: four project groups and "Account and info" with administration, account, "What's new", sign out and the footer links. On an upstream merge, move new Keila menu entries into `KeilaWeb.EventletterMenu`; the switch of the menu on phones can be reached with the keyboard |
 | `lib/keila_web/templates/layout/app.html.heex` | Banner of the demo instance (ADR 0021, one component call) |
 | `lib/keila_web/templates/layout/root.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "What's new" window (one component call); the chip with the project above the page on tablets; the script that sets light or dark before the first paint |
 | `lib/keila_web/templates/project/delete.html.heex` | Note that nothing of a deleted project goes to the trash (ADR 0015) |

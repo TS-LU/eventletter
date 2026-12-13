@@ -2370,7 +2370,7 @@ msgstr "Ce fichier n’est pas une sauvegarde complète : les images, les mises 
 msgid "Contacts can be imported again from a CSV file, on the page \"Contacts\". The export of a project cannot be imported as a whole."
 msgstr "Les contacts peuvent être importés depuis un fichier CSV, sur la page « Contacts ». L’export d’un projet ne peut pas être réimporté en entier."
 
-msgid "Optional Keila HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
+msgid "Optional HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
 msgstr "Modèle HTML EventLetter facultatif. Ses slots sont remplis avec : main (salutation ou texte d’invitation), infos (date, lieu, code d’accès), dagesuerdnung (description et fichiers), schluss (bouton de réponse). Le contenu d’un slot manquant va dans main. Le modèle peut utiliser {{ signatur }} et {{ unsubscribe_link }}."
 
 #, elixir-autogen, elixir-format
@@ -2823,3 +2823,31 @@ msgstr "Les fichiers joints dépassent ensemble %{size} Mo, trop pour un seul PD
 #, elixir-autogen, elixir-format
 msgid "The attached files together have more than %{count} pages, too much for one PDF. Download the emails and events one by one."
 msgstr "Les fichiers joints comptent ensemble plus de %{count} pages, trop pour un seul PDF. Téléchargez les e-mails et les événements un par un."
+
+#, elixir-autogen, elixir-format
+msgid "Source code"
+msgstr "Code source"
+
+#, elixir-autogen, elixir-format
+msgid "Licence and notices"
+msgstr "Licence et mentions"
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter is free software under the GNU Affero General Public License, version 3 or later. You may use, change and pass it on under the terms of that licence."
+msgstr "EventLetter est un logiciel libre sous la GNU Affero General Public License, version 3 ou ultérieure. Tu peux l’utiliser, le modifier et le transmettre selon les conditions de cette licence."
+
+#, elixir-autogen, elixir-format
+msgid "Based on Keila, copyright © Pentacent (Philipp Schmieder) and the Keila contributors"
+msgstr "Basé sur Keila, copyright © Pentacent (Philipp Schmieder) et les contributeurs de Keila"
+
+#, elixir-autogen, elixir-format
+msgid "This program is distributed in the hope that it will be useful, but without any warranty, without even the implied warranty of merchantability or fitness for a particular purpose."
+msgstr "Ce programme est distribué dans l’espoir qu’il sera utile, mais sans aucune garantie, pas même la garantie implicite de qualité marchande ou d’adéquation à un usage particulier."
+
+#, elixir-autogen, elixir-format
+msgid "Read the licence"
+msgstr "Lire la licence"
+
+#, elixir-autogen, elixir-format
+msgid "Notices about included software"
+msgstr "Mentions sur les logiciels inclus"

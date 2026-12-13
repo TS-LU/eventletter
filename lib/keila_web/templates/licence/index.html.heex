@@ -1,0 +1,49 @@
+<div class="container mt-8">
+  <div class="rounded shadow p-8 mt-8 max-w-3xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50">
+    <h1 class="text-3xl font-bold">{dgettext("eventletter", "Licence and notices")}</h1>
+    <p>
+      {dgettext(
+        "eventletter",
+        "EventLetter is free software under the GNU Affero General Public License, version 3 or later. You may use, change and pass it on under the terms of that licence."
+      )}
+    </p>
+    <ul class="list-disc pl-6">
+      <li>Copyright © Tom Schockmel (TS-LU) and the EventLetter contributors</li>
+      <li>
+        {dgettext(
+          "eventletter",
+          "Based on Keila, copyright © Pentacent (Philipp Schmieder) and the Keila contributors"
+        )}
+      </li>
+    </ul>
+    <p>
+      {dgettext(
+        "eventletter",
+        "This program is distributed in the hope that it will be useful, but without any warranty, without even the implied warranty of merchantability or fitness for a particular purpose."
+      )}
+    </p>
+    <ul class="flex flex-col gap-2">
+      <li>
+        <a
+          href="https://github.com/TS-LU/eventletter/blob/main/LICENSE.md"
+          class="underline touch-target"
+        >
+          {dgettext("eventletter", "Read the licence")}
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://github.com/TS-LU/eventletter/blob/main/NOTICE.md"
+          class="underline touch-target"
+        >
+          {dgettext("eventletter", "Notices about included software")}
+        </a>
+      </li>
+      <li>
+        <a href={@source_code_url} class="underline touch-target">
+          {gettext("Source code of this instance (AGPL-3.0)")}
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>

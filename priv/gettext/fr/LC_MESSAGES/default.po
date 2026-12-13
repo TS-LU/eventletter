@@ -1425,8 +1425,8 @@ msgstr "erreur de donnée inconnue"
 #: lib/keila_web/templates/auth/reset.html.heex:18
 #: lib/keila_web/templates/user_admin/new.html.heex:28
 #, elixir-autogen, elixir-format
-msgid "you@keila.io"
-msgstr "vous@keila.io"
+msgid "you@example.org"
+msgstr "vous@example.org"
 
 #: lib/keila_web/templates/contact/import_live.html.heex:130
 #, elixir-autogen, elixir-format
@@ -2160,7 +2160,7 @@ msgstr "Utilisez le formulaire d’envoi pour téléverser votre première image
 
 #: lib/keila_web/templates/api_key/_empty_state.html.heex:10
 #, elixir-autogen, elixir-format
-msgid "With API keys, you can use the Keila API to manage campaigns\nand contacts programmatically.\n"
+msgid "With API keys, you can use the EventLetter API to manage campaigns\nand contacts programmatically.\n"
 msgstr "Avec les clés d’API, vous pouvez utiliser l’API d’EventLetter pour gérer vos campagnes et contacts programmatiquement.\n"
 
 #: lib/keila_web/views/template_view.ex:204

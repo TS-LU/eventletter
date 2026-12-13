@@ -10,6 +10,38 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.17] - 2026-12-13
+
+Based on Keila 0.40.2.
+
+### Added
+
+- A page "Licence and notices" with the copyright holders, the missing warranty
+  and links to the licence and the source code
+
+### Changed
+
+- Markdown is rendered with MDEx, which follows CommonMark. Emails look as
+  before in the usual cases. Differences: attribute lists of the form
+  `{: .class}` are no longer read and appear as text, an address with a space
+  in it is no longer a link, `__` or `_` inside a word stay as written, and
+  `www.` addresses and email addresses become links too
+- Keila is named in one place of the interface, on the new page "Licence and
+  notices" under "Account and info". Headers, footers, menus and error pages do
+  not name it any more
+- New layouts and emails start without the line "Powered by Keila". Layouts and
+  emails that exist keep their text
+- Public pages and embedded forms show a small link "Source code", with or
+  without an own theme
+- New emails and templates start with neutral example texts and with pictures
+  that come with EventLetter. Nothing is loaded from keila.io any more
+- Placeholders and the API description use EventLetter and example.org
+
+### Security
+
+- Replaced Earmark, which is no longer maintained and does not escape the
+  values of attributes (EEF-CVE-2026-48591)
+
 ## [0.3.16] - 2026-12-13
 
 Based on Keila 0.40.2.
@@ -901,7 +933,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.16...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.17...main
+[0.3.17]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.17
 [0.3.16]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.16
 [0.3.15]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.15
 [0.3.14]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.14

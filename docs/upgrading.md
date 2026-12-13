@@ -19,6 +19,16 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.17
+
+No new settings and no migration.
+
+- Markdown is rendered with another library. Check a campaign that uses
+  attribute lists (`{: .class}`) before you send it again: they now appear as
+  text.
+- Layouts and emails that exist keep the line "Powered by Keila" if they have
+  it. Remove it in the layout or email if you do not want it.
+
 ### 0.3.16
 
 - **Backup first.** One migration runs; it only adds columns and a table.

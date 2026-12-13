@@ -400,7 +400,7 @@ These come unchanged from Keila.
 | Feature | Status |
 |---|---|
 | Docker image `ghcr.io/ts-lu/eventletter` with SBOM and provenance, built on release tags | Available |
-| EventLetter name and mark, "based on Keila", source code link in the footer | Available |
+| EventLetter name and mark, source code link on every page, one page "Licence and notices" under "Account and info" with the copyright notices | Available |
 | Compose example with PostgreSQL, Mailpit override for test instances | Available |
 | Guides: installation, configuration, Plesk, upgrading, backup, tips, troubleshooting | Available |
 | Theming: logo, colours, fonts and name per instance and per project | Available |

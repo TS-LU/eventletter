@@ -12,9 +12,12 @@ A theme is resolved in three steps:
 
 Without any settings, the pages show the default EventLetter brand: the
 EventLetter mark (a tile with an envelope flap and two agenda lines), the name
-"EventLetter" and, below it, "based on Keila". Public pages then end with a
-small line with the mark and "EventLetter · based on Keila". As soon as a
-project or the instance sets its own name or logo, these lines disappear.
+"EventLetter". Public pages then end with a small line with the mark, the name
+and a link to the source code. As soon as a project or the instance sets its
+own name or logo, only the link remains: the AGPL asks to offer the source
+code to everybody who uses the pages (see `SOURCE_CODE_URL` in
+[configuration.md](configuration.md)). The notice that EventLetter is based
+on Keila is on the page "Licence and notices" under "Account and info".
 
 Uploaded logos keep their proportions: they get a fixed height and at most a
 certain width. On the sign-in page a logo is shown large and replaces the

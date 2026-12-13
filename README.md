@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong>Self-hosted events, date polls and newsletters for clubs, companies and teams. Open source, AGPL-3.0, based on Keila.</strong>
+  <strong>Self-hosted events, date polls and newsletters for clubs, companies and teams. Open source, AGPL-3.0.</strong>
 </p>
 
 EventLetter is made for clubs and associations, and just as well for

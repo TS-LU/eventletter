@@ -1416,7 +1416,7 @@ msgstr ""
 #: lib/keila_web/templates/auth/reset.html.heex:18
 #: lib/keila_web/templates/user_admin/new.html.heex:28
 #, elixir-autogen, elixir-format
-msgid "you@keila.io"
+msgid "you@example.org"
 msgstr ""
 
 #: lib/keila_web/templates/contact/import_live.html.heex:130
@@ -2101,7 +2101,7 @@ msgstr ""
 
 #: lib/keila_web/templates/api_key/_empty_state.html.heex:10
 #, elixir-autogen, elixir-format
-msgid "With API keys, you can use the Keila API to manage campaigns\nand contacts programmatically.\n"
+msgid "With API keys, you can use the EventLetter API to manage campaigns\nand contacts programmatically.\n"
 msgstr "With API keys, you can use the EventLetter API to manage campaigns\nand contacts programmatically.\n"
 
 #: lib/keila_web/views/template_view.ex:204

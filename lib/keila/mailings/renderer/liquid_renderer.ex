@@ -88,9 +88,10 @@ defmodule Keila.Mailings.Renderer.LiquidRenderer do
   end
 
   defp render_markdown(markdown) do
-    case Earmark.as_html(markdown) do
-      {:ok, html, _} -> {:ok, html}
-      {:error, _, _} -> {:error, "Error processing Markdown"}
+    # Eventletter: MDEx instead of Earmark (ADR 0027)
+    case Keila.Markdown.to_html(markdown) do
+      {:ok, html} -> {:ok, html}
+      {:error, _} -> {:error, "Error processing Markdown"}
     end
   end
 

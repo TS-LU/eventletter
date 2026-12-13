@@ -82,6 +82,9 @@ defmodule KeilaWeb.Router do
     # Eventletter: notes on what changed in each version
     get "/account/whats-new", WhatsNewController, :index
 
+    # Eventletter: copyright, warranty and licence (section 5 (d) of the AGPL)
+    get "/account/licence", LicenceController, :index
+
     # Eventletter: two-factor sign-in in the account settings (ADR 0013)
     get "/account/two-factor", TwoFactorController, :show
     post "/account/two-factor/setup", TwoFactorController, :post_setup

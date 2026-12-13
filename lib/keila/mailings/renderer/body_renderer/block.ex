@@ -49,7 +49,8 @@ defmodule Keila.Mailings.Renderer.BodyRenderer.Block do
     signature = assigns["signature"] || HybridTemplate.signature()
 
     with {:ok, signature_text} <- render_liquid(signature, assigns),
-         {:ok, signature_html, _} <- Earmark.as_html(signature_text) do
+         # Eventletter: MDEx instead of Earmark (ADR 0027)
+         {:ok, signature_html} <- Keila.Markdown.to_html(signature_text) do
       assigns =
         assigns
         |> Map.put("signature_text", signature_text)

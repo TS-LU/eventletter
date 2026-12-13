@@ -32,19 +32,22 @@ defmodule KeilaWeb.ThemeHelpersTest do
     assert html =~ "EventLetter mark"
   end
 
-  test "\"based on Keila\" only for the default brand" do
+  test "public pages end with the source code link, and the brand only by default" do
     theme = Themes.get_theme(nil)
-    assert render_component(&based_on_keila/1, theme: theme) =~ "based on Keila"
-    assert render_component(&public_brand_footer/1, theme: theme) =~ "based on Keila"
+    html = render_component(&public_brand_footer/1, theme: theme)
+    assert html =~ "EventLetter"
+    assert html =~ "Source code"
+    refute html =~ "Keila"
 
     theme = %{theme | name: "Example Club"}
-    refute render_component(&based_on_keila/1, theme: theme) =~ "based on Keila"
-    refute render_component(&public_brand_footer/1, theme: theme) =~ "based on Keila"
+    html = render_component(&public_brand_footer/1, theme: theme)
+    refute html =~ "Example Club"
+    assert html =~ "Source code"
   end
 
-  test "login page shows the brand line and a neutral placeholder", %{conn: conn} do
+  test "login page names Keila nowhere and keeps a neutral placeholder", %{conn: conn} do
     html = conn |> get(Routes.auth_path(conn, :login)) |> html_response(200)
-    assert html =~ "based on Keila"
+    refute html =~ "ased on Keila"
     assert html =~ "name@example.org"
     refute html =~ "keila.io"
   end

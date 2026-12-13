@@ -10,5 +10,3 @@ In a plain-text template, you can:
 
 --
 Unsubscribe: {{ unsubscribe_url }}
-
-This newsletter is powered by Keila: https://www.keila.io

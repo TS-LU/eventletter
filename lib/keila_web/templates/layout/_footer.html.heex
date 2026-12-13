@@ -9,7 +9,6 @@
           img_class="h-5 w-auto max-w-[5rem]"
         />
         <span class="font-semibold text-gray-100">{@theme.name}</span>
-        <.based_on_keila theme={@theme} class="text-xs" />
       </p>
       <nav aria-label={gettext("Docs")}>
         <ul class="footer__links">
@@ -29,11 +28,6 @@
           <li>
             <a class="footer__link" href={Application.get_env(:keila, :source_code_url)}>
               {gettext("Source code (AGPL-3.0)")}
-            </a>
-          </li>
-          <li>
-            <a class="footer__link" href="https://github.com/pentacent/keila">
-              {gettext("Based on Keila")}
             </a>
           </li>
         </ul>

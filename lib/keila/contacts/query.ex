@@ -25,7 +25,7 @@ defmodule Keila.Contacts.Query do
   - `"$in"` - queries if field value is part of a set.
      `%{"email" => %{"$in" => ["foo@example.com", "bar@example.com"]}}`
   - `"$like"` - queries if the field matches using the SQL `ILIKE` statement.
-     `%{"email" => %{"$like" => "%keila.io"}}`
+     `%{"email" => %{"$like" => "%example.org"}}`
 
   # Filtering on received messages (messages)
   A `messages` map can be defined to filter contacts based on their received messages.

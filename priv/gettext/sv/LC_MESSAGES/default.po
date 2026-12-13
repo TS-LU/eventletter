@@ -1417,8 +1417,8 @@ msgstr "okänt datafel"
 #: lib/keila_web/templates/auth/reset.html.heex:18
 #: lib/keila_web/templates/user_admin/new.html.heex:28
 #, elixir-autogen, elixir-format
-msgid "you@keila.io"
-msgstr "du@keila.io"
+msgid "you@example.org"
+msgstr "du@example.org"
 
 #: lib/keila_web/templates/contact/import_live.html.heex:130
 #, elixir-autogen, elixir-format
@@ -2159,7 +2159,7 @@ msgstr "Använd uppladdningsformuläret för att ladda upp din första bild.\n"
 
 #: lib/keila_web/templates/api_key/_empty_state.html.heex:10
 #, elixir-autogen, elixir-format
-msgid "With API keys, you can use the Keila API to manage campaigns\nand contacts programmatically.\n"
+msgid "With API keys, you can use the EventLetter API to manage campaigns\nand contacts programmatically.\n"
 msgstr ""
 "Med API-nycklar kan du använda EventLetters API för att hantera kampanjer\n"
 "och kontakter programmatiskt.\n"

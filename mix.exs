@@ -4,7 +4,7 @@ defmodule Keila.MixProject do
   def project do
     [
       app: :keila,
-      version: "0.3.16",
+      version: "0.3.17",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
@@ -87,7 +87,7 @@ defmodule Keila.MixProject do
       {:nimble_parsec, "~> 1.4"},
       {:oban, "~> 2.24"},
       {:solid, "~> 1.3"},
-      {:earmark, "~> 1.4"},
+      {:mdex, "~> 0.15.1"},
       {:tz, "~> 0.28.1"},
       {:ex_aws, "~> 2.8"},
       {:sweet_xml, "~> 0.6"},

@@ -91,6 +91,12 @@ brings its fonts, which are part of the image; its precompiled library is
 fetched when the image is built. The fonts keep their own free licenses; the
 PDF uses IBM Plex Sans (SIL Open Font License 1.1, IBM Corp.).
 
+Markdown is rendered with [MDEx](https://github.com/leandrocp/mdex) (MIT,
+Leandro Pereira), which uses the Rust library
+[comrak](https://github.com/kivikakk/comrak) (BSD-2-Clause, Asherah Connor and
+the comrak contributors). Its precompiled library is fetched when the image is
+built.
+
 ## License
 
 EventLetter, including all changes, is licensed under the GNU Affero General

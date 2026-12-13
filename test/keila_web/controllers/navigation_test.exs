@@ -59,7 +59,8 @@ defmodule KeilaWeb.NavigationTest do
 
       assert nav =~ ~s|href="#{Routes.project_path(conn, :show, project.id)}"|
       assert nav =~ ~s|href="#{Routes.auth_path(conn, :logout)}"|
-      assert nav =~ ~s|href="https://github.com/pentacent/keila"|
+      assert nav =~ ~s|href="#{Routes.licence_path(conn, :index)}"|
+      refute nav =~ "Keila"
 
       for link <- project_links(conn, project.id) do
         assert nav =~ ~s|href="#{link}"|, "#{link} missing in the menu of #{path}"

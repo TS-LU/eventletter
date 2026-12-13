@@ -35,7 +35,7 @@ defmodule KeilaWeb.ApiContactController do
       filter: [
         in: :query,
         description: "Contact query as JSON string.",
-        example: %{"email" => %{"$like" => "%keila.io"}} |> Jason.encode!(),
+        example: %{"email" => %{"$like" => "%example.org"}} |> Jason.encode!(),
         schema: %OpenApiSpex.Schema{
           type: :string,
           "x-validate": KeilaWeb.Api.ContactFilterValidator

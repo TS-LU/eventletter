@@ -32,3 +32,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0024](0024-backup-download.md) | Download of the full backup | Proposed |
 | [0025](0025-export-levels.md) | Levels of exports | Accepted |
 | [0026](0026-archive-pdf.md) | Archive as PDF | Accepted |
+| [0027](0027-markdown-renderer.md) | MDEx renders Markdown | Accepted |

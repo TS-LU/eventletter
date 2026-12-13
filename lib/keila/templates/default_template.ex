@@ -96,8 +96,6 @@ defmodule Keila.Templates.DefaultTemplate do
 
   @signature """
   [Unsubscribe]({{ unsubscribe_link }})
-
-  Powered by [Keila - OpenSource Newsletters](https://www.keila.io/)
   """
 
   @deprecated "Use HybridTemplate instead"

@@ -24,6 +24,7 @@ import { FormFieldKey } from "./hooks/form-field-key"
 import { RememberUnsaved } from "./hooks/remember-unsaved"
 import { Sortable } from "./hooks/sortable"
 import "./hooks/poll-dates" // Eventletter: date rows of the date poll form (ADR 0011)
+import "./hooks/poll-choices" // Eventletter: options of a choice (ADR 0029)
 import "./hooks/whats-new" // Eventletter: "What's new" window after an update
 import "./hooks/eventletter-menu" // Eventletter: side menu in collapsible groups
 import "./hooks/eventletter-theme" // Eventletter: light and dark interface

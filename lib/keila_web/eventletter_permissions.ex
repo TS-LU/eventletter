@@ -33,7 +33,7 @@ defmodule KeilaWeb.EventletterPermissions do
     {KeilaWeb.EventController,
      [:show, :attendance, :attendance_print, :set_attendance, :export, :reply, :attachment]},
     {KeilaWeb.EventMessageController, :show},
-    {KeilaWeb.PollController, [:show, :export, :edit_answers, :save_answers]}
+    {KeilaWeb.PollController, [:show, :roster, :export, :edit_answers, :save_answers]}
   ]
 
   @contacts [

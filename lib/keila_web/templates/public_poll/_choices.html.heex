@@ -1,0 +1,150 @@
+<% single? = @poll.kind == :vote or @poll.max_choices == 1 %>
+
+<%= if @participant.answered_at && @answers != %{} do %>
+  <section id="poll-summary" class="p-4 rounded-lg bg-gray-100 flex flex-col gap-2">
+    <h2 class="font-semibold">{dgettext("polls", "Your answers")}</h2>
+    <% mine = Enum.filter(@poll.options, &(Map.get(@answers, to_string(&1.id)) == :yes)) %>
+    <p :if={mine == []}>{dgettext("polls", "You are not signed up for anything.")}</p>
+    <ul class="flex flex-col gap-1">
+      <li :for={option <- mine} class="flex gap-2">
+        <span class={["inline-flex w-7 justify-center rounded", answer_cell_class(:yes)]}>✓</span>
+        <span>{format_option(option, @poll)}</span>
+      </li>
+    </ul>
+    <p :if={@participant.remark} class="text-sm">
+      {dgettext("polls", "Your remark:")} <span class="italic">{@participant.remark}</span>
+    </p>
+    <p :if={@open?} class="text-sm">
+      <%= if @poll.closes_at do %>
+        {dgettext("polls", "You can change your answers on this page until %{date}.",
+          date: Keila.Events.Emails.format_datetime(@poll.closes_at, @poll.time_zone)
+        )}
+      <% else %>
+        {dgettext(
+          "polls",
+          "You can change your answers on this page as long as the poll is open."
+        )}
+      <% end %>
+    </p>
+  </section>
+<% end %>
+
+<%= if @open? do %>
+  <p>
+    <%= cond do %>
+      <% @poll.kind == :helpers -> %>
+        {dgettext("polls", "Please tick everything you can help with.")}
+      <% single? -> %>
+        {dgettext("polls", "Please choose one.")}
+      <% @poll.max_choices -> %>
+        {dgettext("polls", "Please choose up to %{count}.", count: @poll.max_choices)}
+      <% true -> %>
+        {dgettext("polls", "Please choose everything that applies.")}
+    <% end %>
+    <%= if @poll.closes_at do %>
+      {dgettext("polls", "Answers are possible until %{date}.",
+        date: Keila.Events.Emails.format_datetime(@poll.closes_at, @poll.time_zone)
+      )}
+    <% end %>
+  </p>
+<% else %>
+  <p class="p-3 bg-gray-100 rounded">{dgettext("polls", "This poll is closed.")}</p>
+<% end %>
+
+<p :if={@poll.kind == :vote} class="text-sm text-gray-700">{KeilaWeb.PollView.vote_note()}</p>
+
+<form
+  method="post"
+  action={Routes.public_poll_path(@conn, :answer, @poll.id)}
+  class="flex flex-col gap-4"
+  id="poll-choice-form"
+>
+  <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+  <input type="hidden" name="form" value={@form_token} />
+  <fieldset class="flex flex-col gap-3">
+    <legend class="sr-only">{dgettext("polls", "Options")}</legend>
+    <% show_results? = results_visible?(@poll, @participant, @open?) %>
+    <%= for option <- @poll.options do %>
+      <% id = to_string(option.id) %>
+      <% mine? = Map.get(@answers, id) == :yes %>
+      <% left = places_left(option, @totals) %>
+      <% full? = left == 0 and not mine? %>
+      <div
+        id={"poll-option-#{id}"}
+        class={[
+          "border-2 rounded-lg flex flex-col",
+          if(full?, do: "border-gray-200 bg-gray-50", else: "border-gray-300")
+        ]}
+      >
+        <label class={[
+          "flex items-center gap-3 p-4 min-h-[3.5rem]",
+          "has-[:checked]:bg-green-50 rounded-lg",
+          if(full? or not @open?, do: "text-gray-500", else: "cursor-pointer")
+        ]}>
+          <input
+            type={if(single?, do: "radio", else: "checkbox")}
+            name="choices[]"
+            value={id}
+            checked={mine?}
+            disabled={not @open? or full?}
+            class="w-6 h-6 shrink-0"
+          />
+          <span class="flex flex-col flex-grow">
+            <span class="font-semibold">{format_option(option, @poll)}</span>
+            <span
+              :if={option.capacity && (left == 0 or not (@poll.results_hidden and @open?))}
+              class="text-sm"
+            >
+              <%= if left == 0 do %>
+                {dgettext("polls", "Full")}
+              <% else %>
+                {dngettext("polls", "%{count} place left", "%{count} places left", left)}
+              <% end %>
+            </span>
+          </span>
+          <span :if={show_results?} class="text-sm font-semibold shrink-0">
+            {@totals[id].yes}
+          </span>
+        </label>
+        <div :if={show_results?} class="h-1 mx-4 mb-2 rounded bg-gray-200" aria-hidden="true">
+          <div
+            class="h-1 rounded bg-green-600"
+            style={"width: #{KeilaWeb.PollView.share(@totals, id)}%"}
+          >
+          </div>
+        </div>
+        <p
+          :if={show_results? and @people != [] and names_with(@people, option.id, :yes) != []}
+          class="px-4 pb-2 text-sm text-gray-700"
+        >
+          {Enum.join(names_with(@people, option.id, :yes), ", ")}
+        </p>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <p :if={@poll.results_hidden and @open?} class="text-sm text-gray-600">
+    {dgettext("polls", "The results are shown when the poll is closed.")}
+  </p>
+
+  <%= if @open? and Keila.Polls.remarks?(@poll) do %>
+    <div class="flex flex-col gap-1">
+      <label for="poll-remark" class="font-semibold">
+        {dgettext("polls", "Remark (optional)")}
+      </label>
+      <textarea
+        id="poll-remark"
+        name="remark"
+        maxlength={Keila.Polls.remark_length()}
+        rows="2"
+        class="border-2 border-gray-300 rounded p-2"
+      >{@participant.remark}</textarea>
+    </div>
+  <% end %>
+
+  <div :if={@open?} class="sticky bottom-0 bg-white py-3">
+    <button type="submit" class="button button--cta button--large w-full">
+      {dgettext("polls", "Save answers")}
+    </button>
+  </div>
+</form>

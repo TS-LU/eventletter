@@ -10,6 +10,25 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Votes with yes, no and abstain, choices with single or multiple answers and
+  helper lists with tasks or shifts, next to date polls. Options of a choice or
+  a helper list can have a limited number of places
+- Participants can be kept from seeing the results until the poll is closed
+- Helpers get a reminder on the day before their shift. A helper list can be
+  printed and linked to an event
+
+### Changed
+
+- The menu entry "Date polls" is now "Polls"
+- The public German pages for replies, polls, registrations and forms address
+  people with "Sie". Sign-in emails for the administration keep "du"
+
 ## [0.3.18] - 2026-12-13
 
 Based on Keila 0.40.2.
@@ -946,7 +965,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.18...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.0...main
+[0.4.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.0
 [0.3.18]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.18
 [0.3.17]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.17
 [0.3.16]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.16

@@ -185,8 +185,7 @@ defmodule Keila.Archive.Documents do
     [{_, counts}, {_, dates}] = Reports.poll(poll)
 
     chosen =
-      poll.chosen_option &&
-        datetime(poll.chosen_option.starts_at, context)
+      poll.chosen_option && chosen_text(poll, context)
 
     details = [
       [dgettext("eventletter", "Place"), present(poll.location)],
@@ -194,7 +193,13 @@ defmodule Keila.Archive.Documents do
         dgettext("eventletter", "Answers until"),
         poll.closes_at && datetime(poll.closes_at, context)
       ],
-      [dgettext("eventletter", "Fixed date"), chosen]
+      [
+        if(poll.kind == :date,
+          do: dgettext("eventletter", "Fixed date"),
+          else: dgettext("eventletter", "Result")
+        ),
+        chosen
+      ]
     ]
 
     sections =
@@ -559,6 +564,11 @@ defmodule Keila.Archive.Documents do
 
   defp sent_at(%{sent_at: nil}, _context), do: dgettext("eventletter", "Not sent yet")
   defp sent_at(campaign, context), do: datetime(campaign.sent_at, context)
+
+  defp chosen_text(%{kind: :date} = poll, context),
+    do: datetime(poll.chosen_option.starts_at, context)
+
+  defp chosen_text(poll, _context), do: Keila.Polls.OptionText.text(poll.chosen_option, poll)
 
   defp period(nil, _ends_at, _event, _context), do: "–"
 

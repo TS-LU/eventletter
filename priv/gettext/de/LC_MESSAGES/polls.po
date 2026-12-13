@@ -86,7 +86,7 @@ msgid "The poll is closed."
 msgstr "Die Umfrage ist geschlossen."
 
 msgid "Please choose one of the dates."
-msgstr "Bitte wähle einen der Termine."
+msgstr "Bitte wählen Sie einen der Termine."
 
 msgid "Close the poll with a chosen date first."
 msgstr "Schließe die Umfrage zuerst mit einem gewählten Termin."
@@ -787,3 +787,317 @@ msgstr "Ein Termin mit Antworten lässt sich nicht verschieben, weil die Antwort
 
 msgid "The form could not be read. Please enter the dates again."
 msgstr "Das Formular konnte nicht gelesen werden. Bitte gib die Termine noch einmal ein."
+
+#, elixir-autogen, elixir-format
+msgid "Vote: %{title}"
+msgstr "Abstimmung: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Poll: %{title}"
+msgstr "Umfrage: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Helpers wanted: %{title}"
+msgstr "Helfer gesucht: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Reminder: %{title}"
+msgstr "Erinnerung: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Cast your vote"
+msgstr "Jetzt abstimmen"
+
+#, elixir-autogen, elixir-format
+msgid "Choose"
+msgstr "Auswählen"
+
+#, elixir-autogen, elixir-format
+msgid "Sign up"
+msgstr "Eintragen"
+
+#, elixir-autogen, elixir-format
+msgid "We would like to know your opinion. Please cast your vote."
+msgstr "Wir möchten Ihre Meinung wissen. Bitte stimmen Sie ab."
+
+#, elixir-autogen, elixir-format
+msgid "Please tell us what you choose."
+msgstr "Bitte sagen Sie uns, was Sie wählen."
+
+#, elixir-autogen, elixir-format
+msgid "We are looking for helpers. Please sign up where you can help."
+msgstr "Wir suchen Helfer. Bitte tragen Sie sich dort ein, wo Sie helfen können."
+
+#, elixir-autogen, elixir-format
+msgid "You have not answered yet. Please take a moment to do so."
+msgstr "Sie haben noch nicht geantwortet. Bitte nehmen Sie sich kurz Zeit dafür."
+
+#, elixir-autogen, elixir-format
+msgid "Abstain"
+msgstr "Enthaltung"
+
+#, elixir-autogen, elixir-format
+msgid "Polls"
+msgstr "Umfragen"
+
+#, elixir-autogen, elixir-format
+msgid "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Options without a choice are saved as “No”."
+msgstr "Zum Beispiel nach einem Telefonat. Die Antworten werden als vom Organisator eingetragen markiert, und die Person bekommt keine E-Mail. Optionen ohne Auswahl werden als „Nein“ gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "Kind of poll"
+msgstr "Art der Umfrage"
+
+#, elixir-autogen, elixir-format
+msgid "Yes, no or abstain."
+msgstr "Ja, Nein oder Enthaltung."
+
+#, elixir-autogen, elixir-format
+msgid "Options"
+msgstr "Optionen"
+
+#, elixir-autogen, elixir-format
+msgid "Up to %{count} options. Clear the text of a row to remove it."
+msgstr "Bis zu %{count} Optionen. Leere den Text einer Zeile, um sie zu entfernen."
+
+#, elixir-autogen, elixir-format
+msgid "Please check the options: each needs a text."
+msgstr "Bitte prüfe die Optionen: Jede braucht einen Text."
+
+#, elixir-autogen, elixir-format
+msgid "An option that already has answers cannot be renamed."
+msgstr "Eine Option, auf die schon geantwortet wurde, kann nicht umbenannt werden."
+
+#, elixir-autogen, elixir-format
+msgid "Add option"
+msgstr "Option hinzufügen"
+
+#, elixir-autogen, elixir-format
+msgid "How many may a person choose? (optional)"
+msgstr "Wie viele darf eine Person wählen? (optional)"
+
+#, elixir-autogen, elixir-format
+msgid "Enter 1 for a single choice. Empty means as many as they like."
+msgstr "Trage 1 für eine Einfachauswahl ein. Leer heißt: beliebig viele."
+
+#, elixir-autogen, elixir-format
+msgid "Tasks and shifts"
+msgstr "Aufgaben und Schichten"
+
+#, elixir-autogen, elixir-format
+msgid "Please check the shifts: each needs a task, a day and the number of places."
+msgstr "Bitte prüfe die Schichten: Jede braucht eine Aufgabe, einen Tag und die Zahl der Plätze."
+
+#, elixir-autogen, elixir-format
+msgid "Hide the results until the poll is closed"
+msgstr "Ergebnis bis zum Schluss der Umfrage verbergen"
+
+#, elixir-autogen, elixir-format
+msgid "Result: %{result}"
+msgstr "Ergebnis: %{result}"
+
+#, elixir-autogen, elixir-format
+msgid "Leading: %{option}"
+msgstr "Vorne: %{option}"
+
+#, elixir-autogen, elixir-format
+msgid "Sort options"
+msgstr "Optionen sortieren"
+
+#, elixir-autogen, elixir-format
+msgid "In order"
+msgstr "In Reihenfolge"
+
+#, elixir-autogen, elixir-format
+msgid "No options yet."
+msgstr "Noch keine Optionen."
+
+#, elixir-autogen, elixir-format
+msgid "After closing, nobody can answer any more."
+msgstr "Nach dem Schließen kann niemand mehr antworten."
+
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "Ergebnis"
+
+#, elixir-autogen, elixir-format
+msgid "No result to announce"
+msgstr "Kein Ergebnis bekanntgeben"
+
+#, elixir-autogen, elixir-format
+msgid "You are not signed up for anything."
+msgstr "Sie sind für nichts eingetragen."
+
+#, elixir-autogen, elixir-format
+msgid "Please tick everything you can help with."
+msgstr "Bitte kreuzen Sie alles an, wobei Sie helfen können."
+
+#, elixir-autogen, elixir-format
+msgid "Please choose one."
+msgstr "Bitte wählen Sie eine Option."
+
+#, elixir-autogen, elixir-format
+msgid "Please choose up to %{count}."
+msgstr "Bitte wählen Sie höchstens %{count}."
+
+#, elixir-autogen, elixir-format
+msgid "Please choose everything that applies."
+msgstr "Bitte wählen Sie alles, was zutrifft."
+
+#, elixir-autogen, elixir-format
+msgid "Full"
+msgstr "Voll"
+
+#, elixir-autogen, elixir-format
+msgid "The results are shown when the poll is closed."
+msgstr "Das Ergebnis wird angezeigt, sobald die Umfrage geschlossen ist."
+
+#, elixir-autogen, elixir-format
+msgid "Result:"
+msgstr "Ergebnis:"
+
+#, elixir-autogen, elixir-format
+msgid "Task"
+msgstr "Aufgabe"
+
+#, elixir-autogen, elixir-format
+msgid "Places"
+msgstr "Plätze"
+
+#, elixir-autogen, elixir-format
+msgid "Places (optional)"
+msgstr "Plätze (optional)"
+
+#, elixir-autogen, elixir-format
+msgid "Option"
+msgstr "Option"
+
+#, elixir-autogen, elixir-format
+msgid "Find a date"
+msgstr "Termin finden"
+
+#, elixir-autogen, elixir-format
+msgid "Vote"
+msgstr "Abstimmung"
+
+#, elixir-autogen, elixir-format
+msgid "Choice"
+msgstr "Auswahl"
+
+#, elixir-autogen, elixir-format
+msgid "Helper list"
+msgstr "Helferliste"
+
+#, elixir-autogen, elixir-format
+msgid "People say for each date whether they can come."
+msgstr "Die Leute sagen zu jedem Termin, ob sie können."
+
+#, elixir-autogen, elixir-format
+msgid "People choose one or several of your options."
+msgstr "Die Leute wählen eine oder mehrere deiner Optionen."
+
+#, elixir-autogen, elixir-format
+msgid "People sign up for tasks or shifts with limited places."
+msgstr "Die Leute tragen sich für Aufgaben oder Schichten mit begrenzten Plätzen ein."
+
+#, elixir-autogen, elixir-format
+msgid "A vote here shows what people think. It is a binding decision only if your statutes allow online votes."
+msgstr "Eine Abstimmung hier zeigt ein Meinungsbild. Ein verbindlicher Beschluss ist sie nur, wenn eure Statuten Online-Abstimmungen erlauben."
+
+#, elixir-autogen, elixir-format
+msgid "Add at least one option first."
+msgstr "Füge zuerst mindestens eine Option hinzu."
+
+#, elixir-autogen, elixir-format
+msgid "Please choose an option."
+msgstr "Bitte wählen Sie eine Option."
+
+#, elixir-autogen, elixir-format
+msgid "You chose more options than allowed."
+msgstr "Sie haben mehr Optionen gewählt als erlaubt."
+
+#, elixir-autogen, elixir-format
+msgid "This option is full. Please choose another one."
+msgstr "Diese Option ist voll. Bitte wählen Sie eine andere."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} place left"
+msgid_plural "%{count} places left"
+msgstr[0] "%{count} Platz frei"
+msgstr[1] "%{count} Plätze frei"
+
+#, elixir-autogen, elixir-format
+msgid "Thank you for helping. This is what you signed up for tomorrow:"
+msgstr "Danke für Ihre Hilfe. Dafür haben Sie sich für morgen eingetragen:"
+
+#, elixir-autogen, elixir-format
+msgid "If you cannot come, please tell the organisers in good time."
+msgstr "Wenn Sie nicht kommen können, geben Sie den Organisatoren bitte rechtzeitig Bescheid."
+
+#, elixir-autogen, elixir-format
+msgid "See your sign-up"
+msgstr "Ihre Eintragung ansehen"
+
+#, elixir-autogen, elixir-format
+msgid "Tomorrow: %{title}"
+msgstr "Morgen: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Helper lists"
+msgstr "Helferlisten"
+
+#, elixir-autogen, elixir-format
+msgid "People who signed up also get a reminder on the day before their shift."
+msgstr "Wer sich eingetragen hat, bekommt außerdem am Vortag der Schicht eine Erinnerung."
+
+#, elixir-autogen, elixir-format
+msgid "Belongs to the event (optional)"
+msgstr "Gehört zur Veranstaltung (optional)"
+
+#, elixir-autogen, elixir-format
+msgid "Print list"
+msgstr "Liste drucken"
+
+#, elixir-autogen, elixir-format
+msgid "No event"
+msgstr "Keine Veranstaltung"
+
+#, elixir-autogen, elixir-format
+msgid "Print"
+msgstr "Drucken"
+
+#, elixir-autogen, elixir-format
+msgid "Up to %{count} shifts. Without a start time a shift lasts the whole day. Clear the day of a row to remove it."
+msgstr "Bis zu %{count} Schichten. Ohne Startzeit gilt der ganze Tag. Leere den Tag einer Zeile, um sie zu entfernen."
+
+#, elixir-autogen, elixir-format
+msgid "Add a shift"
+msgstr "Schicht hinzufügen"
+
+#, elixir-autogen, elixir-format
+msgid "Add a series of shifts"
+msgstr "Schichtreihe hinzufügen"
+
+#, elixir-autogen, elixir-format
+msgid "Add shifts"
+msgstr "Schichten hinzufügen"
+
+#, elixir-autogen, elixir-format
+msgid "Number of shifts"
+msgstr "Anzahl Schichten"
+
+#, elixir-autogen, elixir-format
+msgid "This shift is already in the list."
+msgstr "Diese Schicht steht schon in der Liste."
+
+#, elixir-autogen, elixir-format
+msgid "Day"
+msgstr "Tag"
+
+#, elixir-autogen, elixir-format
+msgid "A limit cannot be lower than the number of people who have already signed up."
+msgstr "Die Zahl der Plätze kann nicht kleiner sein als die Zahl der Personen, die schon eingetragen sind."
+
+#, elixir-autogen, elixir-format
+msgid "With limited places, people still see when an option is full."
+msgstr "Bei begrenzten Plätzen sehen die Personen trotzdem, wann eine Option ausgebucht ist."

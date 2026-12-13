@@ -19,6 +19,13 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.4.0
+
+- **Backup first.** One migration runs; it adds columns and lets an option be
+  without a date.
+- The migration cannot be undone once a poll has options without a date
+  (votes and choices). To go back to 0.3.x, restore the backup.
+
 ### 0.3.18
 
 - **Backup first.** One migration runs; it only adds a table.

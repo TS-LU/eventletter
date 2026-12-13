@@ -37,7 +37,7 @@ defmodule KeilaWeb.PollControllerTest do
 
   test "index, menu entry and new form", %{conn: conn, project: project} do
     body = conn |> get(Routes.poll_path(conn, :index, project.id)) |> html_response(200)
-    assert body =~ "Date polls"
+    assert body =~ "Polls"
     assert body =~ "No polls here yet."
 
     body = conn |> get(Routes.poll_path(conn, :new, project.id)) |> html_response(200)

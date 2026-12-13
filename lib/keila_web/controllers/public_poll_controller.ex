@@ -50,7 +50,7 @@ defmodule KeilaWeb.PublicPollController do
         with {:ok, shown} <- PublicLinks.verify_form_token(params["form"], participant) do
           Polls.answer_all(
             participant,
-            answers_param(params),
+            answers_param(poll, params),
             [shown: shown] ++ remark_opts(params)
           )
         end
@@ -78,8 +78,14 @@ defmodule KeilaWeb.PublicPollController do
     end
   end
 
-  defp answers_param(%{"answers" => answers}) when is_map(answers), do: answers
-  defp answers_param(_params), do: %{}
+  defp answers_param(%{kind: :date}, %{"answers" => answers}) when is_map(answers), do: answers
+  defp answers_param(%{kind: :date}, _params), do: %{}
+
+  # The other kinds send the chosen options; everything else is a "no".
+  defp answers_param(_poll, %{"choices" => choices}) when is_list(choices),
+    do: for(id <- choices, is_binary(id), into: %{}, do: {id, "yes"})
+
+  defp answers_param(_poll, _params), do: %{}
 
   defp remark_opts(%{"remark" => remark}) when is_binary(remark), do: [remark: remark]
   defp remark_opts(_params), do: []
@@ -94,7 +100,11 @@ defmodule KeilaWeb.PublicPollController do
       answers: Polls.answers_of(participant),
       totals: totals,
       best: Polls.best_option_ids(totals),
-      people: if(poll.show_names, do: Polls.answers_by_person(poll), else: []),
+      people:
+        if(poll.show_names and not (poll.results_hidden and Polls.accepts_answers?(poll)),
+          do: Polls.answers_by_person(poll),
+          else: []
+        ),
       open?: Polls.accepts_answers?(poll),
       form_token: PublicLinks.form_token(participant, Polls.shown_options(poll)),
       error: error

@@ -54,8 +54,8 @@ defmodule Keila.Polls.NotificationWorker do
     colors = if template, do: Emails.template_colors(template.assigns), else: %{}
 
     content =
-      notification.kind
-      |> Keila.Polls.Emails.build(poll, participant, colors)
+      notification
+      |> content(poll, participant, colors)
       |> Emails.with_closing(poll.project_id, template)
 
     params = EmailMessage.content_params(poll, template, participant.contact_id, content)
@@ -102,6 +102,14 @@ defmodule Keila.Polls.NotificationWorker do
         {:error, reason}
     end
   end
+
+  defp content(%{kind: :shift_reminder} = notification, poll, participant, colors) do
+    shifts = Mailer.reminder_shifts(notification, poll, participant)
+    Keila.Polls.Emails.shift_reminder(poll, participant, shifts, colors)
+  end
+
+  defp content(notification, poll, participant, colors),
+    do: Keila.Polls.Emails.build(notification.kind, poll, participant, colors)
 
   # The calendar file of the chosen date goes with the message itself.
   defp attach_calendar(message, poll) do

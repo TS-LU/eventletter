@@ -22,20 +22,26 @@ defmodule KeilaWeb.PollController do
     |> assign(:counts, Polls.participant_counts(polls))
     |> assign(:best, Polls.best_options(polls))
     |> assign(:archived?, archived?)
-    |> put_meta(:title, dgettext("polls", "Date polls"))
+    |> put_meta(:title, dgettext("polls", "Polls"))
     |> render("index.html")
   end
 
-  def new(conn, _params) do
-    poll = Polls.new_poll(current_project(conn).id)
+  def new(conn, params) do
+    poll = %{Polls.new_poll(current_project(conn).id) | kind: parse_kind(params["kind"])}
     render_form(conn, Ecto.Changeset.change(poll), :new)
   end
+
+  # An unknown kind is a date poll.
+  defp parse_kind(kind),
+    do: Enum.find(Keila.Polls.Poll.kinds(), :date, &(to_string(&1) == kind))
 
   def create(conn, %{"poll" => params} = all_params) do
     project = current_project(conn)
     segment_ids = List.wrap(params["segment_ids"])
+    kind = parse_kind(params["kind"])
+    empty = fn -> %{Polls.new_poll(project.id) | kind: kind} end
 
-    with {:ok, parsed} <- PollView.parse_params(params),
+    with {:ok, parsed} <- PollView.parse_params(params, kind),
          {:ok, poll} <- Polls.create_poll_with_invitees(project.id, parsed, segment_ids) do
       to =
         if all_params["next"] == "preview",
@@ -51,7 +57,7 @@ defmodule KeilaWeb.PollController do
         |> put_status(400)
         |> put_flash(:error, PollView.error_message(:invalid_form))
         |> assign(:selected_segments, segment_ids)
-        |> render_form(Ecto.Changeset.change(Polls.new_poll(project.id)), :new)
+        |> render_form(Ecto.Changeset.change(empty.()), :new)
 
       {:error, changeset} ->
         conn
@@ -212,7 +218,7 @@ defmodule KeilaWeb.PollController do
   def update(conn, %{"poll" => params}) do
     poll = conn.assigns.poll
 
-    with {:ok, parsed} <- PollView.parse_params(params),
+    with {:ok, parsed} <- PollView.parse_params(params, poll.kind),
          {:ok, poll} <- Polls.update_poll(poll, parsed) do
       conn
       |> put_flash(:info, dgettext("polls", "Poll saved."))
@@ -284,7 +290,7 @@ defmodule KeilaWeb.PollController do
     poll = conn.assigns.poll
     option = Enum.find(poll.options, &(to_string(&1.id) == params["option_id"]))
 
-    if is_nil(option) or poll.state not in [:open, :closed] do
+    if is_nil(option) or poll.state not in [:open, :closed] or poll.kind != :date do
       error_redirect(conn, poll, if(option, do: :invalid_state, else: :unknown_option))
     else
       changes? = Polls.changes_date?(poll, option.id)
@@ -500,6 +506,25 @@ defmodule KeilaWeb.PollController do
     end
   end
 
+  # The list of a helper list to print and hang up.
+  def roster(conn, _params) do
+    poll = conn.assigns.poll
+
+    if poll.kind == :helpers do
+      participants = Polls.get_poll_participants(poll)
+
+      conn
+      |> put_resp_header("cache-control", "no-store")
+      |> assign(:participants, participants)
+      |> assign(:answers, Polls.answers_by_person(poll))
+      |> put_root_layout(false)
+      |> put_layout(false)
+      |> render("roster.html")
+    else
+      redirect(conn, to: show_path(conn, poll))
+    end
+  end
+
   def remove_participant(conn, %{"participant_id" => participant_id}) do
     poll = conn.assigns.poll
 
@@ -518,6 +543,13 @@ defmodule KeilaWeb.PollController do
     |> assign(:senders, Keila.Mailings.get_project_senders(project.id))
     |> assign(:templates, Keila.Templates.get_project_templates(project.id))
     |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
+    |> assign(
+      :events,
+      if(changeset.data.kind == :helpers,
+        do: Keila.Events.get_project_events(project.id, period: :all),
+        else: []
+      )
+    )
     |> assign(:selected_segments, conn.assigns[:selected_segments] || [])
     |> assign(
       :answered_option_ids,

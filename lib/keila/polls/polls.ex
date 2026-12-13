@@ -1,9 +1,10 @@
 defmodule Keila.Polls do
   @moduledoc """
-  Date polls (ADR 0007).
+  Polls (ADR 0007, ADR 0029): date polls, votes, choices and helper lists.
 
-  Organisers propose up to 20 dates. Invited contacts answer each one with
-  `yes`, `maybe` or `no` through a personal, signed link (see
+  Organisers propose up to 20 options. Invited contacts answer each one with
+  `yes`, `maybe` or `no` (in the other kinds: chosen or not) through a
+  personal, signed link (see
   `Keila.PersonalLinks`). Answers can be changed until the poll closes.
 
   ## Anonymous polls
@@ -164,6 +165,16 @@ defmodule Keila.Polls do
     end)
   end
 
+  @doc "The helper lists that belong to an event, oldest first."
+  @spec helper_lists_of_event(Keila.Events.Event.t()) :: [Poll.t()]
+  def helper_lists_of_event(%{id: event_id, project_id: project_id}) do
+    from(p in Poll,
+      where: p.project_id == ^project_id and p.event_id == ^event_id and p.kind == :helpers,
+      order_by: [asc: p.inserted_at, asc: p.id]
+    )
+    |> Repo.all()
+  end
+
   @doc """
   Settings for a new poll (ADR 0011, step 3): time zone, language, sender,
   template and signature of the project's last poll, or else of its last
@@ -204,6 +215,9 @@ defmodule Keila.Polls do
   end
 
   @copied_fields [
+    :kind,
+    :max_choices,
+    :results_hidden,
     :title,
     :description,
     :location,
@@ -220,8 +234,9 @@ defmodule Keila.Polls do
 
   @doc """
   "Use as new poll" (ADR 0011, step 4): creates a draft with the texts,
-  settings and invitees of `poll`. Dates, answers, remarks and the link to an
-  event are not copied; answers are open until seven days from now.
+  settings and invitees of `poll`, and the options of a choice. Dates, answers,
+  remarks and the link to an event are not copied; answers are open until
+  seven days from now.
   """
   @spec copy_poll(Poll.t(), DateTime.t()) :: {:ok, Poll.t()} | {:error, term()}
   def copy_poll(%Poll{} = poll, now \\ DateTime.utc_now()) do
@@ -229,6 +244,7 @@ defmodule Keila.Polls do
       poll
       |> Map.take(@copied_fields)
       |> Map.put(:closes_at, default_closes_at(now))
+      |> copy_options(poll)
 
     contact_ids =
       from(p in Participant,
@@ -246,6 +262,18 @@ defmodule Keila.Polls do
       end
     end)
   end
+
+  defp copy_options(params, %Poll{kind: :choice} = poll) do
+    options =
+      poll
+      |> Repo.preload(:options)
+      |> Map.fetch!(:options)
+      |> Enum.map(&%{"label" => &1.label, "capacity" => &1.capacity})
+
+    params |> stringify() |> Map.put("options", options)
+  end
+
+  defp copy_options(params, _poll), do: params
 
   @doc """
   Updates a poll. Options that are left out of `"options"` are removed
@@ -266,7 +294,7 @@ defmodule Keila.Polls do
         {:error, :poll_closed}
       else
         poll
-        |> Poll.update_changeset(params, answered_option_ids(poll))
+        |> Poll.update_changeset(params, answered_option_ids(poll), taken_places(poll))
         |> Repo.update()
       end
     end)
@@ -360,6 +388,9 @@ defmodule Keila.Polls do
              informed: integer()
            }}
           | {:error, atom() | Ecto.Changeset.t()}
+  def fix_date(%Poll{kind: kind}, _option_id, _opts, _actor) when kind != :date,
+    do: {:error, :not_a_date_poll}
+
   def fix_date(%Poll{} = poll, option_id, opts, actor) do
     in_transaction(fn -> poll.id |> lock_poll!() |> do_fix_date(option_id, opts, actor) end)
     |> case do
@@ -479,6 +510,7 @@ defmodule Keila.Polls do
       option = Enum.find(poll.options, &(&1.id == poll.chosen_option_id))
 
       cond do
+        poll.kind != :date -> {:error, :not_a_date_poll}
         poll.state not in [:closed, :archived] or is_nil(option) -> {:error, :no_chosen_option}
         poll.event_id -> {:error, :event_exists}
         true -> do_create_event(poll, option, actor)
@@ -715,7 +747,7 @@ defmodule Keila.Polls do
   @spec answer(Participant.t(), map()) :: {:ok, Participant.t()} | {:error, atom()}
   def answer(%Participant{} = participant, answers) when is_map(answers) do
     in_transaction(fn ->
-      case share_lock_poll(participant.poll_id) do
+      case lock_for_answers(participant.poll_id) do
         %Poll{} = poll -> save_answers(poll, participant, answers, %{entered_by_organiser: false})
         nil -> {:error, :invalid_answer}
       end
@@ -742,7 +774,7 @@ defmodule Keila.Polls do
 
   def answer_all(%Participant{} = participant, answers, opts) when is_map(answers) do
     in_transaction(fn ->
-      case share_lock_poll(participant.poll_id) do
+      case lock_for_answers(participant.poll_id) do
         %Poll{} = poll ->
           changes = put_remark(%{entered_by_organiser: false}, poll, opts)
 
@@ -780,7 +812,7 @@ defmodule Keila.Polls do
       when is_map(answers) do
     if participant.poll_id == poll.id do
       in_transaction(fn ->
-        poll = share_lock_poll(poll.id)
+        poll = lock_for_answers(poll.id)
         changes = put_remark(%{entered_by_organiser: true}, poll, opts)
         save_answers(poll, participant, fill_with_no(answers, poll.options), changes)
       end)
@@ -827,7 +859,7 @@ defmodule Keila.Polls do
   """
   @spec option_fingerprint(Option.t()) :: String.t()
   def option_fingerprint(option) do
-    data = "#{option.starts_at}|#{option.ends_at}|#{option.all_day}"
+    data = "#{option.starts_at}|#{option.ends_at}|#{option.all_day}|#{option.label}"
     :crypto.hash(:sha256, data) |> Base.url_encode64(padding: false) |> binary_part(0, 16)
   end
 
@@ -886,7 +918,9 @@ defmodule Keila.Polls do
     option_ids = MapSet.new(poll.options, &to_string(&1.id))
 
     with :ok <- check_can_answer(poll, participant),
-         {:ok, answers} <- parse_answers(answers, option_ids) do
+         {:ok, answers} <- parse_answers(answers, option_ids),
+         :ok <- check_choices(poll, participant, answers),
+         :ok <- check_places(poll, participant, answers) do
       Repo.transaction(fn ->
         owner = vote_owner(poll, participant)
         now = now()
@@ -915,6 +949,79 @@ defmodule Keila.Polls do
         |> Repo.update!()
       end)
     end
+  end
+
+  # Answers are saved one after the other when options can run full, so that
+  # two people cannot take the last place. Otherwise the poll is only kept from
+  # being closed or changed meanwhile.
+  defp lock_for_answers(poll_id) do
+    limited? =
+      Repo.exists?(from(o in Option, where: o.poll_id == ^poll_id and not is_nil(o.capacity)))
+
+    if limited?, do: lock_poll!(poll_id), else: share_lock_poll(poll_id)
+  end
+
+  # A vote takes one option, a choice at most `max_choices`.
+  defp check_choices(%Poll{kind: kind} = poll, _participant, answers)
+       when kind in [:vote, :choice] do
+    chosen = Enum.count(answers, fn {_id, answer} -> answer == :yes end)
+    limit = if kind == :vote, do: 1, else: poll.max_choices
+
+    cond do
+      Enum.any?(answers, fn {_id, answer} -> answer == :maybe end) -> {:error, :invalid_answer}
+      chosen == 0 -> {:error, :nothing_chosen}
+      limit && chosen > limit -> {:error, :too_many_choices}
+      true -> :ok
+    end
+  end
+
+  defp check_choices(%Poll{kind: :helpers}, _participant, answers) do
+    if Enum.any?(answers, fn {_id, answer} -> answer == :maybe end),
+      do: {:error, :invalid_answer},
+      else: :ok
+  end
+
+  defp check_choices(_poll, _participant, _answers), do: :ok
+
+  # Whoever has a place keeps it; a full option takes nobody new.
+  defp check_places(poll, participant, answers) do
+    wanted = for {id, :yes} <- answers, do: id
+    taken = taken_places(poll, participant)
+
+    full? =
+      Enum.any?(poll.options, fn option ->
+        id = to_string(option.id)
+        option.capacity && id in wanted && Map.get(taken, id, 0) >= option.capacity
+      end)
+
+    if full?, do: {:error, :option_full}, else: :ok
+  end
+
+  @doc """
+  How many others have said yes to each option, without the answers of
+  `participant`.
+  """
+  @spec taken_places(Poll.t(), Participant.t() | nil) :: %{String.t() => non_neg_integer()}
+  def taken_places(%Poll{} = poll, participant \\ nil) do
+    query = from(v in Vote, where: v.poll_id == ^poll.id and v.answer == :yes)
+
+    query =
+      case participant && vote_owner(poll, participant) do
+        nil ->
+          query
+
+        %{participant_id: nil, ballot_key: key} ->
+          where(query, [v], is_nil(v.ballot_key) or v.ballot_key != ^key)
+
+        %{participant_id: id} ->
+          where(query, [v], is_nil(v.participant_id) or v.participant_id != ^id)
+      end
+
+    query
+    |> group_by([v], v.option_id)
+    |> select([v], {v.option_id, count(v.id)})
+    |> Repo.all()
+    |> Map.new(fn {id, count} -> {to_string(id), count} end)
   end
 
   defp check_can_answer(poll, participant) do
@@ -1056,8 +1163,15 @@ defmodule Keila.Polls do
   @spec option_labels(Poll.t()) :: [String.t()]
   def option_labels(%Poll{} = poll) do
     poll = Repo.preload(poll, :options)
-    Enum.map(poll.options, &option_label(&1, poll.time_zone))
+    Enum.map(poll.options, &header_label(&1, poll))
   end
+
+  defp header_label(option, %Poll{kind: :date} = poll), do: option_label(option, poll.time_zone)
+
+  defp header_label(option, %Poll{kind: :helpers} = poll),
+    do: "#{option.label} #{option_label(option, poll.time_zone)}"
+
+  defp header_label(option, poll), do: Keila.Polls.OptionText.text(option, poll)
 
   @doc "The results with people as rows, the header first."
   @spec results_table(Poll.t()) :: [[term()]]

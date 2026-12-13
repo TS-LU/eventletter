@@ -176,7 +176,7 @@ defmodule KeilaWeb.EventletterMenu do
         ),
         item(
           :polls,
-          dgettext("polls", "Date polls"),
+          dgettext("polls", "Polls"),
           :chart_bar,
           Routes.poll_path(conn, :index, id)
         ),

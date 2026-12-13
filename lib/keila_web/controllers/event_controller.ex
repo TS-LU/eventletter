@@ -102,6 +102,7 @@ defmodule KeilaWeb.EventController do
     |> assign(:reminders, Events.Reminders.planned(event))
     |> assign(:messages, Events.EventMessages.list_messages(event))
     |> assign(:attendance_counts, Events.attendance_counts(event))
+    |> assign(:helper_lists, Keila.Polls.helper_lists_of_event(event))
     |> put_meta(:title, event.title)
     |> render("show.html")
   end

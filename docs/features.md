@@ -99,7 +99,12 @@ a calendar entry, and the event is already prepared.
 | <img src="images/poll-answer.png" alt="Answer page of a date poll on a phone" width="300"> | ![Results grid of a date poll](images/poll-results.png) |
 | Answer page on a phone | Results grid for organisers |
 
-Guide: [polls.md](polls.md). Design: [ADR 0007](adr/0007-date-polls.md) and [ADR 0011](adr/0011-easier-date-polls.md).
+The same invitations and personal links also carry votes, choices and helper
+lists.
+
+Guide: [polls.md](polls.md). Design: [ADR 0007](adr/0007-date-polls.md),
+[ADR 0011](adr/0011-easier-date-polls.md) and
+[ADR 0029](adr/0029-votes-choices-and-helper-lists.md).
 
 ### Campaign and event templates
 
@@ -282,7 +287,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | XLSX export of the participant list | 0.3.16 | Available |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
 
-## Date polls
+## Polls
 
 | Feature | Version | Status |
 |---|---|---|
@@ -298,7 +303,9 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | "Use as new poll" with the same texts, settings and invitees (ADR 0011, step 4) | 0.3.3 | Available |
 | Poll cards with answers, closing time and best date so far; drafts first (ADR 0011, step 4) | 0.3.3 | Available |
 | Choosing a different date informs the invitees again or points to the event (ADR 0011, step 4) | 0.3.3 | Available |
-| Choice polls and votes | 0.4.0 | Planned |
+| Votes (yes, no, abstain) and choices with single or multiple answers | 0.4.0 | Available |
+| A number of places per option, results hidden until closing | 0.4.0 | Available |
+| Helper lists with shifts, reminder on the day before, print list, link to an event | 0.4.0 | Available |
 | Poll block in newsletters | 0.6.0 | Planned |
 
 ## Newsletters
@@ -376,8 +383,8 @@ These come unchanged from Keila.
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | 0.3.16, Available |
 | Roles per project (responsible, editing, helping, reading) | 0.3.18, Available |
 | Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.0, after the code check) |
-| Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
-| Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |
+| Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | 0.4.0, Available |
+| Helper lists: tasks or shifts with places, sign-up by personal link | 0.4.0, Available |
 | Automatic export of archive PDFs to Nextcloud | Later, frozen |
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.5.2, after the code check) |
 | Sign-in with a passkey alone | Planned (0.5.2, after the code check) |

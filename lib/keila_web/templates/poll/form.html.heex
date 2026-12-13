@@ -1,5 +1,6 @@
 <% editing? = @mode == :edit %>
 <% draft? = not editing? or @changeset.data.state == :draft %>
+<% kind = @changeset.data.kind %>
 <% rows = option_rows(@changeset, @answered_option_ids) %>
 <% empty_rows = max(min(max_options() - length(rows), max(5 - length(rows), 3)), 0) %>
 <div class="container flex py-8 sm:py-11 sm:mb-4">
@@ -53,6 +54,28 @@
     method={if editing?, do: "put", else: "post"}
     class="max-w-2xl flex flex-col gap-4"
   >
+    <input type="hidden" name="poll[kind]" value={kind} />
+
+    <nav
+      :if={not editing?}
+      class="grid grid-cols-2 lg:grid-cols-4 gap-3"
+      aria-label={dgettext("polls", "Kind of poll")}
+    >
+      <a
+        :for={choice <- Keila.Polls.Poll.kinds()}
+        href={Routes.poll_path(@conn, :new, @current_project.id, kind: choice)}
+        class={[
+          "flex flex-col gap-1 p-3 rounded-lg border-2",
+          if(choice == kind, do: "border-emerald-500 bg-gray-800", else: "border-gray-700")
+        ]}
+        aria-current={choice == kind && "page"}
+      >
+        <span class="font-bold">{poll_kind_label(choice)}</span>
+        <span class="text-sm text-gray-400">{kind_description(choice)}</span>
+      </a>
+    </nav>
+    <p :if={kind == :vote} class="p-3 rounded border border-amber-500 text-sm">{vote_note()}</p>
+
     <h2 class="text-xl">1. {dgettext("polls", "What")}</h2>
 
     <div class="form-row">
@@ -81,98 +104,191 @@
       params={@conn.params["dossiers"]}
     />
 
-    <h2 class="text-xl mt-4">2. {dgettext("polls", "Dates")}</h2>
-    <p class="text-sm text-gray-400 -mt-2">
-      {dgettext(
-        "polls",
-        "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it.",
-        count: max_options()
-      )}
-    </p>
-    <%= if options_invalid?(@changeset) do %>
-      <p class="form-errors">
-        {dgettext(
-          "polls",
-          "Please check the dates: each needs a valid day, and the end must be after the start."
-        )}
-      </p>
-    <% end %>
-    <%= if options_answered?(@changeset) do %>
-      <p class="form-errors">
-        {dgettext(
-          "polls",
-          "A date that already has answers cannot be moved, because the answers were given for its time. Add a new date instead, and remove the old one if it no longer fits."
-        )}
-      </p>
-    <% end %>
-    <%= if Keyword.has_key?(@changeset.errors, :options) do %>
-      <p class="form-errors">
-        {dgettext("polls", "A poll can have at most %{count} dates.", count: max_options())}
-      </p>
-    <% end %>
-
-    <div
-      id="poll-dates"
-      class="flex flex-col gap-2"
-      data-poll-dates
-      data-max={max_options()}
-      data-warn-duplicate={dgettext("polls", "This date is already in the list.")}
-      data-warn-past={dgettext("polls", "This date is in the past.")}
-    >
-      <div id="poll-options" class="flex flex-col gap-2" data-poll-rows>
-        <%= for {row, index} <- Enum.with_index(rows ++ List.duplicate(%{id: nil, date: nil, start: nil, end: nil, all_day: false}, empty_rows)) do %>
-          <.date_row row={row} index={index} />
-        <% end %>
-      </div>
-      <template data-poll-row-template>
-        <.date_row
-          row={%{id: nil, date: nil, start: nil, end: nil, all_day: false}}
-          index="__INDEX__"
-        />
-      </template>
-
-      <div class="flex flex-wrap gap-4" hidden data-poll-js>
-        <button type="button" class="button button--text" data-poll-action="add">
-          {render_icon(:plus)} {dgettext("polls", "Add date")}
-        </button>
-      </div>
-
-      <details class="p-3 rounded border border-gray-700" hidden data-poll-js>
-        <summary class="cursor-pointer">{dgettext("polls", "Add a series of dates")}</summary>
-        <div class="grid gap-2 grid-cols-2 sm:grid-cols-5 items-end mt-2" data-poll-series>
-          <label class="flex flex-col text-sm text-gray-300">
-            {dgettext("polls", "Every")}
-            <select class="text-black" data-series="weekday">
-              <%= for {name, day} <- weekday_options() do %>
-                <option value={day}>{name}</option>
-              <% end %>
-            </select>
-          </label>
-          <label class="flex flex-col text-sm text-gray-300">
-            {dgettext("polls", "From")}
-            <input type="date" class="text-black" data-series="from" />
-          </label>
-          <label class="flex flex-col text-sm text-gray-300">
-            {dgettext("polls", "Number of dates")}
-            <input
-              type="number"
-              min="1"
-              max={max_options()}
-              value="4"
-              class="text-black"
-              data-series="count"
-            />
-          </label>
-          <label class="flex flex-col text-sm text-gray-300">
-            {dgettext("polls", "Start")}
-            <input type="time" class="text-black" data-series="start" />
-          </label>
-          <button type="button" class="button" data-poll-action="series">
-            {dgettext("polls", "Add dates")}
+    <%= cond do %>
+      <% kind == :vote -> %>
+        <h2 class="text-xl mt-4">2. {dgettext("polls", "Answers")}</h2>
+        <p class="text-gray-300">{dgettext("polls", "Yes, no or abstain.")}</p>
+      <% kind == :choice -> %>
+        <h2 class="text-xl mt-4">2. {dgettext("polls", "Options")}</h2>
+        <p class="text-sm text-gray-400 -mt-2">
+          {dgettext(
+            "polls",
+            "Up to %{count} options. Clear the text of a row to remove it.",
+            count: max_options()
+          )}
+        </p>
+        <p :if={options_invalid?(@changeset)} class="form-errors">
+          {dgettext("polls", "Please check the options: each needs a text.")}
+        </p>
+        <p :if={places_too_low?(@changeset)} class="form-errors">
+          {dgettext(
+            "polls",
+            "A limit cannot be lower than the number of people who have already signed up."
+          )}
+        </p>
+        <p :if={options_answered?(@changeset)} class="form-errors">
+          {dgettext("polls", "An option that already has answers cannot be renamed.")}
+        </p>
+        <div
+          id="poll-choices"
+          class="flex flex-col gap-2"
+          data-poll-choices
+          data-max={max_options()}
+        >
+          <div class="flex flex-col gap-2" data-choice-rows>
+            <%= for {row, index} <- Enum.with_index(rows ++ List.duplicate(%{id: nil, label: nil, capacity: nil}, empty_rows)) do %>
+              <.choice_row row={row} index={index} />
+            <% end %>
+          </div>
+          <template data-choice-template>
+            <.choice_row row={%{id: nil, label: nil, capacity: nil}} index="__INDEX__" />
+          </template>
+          <button type="button" class="button button--text self-start" data-choice-add hidden>
+            {render_icon(:plus)} {dgettext("polls", "Add option")}
           </button>
         </div>
-      </details>
-    </div>
+        <div class="form-row">
+          {label(f, :max_choices, dgettext("polls", "How many may a person choose? (optional)"))}
+          <%= with_validation(f, :max_choices) do %>
+            {number_input(f, :max_choices, class: "text-black", min: 1, max: max_options())}
+          <% end %>
+          <p class="text-sm text-gray-400">
+            {dgettext("polls", "Enter 1 for a single choice. Empty means as many as they like.")}
+          </p>
+        </div>
+      <% true -> %>
+        <h2 class="text-xl mt-4">
+          2. {if kind == :helpers,
+            do: dgettext("polls", "Tasks and shifts"),
+            else: dgettext("polls", "Dates")}
+        </h2>
+        <p class="text-sm text-gray-400 -mt-2">
+          {if kind == :helpers,
+            do:
+              dgettext(
+                "polls",
+                "Up to %{count} shifts. Without a start time a shift lasts the whole day. Clear the day of a row to remove it.",
+                count: max_options()
+              ),
+            else:
+              dgettext(
+                "polls",
+                "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it.",
+                count: max_options()
+              )}
+        </p>
+        <p :if={kind == :helpers and options_invalid?(@changeset)} class="form-errors">
+          {dgettext(
+            "polls",
+            "Please check the shifts: each needs a task, a day and the number of places."
+          )}
+        </p>
+        <%= if kind == :date and options_invalid?(@changeset) do %>
+          <p class="form-errors">
+            {dgettext(
+              "polls",
+              "Please check the dates: each needs a valid day, and the end must be after the start."
+            )}
+          </p>
+        <% end %>
+        <p :if={places_too_low?(@changeset)} class="form-errors">
+          {dgettext(
+            "polls",
+            "A limit cannot be lower than the number of people who have already signed up."
+          )}
+        </p>
+        <%= if options_answered?(@changeset) do %>
+          <p class="form-errors">
+            {dgettext(
+              "polls",
+              "A date that already has answers cannot be moved, because the answers were given for its time. Add a new date instead, and remove the old one if it no longer fits."
+            )}
+          </p>
+        <% end %>
+        <%= if Keyword.has_key?(@changeset.errors, :options) do %>
+          <p class="form-errors">
+            {dgettext("polls", "A poll can have at most %{count} dates.", count: max_options())}
+          </p>
+        <% end %>
+
+        <div
+          id="poll-dates"
+          class="flex flex-col gap-2"
+          data-poll-dates
+          data-max={max_options()}
+          data-warn-duplicate={
+            if kind == :helpers,
+              do: dgettext("polls", "This shift is already in the list."),
+              else: dgettext("polls", "This date is already in the list.")
+          }
+          data-warn-past={dgettext("polls", "This date is in the past.")}
+        >
+          <div id="poll-options" class="flex flex-col gap-2" data-poll-rows>
+            <%= for {row, index} <- Enum.with_index(rows ++ List.duplicate(%{id: nil, date: nil, start: nil, end: nil, all_day: false}, empty_rows)) do %>
+              <.date_row row={row} index={index} helpers={kind == :helpers} />
+            <% end %>
+          </div>
+          <template data-poll-row-template>
+            <.date_row
+              row={%{id: nil, date: nil, start: nil, end: nil, all_day: false}}
+              index="__INDEX__"
+              helpers={kind == :helpers}
+            />
+          </template>
+
+          <div class="flex flex-wrap gap-4" hidden data-poll-js>
+            <button type="button" class="button button--text" data-poll-action="add">
+              {render_icon(:plus)} {if kind == :helpers,
+                do: dgettext("polls", "Add a shift"),
+                else: dgettext("polls", "Add date")}
+            </button>
+          </div>
+
+          <details class="p-3 rounded border border-gray-700" hidden data-poll-js>
+            <summary class="cursor-pointer">
+              {if kind == :helpers,
+                do: dgettext("polls", "Add a series of shifts"),
+                else: dgettext("polls", "Add a series of dates")}
+            </summary>
+            <div class="grid gap-2 grid-cols-2 sm:grid-cols-5 items-end mt-2" data-poll-series>
+              <label class="flex flex-col text-sm text-gray-300">
+                {dgettext("polls", "Every")}
+                <select class="text-black" data-series="weekday">
+                  <%= for {name, day} <- weekday_options() do %>
+                    <option value={day}>{name}</option>
+                  <% end %>
+                </select>
+              </label>
+              <label class="flex flex-col text-sm text-gray-300">
+                {dgettext("polls", "From")}
+                <input type="date" class="text-black" data-series="from" />
+              </label>
+              <label class="flex flex-col text-sm text-gray-300">
+                {if kind == :helpers,
+                  do: dgettext("polls", "Number of shifts"),
+                  else: dgettext("polls", "Number of dates")}
+                <input
+                  type="number"
+                  min="1"
+                  max={max_options()}
+                  value="4"
+                  class="text-black"
+                  data-series="count"
+                />
+              </label>
+              <label class="flex flex-col text-sm text-gray-300">
+                {dgettext("polls", "Start")}
+                <input type="time" class="text-black" data-series="start" />
+              </label>
+              <button type="button" class="button" data-poll-action="series">
+                {if kind == :helpers,
+                  do: dgettext("polls", "Add shifts"),
+                  else: dgettext("polls", "Add dates")}
+              </button>
+            </div>
+          </details>
+        </div>
+    <% end %>
 
     <h2 class="text-xl mt-4">3. {dgettext("polls", "Who and until when")}</h2>
 
@@ -231,6 +347,18 @@
         "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
       )}
     </p>
+    <p :if={@changeset.data.kind == :helpers} class="text-sm text-gray-400">
+      {dgettext(
+        "polls",
+        "People who signed up also get a reminder on the day before their shift."
+      )}
+    </p>
+    <div :if={@changeset.data.kind == :helpers} class="form-row">
+      {label(f, :event_id, dgettext("polls", "Belongs to the event (optional)"))}
+      <%= with_validation(f, :event_id) do %>
+        {select(f, :event_id, event_options(@events), class: "text-black")}
+      <% end %>
+    </div>
 
     <details
       class="mt-4 p-3 rounded border border-gray-700 flex flex-col gap-4"
@@ -272,29 +400,42 @@
         <% end %>
       </div>
 
-      <%= if draft? do %>
-        <div class="form-row flex items-center gap-2 mt-2">
-          {checkbox(f, :anonymous)}
-          {label(f, :anonymous, dgettext("polls", "Anonymous poll"))}
-        </div>
-        <p class="text-sm text-gray-400">
-          {dgettext(
-            "polls",
-            "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
-          )}
-        </p>
-      <% else %>
-        <p class="text-sm text-gray-400 mt-2">
-          {if @changeset.data.anonymous,
-            do: dgettext("polls", "This poll is anonymous."),
-            else: dgettext("polls", "This poll is not anonymous.")}
-        </p>
-      <% end %>
+      <div :if={@changeset.data.kind != :helpers}>
+        <%= if draft? do %>
+          <div class="form-row flex items-center gap-2 mt-2">
+            {checkbox(f, :anonymous)}
+            {label(f, :anonymous, dgettext("polls", "Anonymous poll"))}
+          </div>
+          <p class="text-sm text-gray-400">
+            {dgettext(
+              "polls",
+              "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+            )}
+          </p>
+        <% else %>
+          <p class="text-sm text-gray-400 mt-2">
+            {if @changeset.data.anonymous,
+              do: dgettext("polls", "This poll is anonymous."),
+              else: dgettext("polls", "This poll is not anonymous.")}
+          </p>
+        <% end %>
+      </div>
 
       <div class="form-row flex items-center gap-2 mt-2">
         {checkbox(f, :show_names)}
         {label(f, :show_names, dgettext("polls", "Participants see the answers of the others"))}
       </div>
+
+      <div class="form-row flex items-center gap-2 mt-2">
+        {checkbox(f, :results_hidden)}
+        {label(f, :results_hidden, dgettext("polls", "Hide the results until the poll is closed"))}
+      </div>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "polls",
+          "With limited places, people still see when an option is full."
+        )}
+      </p>
 
       <div class="form-row flex items-center gap-2 mt-2">
         {checkbox(f, :allow_remarks)}

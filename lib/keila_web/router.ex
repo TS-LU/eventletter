@@ -449,6 +449,7 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/polls/:id/preview/test", PollController, :test_email
     post "/projects/:project_id/polls/:id/start", PollController, :start
     get "/projects/:project_id/polls/:id/export", PollController, :export
+    get "/projects/:project_id/polls/:id/roster", PollController, :roster
 
     get "/projects/:project_id/polls/:id/participants/:participant_id/answers",
         PollController,

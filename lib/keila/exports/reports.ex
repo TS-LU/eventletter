@@ -76,7 +76,10 @@ defmodule Keila.Exports.Reports do
       end)
 
     header = [
-      dgettext("eventletter", "Date"),
+      if(poll.kind == :date,
+        do: dgettext("eventletter", "Date"),
+        else: dgettext("eventletter", "Option")
+      ),
       dgettext("eventletter", "Yes"),
       dgettext("eventletter", "If need be"),
       dgettext("eventletter", "No")

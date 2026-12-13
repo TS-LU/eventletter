@@ -1346,7 +1346,7 @@ msgstr "Willkommen bei EventLetter!"
 #: lib/keila_web/views/public_form_view.ex:358
 #, elixir-autogen, elixir-format
 msgid "You have been unsubscribed from this list."
-msgstr "Du hast dich von dieser Liste abgemeldet."
+msgstr "Sie haben sich von dieser Liste abgemeldet."
 
 #: lib/keila_web/templates/contact/import_live.html.heex:71
 #, elixir-autogen, elixir-format
@@ -2491,12 +2491,12 @@ msgstr "Double-Opt-In aktivieren"
 #: lib/keila_web/views/public_form_view.ex:345
 #, elixir-autogen, elixir-format
 msgid "We’ve just sent an email to %{email}. Please click the link in that email to confirm your subscription."
-msgstr "Wir haben eine E-Mail an %{email} gesendet. Bitte folge dem Link in der Nachricht, um deine Anmeldung zu bestätigen."
+msgstr "Wir haben eine E-Mail an %{email} gesendet. Bitte folgen Sie dem Link in der Nachricht, um Ihre Anmeldung zu bestätigen."
 
 #: lib/keila_web/templates/public_form/double_opt_in_cancelled.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "You will not be subscribed to this list."
-msgstr "Du wirst nicht zu dieser Liste hinzugefügt."
+msgstr "Sie werden nicht zu dieser Liste hinzugefügt."
 
 #: lib/keila_web/templates/public_form/double_opt_in_cancelled.html.heex:7
 #, elixir-autogen, elixir-format
@@ -3522,12 +3522,12 @@ msgstr "Öffnen"
 #: lib/keila_web/controllers/public_form_controller.ex:229
 #, elixir-autogen, elixir-format
 msgid "Please confirm that you want to unsubscribe."
-msgstr "Bitte bestätige, dass du den Newsletter abbestellen willst."
+msgstr "Bitte bestätigen Sie, dass Sie den Newsletter abbestellen wollen."
 
 #: lib/keila_web/controllers/public_form_controller.ex:86
 #, elixir-autogen, elixir-format
 msgid "Please confirm your subscription."
-msgstr "Bitte bestätige dein Abo."
+msgstr "Bitte bestätigen Sie Ihr Abo."
 
 #: lib/keila_web/controllers/public_form_controller.ex:166
 #: lib/keila_web/controllers/public_form_controller.ex:172

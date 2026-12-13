@@ -51,6 +51,13 @@ function isoDate(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+// Two tasks may share a time, so in a helper list the task is part of the key.
+function rowKey(row) {
+  const date = field(row, "date").value
+  const task = row.querySelector('[name$="[label]"]')
+  return date && `${date} ${field(row, "start").value} ${task ? task.value.trim() : ""}`
+}
+
 function refresh(root) {
   const lang = document.documentElement.lang || undefined
   const weekday = new Intl.DateTimeFormat(lang, { weekday: "long" })
@@ -59,8 +66,7 @@ function refresh(root) {
   const all = rows(root)
 
   all.forEach(row => {
-    const date = field(row, "date").value
-    const key = date && `${date} ${field(row, "start").value}`
+    const key = rowKey(row)
     if (key) seen.set(key, (seen.get(key) || 0) + 1)
   })
 
@@ -70,7 +76,7 @@ function refresh(root) {
     const warning = row.querySelector("[data-poll-warning]")
     label.textContent = date ? `(${weekday.format(parseDate(date))})` : ""
 
-    const key = date && `${date} ${field(row, "start").value}`
+    const key = rowKey(row)
     if (key && seen.get(key) > 1) warning.textContent = root.dataset.warnDuplicate
     else if (date && date < today) warning.textContent = root.dataset.warnPast
     else warning.textContent = ""

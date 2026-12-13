@@ -1,13 +1,51 @@
-# Date polls
+# Polls
 
-Date polls help to find a date: the organisers propose up to 20 dates,
-invited contacts mark each one with **Yes**, **If need be** or **No**, and the
-organisers then fix the date and create the event. The design is described in
-[ADR 0007](adr/0007-date-polls.md).
+Polls ask invited contacts a question. There are four kinds:
+
+| Kind | The options | How people answer |
+|---|---|---|
+| **Date poll** | up to 20 dates | **Yes**, **If need be** or **No** for each date |
+| **Vote** | yes, no and abstain | one of the three |
+| **Choice** | up to 20 texts | one or several, as the organisers set it |
+| **Helper list** | up to 20 tasks or shifts with a time and a number of places | sign up for tasks and sign off again |
+
+The kind is chosen when the poll is created. Invitations, personal links,
+reminders, closing and archiving work the same for all four. The design is
+described in [ADR 0007](adr/0007-date-polls.md) and
+[ADR 0029](adr/0029-votes-choices-and-helper-lists.md).
+
+## Votes, choices and helper lists
+
+- **Vote.** People see the question and three large buttons. A vote is an
+  opinion poll. It is only binding where the statutes of your organisation
+  allow online votes, and the form and the answer page say so.
+- **Choice.** Set **Choices per person** to limit how many options a person
+  can take. Empty means no limit, 1 makes it a single choice.
+- **Places.** Each option of a choice or a helper list can have a number of
+  places. A full option cannot be chosen any more. People who already have a
+  place keep it, and signing off frees it.
+- **Hide the results until the poll is closed.** Participants see no counts
+  and no names while the poll is open. With limited places they still see when
+  an option is full.
+- **Helper lists.** Each task or shift has a time and a number of places.
+  Helper lists are never anonymous. **Print list** on the poll page opens a
+  page with all shifts, the names and a line for each free place. With
+  **Belongs to the event** a list is linked to an event, and the event page
+  shows the link.
+- **Reminder to helpers.** With reminders on, everyone who signed up gets an
+  email on the day before the shift, from 9:00 in the time zone of the list,
+  also when the list is already closed. It is one email per day with all
+  shifts of that day. People who sign up on the day of the shift get none.
+- **Results.** The poll page shows a bar per option with the number of answers
+  and, unless the poll is anonymous, the names.
+
+The rest of this page describes date polls. Where it speaks of dates, the
+same applies to the options of the other kinds, except for fixing the date,
+the calendar file and creating an event, which only date polls have.
 
 ## In four steps
 
-1. **Create the poll.** Menu **Date polls**, **New poll**. One page in
+1. **Create the poll.** Menu **Polls**, **New poll**, **Date poll**. One page in
    three parts: what (title, place, text), the dates, and who and until when
    (segments to invite, the closing time, seven days ahead by default, and
    the reminder). Sender, language, time zone, template and signature are
@@ -118,7 +156,7 @@ answered what. Anonymity can only be changed while the poll is a draft.
 
 ## Screens for organisers
 
-The menu entry **Date polls** lists the current polls, drafts first;
+The menu entry **Polls** lists the current polls, drafts first;
 archived polls are on a second tab. Each card shows how many of the invited
 people answered, the closing time, and the best date so far or the chosen
 date.

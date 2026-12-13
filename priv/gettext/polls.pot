@@ -784,3 +784,317 @@ msgstr ""
 
 msgid "The form could not be read. Please enter the dates again."
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Vote: %{title}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Poll: %{title}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Helpers wanted: %{title}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Reminder: %{title}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Cast your vote"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choose"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sign up"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "We would like to know your opinion. Please cast your vote."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please tell us what you choose."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "We are looking for helpers. Please sign up where you can help."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You have not answered yet. Please take a moment to do so."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Abstain"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Polls"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Options without a choice are saved as “No”."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Kind of poll"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Yes, no or abstain."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Options"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Up to %{count} options. Clear the text of a row to remove it."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please check the options: each needs a text."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "An option that already has answers cannot be renamed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add option"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "How many may a person choose? (optional)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Enter 1 for a single choice. Empty means as many as they like."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Tasks and shifts"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please check the shifts: each needs a task, a day and the number of places."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Hide the results until the poll is closed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Result: %{result}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Leading: %{option}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sort options"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "In order"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No options yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "After closing, nobody can answer any more."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No result to announce"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You are not signed up for anything."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please tick everything you can help with."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose one."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose up to %{count}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose everything that applies."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Full"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The results are shown when the poll is closed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Result:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Task"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Places"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Places (optional)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Option"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Find a date"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Vote"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Choice"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Helper list"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People say for each date whether they can come."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People choose one or several of your options."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People sign up for tasks or shifts with limited places."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "A vote here shows what people think. It is a binding decision only if your statutes allow online votes."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add at least one option first."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose an option."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "You chose more options than allowed."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This option is full. Please choose another one."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{count} place left"
+msgid_plural "%{count} places left"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "Thank you for helping. This is what you signed up for tomorrow:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "If you cannot come, please tell the organisers in good time."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "See your sign-up"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Tomorrow: %{title}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Helper lists"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People who signed up also get a reminder on the day before their shift."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Belongs to the event (optional)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Print list"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No event"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Print"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Up to %{count} shifts. Without a start time a shift lasts the whole day. Clear the day of a row to remove it."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add a shift"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add a series of shifts"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Add shifts"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Number of shifts"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This shift is already in the list."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Day"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "A limit cannot be lower than the number of people who have already signed up."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "With limited places, people still see when an option is full."
+msgstr ""

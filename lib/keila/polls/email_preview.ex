@@ -169,7 +169,10 @@ defmodule Keila.Polls.EmailPreview do
     notes =
       [
         is_nil(poll.closes_at) && :no_closing_time,
-        Enum.any?(poll.options, &(DateTime.compare(&1.starts_at, now) == :lt)) && :dates_in_past,
+        Enum.any?(
+          poll.options,
+          &(&1.starts_at && DateTime.compare(&1.starts_at, now) == :lt)
+        ) && :dates_in_past,
         inactive > 0 && :inactive_skipped
       ]
       |> Enum.filter(& &1)

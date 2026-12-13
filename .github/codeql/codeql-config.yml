@@ -1,0 +1,4 @@
+# Third-party scripts are kept as published by their projects and are updated
+# as a whole, so their findings cannot be fixed here.
+paths-ignore:
+  - assets/static/vendor

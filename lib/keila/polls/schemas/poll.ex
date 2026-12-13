@@ -1,7 +1,13 @@
 defmodule Keila.Polls.Poll do
   @moduledoc """
-  A date poll (ADR 0007): the organiser proposes up to 20 dates, invited
-  people answer yes, maybe or no for each one.
+  A poll (ADR 0007, ADR 0029): the organiser proposes up to 20 options and
+  invited people answer them. The `kind` says what the options are:
+
+    * `:date` - dates; people answer yes, maybe or no for each one
+    * `:vote` - yes, no and abstain; people choose one
+    * `:choice` - texts; people choose one or several (`max_choices`)
+    * `:helpers` - tasks or shifts with a time and a number of places; people
+      sign up for them
 
   States: `draft` (being prepared), `open` (answers accepted until
   `closes_at`), `closed` (optionally with a chosen option) and `archived`.
@@ -11,6 +17,14 @@ defmodule Keila.Polls.Poll do
 
   @states Enum.with_index([:draft, :open, :closed, :archived])
   @max_options 20
+  @kinds Enum.with_index([:date, :vote, :choice, :helpers])
+  @vote_options ["yes", "no", "abstain"]
+
+  @doc "The kinds of polls."
+  def kinds, do: Keyword.keys(@kinds)
+
+  @doc "The fixed options of a vote, stored as their `label`."
+  def vote_options, do: @vote_options
 
   @doc "Maximum number of options of a poll."
   def max_options, do: @max_options
@@ -22,6 +36,9 @@ defmodule Keila.Polls.Poll do
     belongs_to(:event, Keila.Events.Event, type: Keila.Events.Event.Id)
     belongs_to(:chosen_option, Keila.Polls.Option, type: Keila.Polls.Option.Id)
 
+    field(:kind, Ecto.Enum, values: @kinds, default: :date)
+    field(:max_choices, :integer)
+    field(:results_hidden, :boolean, default: false)
     field(:title, :string)
     field(:description, :string)
     field(:location, :string)
@@ -55,16 +72,24 @@ defmodule Keila.Polls.Poll do
     :show_names,
     :reminders_enabled,
     :allow_remarks,
+    :max_choices,
+    :results_hidden,
     :sender_id,
     :template_id
   ]
 
   @spec creation_changeset(map()) :: Ecto.Changeset.t(t())
   def creation_changeset(params) do
-    %__MODULE__{}
-    |> cast(params, [:project_id, :anonymous | @fields])
-    |> validate_required([:project_id])
-    |> cast_assoc(:options, with: &Keila.Polls.Option.changeset/3)
+    changeset =
+      cast(%__MODULE__{}, params, [:project_id, :anonymous, :kind | @fields])
+
+    kind = get_field(changeset, :kind)
+
+    changeset
+    |> validate_required([:project_id, :kind])
+    |> put_options(params, kind)
+    |> named_helpers(kind)
+    |> cast_event(params, kind)
     |> validate_common()
   end
 
@@ -73,21 +98,70 @@ defmodule Keila.Polls.Poll do
   poll is a draft, because existing answers cannot be moved between modes.
   The time of an option in `answered_option_ids` cannot be changed: the
   answers were given for that time. Such an option can still be removed.
+  `taken` maps option ids to the number of people with a place: a limit cannot
+  go below it.
   """
-  @spec update_changeset(t(), map(), MapSet.t()) :: Ecto.Changeset.t(t())
-  def update_changeset(%__MODULE__{} = poll, params, answered_option_ids \\ MapSet.new()) do
+  @spec update_changeset(t(), map(), MapSet.t(), map()) :: Ecto.Changeset.t(t())
+  def update_changeset(
+        %__MODULE__{} = poll,
+        params,
+        answered_option_ids \\ MapSet.new(),
+        taken \\ %{}
+      ) do
     fields = if poll.state == :draft, do: [:anonymous | @fields], else: @fields
 
     poll
     |> cast(params, fields)
-    |> cast_assoc(:options,
+    |> update_options(poll.kind, answered_option_ids, taken)
+    |> named_helpers(poll.kind)
+    |> cast_event(params, poll.kind)
+    |> validate_common()
+  end
+
+  # A helper list is there to see who helps, so it is never anonymous.
+  defp named_helpers(changeset, :helpers), do: put_change(changeset, :anonymous, false)
+  defp named_helpers(changeset, _kind), do: changeset
+
+  # Only a helper list is linked to an event by hand. A date poll gets its
+  # event when the event is created from it.
+  defp cast_event(changeset, params, :helpers) do
+    changeset
+    |> cast(params, [:event_id])
+    |> validate_assoc_project(:event, Keila.Events.Event)
+  end
+
+  defp cast_event(changeset, _params, _kind), do: changeset
+
+  # A vote always has the same three options; they are not taken from the form.
+  defp put_options(changeset, _params, :vote) do
+    options =
+      Enum.with_index(@vote_options, fn label, position ->
+        %Keila.Polls.Option{}
+        |> change(label: label, position: position)
+      end)
+
+    put_assoc(changeset, :options, options)
+  end
+
+  defp put_options(changeset, _params, kind) do
+    cast_assoc(changeset, :options,
       with: fn option, params, position ->
-        option
-        |> Keila.Polls.Option.changeset(params, position)
-        |> Keila.Polls.Option.validate_time_kept(answered_option_ids)
+        Keila.Polls.Option.changeset(option, params, position, kind)
       end
     )
-    |> validate_common()
+  end
+
+  defp update_options(changeset, :vote, _answered_option_ids, _taken), do: changeset
+
+  defp update_options(changeset, kind, answered_option_ids, taken) do
+    cast_assoc(changeset, :options,
+      with: fn option, params, position ->
+        option
+        |> Keila.Polls.Option.changeset(params, position, kind)
+        |> Keila.Polls.Option.validate_time_kept(answered_option_ids)
+        |> Keila.Polls.Option.validate_places_kept(taken)
+      end
+    )
   end
 
   @spec state_changeset(t(), map()) :: Ecto.Changeset.t(t())
@@ -102,6 +176,7 @@ defmodule Keila.Polls.Poll do
     |> validate_inclusion(:language, Keila.Events.Emails.languages())
     |> validate_time_zone()
     |> validate_options()
+    |> validate_number(:max_choices, greater_than: 0, less_than_or_equal_to: @max_options)
     |> Keila.Events.EventType.validate_signatur()
     |> validate_assoc_project(:sender, Keila.Mailings.Sender)
     |> validate_assoc_project(:template, Keila.Templates.Template)

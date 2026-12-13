@@ -1,10 +1,20 @@
 defmodule KeilaWeb.PublicPollView do
   use KeilaWeb, :view
 
-  alias Keila.Events.Emails
-
   def format_option(option, poll),
-    do: Emails.format_span(option.starts_at, option.ends_at, option.all_day, poll.time_zone)
+    do: Keila.Polls.OptionText.text(option, poll)
+
+  @doc "How many places of an option are free, or `nil` without a limit."
+  def places_left(%{capacity: nil}, _totals), do: nil
+
+  def places_left(option, totals),
+    do: max(option.capacity - totals[to_string(option.id)].yes, 0)
+
+  @doc "Whether the person sees the numbers and names of the others."
+  def results_visible?(%{results_hidden: true}, _participant, true = _open?), do: false
+
+  def results_visible?(_poll, participant, open?),
+    do: not is_nil(participant.answered_at) or not open?
 
   def answer_label(:yes), do: dgettext("polls", "Yes")
   def answer_label(:maybe), do: dgettext("polls", "If need be")
@@ -158,6 +168,14 @@ defmodule KeilaWeb.PublicPollView do
         "polls",
         "The dates of this poll have changed since the page was loaded. Nothing was saved. Please check the dates below and save again."
       )
+
+  def error_message(:nothing_chosen), do: dgettext("polls", "Please choose an option.")
+
+  def error_message(:too_many_choices),
+    do: dgettext("polls", "You chose more options than allowed.")
+
+  def error_message(:option_full),
+    do: dgettext("polls", "This option is full. Please choose another one.")
 
   def error_message(:removed),
     do: dgettext("polls", "This invitation has been withdrawn.")

@@ -101,6 +101,17 @@
     </div>
   <% end %>
 
+  <div :if={@helper_lists != []} class="mb-8" id="event-helper-lists">
+    <h2 class="text-xl mb-2">{dgettext("polls", "Helper lists")}</h2>
+    <ul class="flex flex-col gap-1">
+      <li :for={list <- @helper_lists}>
+        <a href={Routes.poll_path(@conn, :show, project_id, list.id)} class="underline">
+          {list.title}
+        </a>
+      </li>
+    </ul>
+  </div>
+
   <KeilaWeb.ExportComponents.archive_download
     project_id={project_id}
     path={Routes.archive_path(@conn, :event, project_id, @event.id)}

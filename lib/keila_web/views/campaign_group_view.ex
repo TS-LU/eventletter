@@ -10,7 +10,7 @@ defmodule KeilaWeb.CampaignGroupView do
   def tab_label(:timeline), do: dgettext("eventletter", "Timeline")
   def tab_label(:emails), do: dgettext("eventletter", "Emails")
   def tab_label(:events), do: gettext("Events")
-  def tab_label(:polls), do: dgettext("polls", "Date polls")
+  def tab_label(:polls), do: dgettext("polls", "Polls")
   def tab_label(:statistics), do: dgettext("eventletter", "Statistics")
   def tab_label(:settings), do: gettext("Settings")
 

@@ -9,16 +9,17 @@ defmodule KeilaWeb.PollView do
   Turns the form parameters into parameters for `Keila.Polls`: local times
   in the poll's time zone become UTC, empty option rows are dropped.
 
-  Returns `{:error, :invalid_form}` when the date rows do not have the shape
-  the form sends: numbered rows with text fields.
+  Returns `{:error, :invalid_form}` when the rows do not have the shape the
+  form sends: numbered rows with text fields. The rows of a choice have a
+  text, those of a helper list a text and a date.
   """
-  def parse_params(params) do
+  def parse_params(params, kind \\ :date) do
     tz = params["time_zone"] || "Europe/Luxembourg"
 
     with {:ok, rows} <- option_rows_from_params(Map.get(params, "options", %{})) do
       options =
         rows
-        |> Enum.map(&parse_option(&1, tz))
+        |> Enum.map(&parse_row(&1, tz, kind))
         |> Enum.reject(&is_nil/1)
 
       {:ok,
@@ -28,7 +29,7 @@ defmodule KeilaWeb.PollView do
     end
   end
 
-  @row_fields ["id", "date", "start", "end", "all_day"]
+  @row_fields ["id", "label", "capacity", "date", "start", "end", "all_day"]
 
   defp option_rows_from_params(rows) when is_map(rows) do
     rows
@@ -54,7 +55,34 @@ defmodule KeilaWeb.PollView do
 
   defp valid_row?(_row), do: false
 
-  defp parse_option(%{"date" => date} = row, tz) when is_binary(date) and date != "" do
+  # A row without a text and, for date polls, without a date is empty and is
+  # dropped. A helper shift with a text but no date stays, so the form says so.
+  defp parse_row(row, _tz, :choice) do
+    if present?(row["label"]), do: take_row(row, %{"label" => String.trim(row["label"])})
+  end
+
+  defp parse_row(row, tz, :helpers) do
+    if present?(row["label"]) or present?(row["date"]) do
+      option = parse_date(row, tz) || %{"starts_at" => nil}
+      take_row(row, Map.put(option, "label", String.trim(row["label"] || "")))
+    end
+  end
+
+  defp parse_row(row, tz, _date_or_vote) do
+    case parse_date(row, tz) do
+      nil -> nil
+      option -> take_row(row, option)
+    end
+  end
+
+  defp present?(value), do: is_binary(value) and String.trim(value) != ""
+
+  defp take_row(row, option) do
+    option = Map.put(option, "capacity", row["capacity"])
+    if row["id"] in [nil, ""], do: option, else: Map.put(option, "id", row["id"])
+  end
+
+  defp parse_date(%{"date" => date} = row, tz) when is_binary(date) and date != "" do
     start = row["start"] || ""
     all_day? = row["all_day"] in ["true", "on"] or start == ""
     end_time = row["end"] || ""
@@ -69,12 +97,9 @@ defmodule KeilaWeb.PollView do
         ),
       "all_day" => all_day?
     }
-    |> then(fn option ->
-      if row["id"] in [nil, ""], do: option, else: Map.put(option, "id", row["id"])
-    end)
   end
 
-  defp parse_option(_row, _tz), do: nil
+  defp parse_date(_row, _tz), do: nil
 
   @doc """
   Values for the option rows of the form: id, date, start, end, all day and
@@ -92,6 +117,8 @@ defmodule KeilaWeb.PollView do
 
       %{
         id: option.id,
+        label: option.label,
+        capacity: option.capacity,
         date: starts && Calendar.strftime(starts, "%Y-%m-%d"),
         start: if(starts && not option.all_day, do: Calendar.strftime(starts, "%H:%M")),
         end: if(ends && not option.all_day, do: Calendar.strftime(ends, "%H:%M")),
@@ -109,12 +136,24 @@ defmodule KeilaWeb.PollView do
     ~H"""
     <div class="flex flex-col gap-1 p-2 rounded bg-gray-800" data-poll-row>
       <div class="grid gap-2 grid-cols-2 sm:grid-cols-4 items-end">
+        <label :if={assigns[:helpers]} class="flex flex-col text-sm text-gray-300 col-span-2">
+          {dgettext("polls", "Task")}
+          <input
+            type="text"
+            name={"poll[options][#{@index}][label]"}
+            value={@row[:label]}
+            maxlength="255"
+            class="text-black"
+          />
+        </label>
         <%= if @row.id do %>
           <input type="hidden" name={"poll[options][#{@index}][id]"} value={@row.id} />
         <% end %>
         <label class="flex flex-col text-sm text-gray-300">
           <span>
-            {dgettext("polls", "Date")}
+            {if assigns[:helpers],
+              do: dgettext("polls", "Day"),
+              else: dgettext("polls", "Date")}
             <span class="text-gray-400" data-poll-weekday></span>
           </span>
           <input
@@ -155,6 +194,17 @@ defmodule KeilaWeb.PollView do
           />
           {dgettext("polls", "Whole day")}
         </label>
+        <label :if={assigns[:helpers]} class="flex flex-col text-sm text-gray-300">
+          {dgettext("polls", "Places")}
+          <input
+            type="number"
+            min="1"
+            max="10000"
+            name={"poll[options][#{@index}][capacity]"}
+            value={@row[:capacity]}
+            class="text-black"
+          />
+        </label>
       </div>
       <%= if @row[:answered] do %>
         <p class="text-sm text-gray-400">
@@ -176,6 +226,37 @@ defmodule KeilaWeb.PollView do
         </button>
         <span class="text-amber-300" data-poll-warning></span>
       </div>
+    </div>
+    """
+  end
+
+  @doc "One row of the options of a choice: its text and, if wanted, its places."
+  def choice_row(assigns) do
+    ~H"""
+    <div class="grid gap-2 grid-cols-[1fr_7rem] items-end" data-choice-row>
+      <input :if={@row.id} type="hidden" name={"poll[options][#{@index}][id]"} value={@row.id} />
+      <label class="flex flex-col text-sm text-gray-300">
+        {dgettext("polls", "Option")}
+        <input
+          type="text"
+          name={"poll[options][#{@index}][label]"}
+          value={@row.label}
+          maxlength="255"
+          class="text-black"
+          data-choice-label
+        />
+      </label>
+      <label class="flex flex-col text-sm text-gray-300">
+        {dgettext("polls", "Places (optional)")}
+        <input
+          type="number"
+          min="1"
+          max="10000"
+          name={"poll[options][#{@index}][capacity]"}
+          value={@row.capacity}
+          class="text-black"
+        />
+      </label>
     </div>
     """
   end
@@ -213,6 +294,15 @@ defmodule KeilaWeb.PollView do
     |> Enum.any?(fn {_field, {_message, meta}} -> meta[:validation] == :answered end)
   end
 
+  def places_too_low?(%Ecto.Changeset{action: nil}), do: false
+
+  def places_too_low?(changeset) do
+    changeset.changes
+    |> Map.get(:options, [])
+    |> Enum.flat_map(& &1.errors)
+    |> Enum.any?(fn {_field, {_message, meta}} -> meta[:validation] == :below_taken end)
+  end
+
   def closes_at_value(changeset) do
     tz = Ecto.Changeset.get_field(changeset, :time_zone) || "Europe/Luxembourg"
 
@@ -234,7 +324,7 @@ defmodule KeilaWeb.PollView do
   def max_options, do: Poll.max_options()
 
   def format_option(%Option{} = option, %Poll{} = poll),
-    do: Emails.format_span(option.starts_at, option.ends_at, option.all_day, poll.time_zone)
+    do: Keila.Polls.OptionText.text(option, poll)
 
   def format_datetime(datetime, %Poll{} = poll),
     do: Emails.format_datetime(datetime, poll.time_zone)
@@ -258,6 +348,43 @@ defmodule KeilaWeb.PollView do
   end
 
   def card_date(_poll, _best), do: nil
+
+  def poll_kind_label(:date), do: dgettext("polls", "Find a date")
+  def poll_kind_label(:vote), do: dgettext("polls", "Vote")
+  def poll_kind_label(:choice), do: dgettext("polls", "Choice")
+  def poll_kind_label(:helpers), do: dgettext("polls", "Helper list")
+
+  def kind_description(:date),
+    do: dgettext("polls", "People say for each date whether they can come.")
+
+  def kind_description(:vote), do: dgettext("polls", "Yes, no or abstain.")
+
+  def kind_description(:choice),
+    do: dgettext("polls", "People choose one or several of your options.")
+
+  def kind_description(:helpers),
+    do: dgettext("polls", "People sign up for tasks or shifts with limited places.")
+
+  @doc "What a vote is and is not, shown to organisers and participants."
+  def vote_note,
+    do:
+      dgettext(
+        "polls",
+        "A vote here shows what people think. It is a binding decision only if your statutes allow online votes."
+      )
+
+  @doc "The share of the answers of an option, in percent, for the result bars."
+  def share(totals, id) do
+    most = totals |> Map.values() |> Enum.map(& &1.yes) |> Enum.max(fn -> 0 end)
+    if most == 0, do: 0, else: round(totals[id].yes * 100 / most)
+  end
+
+  # With limited places the bar shows how full an option is, otherwise how it
+  # compares with the most chosen one.
+  def bar_width(totals, id, capacity) when is_integer(capacity) and capacity > 0,
+    do: min(100, round(totals[id].yes * 100 / capacity))
+
+  def bar_width(totals, id, _capacity), do: share(totals, id)
 
   def state_label(:draft), do: dgettext("polls", "Draft")
   def state_label(:open), do: dgettext("polls", "Running")
@@ -334,7 +461,15 @@ defmodule KeilaWeb.PollView do
   def can_enter_answers?(%Poll{} = poll),
     do: not poll.anonymous and Keila.Polls.accepts_answers?(poll)
 
-  def error_message(:no_options), do: dgettext("polls", "Add at least one date first.")
+  def error_message(:no_options), do: dgettext("polls", "Add at least one option first.")
+
+  def error_message(:nothing_chosen), do: dgettext("polls", "Please choose an option.")
+
+  def error_message(:too_many_choices),
+    do: dgettext("polls", "You chose more options than allowed.")
+
+  def error_message(:option_full),
+    do: dgettext("polls", "This option is full. Please choose another one.")
 
   def error_message(:invalid_form),
     do: dgettext("polls", "The form could not be read. Please enter the dates again.")
@@ -405,4 +540,15 @@ defmodule KeilaWeb.PollView do
   defdelegate time_zone_options, to: EventView
   defdelegate sender_options(senders), to: EventView
   defdelegate template_options(templates), to: EventView
+
+  @doc "The events a helper list can belong to."
+  def event_options(events) do
+    [{dgettext("polls", "No event"), ""}] ++
+      Enum.map(events, fn event ->
+        date =
+          Calendar.strftime(DateTime.shift_zone!(event.starts_at, event.time_zone), "%d.%m.%Y")
+
+        {"#{event.title} (#{date})", to_string(event.id)}
+      end)
+  end
 end

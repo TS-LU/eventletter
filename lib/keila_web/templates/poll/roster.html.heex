@@ -1,0 +1,39 @@
+<% answers = for {person, chosen} <- @answers, do: {person.contact, chosen} %> <!DOCTYPE html>
+<html lang={Gettext.get_locale(KeilaWeb.Gettext.Backend)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{dgettext("polls", "Helper list")}: {@poll.title}</title>
+    <style>
+      body { font-family: system-ui, sans-serif; color: #111; background: #fff; margin: 2rem; }
+      h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+      h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; break-after: avoid; }
+      p { margin: 0 0 1rem; }
+      ol { margin: 0; padding-left: 1.5rem; }
+      li { border-bottom: 1px solid #999; min-height: 1.8rem; padding-top: 0.4rem; }
+      section { break-inside: avoid; }
+      @media print { body { margin: 0; } .no-print { display: none; } }
+    </style>
+  </head>
+  <body>
+    <h1>{@poll.title}</h1>
+    <p :if={@poll.location}>{@poll.location}</p>
+    <p class="no-print">
+      <button onclick="window.print()">{dgettext("polls", "Print")}</button>
+    </p>
+    <section :for={option <- Enum.sort_by(@poll.options, & &1.starts_at, DateTime)}>
+      <% names =
+        for {contact, chosen} <- answers,
+            Map.get(chosen, to_string(option.id)) == :yes,
+            do: contact_name(contact) %>
+      <h2>
+        {Keila.Polls.OptionText.text(option, @poll)} ({length(names)}/{option.capacity})
+      </h2>
+      <ol>
+        <li :for={name <- names}>{name}</li>
+        <li :for={_free <- 1..max(option.capacity - length(names), 0)//1}></li>
+      </ol>
+    </section>
+  </body>
+</html>

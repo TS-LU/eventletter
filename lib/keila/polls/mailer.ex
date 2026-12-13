@@ -14,6 +14,9 @@ defmodule Keila.Polls.Mailer do
     has not answered.
   - `remind_now/2` sends the reminder by hand to everyone invited without an
     answer, at most once per person and day (ADR 0011).
+  - A helper list with reminders switched on also reminds the people who
+    signed up, once per day of their shifts, on the day before from 9:00 in
+    the poll's time zone. `run_reminders/1` does that too.
   - `send_date_fixed/1` tells all invitees the chosen date, with a calendar
     file (ADR 0011).
   """
@@ -21,9 +24,10 @@ defmodule Keila.Polls.Mailer do
   import Ecto.Query
 
   alias Keila.Polls
-  alias Keila.Polls.{Notification, Participant, Poll}
+  alias Keila.Polls.{Notification, Participant, Poll, Vote}
 
   @reminder_hours 48
+  @shift_reminder_from ~T[09:00:00]
 
   @doc "Hours before closing at which the reminder goes out."
   def reminder_hours, do: @reminder_hours
@@ -87,6 +91,74 @@ defmodule Keila.Polls.Mailer do
     |> Repo.all()
     |> Enum.map(&write_reminders/1)
     |> Enum.sum()
+    |> Kernel.+(run_shift_reminders(now))
+  end
+
+  # Helper lists, closed ones too: signing up ends long before the last shift.
+  defp run_shift_reminders(now) do
+    from(p in Poll,
+      where: p.kind == :helpers and p.state in [:open, :closed],
+      where: p.reminders_enabled and not is_nil(p.sender_id),
+      preload: :options
+    )
+    |> Repo.all()
+    |> Enum.map(&write_shift_reminders(&1, now))
+    |> Enum.sum()
+  end
+
+  defp write_shift_reminders(poll, now) do
+    local = DateTime.shift_zone!(now, poll.time_zone)
+    tomorrow = local |> DateTime.to_date() |> Date.add(1)
+    shifts = shifts_on(poll, tomorrow)
+
+    if shifts == [] or Time.compare(DateTime.to_time(local), @shift_reminder_from) == :lt do
+      0
+    else
+      count =
+        poll
+        |> sendable_query()
+        |> where([p], p.id in subquery(signed_up(shifts)))
+        |> Repo.all()
+        |> Enum.count(fn participant ->
+          key = "shift_reminder:#{participant.id}:#{Date.to_iso8601(tomorrow)}"
+          insert_notification(poll, participant, :shift_reminder, key)
+        end)
+
+      if count > 0, do: enqueue_pending(poll)
+      count
+    end
+  end
+
+  defp shifts_on(%Poll{options: options, time_zone: time_zone}, date) do
+    options
+    |> Enum.filter(
+      &(&1.starts_at &&
+          DateTime.to_date(DateTime.shift_zone!(&1.starts_at, time_zone)) == date)
+    )
+    |> Enum.sort_by(& &1.starts_at, DateTime)
+  end
+
+  defp signed_up(shifts) do
+    ids = Enum.map(shifts, & &1.id)
+
+    from(v in Vote,
+      where: v.option_id in ^ids and v.answer == :yes and not is_nil(v.participant_id),
+      select: v.participant_id
+    )
+  end
+
+  @doc """
+  The shifts a shift reminder is about: those of its day that the person is
+  still signed up for. `poll` needs its options.
+  """
+  @spec reminder_shifts(Notification.t(), Poll.t(), Participant.t()) :: [Keila.Polls.Option.t()]
+  def reminder_shifts(%Notification{dedupe_key: key}, %Poll{} = poll, participant) do
+    date = key |> String.split(":") |> List.last() |> Date.from_iso8601!()
+    answers = Polls.answers_of(participant)
+
+    poll
+    |> shifts_on(date)
+    |> Enum.filter(&(Map.get(answers, to_string(&1.id)) == :yes))
   end
 
   defp write_reminders(poll) do
@@ -215,6 +287,14 @@ defmodule Keila.Polls.Mailer do
 
   def still_applies?(%Notification{kind: :manual_reminder}, poll, participant),
     do: Polls.accepts_answers?(poll) and is_nil(participant.answered_at)
+
+  def still_applies?(%Notification{kind: :shift_reminder} = notification, poll, participant) do
+    poll.reminders_enabled and poll.state != :archived and
+      Enum.any?(
+        reminder_shifts(notification, Repo.preload(poll, :options), participant),
+        &(DateTime.compare(&1.starts_at, DateTime.utc_now()) == :gt)
+      )
+  end
 
   # The email is only sent for the date that is still the chosen one, and only
   # from the latest time it was chosen.

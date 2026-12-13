@@ -71,6 +71,39 @@ defmodule Keila.Polls.ConcurrencyTest do
     end)
   end
 
+  test "the last place of a shift goes to exactly one person", %{project: project} do
+    {poll, participants} =
+      unboxed(fn ->
+        {:ok, poll} =
+          Polls.create_poll(project.id, %{
+            "kind" => "helpers",
+            "title" => "Summer party",
+            "time_zone" => "Europe/Luxembourg",
+            "options" => [
+              %{"label" => "Bar", "starts_at" => ~U[2099-03-02 18:00:00Z], "capacity" => "1"}
+            ]
+          })
+
+        contacts = insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+        {:ok, 2} = Polls.add_participants(poll, Enum.map(contacts, & &1.id))
+        {:ok, poll} = Polls.open_poll(poll)
+        {Polls.get_poll(poll.id), Polls.get_poll_participants(poll)}
+      end)
+
+    [option] = poll.options
+    answer = %{to_string(option.id) => "yes"}
+
+    results =
+      in_parallel(
+        for participant <- participants,
+            do: fn -> Polls.answer_all(participant, answer) end
+      )
+
+    assert Enum.count(results, &match?({:ok, _}, &1)) == 1
+    assert Enum.count(results, &(&1 == {:error, :option_full})) == 1
+    assert unboxed(fn -> Polls.taken_places(poll) end) == %{to_string(option.id) => 1}
+  end
+
   test "no answer is saved after the poll was closed", %{poll: poll} do
     participants = unboxed(fn -> Polls.get_poll_participants(poll) end)
     [option | _] = poll.options

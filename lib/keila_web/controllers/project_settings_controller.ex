@@ -136,6 +136,7 @@ defmodule KeilaWeb.ProjectSettingsController do
     result =
       with {:ok, user_id} <- cast_user_id(user_id) do
         Roles.set_role(current_project(conn), user_id, role_param(params))
+        |> tap(fn _ -> KeilaWeb.LiveAuth.recheck(user_id) end)
       end
 
     members_done(conn, result, dgettext("eventletter", "Settings saved."))
@@ -145,6 +146,7 @@ defmodule KeilaWeb.ProjectSettingsController do
     result =
       with {:ok, user_id} <- cast_user_id(user_id) do
         Roles.remove_member(current_project(conn), user_id)
+        |> tap(fn _ -> KeilaWeb.LiveAuth.recheck(user_id) end)
       end
 
     members_done(conn, result, dgettext("eventletter", "Member removed."))

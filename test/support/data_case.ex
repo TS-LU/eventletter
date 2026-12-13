@@ -32,7 +32,10 @@ defmodule Keila.DataCase do
   end
 
   setup tags do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Keila.Repo)
+    # `@tag ownership_timeout:` for a test that needs the connection for longer
+    # than the default of config/test.exs.
+    options = tags |> Map.take([:ownership_timeout]) |> Map.to_list()
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Keila.Repo, options)
 
     unless tags[:async] do
       Ecto.Adapters.SQL.Sandbox.mode(Keila.Repo, {:shared, self()})

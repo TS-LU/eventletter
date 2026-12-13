@@ -214,6 +214,8 @@ defmodule KeilaWeb.CampaignController do
 
       live_render(conn, KeilaWeb.CampaignEditLive,
         session: %{
+          # Eventletter: checked again on the live connection (ADR 0028)
+          "auth" => KeilaWeb.LiveAuth.session(conn),
           "current_project" => project,
           "campaign" => campaign,
           "senders" => senders,
@@ -241,6 +243,8 @@ defmodule KeilaWeb.CampaignController do
 
     live_render(conn, KeilaWeb.CampaignStatsLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => project,
         "campaign" => campaign,
         "account" => account,

@@ -26,7 +26,8 @@ defmodule Keila.Mailings.CampaignRenderWorker do
   alias Keila.Contacts.Contact
 
   @batch_size 50
-  @render_timeout 5_000
+  # Eventletter: configurable, the tests allow more on a busy runner
+  @render_timeout Application.compile_env(:keila, [__MODULE__, :render_timeout], 5_000)
   @max_attempts 5
 
   @impl true

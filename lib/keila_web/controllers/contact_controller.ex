@@ -156,6 +156,8 @@ defmodule KeilaWeb.ContactController do
   def import(conn, _params) do
     live_render(conn, KeilaWeb.ContactImportLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => conn.assigns.current_project,
         "locale" => Gettext.get_locale()
       }

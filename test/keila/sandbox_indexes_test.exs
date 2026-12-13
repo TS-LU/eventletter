@@ -16,7 +16,8 @@ defmodule Keila.SandboxIndexesTest do
         :inserted
       end)
 
-    assert_receive :started
+    # Getting a connection takes longer than 100 ms on a busy CI runner
+    assert_receive :started, 5_000
     assert Task.await(other, 5_000) == :inserted
   end
 

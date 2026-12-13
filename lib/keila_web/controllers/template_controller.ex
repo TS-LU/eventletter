@@ -95,6 +95,8 @@ defmodule KeilaWeb.TemplateController do
 
     live_render(conn, KeilaWeb.TemplateEditLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => project,
         "template" => template,
         "locale" => Gettext.get_locale(),
@@ -117,6 +119,8 @@ defmodule KeilaWeb.TemplateController do
       {:error, changeset} ->
         live_render(conn, KeilaWeb.TemplateEditLive,
           session: %{
+            # Eventletter: checked again on the live connection (ADR 0028)
+            "auth" => KeilaWeb.LiveAuth.session(conn),
             "current_project" => project,
             "template" => template,
             "changeset" => changeset,

@@ -10,6 +10,19 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-13
+
+Based on Keila 0.40.2.
+
+### Fixed
+
+- The check before sending no longer warns about a missing attachment when a
+  text only contains the letters "en", as most German texts do
+
+### Security
+
+- Permission check in the editors
+
 ## [0.4.1] - 2026-12-13
 
 Based on Keila 0.40.2.
@@ -1047,7 +1060,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.1...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.2...main
+[0.4.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.2
 [0.4.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.1
 [0.4.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.0
 [0.3.18]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.18

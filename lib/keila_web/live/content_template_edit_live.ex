@@ -48,7 +48,7 @@ defmodule KeilaWeb.ContentTemplateEditLive do
   # Files are stored as soon as the upload is complete, independently of
   # saving the template.
   defp handle_file_progress(:file, entry, socket) do
-    if entry.done? do
+    if entry.done? and KeilaWeb.LiveAuth.allowed?(socket) do
       template = socket.assigns.content_template
 
       result =

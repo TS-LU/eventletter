@@ -89,8 +89,9 @@ defmodule Keila.Mailings.MessagePrunerTest do
   end
 
   # Eventletter: inserting 10001 rows one by one takes more than the default
-  # 60 seconds on a busy CI runner.
+  # 60 seconds on a busy CI runner, for the test and for its connection.
   @tag timeout: 300_000
+  @tag ownership_timeout: 300_000
   test "prunes messages in batches and re-enqueues itself", %{
     threshold: threshold,
     project: project

@@ -52,7 +52,10 @@ defmodule KeilaWeb.UserAdminController do
 
   @spec new(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def new(conn, _) do
-    live_render(conn, KeilaWeb.CreateUserLive)
+    live_render(conn, KeilaWeb.CreateUserLive,
+      # Eventletter: checked again on the live connection (ADR 0028)
+      session: %{"auth" => KeilaWeb.LiveAuth.session(conn)}
+    )
   end
 
   @spec create(Plug.Conn.t(), map()) :: Plug.Conn.t()

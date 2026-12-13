@@ -19,7 +19,17 @@ defmodule Keila.Events.SendCheck do
 
   # Words that announce a file in the text, in the languages of the event
   # emails. Matched case-insensitively as parts of words.
-  @attachment_words ~w(attach anhang anlage beigefügt pièce\ jointe en\ annexe ci-joint bäilag)
+  # A plain list: in ~w an escaped space splits the words all the same.
+  @attachment_words [
+    "attach",
+    "anhang",
+    "anlage",
+    "beigefügt",
+    "pièce jointe",
+    "en annexe",
+    "ci-joint",
+    "bäilag"
+  ]
 
   defmodule Check do
     @moduledoc false

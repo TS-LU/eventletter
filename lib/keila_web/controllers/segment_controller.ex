@@ -35,6 +35,8 @@ defmodule KeilaWeb.SegmentController do
   def edit(conn, _params) do
     live_render(conn, KeilaWeb.SegmentEditLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => current_project(conn),
         "segment" => conn.assigns.segment,
         "locale" => Gettext.get_locale()

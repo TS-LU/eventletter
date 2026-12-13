@@ -56,6 +56,9 @@ defmodule KeilaWeb do
     quote do
       use Phoenix.LiveView, layout: false
 
+      # Eventletter: the live connection is checked like the page (ADR 0028)
+      on_mount KeilaWeb.LiveAuth
+
       unquote(html_helpers())
     end
   end

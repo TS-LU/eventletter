@@ -40,9 +40,8 @@ and a layout that a scheduled email or a published event uses.
 - Only responsible members change contact groups (segments). Members who edit
   see the list of groups.
 - The pages for senders, forms, changing contact groups and the import of
-  contacts are open to responsible members only and check the role when they
-  are opened. A
-  page that is already open keeps working until it is loaded again. The email
-  editor and the event assistant check the role at every step.
+  contacts are open to responsible members only.
+- Editors check the sign-in and the role at every step, also on a page that is
+  already open.
 - Roles separate what people do, not what they can know. Contacts that a group
   must not see belong into a project of their own.

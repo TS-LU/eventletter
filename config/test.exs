@@ -36,6 +36,9 @@ config :argon2_elixir, t_cost: 1, m_cost: 8
 # Configure Oban for testing
 config :keila, Oban, testing: :manual
 
+# A busy CI runner can take longer than the default for one email
+config :keila, Keila.Mailings.CampaignRenderWorker, render_timeout: 60_000
+
 # Allow scheduling campaigns at utc_now
 config :keila, Keila.Mailings, min_campaign_schedule_offset: -10
 

@@ -136,7 +136,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
 | `lib/keila_web/templates/instance_admin/show.html.heex` | Newer versions as links to their release pages; without the update check a link to the EventLetter releases |
 | `priv/gettext/*/LC_MESSAGES/{default,admin,auth}.po` | The translations say "EventLetter" where the source text says "Keila"; the source texts stay |
-| `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember` |
+| `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember`; every LiveView checks the live connection (`KeilaWeb.LiveAuth`, ADR 0028) |
+| `lib/keila_web/controllers/` (every `live_render`), `project_settings_controller.ex`, `lib/keila_web/helpers/auth_session/auth_session.ex` | Hands the sign-in check to the LiveView and rechecks open pages after signing out or a change of members (ADR 0028) |
 | `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`); passes on that the editor was opened from the assistant (ADR 0022) |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/controllers/account_controller.ex` | Changing the password needs the current password and, with two-factor sign-in, a code; the new session keeps the choice to stay signed in |
@@ -199,7 +200,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `test/keila/auth/system_mailer_worker_test.exs` | Tests adapted for hooks |
 | `test/keila_web/controllers/account_controller_test.exs` | Password change with the current password |
 | `test/keila_web/controllers/template_controller_test.exs` | Tests adapted for hooks ("layout" headings, ADR 0010) |
-| `test/keila/mailings/message_pruner_test.exs` | Longer time limit for the batch test, marked |
+| `test/keila/mailings/message_pruner_test.exs`, `test/support/data_case.ex` | Longer time limit for the batch test and its database connection, marked |
+| `lib/keila/mailings/campaign_render_worker.ex` | The time limit for rendering one message can be set; the tests allow more on a busy runner, marked |
 | `test/support/test_sender_adapter.ex` | Tests adapted for hooks |
 | `test/test_helper.exs` | Marked call of `Keila.SandboxIndexes` (`test/support/sandbox_indexes.ex`), so that tests do not wait for the root group of other tests |
 

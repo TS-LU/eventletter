@@ -40,6 +40,8 @@ defmodule KeilaWeb.FormController do
 
     live_render(conn, KeilaWeb.FormEditLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => current_project,
         "form" => conn.assigns.form,
         "locale" => Gettext.get_locale(),

@@ -34,6 +34,8 @@ defmodule KeilaWeb.SenderController do
     Keila.if_cloud do
       live_render(conn, KeilaWeb.CloudSenderCreateLive,
         session: %{
+          # Eventletter: checked again on the live connection (ADR 0028)
+          "auth" => KeilaWeb.LiveAuth.session(conn),
           "current_project_id" => conn.assigns.current_project.id,
           "current_user_id" => conn.assigns.current_user.id,
           "sender_id" => nil,
@@ -49,6 +51,8 @@ defmodule KeilaWeb.SenderController do
   def edit(conn, _params) do
     live_render(conn, KeilaWeb.SenderEditLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => conn.assigns.current_project,
         "current_user" => conn.assigns.current_user,
         "sender_id" => conn.assigns[:sender] && conn.assigns.sender.id,

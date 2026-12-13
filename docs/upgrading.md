@@ -19,6 +19,13 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.4.2
+
+- Security release, please update soon. No new settings and no migration.
+- Save open work before you update. A page of an editor that is open during the
+  update is left once: signed-in users land on the list of projects, everybody
+  else on the sign-in page.
+
 ### 0.4.1
 
 - **Backup first.** Six migrations run; they add columns and tables.

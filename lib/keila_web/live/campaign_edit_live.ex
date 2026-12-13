@@ -56,7 +56,8 @@ defmodule KeilaWeb.CampaignEditLive do
   # are complete, independently of saving the campaign.
   defp handle_attachment_progress(:attachment, entry, socket) do
     # Eventletter: the role is checked here as well (ADR 0028)
-    if entry.done? and KeilaWeb.CampaignSendGuard.may_change?(socket) do
+    if entry.done? and KeilaWeb.LiveAuth.allowed?(socket) and
+         KeilaWeb.CampaignSendGuard.may_change?(socket) do
       result =
         consume_uploaded_entry(socket, entry, fn %{path: path} ->
           {:ok,

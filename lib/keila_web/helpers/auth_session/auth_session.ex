@@ -36,7 +36,10 @@ defmodule KeilaWeb.AuthSession do
     token = get_session(conn, :token)
 
     if is_binary(token) do
-      Auth.find_and_delete_token(token, "web.session")
+      # Eventletter: open pages of this session stop at once
+      with %{user_id: user_id} <- Auth.find_and_delete_token(token, "web.session") do
+        KeilaWeb.LiveAuth.recheck(user_id)
+      end
     end
 
     clear_session(conn)

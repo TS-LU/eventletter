@@ -79,6 +79,14 @@ defmodule Keila.Events.SendCheckTest do
     assert SendCheck.allowed?(check, true)
   end
 
+  test "announcements of two words count only as a whole" do
+    assert SendCheck.mentions_attachment?(["Voir la pièce jointe."])
+    assert SendCheck.mentions_attachment?(["Le programme est en annexe."])
+
+    refute SendCheck.mentions_attachment?(["Wir treffen uns im Vereinsheim."])
+    refute SendCheck.mentions_attachment?(["Rendez-vous en ville, une pièce de théâtre."])
+  end
+
   test "after sending, the check reports the previous sending and has nobody left", %{
     event: event
   } do

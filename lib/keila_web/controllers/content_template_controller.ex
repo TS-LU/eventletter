@@ -87,6 +87,8 @@ defmodule KeilaWeb.ContentTemplateController do
 
     live_render(conn, KeilaWeb.ContentTemplateEditLive,
       session: %{
+        # Eventletter: checked again on the live connection (ADR 0028)
+        "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => project,
         "content_template" => conn.assigns.content_template,
         "senders" => Keila.Mailings.get_project_senders(project.id),

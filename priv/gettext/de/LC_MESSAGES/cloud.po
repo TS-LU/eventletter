@@ -209,7 +209,7 @@ msgstr ""
 #: extra/keila_cloud_web/components/shared_send_with_keila_status.ex:93
 #, elixir-autogen, elixir-format
 msgid "Finalizing your sender ..."
-msgstr "Sender wird finalisiert ..."
+msgstr "Absender wird finalisiert ..."
 
 #: extra/keila_cloud_web/templates/cloud_account/_address.html.heex:37
 #, elixir-autogen, elixir-format
@@ -486,7 +486,7 @@ msgstr "Typ"
 #: extra/keila_cloud_web/components/shared_send_with_keila_status.ex:56
 #, elixir-autogen, elixir-format
 msgid "Until you have verified your domain, emails for this sender will be sent from *%{fallback_email}*. Replies will go to *%{from_email}*."
-msgstr "Bis du deine Domain bestätigt hast, werden E-Mails für diesen Sender von *%{fallback_email}* gesendet. Antworten gehen an *%{from_email}*."
+msgstr "Bis du deine Domain bestätigt hast, werden E-Mails für diesen Absender von *%{fallback_email}* gesendet. Antworten gehen an *%{from_email}*."
 
 #: lib/keila_web/templates/campaign/stats_live.html.heex:211
 #: lib/keila_web/templates/layout/app.html.heex:58
@@ -531,7 +531,7 @@ msgstr ""
 #: extra/keila_cloud_web/components/shared_send_with_keila_status.ex:96
 #, elixir-autogen, elixir-format
 msgid "We're currently finalizing the setup of your sender. This may take a few minutes."
-msgstr "Wir finalisieren gerade die Einrichtung deines Senders. Dies kann einige Minuten dauern."
+msgstr "Wir finalisieren gerade die Einrichtung deines Absenders. Dies kann einige Minuten dauern."
 
 #: extra/keila_cloud_web/templates/cloud_account/await_subscription_live.html.heex:26
 #, elixir-autogen, elixir-format

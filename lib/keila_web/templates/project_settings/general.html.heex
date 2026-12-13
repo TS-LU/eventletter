@@ -82,13 +82,13 @@
           "A ZIP file with contacts, emails, events, date polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
         )}
       </p>
-      <a
-        class="button sm:self-start"
-        href={Routes.project_export_path(@conn, :show, @current_project.id)}
-        download
-      >
-        {dgettext("eventletter", "Download the data of this project")}
-      </a>
+      <KeilaWeb.ExportComponents.list_download
+        conn={@conn}
+        project_id={@current_project.id}
+        action={Routes.project_export_path(@conn, :show, @current_project.id)}
+        label={dgettext("eventletter", "Download the data of this project")}
+        tables={false}
+      />
     </section>
   <% end %>
 </div>

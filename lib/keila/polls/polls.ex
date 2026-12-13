@@ -1050,7 +1050,18 @@ defmodule Keila.Polls do
   anonymous poll, the rows of people stay without answers.
   """
   @spec results_csv(Poll.t()) :: String.t()
-  def results_csv(%Poll{} = poll) do
+  def results_csv(%Poll{} = poll), do: poll |> results_table() |> Keila.Events.to_csv()
+
+  @doc "The dates of a poll as the headers of its tables, in the order of the options."
+  @spec option_labels(Poll.t()) :: [String.t()]
+  def option_labels(%Poll{} = poll) do
+    poll = Repo.preload(poll, :options)
+    Enum.map(poll.options, &option_label(&1, poll.time_zone))
+  end
+
+  @doc "The results with people as rows, the header first."
+  @spec results_table(Poll.t()) :: [[term()]]
+  def results_table(%Poll{} = poll) do
     poll = Repo.preload(poll, :options)
     option_ids = Enum.map(poll.options, &to_string(&1.id))
     answers = Map.new(answers_by_person(poll), fn {p, a} -> {p.id, a} end)
@@ -1066,7 +1077,7 @@ defmodule Keila.Polls do
         "entered_by_organiser",
         "remark"
       ] ++
-        Enum.map(poll.options, &option_label(&1, poll.time_zone))
+        option_labels(poll)
 
     people =
       poll
@@ -1092,7 +1103,7 @@ defmodule Keila.Polls do
           Enum.map(option_ids, &get_in(totals, [&1, answer]))
       end
 
-    Keila.Events.to_csv([header | people] ++ total_rows)
+    [header | people] ++ total_rows
   end
 
   # Local date (and time) of an option, sortable, for CSV headers.

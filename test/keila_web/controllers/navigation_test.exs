@@ -15,6 +15,7 @@ defmodule KeilaWeb.NavigationTest do
 
   defp project_links(conn, project_id) do
     [
+      Routes.campaign_group_path(conn, :index, project_id),
       Routes.contact_path(conn, :index, project_id),
       Routes.segment_path(conn, :index, project_id),
       Routes.form_path(conn, :index, project_id),
@@ -48,7 +49,7 @@ defmodule KeilaWeb.NavigationTest do
       for {key, heading} <- [
             {"contacts", "Contacts"},
             {"newsletter", "Newsletter"},
-            {"events", "Events and polls"},
+            {"events", "Dates"},
             {"project", "Project"},
             {"account", "Account and info"}
           ] do
@@ -119,6 +120,32 @@ defmodule KeilaWeb.NavigationTest do
     assert html =~ "https://github.com/TS-LU/eventletter/releases/tag/v999.0.0"
   end
 
+  test "dossiers are an entry of their own, pages of a group a nested list", %{
+    conn: conn,
+    user: user
+  } do
+    {conn, project} = with_login_and_project(conn, user: user)
+    dossiers = Routes.campaign_group_path(conn, :index, project.id)
+
+    nav =
+      conn
+      |> get(Routes.campaign_path(conn, :index, project.id))
+      |> html_response(200)
+      |> menu()
+
+    [before_groups, _] = String.split(nav, ~s|data-evm-group="contacts"|)
+    assert before_groups =~ ~s|href="#{dossiers}"|
+
+    assert nav =~ ~s|<ul class="evm-list">|
+
+    # Only the page of the current request shows its sub-pages
+    assert [_] = Regex.scan(~r{<ul class="evm-sublist">}, nav)
+    assert nav =~ ~s|href="#{Routes.campaign_path(conn, :new, project.id)}"|
+    refute nav =~ ~s|href="#{Routes.template_path(conn, :new, project.id)}"|
+
+    assert nav =~ ~r{href="#{Routes.campaign_path(conn, :index, project.id)}"[^>]*aria-current}
+  end
+
   test "admin entries are only shown to admins", %{conn: conn, root: root} do
     {conn, project} = with_login_and_project(conn, user: root)
 
@@ -157,14 +184,14 @@ defmodule KeilaWeb.NavigationTest do
       assert html =~ ~s|<h2 id="#{id}"|
     end
 
-    main = html |> String.split(~s|<h2 id="overview-contacts"|) |> List.last()
+    main = html |> String.split(~s|<p class="evh-label">|) |> List.last()
 
     for link <- project_links(conn, project.id) do
       assert main =~ ~s|href="#{link}"|, "#{link} missing on the overview"
     end
 
     assert Regex.scan(~r{class="overview-tile"}, main) |> length() ==
-             length(project_links(conn, project.id)) + 3
+             length(project_links(conn, project.id)) + 2
 
     assert main =~ "2 upcoming events"
     assert main =~ "0 open polls"

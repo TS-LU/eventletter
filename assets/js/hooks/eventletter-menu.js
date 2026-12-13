@@ -24,7 +24,20 @@ function initMenu() {
   const isRail = () =>
     railQuery.matches || (wideQuery.matches && root.classList.contains("evm-collapsed"))
 
+  // A panel stays inside the window: it moves up as far as it would end below
+  // the lower edge.
+  const place = (group) => {
+    const panel = group.querySelector(".evm-items")
+    if (!panel) return
+    panel.style.marginTop = ""
+    if (!group.open || !isRail()) return
+    const box = panel.getBoundingClientRect()
+    const below = box.bottom - (window.innerHeight - 8)
+    if (below > 0) panel.style.marginTop = `-${Math.min(below, box.top - 8)}px`
+  }
+
   const sync = (group) => {
+    place(group)
     const summary = group.querySelector("summary")
     if (summary) summary.setAttribute("aria-expanded", group.open ? "true" : "false")
   }
@@ -94,6 +107,10 @@ function initMenu() {
       reset()
     })
   }
+
+  const placeAll = () => groups.forEach(place)
+  window.addEventListener("resize", placeAll)
+  window.addEventListener("orientationchange", placeAll)
 
   railQuery.addEventListener("change", reset)
   wideQuery.addEventListener("change", reset)

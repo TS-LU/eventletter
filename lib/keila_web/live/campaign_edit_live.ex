@@ -32,6 +32,7 @@ defmodule KeilaWeb.CampaignEditLive do
       |> assign(:send_preview_error, nil)
       |> assign(:attachments, Mailings.CampaignAttachments.list(campaign))
       |> assign(:attachment_error, nil)
+      |> assign_dossiers()
       # Eventletter: link back to the assistant (ADR 0022)
       |> assign(:assistant, session["assistant"] == true)
       |> allow_upload(:attachment,
@@ -101,6 +102,7 @@ defmodule KeilaWeb.CampaignEditLive do
     if changeset.valid? do
       socket =
         socket
+        |> file_in_dossiers(params["dossiers"])
         |> put_changesets(changeset)
         |> put_recipient_count()
         |> push_event("settings_validated", %{valid: true})
@@ -371,6 +373,29 @@ defmodule KeilaWeb.CampaignEditLive do
       |> Enum.reduce(email, &Swoosh.Email.attachment(&2, &1))
       |> Keila.Mailer.deliver_with_sender(sender)
     end
+  end
+
+  # Dossiers are a label of the campaign and not part of the email, so they are
+  # stored as soon as the dialog is confirmed.
+  defp file_in_dossiers(socket, params) do
+    %{project_id: project_id, id: id} = socket.assigns.campaign
+
+    case Keila.CampaignGroups.file_item(project_id, :campaign, id, params) do
+      :ok ->
+        assign_dossiers(socket)
+
+      {:error, _} ->
+        message = KeilaWeb.DossierPicker.error_message(params["new"])
+        socket |> assign_dossiers() |> put_flash(:error, message)
+    end
+  end
+
+  defp assign_dossiers(socket) do
+    %{project_id: project_id, id: id} = socket.assigns.campaign
+
+    socket
+    |> assign(:dossiers, Keila.CampaignGroups.list_groups(project_id))
+    |> assign(:dossier_ids, Keila.CampaignGroups.group_ids_of(:campaign, id))
   end
 
   defp merged_changeset(socket, params) do

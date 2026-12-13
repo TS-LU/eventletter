@@ -33,7 +33,7 @@ defmodule KeilaWeb.CampaignStatsController do
     conn
     |> assign(:period, period)
     |> assign(:projects, CampaignStats.instance(CampaignStats.since(period)))
-    |> put_meta(:title, dgettext("eventletter", "Campaign statistics of all projects"))
+    |> put_meta(:title, dgettext("eventletter", "Instance statistics"))
     |> render("instance.html")
   end
 

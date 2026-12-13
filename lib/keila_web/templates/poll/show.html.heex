@@ -128,6 +128,15 @@
   <% end %>
 
   <section id="poll-results-section" class="flex flex-col gap-3">
+    <KeilaWeb.ExportComponents.archive_download
+      project_id={project_id}
+      path={Routes.archive_path(@conn, :poll, project_id, poll.id)}
+    />
+    <KeilaWeb.ExportComponents.numbers_download
+      :if={@participants != []}
+      project_id={project_id}
+      path={Routes.table_export_path(@conn, :poll, project_id, poll.id)}
+    />
     <div class="flex flex-wrap items-center gap-4">
       <h2 class="text-xl">{dgettext("polls", "Results")}</h2>
       <%= if options != [] do %>
@@ -153,14 +162,12 @@
         </nav>
       <% end %>
       <%= if @is_admin? and @participants != [] do %>
-        <a
-          href={Routes.poll_path(@conn, :export, project_id, poll.id)}
-          class="button button--text"
+        <KeilaWeb.ExportComponents.list_download
+          conn={@conn}
+          project_id={project_id}
+          action={Routes.poll_path(@conn, :export, project_id, poll.id)}
           data-test="poll-export"
-        >
-          {render_icon(:download)}
-          {dgettext("polls", "Download CSV")}
-        </a>
+        />
       <% end %>
     </div>
 

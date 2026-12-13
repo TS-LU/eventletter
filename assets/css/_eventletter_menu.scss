@@ -4,7 +4,7 @@
 //                    at least 46 px.
 // 640 to 1023 px:    a narrow bar of icons; a group opens as a panel next to
 //                    the bar.
-// From 1024 px:      a 240 px wide bar with the groups as sections. The button
+// From 1024 px:      a 248 px wide bar with the groups as sections. The button
 //                    "Collapse sidebar" turns it into the narrow bar
 //                    (html.evm-collapsed, set by eventletter-menu.js).
 
@@ -58,10 +58,12 @@ body.grid:has(> aside .evm) {
 .evm {
     .evm-link,
     .evm-summary {
-        @apply gap-2 items-center w-full px-3 py-2 rounded-xl text-sm font-medium text-gray-200;
+        @apply gap-2 items-center w-full px-3 py-2 rounded-xl font-medium text-gray-200;
         position: relative;
         display: flex;
-        min-height: 2.5rem;
+        min-height: 2.75rem;
+        font-size: 0.9375rem;
+        line-height: 1.375rem;
 
         &:hover {
             @apply text-white;
@@ -91,8 +93,72 @@ body.grid:has(> aside .evm) {
         }
     }
 
-    .evm-link--sub {
-        @apply pl-8;
+    // Level 2, the pages of a group: text only, indented along a guide line
+    // that sits below the middle of the icon of the group.
+    .evm-link--l2 {
+        @apply font-normal;
+        padding-left: 1.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+
+        &.evm-link--active::before {
+            left: -3px;
+        }
+    }
+
+    // Level 3, "create …": below its page, only while that page is open
+    .evm-link--l3 {
+        @apply font-normal text-gray-300;
+        gap: 0.5rem;
+        padding-left: 1.875rem;
+        font-size: 0.84375rem;
+        line-height: 1.25rem;
+        white-space: nowrap;
+
+        .evm-icon {
+            width: 0.875rem;
+            height: 0.875rem;
+        }
+
+        .evm-text {
+            overflow-wrap: normal;
+        }
+    }
+
+    .evm-link--l2.evm-link--active,
+    .evm-link--l3.evm-link--active {
+        @apply font-semibold;
+    }
+
+    .evm-list,
+    .evm-sublist {
+        @apply gap-1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .evm-sublist {
+        @apply mt-1;
+    }
+
+    .evm-items > .evm-list {
+        margin-left: 1.3125rem;
+        padding-left: 0.0625rem;
+        border-left: 2px solid var(--el-guide);
+    }
+
+    .evm-group--account .evm-items > .evm-list {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .evm-section {
+        @apply px-3 pt-3 pb-1 text-xs font-semibold text-gray-400;
+    }
+
+    details[open] > .evm-summary {
+        background: var(--el-hover);
     }
 
     .evm-short {
@@ -100,7 +166,7 @@ body.grid:has(> aside .evm) {
     }
 
     .evm-icon {
-        @apply shrink-0 h-4 w-4;
+        @apply shrink-0 h-5 w-5;
         display: flex;
     }
 
@@ -119,7 +185,6 @@ body.grid:has(> aside .evm) {
         }
 
         .evm-text {
-            @apply font-semibold;
             flex-grow: 1;
         }
     }
@@ -138,7 +203,7 @@ body.grid:has(> aside .evm) {
     }
 
     .evm-items {
-        @apply gap-1 pb-2;
+        @apply gap-1 pt-1 pb-2;
         display: flex;
         flex-direction: column;
     }
@@ -358,7 +423,7 @@ body.grid > aside:has(.evm) {
         .evm-summary .evm-short {
             display: block;
             max-width: 100%;
-            font-size: 0.6875rem;
+            font-size: 0.75rem;
             line-height: 1.2;
             font-weight: 500;
             text-align: center;
@@ -395,7 +460,9 @@ body.grid > aside:has(.evm) {
             @apply p-2 rounded-md bg-gray-800 border border-gray-700 shadow-lg;
             position: absolute;
             z-index: 50;
-            width: 16rem;
+            width: 17.5rem;
+            max-height: calc(100dvh - 1rem);
+            overflow-y: auto;
             top: 0;
             left: calc(100% + 0.5rem);
         }
@@ -405,8 +472,10 @@ body.grid > aside:has(.evm) {
             bottom: 0;
         }
 
-        .evm-items .evm-link {
-            min-height: 2.75rem;
+        .evm-items > .evm-list {
+            margin-left: 0;
+            padding-left: 0;
+            border-left: 0;
         }
 
         .evm-pop-title {
@@ -494,7 +563,7 @@ body.grid > aside:has(.evm) {
             .evm-summary .evm-short {
                 display: block;
                 max-width: 100%;
-                font-size: 0.6875rem;
+                font-size: 0.75rem;
                 line-height: 1.2;
                 font-weight: 500;
                 text-align: center;
@@ -531,7 +600,9 @@ body.grid > aside:has(.evm) {
                 @apply p-2 rounded-md bg-gray-800 border border-gray-700 shadow-lg;
                 position: absolute;
                 z-index: 50;
-                width: 16rem;
+                width: 17.5rem;
+                max-height: calc(100dvh - 1rem);
+                overflow-y: auto;
                 top: 0;
                 left: calc(100% + 0.5rem);
             }
@@ -541,8 +612,10 @@ body.grid > aside:has(.evm) {
                 bottom: 0;
             }
 
-            .evm-items .evm-link {
-                min-height: 2.75rem;
+            .evm-items > .evm-list {
+                margin-left: 0;
+                padding-left: 0;
+                border-left: 0;
             }
 
             .evm-pop-title {

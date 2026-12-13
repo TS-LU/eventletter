@@ -84,6 +84,13 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 The MIT licenses of mjml-browser, Tiptap and ProseMirror are part of their
 packages in `assets/node_modules`.
 
+The archive PDF is laid out with [Typst](https://github.com/typst/typst)
+through the Hex package [`typst`](https://github.com/hermanverschooten/typst)
+0.4.5 (Apache-2.0). The package
+brings its fonts, which are part of the image; its precompiled library is
+fetched when the image is built. The fonts keep their own free licenses; the
+PDF uses IBM Plex Sans (SIL Open Font License 1.1, IBM Corp.).
+
 ## License
 
 EventLetter, including all changes, is licensed under the GNU Affero General

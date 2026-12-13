@@ -66,6 +66,43 @@ defmodule Keila.Polls.EmailPreview do
   end
 
   @doc """
+  Subject and texts of the email of `kind` as written for `contact`, for the
+  archive (ADR 0026). No participant is looked up, and nothing is sent. The
+  HTML has the layout of the poll when a sender is chosen.
+  """
+  @spec content(Poll.t(), atom(), Contact.t()) :: map()
+  def content(%Poll{} = poll, kind, %Contact{} = contact) when kind in @kinds do
+    participant = %Participant{
+      id: @sample_id,
+      poll_id: poll.id,
+      project_id: poll.project_id,
+      link_version: 0,
+      contact: contact
+    }
+
+    {params, content} = message_params(poll, kind, participant)
+
+    params =
+      params
+      |> Map.delete("contact_id")
+      |> Map.merge(%{
+        "recipient_email" => contact.email,
+        "recipient_name" => recipient_name(contact)
+      })
+
+    html =
+      with :ok <- check_sender(poll),
+           {:ok, %{valid?: true} = output} <-
+             TransactionalMessage.preview(poll.project_id, params) do
+        String.replace(output.html_body, EmailMessage.unsubscribe_placeholder(), "#")
+      else
+        _ -> content.html_body
+      end
+
+    %{subject: content.subject, text_body: content.text_body, html_body: html}
+  end
+
+  @doc """
   Sends the email of `kind` for the sample participant to `email` only,
   through the poll's sender, with "[Test]" in front of the subject.
   """

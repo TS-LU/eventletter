@@ -1,0 +1,86 @@
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-3xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {dgettext("eventletter", "Project settings")}
+    </h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <button form="settings-form" class="button button--cta button--large min-h-[2.75rem]">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+{render("_tabs.html", assigns)}
+
+<div class="container max-w-3xl flex flex-col gap-8">
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:settings}
+    id="settings-form"
+    action={Routes.project_settings_path(@conn, :update, @current_project.id, "data")}
+    method="put"
+    class="flex flex-col gap-4"
+  >
+    <div class="form-row">
+      {label(f, :trash_days, dgettext("eventletter", "Days a deleted item stays in the trash"))}
+      <%= with_validation(f, :trash_days) do %>
+        {number_input(f, :trash_days,
+          min: 1,
+          max: Keila.Trash.instance_days(),
+          placeholder: Keila.Trash.instance_days(),
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext("eventletter", "Empty means %{days} days, the longest this instance allows.",
+          days: Keila.Trash.instance_days()
+        )}
+      </p>
+    </div>
+
+    <%= if assigns[:is_admin?] == true do %>
+      <div class="form-row">
+        {label(f, :export_level, dgettext("eventletter", "Exports of this project"))}
+        <%= with_validation(f, :export_level) do %>
+          {select(f, :export_level, export_level_options(), class: "text-black min-h-[2.75rem]")}
+        <% end %>
+      </div>
+      <label class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]">
+        <input type="checkbox" name="settings[confirm_loosen]" value="true" class="mt-1" />
+        <span>
+          {dgettext(
+            "eventletter",
+            "Needed to allow more than before: I know that exported files then contain more data, up to names, email addresses and replies of people, and that the club is responsible for these files."
+          )}
+        </span>
+      </label>
+    <% else %>
+      <p class="text-gray-300">
+        {dgettext("eventletter", "Exports of this project")}: {export_level_label(
+          Keila.Exports.level(@current_project.id)
+        )}
+      </p>
+    <% end %>
+  </.form>
+
+  <%= if assigns[:is_admin?] == true do %>
+    <section class="flex flex-col gap-2" aria-labelledby="export-log-title">
+      <h2 id="export-log-title" class="text-xl text-gray-100">
+        {dgettext("eventletter", "Log of exports")}
+      </h2>
+      <p :if={@export_log == []} class="text-gray-400">
+        {dgettext("eventletter", "Nothing yet.")}
+      </p>
+      <ul class="el-rows">
+        <li :for={entry <- @export_log} class="el-row flex-col items-start">
+          <span>{log_text(entry)}</span>
+          <span class="text-sm text-gray-400">
+            {Calendar.strftime(entry.inserted_at, "%d.%m.%Y %H:%M")} UTC · {entry.user_email}
+          </span>
+        </li>
+      </ul>
+    </section>
+  <% end %>
+</div>

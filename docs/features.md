@@ -279,7 +279,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
 | Calendar attachment (ICS) in emails | 0.5.0 | Planned |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-later) |
-| XLSX export | 0.3.16 | Planned |
+| XLSX export of the participant list | 0.3.16 | Available |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
 
 ## Date polls
@@ -356,6 +356,8 @@ These come unchanged from Keila.
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
 | Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
+| Dossiers chosen or created in the forms of emails, events and date polls | 0.3.16, Available |
+| Pages of a menu group as an indented list, dossiers as an entry of their own, rows of at least 44 px on every screen | 0.3.16, Available |
 | Sessions are extended while they are used; "Stay signed in on this device" at sign-in (14 days, at most 30) and a notice after an expired session | 0.3.9, Available |
 | Demo mode (`DEMO_MODE`): fixed demo login, account and sender settings locked, no email is sent at all, seed with invented club data, guide to run a demo that resets itself | 0.3.10, Available |
 | Project settings, tabs "Sending" (default sender and layout for the first campaign and for events and polls without a sender) and "Appointments and polls" (time zone and language of new events and polls) | 0.3.10, Available |
@@ -364,15 +366,15 @@ These come unchanged from Keila.
 | Assistant for a new event, in the same way | 0.3.11, Available |
 | Project settings in tabs (page with the links to the settings of a project); tab "Texts": language, footer text and signature for new visual emails | 0.3.10, Available |
 | Signature and footer text of the project also at the end of the emails of events and date polls | 0.3.12, Available |
-| Project settings: days in the trash and level of exports, never looser than the instance allows | Planned (0.3.16) |
+| Project settings: days in the trash and level of exports, never looser than the instance allows | 0.3.16, Available |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available |
 | New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | 0.3.14, Available |
 | Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | 0.3.14, Available |
-| Archive as PDF for campaigns, events, date polls and dossiers, with attached PDF files | Planned (0.3.16) |
-| Export as CSV and XLSX for campaigns, events, polls, dossiers and statistics | Planned (0.3.16) |
-| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | Planned (0.3.16) |
-| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.17) |
+| Archive as PDF for emails, events, date polls and dossiers, with attached PDF files, without names of recipients | 0.3.16, Available |
+| Numbers of emails, events, date polls, dossiers and campaign statistics as XLSX and CSV, without names; lists of participants and results also as XLSX | 0.3.16, Available |
+| Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | 0.3.16, Available |
+| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.18) |
 | Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.0, after the code check) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
 | Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |

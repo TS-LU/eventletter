@@ -47,7 +47,10 @@ server; do that with the tool you already use.
 For one project, administrators find "Download the data of this project" on
 the tab "General" of the project settings. The ZIP file holds the contacts,
 emails, events, date polls and the lists of participants and results as CSV
-files. It is meant to take the data along or to open it in a spreadsheet. It
+files. It is only there when the project exports lists of people
+(`EXPORTS=full`, see [configuration](configuration.md)), asks what it is for
+and is written to the export log. It is meant to take the data along or to
+open it in a spreadsheet. It
 is not a backup: it has no images, files, layouts, senders or settings.
 
 Store backups encrypted and outside the server. They contain personal data.

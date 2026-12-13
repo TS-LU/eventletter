@@ -247,9 +247,6 @@ msgstr "Contact supprimé"
 msgid "Description"
 msgstr "Description"
 
-msgid "Download CSV"
-msgstr "Télécharger le CSV"
-
 msgid "Draft"
 msgstr "Brouillon"
 
@@ -2174,8 +2171,8 @@ msgid "Delete this dossier? What is in it stays. The dossier does not go to the 
 msgstr "Supprimer ce dossier ? Son contenu est conservé. Le dossier ne va pas dans la corbeille."
 
 #, elixir-autogen, elixir-format
-msgid "A dossier collects what belongs together, for example the emails, the event and the date poll of a general assembly. An item can be in several dossiers. Deleting a dossier keeps what is in it."
-msgstr "Un dossier rassemble ce qui va ensemble, par exemple les e-mails, l’événement et le sondage de dates d’une assemblée générale. Un élément peut être dans plusieurs dossiers. Supprimer un dossier conserve son contenu."
+msgid "Organise emails, events and date polls together. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr "Organisez ensemble les e-mails, les événements et les sondages de dates. Un élément peut être dans plusieurs dossiers. Supprimer un dossier conserve son contenu."
 
 #, elixir-autogen, elixir-format
 msgid "Sections of the dossier"
@@ -2497,3 +2494,332 @@ msgstr[1] "Dossiers"
 
 msgid "What is new in version %{version}"
 msgstr "Nouveautés de la version %{version}"
+
+msgid "This project does not export lists of people."
+msgstr "Ce projet n'exporte pas de listes de personnes."
+
+msgid "Please choose what the list is for."
+msgstr "Veuillez choisir à quoi sert la liste."
+
+msgid "What is the list for?"
+msgstr "À quoi sert la liste ?"
+
+msgid "Lists of people are not exported in this project."
+msgstr "Ce projet n'exporte pas de listes de personnes."
+
+msgid "Proof"
+msgstr "Justificatif"
+
+msgid "Accounting"
+msgstr "Comptabilité"
+
+msgid "Data"
+msgstr "Données"
+
+msgid "Days a deleted item stays in the trash"
+msgstr "Nombre de jours dans la corbeille après suppression"
+
+msgid "Empty means %{days} days, the longest this instance allows."
+msgstr "Vide signifie %{days} jours, le maximum permis par cette instance."
+
+msgid "Exports of this project"
+msgstr "Exports de ce projet"
+
+msgid "Needed to allow more than before: I know that exported files then contain more data, up to names, email addresses and replies of people, and that the club is responsible for these files."
+msgstr "Nécessaire pour autoriser davantage qu'avant : je sais que les fichiers exportés contiennent alors plus de données, jusqu'aux noms, adresses e-mail et réponses de personnes, et que l'association est responsable de ces fichiers."
+
+msgid "Log of exports"
+msgstr "Journal des exports"
+
+msgid "Nothing yet."
+msgstr "Encore rien."
+
+msgid "Please confirm that exports may contain more data."
+msgstr "Veuillez confirmer que les exports peuvent contenir plus de données."
+
+msgid "As the instance allows: %{level}"
+msgstr "Comme l'instance le permet : %{level}"
+
+msgid "No exports"
+msgstr "Aucun export"
+
+msgid "Numbers and contents only"
+msgstr "Chiffres et contenus uniquement"
+
+msgid "Also lists of people"
+msgstr "Aussi des listes de personnes"
+
+msgid "Exports changed from \"%{old}\" to \"%{new}\""
+msgstr "Exports passés de « %{old} » à « %{new} »"
+
+msgid "%{what} exported (%{purpose})"
+msgstr "%{what} exporté (%{purpose})"
+
+msgid "Participant list"
+msgstr "Liste des participants"
+
+msgid "Poll results"
+msgstr "Résultats du sondage"
+
+msgid "All data of the project"
+msgstr "Toutes les données du projet"
+
+msgid "Contact groups"
+msgstr "Groupes de contacts"
+
+msgid "Email campaigns"
+msgstr "Campagnes par e-mail"
+
+msgid "Email layouts"
+msgstr "Mises en page des e-mails"
+
+msgid "Create contact"
+msgstr "Ajouter un contact"
+
+msgid "Create form"
+msgstr "Créer un formulaire"
+
+msgid "Create campaign"
+msgstr "Créer une campagne"
+
+msgid "Project design"
+msgstr "Apparence du projet"
+
+msgid "My account"
+msgstr "Mon compte"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Help and info"
+msgstr "Aide et informations"
+
+msgid "Instance statistics"
+msgstr "Statistiques de l’instance"
+
+msgid "Links"
+msgstr "Liens"
+
+msgid "Link"
+msgstr "Lien"
+
+msgid "Share of sent emails in %"
+msgstr "Part des e-mails envoyés en %"
+
+msgid "People"
+msgstr "Personnes"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "If need be"
+msgstr "Si nécessaire"
+
+msgid "No"
+msgstr "Non"
+
+msgid "Date poll"
+msgstr "Sondage de dates"
+
+msgid "Replied"
+msgstr "Ont répondu"
+
+msgid "Reply rate in %"
+msgstr "Taux de réponse en %"
+
+msgid "Attendance rate in %"
+msgstr "Taux de présence en %"
+
+msgid "Date polls"
+msgstr "Sondages de dates"
+
+msgid "Answer rate in %"
+msgstr "Participation en %"
+
+msgid "Sent at (UTC)"
+msgstr "Envoyé le (UTC)"
+
+msgid "Not invited yet"
+msgstr "Pas encore invité"
+
+msgid "No reply yet"
+msgstr "Pas encore de réponse"
+
+msgid "Removed by the organiser"
+msgstr "Retiré par l'organisateur"
+
+msgid "Numbers as a table"
+msgstr "Chiffres en tableau"
+
+msgid "Dossiers (optional)"
+msgstr "Dossiers (facultatif)"
+
+msgid "Name of the new dossier"
+msgstr "Nom du nouveau dossier"
+
+msgid "The new dossier \"%{name}\" could not be created. A name has at most 80 characters."
+msgstr "Impossible de créer le nouveau dossier « %{name} ». Un nom compte au plus 80 caractères."
+
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr "Créé"
+
+#, elixir-autogen, elixir-format
+msgid "Times in"
+msgstr "Heures en"
+
+#, elixir-autogen, elixir-format
+msgid "Files without a preview"
+msgstr "Fichiers sans aperçu"
+
+#, elixir-autogen, elixir-format
+msgid "These files cannot be shown page by page. They are attached to this PDF."
+msgstr "Ces fichiers ne peuvent pas être affichés page par page. Ils sont joints à ce PDF."
+
+#, elixir-autogen, elixir-format
+msgid "Sent at"
+msgstr "Envoyé le"
+
+#, elixir-autogen, elixir-format
+msgid "Segment"
+msgstr "Segment"
+
+#, elixir-autogen, elixir-format
+msgid "Place"
+msgstr "Lieu"
+
+#, elixir-autogen, elixir-format
+msgid "Reply by"
+msgstr "Réponse avant le"
+
+#, elixir-autogen, elixir-format
+msgid "Places"
+msgstr "Places"
+
+#, elixir-autogen, elixir-format
+msgid "Sent at %{time} to %{count} people"
+msgstr "Envoyé le %{time} à %{count} personnes"
+
+#, elixir-autogen, elixir-format
+msgid "Invitation email"
+msgstr "E-mail d’invitation"
+
+#, elixir-autogen, elixir-format
+msgid "Emails sent"
+msgstr "E-mails envoyés"
+
+#, elixir-autogen, elixir-format
+msgid "Answers until"
+msgstr "Réponses jusqu’au"
+
+#, elixir-autogen, elixir-format
+msgid "Fixed date"
+msgstr "Date retenue"
+
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "Résultat"
+
+#, elixir-autogen, elixir-format
+msgid "From"
+msgstr "De"
+
+#, elixir-autogen, elixir-format
+msgid "Preview text"
+msgstr "Texte d’aperçu"
+
+#, elixir-autogen, elixir-format
+msgid "The text as written for a sample recipient. The original with its layout is attached to this PDF as an HTML file."
+msgstr "Le texte tel qu’il est rédigé pour un destinataire fictif. L’original avec sa mise en page est joint à ce PDF sous forme de fichier HTML."
+
+#, elixir-autogen, elixir-format
+msgid "not tracked"
+msgstr "non suivi"
+
+#, elixir-autogen, elixir-format
+msgid "Time"
+msgstr "Moment"
+
+#, elixir-autogen, elixir-format
+msgid "Change"
+msgstr "Modification"
+
+#, elixir-autogen, elixir-format
+msgid "Changes of single replies, not listed: %{count}"
+msgstr "Modifications de réponses individuelles, non détaillées : %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "People added"
+msgstr "Personnes ajoutées"
+
+#, elixir-autogen, elixir-format
+msgid "Changes sent"
+msgstr "Modifications envoyées"
+
+#, elixir-autogen, elixir-format
+msgid "Reminders sent"
+msgstr "Rappels envoyés"
+
+#, elixir-autogen, elixir-format
+msgid "Message sent"
+msgstr "Message envoyé"
+
+#, elixir-autogen, elixir-format
+msgid "File added"
+msgstr "Fichier ajouté"
+
+#, elixir-autogen, elixir-format
+msgid "File removed"
+msgstr "Fichier supprimé"
+
+#, elixir-autogen, elixir-format
+msgid "Cancellation"
+msgstr "Annulation"
+
+#, elixir-autogen, elixir-format
+msgid "Confirmation"
+msgstr "Confirmation"
+
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr "Message"
+
+#, elixir-autogen, elixir-format
+msgid "Date fixed"
+msgstr "Date fixée"
+
+#, elixir-autogen, elixir-format
+msgid "Date changed"
+msgstr "Date modifiée"
+
+#, elixir-autogen, elixir-format
+msgid "First name"
+msgstr "Prénom"
+
+#, elixir-autogen, elixir-format
+msgid "Last name"
+msgstr "Nom"
+
+#, elixir-autogen, elixir-format
+msgid "Not sent yet"
+msgstr "Pas encore envoyé"
+
+#, elixir-autogen, elixir-format
+msgid "The PDF could not be made."
+msgstr "Impossible de créer le PDF."
+
+#, elixir-autogen, elixir-format
+msgid "Record to keep"
+msgstr "Document à conserver"
+
+#, elixir-autogen, elixir-format
+msgid "personal link"
+msgstr "lien personnel"
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together are larger than %{size} MB, too much for one PDF. Download the emails and events one by one."
+msgstr "Les fichiers joints dépassent ensemble %{size} Mo, trop pour un seul PDF. Téléchargez les e-mails et les événements un par un."
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together have more than %{count} pages, too much for one PDF. Download the emails and events one by one."
+msgstr "Les fichiers joints comptent ensemble plus de %{count} pages, trop pour un seul PDF. Téléchargez les e-mails et les événements un par un."

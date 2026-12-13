@@ -121,14 +121,41 @@ defmodule KeilaWeb.EventControllerTest do
   end
 
   test "export works for admins", %{admin: admin} do
+    Keila.ExportHelpers.instance_exports("full")
     {conn, project} = with_login_and_project(build_conn(), user: admin)
     sender = insert!(:mailings_sender, project_id: project.id)
     event = create_event(conn, project, sender)
     contact = insert!(:contact, project_id: project.id)
     {:ok, _} = Events.add_participants(event, [contact.id], :system)
 
-    conn = get(conn, Routes.event_path(conn, :export, project.id, event.id))
+    path = Routes.event_path(conn, :export, project.id, event.id)
+
+    # A list without a purpose is refused.
+    assert redirected_to(get(conn, path)) =~ event.id
+
+    conn = get(conn, path, %{"purpose" => "attendance"})
     assert response(conn, 200) =~ contact.email
+
+    assert [%{subject: "event_participants", purpose: "attendance"}] =
+             Keila.Exports.list_log(project.id)
+
+    xlsx = get(conn, path, %{"purpose" => "proof", "format" => "xlsx"})
+    assert <<"PK", _::binary>> = response(xlsx, 200)
+
+    assert ["attendance", "proof"] ==
+             project.id |> Keila.Exports.list_log() |> Enum.map(& &1.purpose) |> Enum.sort()
+  end
+
+  test "no participant list while the instance allows numbers only", %{admin: admin} do
+    {conn, project} = with_login_and_project(build_conn(), user: admin)
+    sender = insert!(:mailings_sender, project_id: project.id)
+    event = create_event(conn, project, sender)
+
+    path = Routes.event_path(conn, :export, project.id, event.id)
+    conn = get(conn, path, %{"purpose" => "attendance"})
+
+    assert redirected_to(conn) =~ event.id
+    assert Keila.Exports.list_log(project.id) == []
   end
 
   test "cancel with notification", %{conn: conn, project: project, sender: sender} do

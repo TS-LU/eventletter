@@ -35,7 +35,9 @@ defmodule KeilaWeb.CampaignAssistantController do
 
     case Mailings.create_campaign(project.id, new_params(project.id, kind, params)) do
       {:ok, campaign} ->
-        redirect(conn, to: step_path(conn, campaign, "recipients"))
+        conn
+        |> KeilaWeb.DossierPicker.save(:campaign, campaign)
+        |> redirect(to: step_path(conn, campaign, "recipients"))
 
       {:error, changeset} ->
         conn |> put_status(400) |> render_start(changeset, kind)
@@ -61,7 +63,9 @@ defmodule KeilaWeb.CampaignAssistantController do
 
     case Mailings.update_campaign(campaign.id, params) do
       {:ok, campaign} ->
-        redirect(conn, to: step_path(conn, campaign, next))
+        conn
+        |> KeilaWeb.DossierPicker.save(:campaign, campaign)
+        |> redirect(to: step_path(conn, campaign, next))
 
       {:error, changeset} ->
         conn |> put_status(400) |> render_step(step, changeset)

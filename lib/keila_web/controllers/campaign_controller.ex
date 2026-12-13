@@ -70,7 +70,9 @@ defmodule KeilaWeb.CampaignController do
 
     case Mailings.create_campaign(project.id, params) do
       {:ok, campaign} ->
-        redirect(conn, to: Routes.campaign_path(conn, :edit, project.id, campaign.id))
+        conn
+        |> KeilaWeb.DossierPicker.save(:campaign, campaign)
+        |> redirect(to: Routes.campaign_path(conn, :edit, project.id, campaign.id))
 
       {:error, changeset} ->
         render_new(conn, 400, changeset)

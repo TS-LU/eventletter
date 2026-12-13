@@ -24,6 +24,18 @@
     <span class="evm-text">{dgettext("eventletter", "Overview")}</span>
     <span class="evm-short" aria-hidden="true">{dgettext("eventletter", "Overview")}</span>
   </a>
+  <%= for item <- KeilaWeb.EventletterMenu.top_items(@conn, @current_project) do %>
+    <a
+      href={item.path}
+      class={["evm-link", KeilaWeb.EventletterMenu.active?(@conn, item) && "evm-link--active"]}
+      aria-current={KeilaWeb.EventletterMenu.active?(@conn, item) && "page"}
+      title={item.label}
+    >
+      <span class="evm-icon">{render_icon(item.icon)}</span>
+      <span class="evm-text">{item.label}</span>
+      <span class="evm-short" aria-hidden="true">{item.label}</span>
+    </a>
+  <% end %>
   <%= for group <- groups do %>
     <details
       class="evm-group"
@@ -43,21 +55,30 @@
       </summary>
       <div class="evm-items" role="group" aria-label={group.label}>
         <p class="evm-pop-title" aria-hidden="true">{group.label}</p>
-        <%= for item <- group.items do %>
-          {KeilaWeb.EventletterMenu.menu_link(@conn, item)}
-          <%= if KeilaWeb.EventletterMenu.open?(@conn, item) do %>
-            <%= for sub <- item.sub do %>
-              {KeilaWeb.EventletterMenu.menu_link(@conn, sub, sub: true)}
-            <% end %>
+        <ul class="evm-list">
+          <%= for item <- group.items do %>
+            <li>
+              {KeilaWeb.EventletterMenu.menu_link(@conn, item, level: 2)}
+              <%= if item.sub != [] and KeilaWeb.EventletterMenu.open?(@conn, item) do %>
+                <ul class="evm-sublist">
+                  <li :for={sub <- item.sub}>
+                    {KeilaWeb.EventletterMenu.menu_link(@conn, sub, level: 3)}
+                  </li>
+                </ul>
+              <% end %>
+            </li>
           <% end %>
-        <% end %>
+        </ul>
       </div>
     </details>
   <% end %>
 <% end %>
 <div class="evm-spacer"></div>
-<% account = KeilaWeb.EventletterMenu.account_items(@conn, assigns[:is_admin?] == true) %>
-<% account_open = Enum.any?(account, &KeilaWeb.EventletterMenu.active?(@conn, &1)) %>
+<% sections = KeilaWeb.EventletterMenu.account_sections(@conn, assigns[:is_admin?] == true) %>
+<% account_open =
+  sections
+  |> Enum.flat_map(& &1.items)
+  |> Enum.any?(&KeilaWeb.EventletterMenu.active?(@conn, &1)) %>
 <details
   class="evm-group evm-group--account"
   data-evm-group="account"
@@ -82,21 +103,31 @@
     aria-label={dgettext("eventletter", "Account and info")}
   >
     <p class="evm-pop-title" aria-hidden="true">{dgettext("eventletter", "Account and info")}</p>
-    <%= for item <- account do %>
-      {KeilaWeb.EventletterMenu.menu_link(@conn, item)}
+    <%= for section <- sections do %>
+      <p id={"evm-section-#{section.key}"} class="evm-section">{section.label}</p>
+      <ul class="evm-list" aria-labelledby={"evm-section-#{section.key}"}>
+        <li :for={item <- section.items}>
+          {KeilaWeb.EventletterMenu.menu_link(@conn, item, level: 2)}
+        </li>
+      </ul>
+      {Keila.if_cloud do
+        if section.key == :account && assigns[:current_account] &&
+             assigns.current_account.is_partner do
+          KeilaWeb.EventletterMenu.menu_link(
+            @conn,
+            %{
+              path: ~p"/partner",
+              label: dgettext("cloud", "Partner"),
+              icon: :user_group,
+              exact: false,
+              exclude: []
+            },
+            level: 2
+          )
+        end
+      end}
+      <KeilaWeb.Appearance.switch :if={section.key == :account} id="menu" class="px-3 py-2" />
     <% end %>
-    {Keila.if_cloud do
-      if assigns[:current_account] && assigns.current_account.is_partner do
-        KeilaWeb.EventletterMenu.menu_link(@conn, %{
-          path: ~p"/partner",
-          label: dgettext("cloud", "Partner"),
-          icon: :user_group,
-          exact: false,
-          exclude: []
-        })
-      end
-    end}
-    <KeilaWeb.Appearance.switch id="menu" class="px-3 py-2" />
     <div class="evm-info">
       <p class="evm-info__brand">
         <span class="font-semibold">{@theme.name}</span>

@@ -235,6 +235,91 @@ defmodule Keila.CampaignGroups do
     end)
   end
 
+  @typedoc "What a group can hold."
+  @type kind :: :campaign | :event | :poll
+
+  @doc "Returns the IDs of the groups an item is in."
+  @spec group_ids_of(kind(), term()) :: [Group.id()]
+  def group_ids_of(kind, item_id) do
+    {table, column, schema} = members(kind)
+    {:ok, raw_item_id} = schema.__schema__(:type, :id).dump(item_id)
+
+    from(g in Group,
+      join: m in ^table,
+      on: m.group_id == g.id,
+      where: field(m, ^column) == ^raw_item_id,
+      select: g.id
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  Sets the groups of one item from the fields of a form: `"ids"` are the
+  chosen groups and `"new"` the name of a group to create (an existing group of
+  that name is used instead). Without `"present"` nothing changes, so a form
+  without the field leaves the groups alone. Groups and items of other
+  projects are ignored.
+
+  The chosen groups are set even when the new name is refused.
+  """
+  @spec file_item(Keila.Projects.Project.id(), kind(), term(), map() | nil) ::
+          :ok | {:error, Ecto.Changeset.t()}
+  def file_item(project_id, kind, item_id, %{"present" => _} = params) do
+    {table, column, schema} = members(kind)
+
+    case project_item_ids(schema, project_id, [item_id]) do
+      [raw_item_id] -> set_groups_of(project_id, {table, column}, raw_item_id, params)
+      [] -> :ok
+    end
+  end
+
+  def file_item(_project_id, _kind, _item_id, _params), do: :ok
+
+  defp set_groups_of(project_id, {table, column}, raw_item_id, params) do
+    chosen = List.wrap(params["ids"])
+    groups = list_groups(project_id)
+    selected = Enum.filter(groups, &(&1.id in chosen))
+
+    {selected, result} =
+      case find_or_create_group(project_id, groups, params["new"]) do
+        {:ok, nil} -> {selected, :ok}
+        {:ok, group} -> {Enum.uniq_by([group | selected], & &1.id), :ok}
+        error -> {selected, error}
+      end
+
+    group_ids = Enum.map(list_groups(project_id), &raw_group_id/1)
+    rows = Enum.map(selected, &%{:group_id => raw_group_id(&1), column => raw_item_id})
+
+    {:ok, _} =
+      Repo.transaction(fn ->
+        from(m in table, where: field(m, ^column) == ^raw_item_id and m.group_id in ^group_ids)
+        |> Repo.delete_all()
+
+        Repo.insert_all(table, rows, on_conflict: :nothing)
+      end)
+
+    result
+  end
+
+  defp find_or_create_group(project_id, groups, name) do
+    case String.trim(to_string(name)) do
+      "" ->
+        {:ok, nil}
+
+      name ->
+        wanted = String.downcase(name)
+
+        case Enum.find(groups, &(String.downcase(&1.name) == wanted)) do
+          nil -> create_group(project_id, %{"name" => name})
+          group -> {:ok, group}
+        end
+    end
+  end
+
+  defp members(:campaign), do: {@members, :campaign_id, Campaign}
+  defp members(:event), do: {@event_members, :event_id, Event}
+  defp members(:poll), do: {@poll_members, :poll_id, Poll}
+
   @typedoc "One point in the timeline of a group."
   @type timeline_entry :: %{kind: atom(), at: DateTime.t(), item: struct()}
 

@@ -74,6 +74,13 @@
       <% end %>
     </div>
 
+    <KeilaWeb.DossierPicker.fields
+      project_id={@current_project.id}
+      kind={:poll}
+      item_id={@changeset.data.id}
+      params={@conn.params["dossiers"]}
+    />
+
     <h2 class="text-xl mt-4">2. {dgettext("polls", "Dates")}</h2>
     <p class="text-sm text-gray-400 -mt-2">
       {dgettext(

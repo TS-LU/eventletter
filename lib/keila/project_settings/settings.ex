@@ -22,6 +22,8 @@ defmodule Keila.ProjectSettings.Settings do
     belongs_to(:default_template, Keila.Templates.Template, type: Keila.Templates.Template.Id)
     field(:time_zone, :string)
     field(:appointment_language, :string)
+    field(:export_level, :string)
+    field(:trash_days, :integer)
 
     timestamps()
   end
@@ -36,7 +38,9 @@ defmodule Keila.ProjectSettings.Settings do
       :default_sender_id,
       :default_template_id,
       :time_zone,
-      :appointment_language
+      :appointment_language,
+      :export_level,
+      :trash_days
     ])
     |> update_change(:language, &blank_to_nil/1)
     |> update_change(:signature, &blank_to_nil/1)
@@ -46,6 +50,12 @@ defmodule Keila.ProjectSettings.Settings do
     |> validate_inclusion(:language, @languages)
     |> validate_inclusion(:appointment_language, @languages)
     |> validate_time_zone()
+    |> update_change(:export_level, &blank_to_nil/1)
+    |> validate_export_level()
+    |> validate_number(:trash_days,
+      greater_than_or_equal_to: 1,
+      less_than_or_equal_to: Keila.Trash.instance_days()
+    )
     |> validate_length(:signature, max: 1000)
     |> validate_length(:footer_text, max: 200)
   end
@@ -56,6 +66,20 @@ defmodule Keila.ProjectSettings.Settings do
         {:ok, _} -> []
         {:error, _} -> [time_zone: "is not a known time zone"]
       end
+    end)
+  end
+
+  # A project can be stricter than the instance, never looser (ADR 0025).
+  defp validate_export_level(changeset) do
+    instance = Keila.Exports.instance_level()
+
+    validate_change(changeset, :export_level, fn :export_level, level ->
+      allowed =
+        for l <- Keila.Exports.levels(),
+            not Keila.Exports.looser?(l, instance),
+            do: to_string(l)
+
+      if level in allowed, do: [], else: [export_level: "is not allowed on this instance"]
     end)
   end
 

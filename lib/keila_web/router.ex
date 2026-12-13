@@ -305,6 +305,19 @@ defmodule KeilaWeb.Router do
          EventController,
          :set_attendance
 
+    # Eventletter: downloads of numbers as CSV and XLSX (ADR 0025)
+    get "/projects/:project_id/tables/emails/:id", TableExportController, :campaign
+    get "/projects/:project_id/tables/events/:id", TableExportController, :event
+    get "/projects/:project_id/tables/date-polls/:id", TableExportController, :poll
+    get "/projects/:project_id/tables/dossiers/:id", TableExportController, :dossier
+    get "/projects/:project_id/tables/statistics", TableExportController, :statistics
+
+    # Eventletter: the archive PDF (ADR 0026)
+    get "/projects/:project_id/archive/emails/:id", ArchiveController, :campaign
+    get "/projects/:project_id/archive/events/:id", ArchiveController, :event
+    get "/projects/:project_id/archive/date-polls/:id", ArchiveController, :poll
+    get "/projects/:project_id/archive/dossiers/:id", ArchiveController, :dossier
+
     # Eventletter: campaign groups and statistics (ADR 0016)
     get "/projects/:project_id/campaign-stats", CampaignStatsController, :project
     get "/projects/:project_id/dossiers", CampaignGroupController, :index

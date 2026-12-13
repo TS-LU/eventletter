@@ -1,0 +1,190 @@
+defmodule Keila.Exports.Reports do
+  @moduledoc """
+  Tables of numbers about a campaign, an event, a date poll, a dossier or the
+  campaigns of a period (ADR 0025). They name no person, so every level of
+  exports except `off` may have them.
+  """
+  use KeilaWeb.Gettext
+
+  alias Keila.CampaignGroups
+  alias Keila.CampaignStats
+  alias Keila.DossierStats
+  alias Keila.Events
+  alias Keila.Polls
+  alias Keila.Polls.Vote
+
+  @doc "A campaign: its numbers and the clicks per link."
+  @spec campaign(Keila.Mailings.Campaign.t()) :: [Keila.Tables.sheet()]
+  def campaign(campaign) do
+    rows = CampaignStats.rows([campaign])
+
+    links =
+      Enum.map(DossierStats.links(rows), &[&1.url, &1.clicks, &1.emails, &1.rate])
+
+    [
+      campaigns_sheet(dgettext("eventletter", "Email"), rows),
+      {dgettext("eventletter", "Links"),
+       [
+         [
+           dgettext("eventletter", "Link"),
+           dgettext("eventletter", "Clicks"),
+           dgettext("eventletter", "Emails with a click"),
+           dgettext("eventletter", "Share of sent emails in %")
+         ]
+         | links
+       ]}
+    ]
+  end
+
+  @doc "An event: replies by kind and attendance."
+  @spec event(Keila.Events.Event.t()) :: [Keila.Tables.sheet()]
+  def event(event) do
+    participants = event |> Events.get_event_participants() |> Enum.filter(& &1.contact_id)
+
+    states =
+      participants
+      |> Enum.frequencies_by(& &1.state)
+      |> Enum.sort()
+      |> Enum.map(fn {state, count} -> [state_name(state), count] end)
+
+    attendance =
+      participants
+      |> Enum.reject(&is_nil(&1.attendance))
+      |> Enum.frequencies_by(& &1.attendance)
+      |> Enum.sort()
+      |> Enum.map(fn {value, count} -> [attendance_name(value), count] end)
+
+    [
+      {dgettext("eventletter", "Replies"),
+       [[dgettext("eventletter", "Reply"), dgettext("eventletter", "People")] | states]},
+      {dgettext("eventletter", "Attendance"),
+       [[dgettext("eventletter", "Attendance"), dgettext("eventletter", "People")] | attendance]}
+    ]
+  end
+
+  @doc "A date poll: how many said what for each date."
+  @spec poll(Keila.Polls.Poll.t()) :: [Keila.Tables.sheet()]
+  def poll(poll) do
+    poll = Keila.Repo.preload(poll, :options)
+    totals = Polls.totals(poll)
+
+    rows =
+      poll.options
+      |> Enum.zip(Polls.option_labels(poll))
+      |> Enum.map(fn {option, date} ->
+        [date | Enum.map(Vote.answers(), &get_in(totals, [to_string(option.id), &1]))]
+      end)
+
+    header = [
+      dgettext("eventletter", "Date"),
+      dgettext("eventletter", "Yes"),
+      dgettext("eventletter", "If need be"),
+      dgettext("eventletter", "No")
+    ]
+
+    counts = Map.get(Polls.participant_counts([poll]), poll.id, %{total: 0, answered: 0})
+
+    [
+      {dgettext("eventletter", "Date poll"),
+       [
+         [dgettext("eventletter", "Invited"), counts.total],
+         [dgettext("eventletter", "Answered"), counts.answered]
+       ]},
+      {dgettext("eventletter", "Dates"), [header | rows]}
+    ]
+  end
+
+  @doc "A dossier: its campaigns, events and date polls."
+  @spec dossier(Keila.CampaignGroups.Group.t()) :: [Keila.Tables.sheet()]
+  def dossier(group) do
+    rows = group |> CampaignGroups.list_campaigns() |> CampaignStats.rows()
+    events = group |> CampaignGroups.list_events() |> DossierStats.events()
+    polls = group |> CampaignGroups.list_polls() |> DossierStats.polls()
+
+    events_rows =
+      Enum.map(events, fn e ->
+        [e.event.title, e.invited, e.replied, e.reply_rate, e.present, e.attendance_rate]
+      end)
+
+    polls_rows = Enum.map(polls, &[&1.poll.title, &1.invited, &1.answered, &1.rate])
+
+    [
+      campaigns_sheet(dgettext("eventletter", "Emails"), rows),
+      {dgettext("eventletter", "Events"),
+       [
+         [
+           dgettext("eventletter", "Event"),
+           dgettext("eventletter", "Invited"),
+           dgettext("eventletter", "Replied"),
+           dgettext("eventletter", "Reply rate in %"),
+           dgettext("eventletter", "Present"),
+           dgettext("eventletter", "Attendance rate in %")
+         ]
+         | events_rows
+       ]},
+      {dgettext("eventletter", "Date polls"),
+       [
+         [
+           dgettext("eventletter", "Date poll"),
+           dgettext("eventletter", "Invited"),
+           dgettext("eventletter", "Answered"),
+           dgettext("eventletter", "Answer rate in %")
+         ]
+         | polls_rows
+       ]}
+    ]
+  end
+
+  @doc "The sent campaigns of a project in a period."
+  @spec statistics([Keila.Mailings.Campaign.t()]) :: [Keila.Tables.sheet()]
+  def statistics(campaigns) do
+    [campaigns_sheet(dgettext("eventletter", "Emails"), CampaignStats.rows(campaigns))]
+  end
+
+  defp campaigns_sheet(name, rows) do
+    header = [
+      dgettext("eventletter", "Subject"),
+      dgettext("eventletter", "Sent at (UTC)"),
+      dgettext("eventletter", "Recipients"),
+      dgettext("eventletter", "Sent"),
+      dgettext("eventletter", "Failed"),
+      dgettext("eventletter", "Opened"),
+      dgettext("eventletter", "Clicked"),
+      dgettext("eventletter", "Unsubscribed")
+    ]
+
+    body =
+      Enum.map(rows, fn row ->
+        [
+          row.campaign.subject,
+          Calendar.strftime(row.campaign.sent_at, "%Y-%m-%d %H:%M"),
+          row.recipients,
+          row.sent,
+          row.failed,
+          # Without tracking there is no number, not zero.
+          if(row.tracked?, do: row.opened),
+          if(row.tracked?, do: row.clicked),
+          row.unsubscribed
+        ]
+      end)
+
+    {name, [header | body]}
+  end
+
+  defp state_name(:planned), do: dgettext("eventletter", "Not invited yet")
+  defp state_name(:invited), do: dgettext("eventletter", "No reply yet")
+  defp state_name(:accepted), do: dgettext("eventletter", "Accepted")
+  defp state_name(:declined), do: dgettext("eventletter", "Declined")
+  defp state_name(:maybe), do: dgettext("eventletter", "Maybe")
+  defp state_name(:waitlisted), do: dgettext("eventletter", "Waiting list")
+
+  defp state_name(:cancelled_by_organiser),
+    do: dgettext("eventletter", "Removed by the organiser")
+
+  defp state_name(other), do: to_string(other)
+
+  defp attendance_name(:present), do: dgettext("eventletter", "Present")
+  defp attendance_name(:absent), do: dgettext("eventletter", "Absent")
+  defp attendance_name(:excused), do: dgettext("eventletter", "Excused")
+  defp attendance_name(other), do: to_string(other)
+end

@@ -48,6 +48,8 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `PORT` | `4000` | Port inside the container |
 | `DISABLE_REGISTRATION` | `false` | Set to `true` so that only the administrator can create users |
 | `DISABLE_UPDATE_CHECK` | `false` | *EventLetter.* Once a day the server asks `api.github.com` for the releases of EventLetter, so that administrators see when a newer version is out. GitHub sees the IP address of the server with this request; no data of the instance is sent, and browsers of users are not involved. `true` turns the check off |
+| `EXPORTS` | `summary` | *EventLetter.* The most a project may export: `off` nothing, `summary` numbers and contents without lists of people, `full` also participant lists, poll results and the project ZIP. A project can be stricter in its settings on the tab "Data" ([ADR 0025](adr/0025-export-levels.md)). The contact export of Keila is not part of this |
+| `TRASH_DAYS` | `30` | *EventLetter.* Days a deleted item stays in the trash. A project can set fewer |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
 | `SOURCE_CODE_URL` | EventLetter repository | *EventLetter.* Source code link in the footer. Set it to your own repository if you run a modified version (AGPL-3.0) |
 | `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |

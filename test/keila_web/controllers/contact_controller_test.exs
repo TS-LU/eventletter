@@ -185,8 +185,26 @@ defmodule KeilaWeb.ContactControllerTest do
     |> element("#import-form")
     |> render_submit(%{csv: csv})
 
+    # The import runs in a task. Wait for its result before asking the
+    # database, or both want the one connection of the test.
+    await_text(lv, "You have successfully imported 201 contacts!")
     assert Keila.Contacts.get_project_contacts(project.id) |> Enum.count() == 201
-    assert render(lv) =~ "You have successfully imported 201 contacts!"
+  end
+
+  defp await_text(lv, text, tries \\ 200) do
+    html = render(lv)
+
+    cond do
+      html =~ text ->
+        html
+
+      tries > 0 ->
+        Process.sleep(50)
+        await_text(lv, text, tries - 1)
+
+      true ->
+        flunk("The page never showed: #{text}")
+    end
   end
 
   @tag :contact_controller
@@ -218,6 +236,7 @@ defmodule KeilaWeb.ContactControllerTest do
     assert conn.state == :chunked
     rows = String.split(response(conn, 200), "\r\n")
     assert length(rows) == 6
-    assert Enum.at(rows, 2) =~ ~r/,unreachable/
+    # The export has no fixed order
+    assert Enum.count(rows, &(&1 =~ ",unreachable,")) == 1
   end
 end

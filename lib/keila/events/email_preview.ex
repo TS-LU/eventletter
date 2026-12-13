@@ -69,6 +69,34 @@ defmodule Keila.Events.EmailPreview do
   end
 
   @doc """
+  Subject and texts of the email of `kind` as written for `contact`, for the
+  archive (ADR 0026). No participant is looked up, and nothing is sent. The
+  HTML has the layout of the event when a sender is chosen.
+  """
+  @spec content(Event.t(), atom() | tuple(), Contact.t()) :: map()
+  def content(%Event{} = event, kind, %Contact{} = contact) do
+    participant = %Participant{sample_participant_of(event) | contact: contact}
+    {params, content} = message_params(event, kind, participant)
+
+    params =
+      Map.merge(params, %{
+        "recipient_email" => contact.email,
+        "recipient_name" => recipient_name(contact)
+      })
+
+    html =
+      with :ok <- check_sender(event),
+           {:ok, %{valid?: true} = output} <-
+             TransactionalMessage.preview(event.project_id, params) do
+        String.replace(output.html_body, EmailMessage.unsubscribe_placeholder(), "#")
+      else
+        _ -> content.html_body
+      end
+
+    %{subject: content.subject, text_body: content.text_body, html_body: html}
+  end
+
+  @doc """
   Sends the email of `kind` for the sample participant to `email` only,
   through the event's sender, with "[Test]" in front of the subject.
   """
@@ -122,13 +150,16 @@ defmodule Keila.Events.EmailPreview do
       |> Enum.find_value(& &1.contact) ||
         %Contact{first_name: "Alex", last_name: "Example", email: "alex@example.org"}
 
+    %Participant{sample_participant_of(event) | contact: contact}
+  end
+
+  defp sample_participant_of(event) do
     %Participant{
       id: @sample_id,
       event_id: event.id,
       project_id: event.project_id,
       state: if(event.reply_mode == :opt_out, do: :planned, else: :pending),
-      link_version: 0,
-      contact: contact
+      link_version: 0
     }
   end
 

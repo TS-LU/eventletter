@@ -14,13 +14,11 @@
       </a>
     <% end %>
     <%= if @is_admin? and @counts.total > 0 do %>
-      <a
-        href={Routes.event_path(@conn, :export, project_id, @event.id)}
-        class="button button--text"
-      >
-        {render_icon(:download)}
-        {dgettext("eventletter", "Download CSV")}
-      </a>
+      <KeilaWeb.ExportComponents.list_download
+        conn={@conn}
+        project_id={project_id}
+        action={Routes.event_path(@conn, :export, project_id, @event.id)}
+      />
     <% end %>
   </div>
 

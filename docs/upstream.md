@@ -147,7 +147,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010); visual editor mode and insert target on the subject (ADR 0017); link back to the assistant (ADR 0022) |
 | `lib/keila_web/templates/campaign/_send_dialogs.html.heex` | Placeholder warning in the send and schedule dialogs (ADR 0010) |
 | `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call); filter by campaign group above the list and the dossiers of each campaign as links (ADR 0016, two component calls, empty state only without a group filter); filled button for a new campaign, card title style |
-| `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns |
+| `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns; buttons to download the numbers as CSV and XLSX |
 | `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017); link to the assistant (ADR 0022) |
 | `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
@@ -177,7 +177,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/user_admin/index.html.heex` | Button per user to reset the second factor (ADR 0013, one link next to "Login as"); the table scrolls on its own on narrow screens |
 | `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |
-| `mix.exs` | Name, version and dependencies (TOTP and QR code for ADR 0013; `wax_` pinned to 0.7.2 for passkeys, ADR 0014; swoosh 1.31 and hackney 4.12 for idna 8) |
+| `mix.exs` | Name, version and dependencies (TOTP and QR code for ADR 0013; `wax_` pinned to 0.7.2 for passkeys, ADR 0014; swoosh 1.31 and hackney 4.12 for idna 8; `typst` pinned to 0.4.5 for the archive PDF, ADR 0026) |
 | `mix.lock` | Dependency changes |
 | `priv/gettext/de/LC_MESSAGES/default.po` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
 | `priv/gettext/default.pot` | Strings used by our hooks in Keila templates; translated texts of Keila error pages |
@@ -203,8 +203,8 @@ in `NOTICE.md`. Once a month, and within a week for a security release:
 
 **Maintenance day.** Once a month, independent of Keila: `mix hex.audit`,
 `mix hex.outdated`, `npm audit` in `assets`, check the pinned
-`wax_` and its dependencies (`cbor`, `x509`, `asn1_compiler`) for new
-versions by hand, rebuild the image on the current
+`wax_` and its dependencies (`cbor`, `x509`, `asn1_compiler`) and the pinned
+`typst` for new versions by hand, rebuild the image on the current
 Elixir and Erlang base, update dependencies that have fixes, and publish a patch
 release when something relevant to security changed.
 

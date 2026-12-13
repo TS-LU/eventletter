@@ -3,6 +3,7 @@ defmodule KeilaWeb.ProjectExportControllerTest do
   @endpoint KeilaWeb.Endpoint
 
   setup %{conn: conn} do
+    Keila.ExportHelpers.instance_exports("full")
     {root, user} = with_seed()
     {admin_conn, project} = with_login_and_project(conn, user: root)
     {user_conn, user_project} = with_login_and_project(conn, user: user)
@@ -11,7 +12,8 @@ defmodule KeilaWeb.ProjectExportControllerTest do
 
   test "an administrator downloads a ZIP file", %{admin_conn: conn, project: project} do
     insert!(:contact, project_id: project.id, email: "anna@example.org")
-    conn = get(conn, Routes.project_export_path(conn, :show, project.id))
+    path = Routes.project_export_path(conn, :show, project.id)
+    conn = get(conn, path, %{"purpose" => "proof"})
 
     assert response_content_type(conn, :zip)
     assert [disposition] = get_resp_header(conn, "content-disposition")
@@ -56,5 +58,15 @@ defmodule KeilaWeb.ProjectExportControllerTest do
       )
 
     refute body =~ "export.zip"
+  end
+
+  test "no ZIP file while the instance allows numbers only", %{
+    admin_conn: conn,
+    project: project
+  } do
+    Keila.ExportHelpers.instance_exports("summary")
+    path = Routes.project_export_path(conn, :show, project.id)
+
+    assert redirected_to(get(conn, path, %{"purpose" => "proof"})) =~ "/settings/general"
   end
 end

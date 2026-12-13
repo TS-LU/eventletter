@@ -408,6 +408,11 @@ if config_env() == :prod do
          :update_checks_enabled,
          System.get_env("DISABLE_UPDATE_CHECK") in [nil, "", "0", "false", "FALSE"]
 
+  # Eventletter: the loosest level of exports ("off", "summary" or "full") and
+  # the days deleted items stay in the trash (ADR 0025).
+  config :keila, Keila.Exports, level: System.get_env("EXPORTS")
+  config :keila, Keila.Trash, days: System.get_env("TRASH_DAYS")
+
   # Instance theme (ADR 0004). Projects can override these values.
   theme =
     [

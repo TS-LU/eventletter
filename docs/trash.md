@@ -23,7 +23,10 @@ contacts, and the old values are not kept.
 
 ## Restore or delete for good
 
-An entry stays 30 days. The list shows how many days are left. Per entry:
+An entry stays 30 days. The variable `TRASH_DAYS` changes this for the
+instance, and a project can set fewer days on the tab "Data" of its settings.
+The number counts when an item is deleted. The list shows how many days are
+left. Per entry:
 
 - **Restore** puts the item back under its old id, so old links work again.
   A contact is not restored while another contact of the project has the

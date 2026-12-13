@@ -328,6 +328,13 @@
       <% end %>
     </div>
 
+    <KeilaWeb.DossierPicker.fields
+      project_id={@current_project.id}
+      kind={:campaign}
+      item_id={nil}
+      params={@conn.params["dossiers"]}
+    />
+
     <div class="flex">
       <button class="button button--cta button--large">
         {gettext("Create campaign")}

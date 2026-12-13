@@ -8,6 +8,54 @@ defmodule KeilaWeb.ProjectSettingsView do
   def tab_title("sending"), do: dgettext("eventletter", "Sending")
   def tab_title("appointments"), do: dgettext("eventletter", "Appointments and polls")
 
+  def tab_title("data"), do: dgettext("eventletter", "Data")
+
+  @doc "Levels of exports this instance allows."
+  def export_level_options do
+    instance = Keila.Exports.instance_level()
+
+    allowed =
+      for level <- Keila.Exports.levels(),
+          not Keila.Exports.looser?(level, instance),
+          do: {export_level_label(level), to_string(level)}
+
+    standard =
+      dgettext("eventletter", "As the instance allows: %{level}",
+        level: export_level_label(instance)
+      )
+
+    [{standard, ""} | allowed]
+  end
+
+  @doc "Name of a level of exports."
+  def export_level_label(:off), do: dgettext("eventletter", "No exports")
+  def export_level_label(:summary), do: dgettext("eventletter", "Numbers and contents only")
+  def export_level_label(:full), do: dgettext("eventletter", "Also lists of people")
+
+  @doc "One line of the export log."
+  def log_text(%{action: "level"} = entry) do
+    dgettext("eventletter", "Exports changed from \"%{old}\" to \"%{new}\"",
+      old: level_name(entry.old_level),
+      new: level_name(entry.new_level)
+    )
+  end
+
+  def log_text(entry) do
+    dgettext("eventletter", "%{what} exported (%{purpose})",
+      what: subject_label(entry.subject),
+      purpose: KeilaWeb.ExportComponents.purpose_label(entry.purpose)
+    )
+  end
+
+  defp level_name("off"), do: export_level_label(:off)
+  defp level_name("summary"), do: export_level_label(:summary)
+  defp level_name("full"), do: export_level_label(:full)
+
+  defp subject_label("event_participants"), do: dgettext("eventletter", "Participant list")
+  defp subject_label("poll_results"), do: dgettext("eventletter", "Poll results")
+  defp subject_label("project_zip"), do: dgettext("eventletter", "All data of the project")
+  defp subject_label(other), do: other
+
   @doc "Name of a language of the project."
   def language_name("de"), do: "Deutsch"
   def language_name("en"), do: "English"

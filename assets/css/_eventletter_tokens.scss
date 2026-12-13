@@ -71,6 +71,8 @@ event. Text and lines on them stay as they were designed.
     --el-surface-2: #1c2636;
     --el-line: rgb(255 255 255 / 0.07);
     --el-hover: rgb(255 255 255 / 0.06);
+    /* The guide line of the menu: at least 3:1 against the bar */
+    --el-guide: #94a3b8;
     --el-text: rgb(var(--gray-100));
     --el-muted: rgb(var(--gray-400));
     /* Borders of controls: at least 3:1 against the page and the cards */
@@ -132,4 +134,11 @@ select {
 input::placeholder,
 textarea::placeholder {
     color: rgb(var(--gray-500));
+}
+
+// A choice with long entries must not widen the page: in Safari on the phone
+// the text of a long entry otherwise counts into the width of the page.
+select {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

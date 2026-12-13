@@ -19,6 +19,16 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.16
+
+- **Backup first.** One migration runs; it only adds columns and a table.
+- **Set `EXPORTS=full` if you download participant lists, poll results or the
+  ZIP file of a project.** Without it these downloads are off. With
+  `deploy/compose.yaml`, put the line into `.env` and take over the new
+  `compose.yaml`, which passes the variable to the app.
+- The interface offers a PDF for the records for sent emails, events, date
+  polls and dossiers. It works without any setting and names no recipient.
+
 ### 0.3.15
 
 - **Backup first.** No migration runs.

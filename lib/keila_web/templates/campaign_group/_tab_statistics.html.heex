@@ -1,4 +1,12 @@
 <div class="flex flex-col gap-10">
+  <KeilaWeb.ExportComponents.archive_download
+    project_id={@current_project.id}
+    path={Routes.archive_path(@conn, :dossier, @current_project.id, @group.id)}
+  />
+  <KeilaWeb.ExportComponents.numbers_download
+    project_id={@current_project.id}
+    path={Routes.table_export_path(@conn, :dossier, @current_project.id, @group.id)}
+  />
   <section aria-labelledby="group-stats-heading" id="group-stats">
     <h2 id="group-stats-heading" class="text-xl mb-4">
       {dgettext("eventletter", "Emails")}

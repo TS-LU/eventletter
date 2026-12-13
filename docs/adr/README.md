@@ -30,3 +30,5 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0022](0022-assistants.md) | Assistants for new emails and events | Accepted |
 | [0023](0023-dossiers-with-events-and-polls.md) | Events and date polls in dossiers | Accepted |
 | [0024](0024-backup-download.md) | Download of the full backup | Proposed |
+| [0025](0025-export-levels.md) | Levels of exports | Accepted |
+| [0026](0026-archive-pdf.md) | Archive as PDF | Accepted |

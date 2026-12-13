@@ -18,13 +18,18 @@
 } %>
 <div class="container evh-areas flex flex-col gap-6 mb-8">
   <p class="evh-label">{dgettext("eventletter", "All areas")}</p>
+  <div class="overview-tiles">
+    <%= for item <- KeilaWeb.EventletterMenu.top_items(@conn, @current_project) do %>
+      <KeilaWeb.OverviewCards.card href={item.path} icon={item.icon} title={item.label} />
+    <% end %>
+  </div>
   <%= for group <- KeilaWeb.EventletterMenu.project_groups(@conn, @current_project) do %>
     <KeilaWeb.OverviewCards.group id={"overview-#{group.key}"} title={group.label}>
       <%= for item <- group.items do %>
         <KeilaWeb.OverviewCards.card
           href={item.path}
           icon={item.icon}
-          title={item.tile}
+          title={item.label}
           detail={counts[item.key] && to_string(counts[item.key])}
         />
       <% end %>

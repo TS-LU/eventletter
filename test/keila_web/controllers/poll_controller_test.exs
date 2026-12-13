@@ -509,6 +509,7 @@ defmodule KeilaWeb.PollControllerTest do
   end
 
   test "CSV export with answers and totals", %{conn: conn, project: project, sender: sender} do
+    Keila.ExportHelpers.instance_exports("full")
     poll = create_poll(conn, project, %{"sender_id" => sender.id})
     contact = insert!(:contact, project_id: project.id, email: "anna@example.org")
     {:ok, 1} = Polls.add_participants(poll, [contact.id])
@@ -519,18 +520,25 @@ defmodule KeilaWeb.PollControllerTest do
     {:ok, _} =
       Polls.answer(participant, %{to_string(first.id) => "yes", to_string(second.id) => "no"})
 
-    conn2 = get(conn, Routes.poll_path(conn, :export, project.id, poll.id))
+    path = Routes.poll_path(conn, :export, project.id, poll.id)
+    conn2 = get(conn, path, %{"purpose" => "proof"})
     csv = response(conn2, 200)
     assert get_resp_header(conn2, "content-type") |> hd() =~ "text/csv"
 
     [header, row, yes, _maybe, no] = String.split(csv, "\r\n", trim: true)
 
     assert header ==
-             "email,first_name,last_name,invited_at,answered_at,entered_by_organiser,remark,2099-03-02 19:30-21:00,2099-03-03"
+             "\uFEFFemail,first_name,last_name,invited_at,answered_at,entered_by_organiser,remark,2099-03-02 19:30-21:00,2099-03-03"
 
     assert row =~ ~r/^anna@example.org,.*,false,,yes,no$/
     assert yes == "total_yes,,,,,,,1,0"
     assert no == "total_no,,,,,,,0,1"
+
+    xlsx = get(conn, path, %{"purpose" => "accounting", "format" => "xlsx"})
+    assert <<"PK", _::binary>> = response(xlsx, 200)
+
+    assert [%{purpose: "accounting", subject: "poll_results"}, %{purpose: "proof"}] =
+             Keila.Exports.list_log(project.id)
   end
 
   test "CSV export is limited to admins", %{other_user: other_user} do

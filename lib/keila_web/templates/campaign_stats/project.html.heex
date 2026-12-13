@@ -18,6 +18,12 @@
     href: &Routes.campaign_stats_path(@conn, :project, @current_project.id, period: &1)
   )}
 
+  <KeilaWeb.ExportComponents.numbers_download
+    :if={@rows != []}
+    project_id={@current_project.id}
+    path={Routes.table_export_path(@conn, :statistics, @current_project.id, period: @period)}
+  />
+
   <%= if @rows == [] do %>
     <p class="text-gray-400" id="campaign-stats-empty">
       {dgettext("eventletter", "No campaign was sent in this period.")}

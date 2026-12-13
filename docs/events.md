@@ -285,7 +285,9 @@ fall back to neutral colours.
   reply and every change is written to the change history.
 - **Print list** opens a printable list with a column for each value, for
   ticking by hand on the day.
-- The CSV export has an `attendance` column.
+- The CSV export has an `attendance` column. It needs `EXPORTS=full`
+  ([configuration](configuration.md)), asks what the list is for and is
+  written to the export log.
 
 ## Current limitations
 

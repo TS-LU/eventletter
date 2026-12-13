@@ -185,10 +185,10 @@ msgid "Changing the rule removes future drafts that no longer match it and creat
 msgstr "Eine geänderte Regel entfernt künftige Entwürfe, die nicht mehr passen, und legt fehlende Termine an. Termine mit Einladungen bleiben erhalten."
 
 msgid "Choose a sender"
-msgstr "Sender wählen"
+msgstr "Absender wählen"
 
 msgid "Choose a sender (Edit) before sending invitations."
-msgstr "Wähle unter „Bearbeiten“ einen Sender, bevor du Einladungen verschickst."
+msgstr "Wähle unter „Bearbeiten“ einen Absender, bevor du Einladungen verschickst."
 
 msgid "Choose one or more segments:"
 msgstr "Wähle eine oder mehrere Gruppen:"
@@ -203,7 +203,7 @@ msgid "Create dates … days ahead"
 msgstr "Termine … Tage im Voraus anlegen"
 
 msgid "Create event"
-msgstr "Veranstaltung erstellen"
+msgstr "Veranstaltung anlegen"
 
 msgid "Create event type"
 msgstr "Veranstaltungsart erstellen"
@@ -246,9 +246,6 @@ msgstr "Gelöschter Kontakt"
 
 msgid "Description"
 msgstr "Beschreibung"
-
-msgid "Download CSV"
-msgstr "CSV herunterladen"
 
 msgid "Draft"
 msgstr "Entwurf"
@@ -532,7 +529,7 @@ msgid "Please choose a PDF file."
 msgstr "Bitte wähle eine PDF-Datei."
 
 msgid "Please choose a sender for this event first."
-msgstr "Bitte wähle zuerst einen Sender für diese Veranstaltung."
+msgstr "Bitte wähle zuerst einen Absender für diese Veranstaltung."
 
 msgid "Present"
 msgstr "Anwesend"
@@ -630,7 +627,7 @@ msgid "Send update"
 msgstr "Aktualisierung verschicken"
 
 msgid "Sender"
-msgstr "Sender"
+msgstr "Absender"
 
 msgid "Sent to 1 person"
 msgid_plural "Sent to %{count} people"
@@ -951,10 +948,10 @@ msgid "Nobody is waiting for this email. Add invitees first."
 msgstr "Niemand wartet auf diese E-Mail. Füge zuerst Eingeladene hinzu."
 
 msgid "A sender is set."
-msgstr "Ein Sender ist gesetzt."
+msgstr "Ein Absender ist gesetzt."
 
 msgid "No sender is set. Choose one in the event form."
-msgstr "Kein Sender gesetzt. Wähle einen im Formular der Veranstaltung."
+msgstr "Kein Absender gesetzt. Wähle einen im Formular der Veranstaltung."
 
 msgid "The event starts in the future."
 msgstr "Die Veranstaltung liegt in der Zukunft."
@@ -987,7 +984,7 @@ msgid "Segments: %{names}"
 msgstr "Gruppen: %{names}"
 
 msgid "Sender: %{sender}"
-msgstr "Sender: %{sender}"
+msgstr "Absender: %{sender}"
 
 msgid "none"
 msgstr "keiner"
@@ -1402,7 +1399,7 @@ msgid "Layouts"
 msgstr "Layouts"
 
 msgid "Create layout"
-msgstr "Layout erstellen"
+msgstr "Layout anlegen"
 
 msgid "Create a new layout"
 msgstr "Neues Layout erstellen"
@@ -1546,7 +1543,7 @@ msgid "Too many checks. Please wait 15 minutes."
 msgstr "Zu viele Prüfungen. Bitte warte 15 Minuten."
 
 msgid "Only SMTP senders can be checked."
-msgstr "Nur SMTP-Sender können geprüft werden."
+msgstr "Nur SMTP-Absender können geprüft werden."
 
 msgid "Please fill in the server and the connection security."
 msgstr "Bitte trage den Server und die Verbindungssicherheit ein."
@@ -1841,7 +1838,7 @@ msgid "Not available"
 msgstr "Nicht verfügbar"
 
 msgid "SMTP senders do not report them"
-msgstr "SMTP-Sender melden sie nicht"
+msgstr "SMTP-Absender melden sie nicht"
 
 msgid "Rates are based on the sent emails. Opens are not reliable: some email apps load images in advance, others block them. Clicks are more reliable."
 msgstr "Die Quoten beziehen sich auf die gesendeten E-Mails. Öffnungen sind unzuverlässig: Manche E-Mail-Programme laden Bilder vorab, andere blockieren sie. Klicks sind verlässlicher."
@@ -1959,7 +1956,7 @@ msgid "Logo, colours and fonts"
 msgstr "Logo, Farben und Schriften"
 
 msgid "Senders"
-msgstr "Sender"
+msgstr "Absender"
 
 msgid "Texts of new emails"
 msgstr "Texte neuer E-Mails"
@@ -2046,13 +2043,13 @@ msgid "Europe/Luxembourg (standard)"
 msgstr "Europe/Luxembourg (Standard)"
 
 msgid "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
-msgstr "Eine neue E-Mail beginnt mit Sender und Layout der vorherigen. Diese beiden Einstellungen gelten für die erste E-Mail des Projekts und für neue Veranstaltungen und Umfragen ohne eigenen Sender."
+msgstr "Eine neue E-Mail beginnt mit Absender und Layout der vorherigen. Diese beiden Einstellungen gelten für die erste E-Mail des Projekts und für neue Veranstaltungen und Umfragen ohne eigenen Absender."
 
 msgid "Default sender"
-msgstr "Standard-Sender"
+msgstr "Standard-Absender"
 
 msgid "Manage senders"
-msgstr "Sender verwalten"
+msgstr "Absender verwalten"
 
 msgid "Default layout"
 msgstr "Standardlayout"
@@ -2064,7 +2061,7 @@ msgid "Language of invitations and reply pages"
 msgstr "Sprache der Einladungen und Antwortseiten"
 
 msgid "Default sender and layout"
-msgstr "Standard-Sender und Standard-Layout"
+msgstr "Standard-Absender und Standard-Layout"
 
 msgid "Time zone and language of events and polls"
 msgstr "Zeitzone und Sprache von Veranstaltungen und Umfragen"
@@ -2118,7 +2115,7 @@ msgid "Who gets the email?"
 msgstr "Wer bekommt die E-Mail?"
 
 msgid "There is no sender yet."
-msgstr "Es gibt noch keinen Sender."
+msgstr "Es gibt noch keinen Absender."
 
 msgid "Write the email in the editor. Save there, then use the link back to the assistant."
 msgstr "Schreibe die E-Mail im Editor. Speichere dort und folge dann dem Link zurück zum Assistenten."
@@ -2130,7 +2127,7 @@ msgid "Continue to the check"
 msgstr "Weiter zum Prüfen"
 
 msgid "No sender chosen yet."
-msgstr "Noch kein Sender gewählt."
+msgstr "Noch kein Absender gewählt."
 
 msgid "Nothing is sent yet. In the editor you can send yourself a test email and then send it."
 msgstr "Es wird noch nichts versendet. Im Editor kannst du dir eine Test-E-Mail schicken und die E-Mail dann versenden."
@@ -2174,8 +2171,8 @@ msgid "Delete this dossier? What is in it stays. The dossier does not go to the 
 msgstr "Dieses Dossier löschen? Sein Inhalt bleibt erhalten. Das Dossier kommt nicht in den Papierkorb."
 
 #, elixir-autogen, elixir-format
-msgid "A dossier collects what belongs together, for example the emails, the event and the date poll of a general assembly. An item can be in several dossiers. Deleting a dossier keeps what is in it."
-msgstr "Ein Dossier sammelt, was zusammengehört, zum Beispiel die E-Mails, die Veranstaltung und die Terminumfrage zu einer Generalversammlung. Ein Eintrag kann in mehreren Dossiers sein. Beim Löschen eines Dossiers bleibt sein Inhalt erhalten."
+msgid "Organise emails, events and date polls together. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr "E-Mails, Veranstaltungen und Terminumfragen gemeinsam organisieren. Ein Eintrag kann in mehreren Dossiers sein. Beim Löschen eines Dossiers bleibt sein Inhalt erhalten."
 
 #, elixir-autogen, elixir-format
 msgid "Sections of the dossier"
@@ -2367,7 +2364,7 @@ msgstr "Die Daten eines Projekts als ZIP-Datei mit CSV-Dateien zu Kontakten, E-M
 
 #, elixir-autogen, elixir-format
 msgid "That file is not a complete backup: images, layouts, senders and settings are missing."
-msgstr "Diese Datei ist keine vollständige Sicherung: Bilder, Layouts, Sender und Einstellungen fehlen."
+msgstr "Diese Datei ist keine vollständige Sicherung: Bilder, Layouts, Absender und Einstellungen fehlen."
 
 #, elixir-autogen, elixir-format
 msgid "Contacts can be imported again from a CSV file, on the page \"Contacts\". The export of a project cannot be imported as a whole."
@@ -2497,3 +2494,332 @@ msgstr[1] "Dossiers"
 
 msgid "What is new in version %{version}"
 msgstr "Neu in Version %{version}"
+
+msgid "This project does not export lists of people."
+msgstr "Dieses Projekt exportiert keine Listen mit Personen."
+
+msgid "Please choose what the list is for."
+msgstr "Bitte wähle, wofür die Liste ist."
+
+msgid "What is the list for?"
+msgstr "Wofür ist die Liste?"
+
+msgid "Lists of people are not exported in this project."
+msgstr "In diesem Projekt werden keine Listen mit Personen exportiert."
+
+msgid "Proof"
+msgstr "Nachweis"
+
+msgid "Accounting"
+msgstr "Abrechnung"
+
+msgid "Data"
+msgstr "Daten"
+
+msgid "Days a deleted item stays in the trash"
+msgstr "Tage, die Gelöschtes im Papierkorb bleibt"
+
+msgid "Empty means %{days} days, the longest this instance allows."
+msgstr "Leer bedeutet %{days} Tage, so lange wie diese Instanz es höchstens erlaubt."
+
+msgid "Exports of this project"
+msgstr "Exporte dieses Projekts"
+
+msgid "Needed to allow more than before: I know that exported files then contain more data, up to names, email addresses and replies of people, and that the club is responsible for these files."
+msgstr "Nötig, um mehr als bisher zu erlauben: Mir ist klar, dass exportierte Dateien dann mehr Daten enthalten, bis hin zu Namen, E-Mail-Adressen und Antworten von Personen, und dass der Verein für diese Dateien verantwortlich ist."
+
+msgid "Log of exports"
+msgstr "Protokoll der Exporte"
+
+msgid "Nothing yet."
+msgstr "Noch nichts."
+
+msgid "Please confirm that exports may contain more data."
+msgstr "Bitte bestätige, dass Exporte mehr Daten enthalten dürfen."
+
+msgid "As the instance allows: %{level}"
+msgstr "Wie die Instanz es erlaubt: %{level}"
+
+msgid "No exports"
+msgstr "Keine Exporte"
+
+msgid "Numbers and contents only"
+msgstr "Nur Zahlen und Inhalte"
+
+msgid "Also lists of people"
+msgstr "Auch Listen mit Personen"
+
+msgid "Exports changed from \"%{old}\" to \"%{new}\""
+msgstr "Exporte von „%{old}“ auf „%{new}“ geändert"
+
+msgid "%{what} exported (%{purpose})"
+msgstr "%{what} exportiert (%{purpose})"
+
+msgid "Participant list"
+msgstr "Teilnehmerliste"
+
+msgid "Poll results"
+msgstr "Ergebnis der Umfrage"
+
+msgid "All data of the project"
+msgstr "Alle Daten des Projekts"
+
+msgid "Contact groups"
+msgstr "Kontaktgruppen"
+
+msgid "Email campaigns"
+msgstr "E-Mail-Kampagnen"
+
+msgid "Email layouts"
+msgstr "E-Mail-Layouts"
+
+msgid "Create contact"
+msgstr "Kontakt anlegen"
+
+msgid "Create form"
+msgstr "Formular anlegen"
+
+msgid "Create campaign"
+msgstr "Kampagne anlegen"
+
+msgid "Project design"
+msgstr "Projektdesign"
+
+msgid "My account"
+msgstr "Mein Konto"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Help and info"
+msgstr "Hilfe und Info"
+
+msgid "Instance statistics"
+msgstr "Instanzstatistik"
+
+msgid "Links"
+msgstr "Links"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Share of sent emails in %"
+msgstr "Anteil der gesendeten E-Mails in %"
+
+msgid "People"
+msgstr "Personen"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "If need be"
+msgstr "Wenn nötig"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Date poll"
+msgstr "Terminumfrage"
+
+msgid "Replied"
+msgstr "Geantwortet"
+
+msgid "Reply rate in %"
+msgstr "Rücklauf in %"
+
+msgid "Attendance rate in %"
+msgstr "Anwesenheit in %"
+
+msgid "Date polls"
+msgstr "Terminumfragen"
+
+msgid "Answer rate in %"
+msgstr "Beteiligung in %"
+
+msgid "Sent at (UTC)"
+msgstr "Gesendet am (UTC)"
+
+msgid "Not invited yet"
+msgstr "Noch nicht eingeladen"
+
+msgid "No reply yet"
+msgstr "Noch keine Antwort"
+
+msgid "Removed by the organiser"
+msgstr "Vom Veranstalter entfernt"
+
+msgid "Numbers as a table"
+msgstr "Zahlen als Tabelle"
+
+msgid "Dossiers (optional)"
+msgstr "Dossiers (optional)"
+
+msgid "Name of the new dossier"
+msgstr "Name des neuen Dossiers"
+
+msgid "The new dossier \"%{name}\" could not be created. A name has at most 80 characters."
+msgstr "Das neue Dossier „%{name}“ konnte nicht angelegt werden. Ein Name hat höchstens 80 Zeichen."
+
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr "Erstellt"
+
+#, elixir-autogen, elixir-format
+msgid "Times in"
+msgstr "Uhrzeiten in"
+
+#, elixir-autogen, elixir-format
+msgid "Files without a preview"
+msgstr "Dateien ohne Vorschau"
+
+#, elixir-autogen, elixir-format
+msgid "These files cannot be shown page by page. They are attached to this PDF."
+msgstr "Diese Dateien lassen sich nicht Seite für Seite zeigen. Sie sind diesem PDF angehängt."
+
+#, elixir-autogen, elixir-format
+msgid "Sent at"
+msgstr "Gesendet am"
+
+#, elixir-autogen, elixir-format
+msgid "Segment"
+msgstr "Segment"
+
+#, elixir-autogen, elixir-format
+msgid "Place"
+msgstr "Ort"
+
+#, elixir-autogen, elixir-format
+msgid "Reply by"
+msgstr "Antwort bis"
+
+#, elixir-autogen, elixir-format
+msgid "Places"
+msgstr "Plätze"
+
+#, elixir-autogen, elixir-format
+msgid "Sent at %{time} to %{count} people"
+msgstr "Gesendet am %{time} an %{count} Personen"
+
+#, elixir-autogen, elixir-format
+msgid "Invitation email"
+msgstr "Einladungs-E-Mail"
+
+#, elixir-autogen, elixir-format
+msgid "Emails sent"
+msgstr "Versendete E-Mails"
+
+#, elixir-autogen, elixir-format
+msgid "Answers until"
+msgstr "Antworten bis"
+
+#, elixir-autogen, elixir-format
+msgid "Fixed date"
+msgstr "Festgelegter Termin"
+
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "Ergebnis"
+
+#, elixir-autogen, elixir-format
+msgid "From"
+msgstr "Von"
+
+#, elixir-autogen, elixir-format
+msgid "Preview text"
+msgstr "Vorschautext"
+
+#, elixir-autogen, elixir-format
+msgid "The text as written for a sample recipient. The original with its layout is attached to this PDF as an HTML file."
+msgstr "Der Text, wie er für einen Beispielempfänger lautet. Das Original mit Gestaltung hängt diesem PDF als HTML-Datei an."
+
+#, elixir-autogen, elixir-format
+msgid "not tracked"
+msgstr "nicht erfasst"
+
+#, elixir-autogen, elixir-format
+msgid "Time"
+msgstr "Zeit"
+
+#, elixir-autogen, elixir-format
+msgid "Change"
+msgstr "Änderung"
+
+#, elixir-autogen, elixir-format
+msgid "Changes of single replies, not listed: %{count}"
+msgstr "Änderungen einzelner Antworten, nicht aufgeführt: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "People added"
+msgstr "Personen hinzugefügt"
+
+#, elixir-autogen, elixir-format
+msgid "Changes sent"
+msgstr "Änderungen verschickt"
+
+#, elixir-autogen, elixir-format
+msgid "Reminders sent"
+msgstr "Erinnerungen verschickt"
+
+#, elixir-autogen, elixir-format
+msgid "Message sent"
+msgstr "Nachricht verschickt"
+
+#, elixir-autogen, elixir-format
+msgid "File added"
+msgstr "Datei hinzugefügt"
+
+#, elixir-autogen, elixir-format
+msgid "File removed"
+msgstr "Datei entfernt"
+
+#, elixir-autogen, elixir-format
+msgid "Cancellation"
+msgstr "Absage"
+
+#, elixir-autogen, elixir-format
+msgid "Confirmation"
+msgstr "Bestätigung"
+
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr "Nachricht"
+
+#, elixir-autogen, elixir-format
+msgid "Date fixed"
+msgstr "Termin festgelegt"
+
+#, elixir-autogen, elixir-format
+msgid "Date changed"
+msgstr "Termin geändert"
+
+#, elixir-autogen, elixir-format
+msgid "First name"
+msgstr "Vorname"
+
+#, elixir-autogen, elixir-format
+msgid "Last name"
+msgstr "Nachname"
+
+#, elixir-autogen, elixir-format
+msgid "Not sent yet"
+msgstr "Noch nicht gesendet"
+
+#, elixir-autogen, elixir-format
+msgid "The PDF could not be made."
+msgstr "Das PDF konnte nicht erstellt werden."
+
+#, elixir-autogen, elixir-format
+msgid "Record to keep"
+msgstr "Nachweis zum Ablegen"
+
+#, elixir-autogen, elixir-format
+msgid "personal link"
+msgstr "persönlicher Link"
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together are larger than %{size} MB, too much for one PDF. Download the emails and events one by one."
+msgstr "Die angehängten Dateien sind zusammen größer als %{size} MB, zu viel für ein PDF. Lade E-Mails und Veranstaltungen einzeln herunter."
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together have more than %{count} pages, too much for one PDF. Download the emails and events one by one."
+msgstr "Die angehängten Dateien haben zusammen mehr als %{count} Seiten, zu viel für ein PDF. Lade E-Mails und Veranstaltungen einzeln herunter."

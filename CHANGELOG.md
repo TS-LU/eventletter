@@ -10,6 +10,64 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.16] - 2026-12-13
+
+Based on Keila 0.40.2.
+
+### Breaking changes
+
+- Participant lists, poll results and the ZIP file of a project are off until
+  the operator sets `EXPORTS=full`. The default allows numbers and the archive
+  as PDF only. See [upgrading](docs/upgrading.md#0316)
+- `TRASH_DAYS` is new and optional. It sets the longest time a deleted item
+  stays in the trash, by default 30 days
+- The image is about 60 MB larger. It now contains Typst, which writes the PDF
+  files
+
+### Added
+
+- Settings of a project have a tab "Data": the days a deleted item stays in
+  the trash and what the project may export
+- The variables `EXPORTS` and `TRASH_DAYS` set the limits for all projects
+- The forms of emails, events and date polls let you choose dossiers or create
+  a new one
+- A log of exports with personal data and of changes of the export level
+- The numbers of an email, an event, a date poll, a dossier and the campaign
+  statistics can be downloaded as CSV and XLSX. They name no person
+- A sent email, an event, a date poll and a dossier can be saved as a PDF for
+  the records, with the text of the email, the numbers, the history and the
+  attached PDF files. It names no recipient or participant
+- Participant lists and poll results can also be downloaded as XLSX. CSV files
+  of lists and numbers open with the right letters in spreadsheet programs, and
+  their names hold the date of the download
+
+### Changed
+
+- The German interface says "Absender" instead of "Sender"
+- The menu shows the pages of a group as an indented list with a guide line.
+  Dossiers are an entry of their own below the overview, and the group of
+  events and date polls is called "Dates"
+- Menu names that say what they open: "All contacts", "Contact groups",
+  "Email campaigns", "Email layouts", "Project design" and, for
+  administrators, "Instance statistics". "Account and info" has the parts
+  "My account", "Administration" and "Help and info"
+- **Lists of people are no longer exported by default.** Participant lists,
+  poll results and the ZIP file of a project need `EXPORTS=full`, and each
+  download asks what the list is for
+
+### Fixed
+
+- Values in CSV files that start with a tab or a line break can no longer be
+  read as a formula
+- On the iPhone, forms with long choices, such as a new event or a new email,
+  no longer scroll sideways
+
+### Security
+
+- Updated `mint` to 1.12.0, `hpax` to 1.1.1, `decimal` to 3.2.1 and `castore`
+  to 1.0.22. They fix published advisories in the HTTP client used for
+  outgoing connections and in number handling
+
 ## [0.3.15] - 2026-12-12
 
 Based on Keila 0.40.2.
@@ -843,7 +901,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.15...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.16...main
+[0.3.16]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.16
 [0.3.15]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.15
 [0.3.14]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.14
 [0.3.13]: https://github.com/TS-LU/eventletter/tree/v0.3.13

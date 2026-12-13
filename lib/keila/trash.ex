@@ -5,8 +5,8 @@ defmodule Keila.Trash do
 
   When one of these items is deleted, a JSON copy of its database row and of
   its dependent rows is stored in `trash_entries` in the same transaction.
-  Entries are kept for 30 days and can be restored or deleted for good
-  before. A restored item gets its old ID back. Its history (activity log,
+  Entries are kept for 30 days (variable `TRASH_DAYS`, a project can set
+  fewer) and can be restored or deleted for good before. A restored item gets its old ID back. Its history (activity log,
   sent emails and statistics, files) is not kept.
 
   Senders, API keys, users and projects are never put into the trash.
@@ -71,9 +71,28 @@ defmodule Keila.Trash do
     "campaign_group_polls" => [{"group_id", "campaign_groups"}]
   }
 
-  @doc "Number of days an entry stays in the trash."
-  @spec retention_days() :: pos_integer()
-  def retention_days, do: @retention_days
+  @doc "Days an entry stays in the trash unless the project sets fewer."
+  @spec instance_days() :: pos_integer()
+  def instance_days do
+    value =
+      :keila
+      |> Application.get_env(__MODULE__, [])
+      |> Keyword.get(:days)
+
+    case value && Integer.parse(value) do
+      {days, ""} when days >= 1 -> days
+      _ -> @retention_days
+    end
+  end
+
+  @doc "Number of days an entry of this project stays in the trash."
+  @spec retention_days(Keila.Projects.Project.id()) :: pos_integer()
+  def retention_days(project_id) do
+    case Keila.ProjectSettings.get_or_new(project_id).trash_days do
+      nil -> instance_days()
+      days -> min(days, instance_days())
+    end
+  end
 
   @doc """
   Copies the given contacts into the trash. Call this right before the
@@ -113,7 +132,6 @@ defmodule Keila.Trash do
       end)
 
     now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-    expires_at = NaiveDateTime.add(now, @retention_days * 86_400, :second)
 
     Repo.query!(
       """
@@ -123,12 +141,15 @@ defmodule Keila.Trash do
         jsonb_build_object('tables', jsonb_build_array(
           jsonb_build_object('table', '#{table}', 'rows', jsonb_build_array(to_jsonb(t)))
           #{Enum.join(child_sql)})),
-        $2, $3
+        $2,
+        $2::timestamp + make_interval(days => LEAST(
+          coalesce((SELECT ps.trash_days FROM project_settings ps
+            WHERE ps.project_id = t.project_id), $3), $3)::int)
       FROM #{table} t
       WHERE t.id = ANY($4) AND t.project_id IS NOT NULL
         AND ($5::bigint IS NULL OR t.project_id = $5)
       """,
-      [to_string(kind), now, expires_at, ids, project_id]
+      [to_string(kind), now, instance_days(), ids, project_id]
     )
 
     :ok

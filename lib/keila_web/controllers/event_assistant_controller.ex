@@ -47,7 +47,9 @@ defmodule KeilaWeb.EventAssistantController do
 
     case Events.create_event(project.id, attrs) do
       {:ok, event} ->
-        redirect(conn, to: step_path(conn, event, "replies"))
+        conn
+        |> KeilaWeb.DossierPicker.save(:event, event)
+        |> redirect(to: step_path(conn, event, "replies"))
 
       {:error, changeset} ->
         conn |> put_status(400) |> render_basics(changeset)
@@ -104,7 +106,9 @@ defmodule KeilaWeb.EventAssistantController do
   defp save(conn, step, params, next) do
     case Events.update_event(conn.assigns.event, params, {:user, conn.assigns.current_user.id}) do
       {:ok, event} ->
-        redirect(conn, to: step_path(conn, event, next))
+        conn
+        |> KeilaWeb.DossierPicker.save(:event, event)
+        |> redirect(to: step_path(conn, event, next))
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn |> put_status(400) |> render_step(step, changeset)

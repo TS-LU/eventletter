@@ -50,6 +50,18 @@
   </div>
 </div>
 
+<%!-- Eventletter: the numbers as CSV and XLSX (ADR 0025) --%>
+<div :if={@stats.status == :sent} class="container mb-6 flex flex-col gap-2">
+  <KeilaWeb.ExportComponents.archive_download
+    project_id={@current_project.id}
+    path={Routes.archive_path(@socket, :campaign, @current_project.id, @campaign.id)}
+  />
+  <KeilaWeb.ExportComponents.numbers_download
+    project_id={@current_project.id}
+    path={Routes.table_export_path(@socket, :campaign, @current_project.id, @campaign.id)}
+  />
+</div>
+
 <%= if @stats.status != :sent do %>
   <div class="container mb-12">
     <%= case @stats.status do %>

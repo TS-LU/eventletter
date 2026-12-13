@@ -197,6 +197,15 @@
           <% end %>
         </div>
 
+        <KeilaWeb.DossierPicker.fields
+          :if={assigns[:dossiers]}
+          project_id={@current_project.id}
+          kind={:campaign}
+          item_id={@campaign.id}
+          groups={@dossiers}
+          selected={@dossier_ids}
+        />
+
         <br />
         <div class="flex justify-end gap-8">
           <button class="button button--text button--large" @click.prevent="$dispatch('x-cancel')">

@@ -1,19 +1,25 @@
 # Dossiers
 
-A dossier collects campaigns that belong together, for example all issues of
-the club newsletter or all invitations to the general assembly.
-Design: [ADR 0016](adr/0016-campaign-groups.md) (internally the tables and
-modules are still called campaign groups).
+A dossier collects what belongs together: emails, events and date polls, for
+example everything about one general assembly. An item can be in several
+dossiers. Design: [ADR 0016](adr/0016-campaign-groups.md) and
+[ADR 0023](adr/0023-dossiers-with-events-and-polls.md) (internally the tables
+and modules are still called campaign groups).
 
 ## Create a dossier
 
-**Newsletter → Dossiers** in the menu. Enter a name and choose
+**Dossiers** in the menu, below the overview. Enter a name and choose
 **Create dossier**. Names are unique per project.
 
-## Put campaigns into a dossier
+## Put items into a dossier
 
-Open the dossier. Under **Choose campaigns**, tick the campaigns and choose
-**Save selection**. A campaign can be in several dossiers.
+The forms for emails, events and date polls have **Dossiers**: tick the ones
+the item belongs to, or choose **New dossier** and enter a name. For an email
+that already exists, this is in the **Settings** of the editor and is stored
+when you confirm the dialog.
+
+From the other side: open the dossier. On the tabs for emails, events and
+date polls, tick what belongs to it and choose **Save selection**.
 
 A copy of a campaign is not in any dossier. Add it on purpose.
 
@@ -44,8 +50,8 @@ campaign in several dossiers counts in each of them.
 **Newsletter → Campaign statistics** adds up all campaigns of the project
 sent in the last 30 days, the last 12 months or ever, in the same way.
 
-Administrators find **Campaign statistics** next to the instance settings in
-the menu: one row per project with the number of campaigns, sent emails and
+Administrators find **Instance statistics** under **Account and info →
+Administration** in the menu: one row per project with the number of campaigns, sent emails and
 rates. The page shows only numbers, no people and no campaign titles.
 
 ## Rename or delete a dossier

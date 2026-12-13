@@ -42,7 +42,9 @@ defmodule KeilaWeb.PollController do
           do: Routes.poll_path(conn, :preview, project.id, poll.id),
           else: Routes.poll_path(conn, :show, project.id, poll.id)
 
-      redirect(conn, to: to)
+      conn
+      |> KeilaWeb.DossierPicker.save(:poll, poll)
+      |> redirect(to: to)
     else
       {:error, :invalid_form} ->
         conn
@@ -214,6 +216,7 @@ defmodule KeilaWeb.PollController do
          {:ok, poll} <- Polls.update_poll(poll, parsed) do
       conn
       |> put_flash(:info, dgettext("polls", "Poll saved."))
+      |> KeilaWeb.DossierPicker.save(:poll, poll)
       |> redirect(to: show_path(conn, poll))
     else
       {:error, :invalid_form} ->
@@ -427,14 +430,14 @@ defmodule KeilaWeb.PollController do
     |> render("invite.html")
   end
 
-  def export(conn, _params) do
+  def export(conn, params) do
     poll = conn.assigns.poll
+    back = show_path(conn, poll)
 
-    conn
-    |> put_resp_content_type("text/csv")
-    |> put_resp_header("content-disposition", ~s(attachment; filename="poll_#{poll.id}.csv"))
-    |> put_resp_header("cache-control", "no-store")
-    |> send_resp(200, Polls.results_csv(poll))
+    KeilaWeb.ListExport.run(conn, params, back, "poll_results", poll.id, fn conn ->
+      sheets = [{dgettext("eventletter", "Date poll"), Polls.results_table(poll)}]
+      KeilaWeb.TableDownload.send_table(conn, params["format"], "poll_#{poll.id}", sheets)
+    end)
   end
 
   def send_invitations(conn, _params) do

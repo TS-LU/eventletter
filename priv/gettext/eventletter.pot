@@ -244,9 +244,6 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-msgid "Download CSV"
-msgstr ""
-
 msgid "Draft"
 msgstr ""
 
@@ -2494,4 +2491,168 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "What is new in version %{version}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Times in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Files without a preview"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "These files cannot be shown page by page. They are attached to this PDF."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sent at"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Segment"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Place"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Reply by"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Places"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sent at %{time} to %{count} people"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Invitation email"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Emails sent"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Answers until"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Fixed date"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "From"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Preview text"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The text as written for a sample recipient. The original with its layout is attached to this PDF as an HTML file."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "not tracked"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Time"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Change"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Changes of single replies, not listed: %{count}"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "People added"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Changes sent"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Reminders sent"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Message sent"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "File added"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "File removed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Cancellation"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Confirmation"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date fixed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Date changed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "First name"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Last name"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Not sent yet"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The PDF could not be made."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Record to keep"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "personal link"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together are larger than %{size} MB, too much for one PDF. Download the emails and events one by one."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together have more than %{count} pages, too much for one PDF. Download the emails and events one by one."
 msgstr ""

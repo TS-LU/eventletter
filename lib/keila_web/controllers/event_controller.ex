@@ -64,7 +64,9 @@ defmodule KeilaWeb.EventController do
 
     case Events.create_event(project.id, EventView.parse_local_times(params)) do
       {:ok, event} ->
-        redirect(conn, to: Routes.event_path(conn, :show, project.id, event.id))
+        conn
+        |> KeilaWeb.DossierPicker.save(:event, event)
+        |> redirect(to: Routes.event_path(conn, :show, project.id, event.id))
 
       {:error, changeset} ->
         render_form(conn, changeset, :new)
@@ -115,6 +117,7 @@ defmodule KeilaWeb.EventController do
       {:ok, updated} ->
         conn
         |> maybe_flash_update(event, updated)
+        |> KeilaWeb.DossierPicker.save(:event, updated)
         |> redirect(to: show_path(conn, updated))
 
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -423,15 +426,20 @@ defmodule KeilaWeb.EventController do
     end
   end
 
-  def export(conn, _params) do
+  def export(conn, params) do
     event = conn.assigns.event
-    filename = "participants_#{event.id}.csv"
+    back = show_path(conn, event, :participants)
 
-    conn
-    |> put_resp_content_type("text/csv")
-    |> put_resp_header("content-disposition", ~s(attachment; filename="#{filename}"))
-    |> put_resp_header("cache-control", "no-store")
-    |> send_resp(200, Events.participants_csv(event))
+    KeilaWeb.ListExport.run(conn, params, back, "event_participants", event.id, fn conn ->
+      sheets = [{dgettext("eventletter", "Participants"), Events.participants_table(event)}]
+
+      KeilaWeb.TableDownload.send_table(
+        conn,
+        params["format"],
+        "participants_#{event.id}",
+        sheets
+      )
+    end)
   end
 
   def add_attachment(conn, %{"attachment" => %Plug.Upload{} = upload}) do

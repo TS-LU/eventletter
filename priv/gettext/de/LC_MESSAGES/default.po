@@ -148,7 +148,7 @@ msgstr "Kampagnen"
 #: lib/keila_web/templates/sender/delete.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Campaigns associated with this sender will not be deleted."
-msgstr "Kampagnen, die mit diesem Sender verknüpft sind, werden nicht gelöscht."
+msgstr "Kampagnen, die mit diesem Absender verknüpft sind, werden nicht gelöscht."
 
 #: lib/keila_web/templates/campaign/_send_dialogs.html.heex:63
 #: lib/keila_web/templates/campaign/_send_dialogs.html.heex:182
@@ -347,7 +347,7 @@ msgstr "Erstelle dein erstes Projekt"
 #: lib/keila_web/templates/sender/_empty_state.html.heex:22
 #, elixir-autogen, elixir-format
 msgid "Create your first sender"
-msgstr "Erstelle deinen ersten Sender"
+msgstr "Erstelle deinen ersten Absender"
 
 #: lib/keila_web/templates/template/_empty_state.html.heex:23
 #, elixir-autogen, elixir-format
@@ -425,12 +425,12 @@ msgstr "Projekt %{project} löschen?"
 #: lib/keila_web/views/sender_view.ex:13
 #, elixir-autogen, elixir-format
 msgid "Delete Sender %{sender}?"
-msgstr "Sender %{sender} löschen?"
+msgstr "Absender %{sender} löschen?"
 
 #: lib/keila_web/templates/sender/delete.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "Type in the sender name to confirm its deletion:"
-msgstr "Gib den Namen des Senders ein, um die Löschung zu bestätigen:"
+msgstr "Gib den Namen des Absenders ein, um die Löschung zu bestätigen:"
 
 #: lib/keila_web/templates/template/delete.html.heex:3
 #, elixir-autogen, elixir-format
@@ -475,7 +475,7 @@ msgstr "Gib den Projektnamen ein, um die Löschung zu bestätigen:"
 #: lib/keila_web/templates/sender/delete.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "Deleting a sender cannot be undone."
-msgstr "Das Löschen eines Senders kann nicht rückgängig gemacht werden."
+msgstr "Das Löschen eines Absenders kann nicht rückgängig gemacht werden."
 
 #: lib/keila_web/templates/template/delete.html.heex:29
 #, elixir-autogen, elixir-format
@@ -562,7 +562,7 @@ msgstr "Formular bearbeiten"
 #: lib/keila_web/views/sender_view.ex:8
 #, elixir-autogen, elixir-format
 msgid "Edit Sender %{sender}"
-msgstr "Sender %{sender} bearbeiten"
+msgstr "Absender %{sender} bearbeiten"
 
 #: lib/keila_web/templates/template/edit_live.html.heex:5
 #, elixir-autogen, elixir-format
@@ -825,7 +825,7 @@ msgstr "Formulare verwalten"
 #: lib/keila_web/templates/project/show.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Manage Senders"
-msgstr "Sender verwalten"
+msgstr "Absender verwalten"
 
 #: lib/keila_web/templates/campaign/_settings_dialog.html.heex:78
 #: lib/keila_web/templates/campaign/new.html.heex:95
@@ -858,7 +858,7 @@ msgstr "Mein Newsletter-Projekt"
 #: lib/keila_web/templates/sender/edit_live.html.heex:108
 #, elixir-autogen, elixir-format
 msgid "My Sender"
-msgstr "Mein Sender"
+msgstr "Mein Absender"
 
 #: lib/keila_web/templates/template/new.html.heex:28
 #, elixir-autogen, elixir-format
@@ -905,7 +905,7 @@ msgstr "Neues Projekt"
 #: lib/keila_web/views/sender_view.ex:10
 #, elixir-autogen, elixir-format
 msgid "New Sender"
-msgstr "Neuer Sender"
+msgstr "Neuer Absender"
 
 #: lib/keila_web/controllers/template_controller.ex:58
 #: lib/keila_web/templates/template/new.html.heex:4
@@ -1065,12 +1065,12 @@ msgstr "Senden"
 #: lib/keila_web/templates/sender/verification_failure.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Sender verification not successful."
-msgstr "Bestätigung des Senders fehlgeschlagen."
+msgstr "Bestätigung des Absenders fehlgeschlagen."
 
 #: lib/keila_web/templates/sender/verification_success.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "Sender verified!"
-msgstr "Sender bestätigt!"
+msgstr "Absender bestätigt!"
 
 #: lib/keila_web/templates/layout/_menu.html.heex:61
 #: lib/keila_web/templates/layout/_menu.html.heex:157
@@ -1079,7 +1079,7 @@ msgstr "Sender bestätigt!"
 #: lib/keila_web/views/sender_view.ex:5
 #, elixir-autogen, elixir-format
 msgid "Senders"
-msgstr "Sender"
+msgstr "Absender"
 
 #: lib/keila_web/templates/account/edit.html.heex:11
 #, elixir-autogen, elixir-format
@@ -1202,7 +1202,7 @@ msgstr "Danke für deine Anmeldung!"
 #: lib/keila_web/templates/sender/verification_success.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Thank you for verifying your sender. You can now start sending emails with Keila."
-msgstr "Danke für das Bestätigen deines Senders. Du kannst nun E-Mails mit EventLetter versenden."
+msgstr "Danke für das Bestätigen deines Absenders. Du kannst nun E-Mails mit EventLetter versenden."
 
 #: lib/keila_web/templates/form/edit_live.html.heex:147
 #, elixir-autogen, elixir-format
@@ -1229,7 +1229,7 @@ msgstr "Die hochgeladene Datei konnte nicht verarbeitet werden."
 #: lib/keila_web/templates/sender/_local_config.html.heex:2
 #, elixir-autogen, elixir-format
 msgid "The local sender adapter is useful for testing during development. Inspect its mailbox at: %{url}"
-msgstr "Der lokale Sender-Adapter ist für Entwicklungszwecke nützlich. Du kannst die Mailbox hier einsehen: %{url}"
+msgstr "Der lokale Absender-Adapter ist für Entwicklungszwecke nützlich. Du kannst die Mailbox hier einsehen: %{url}"
 
 #: lib/keila_web/templates/contact/import_live.html.heex:83
 #, elixir-autogen, elixir-format
@@ -1244,7 +1244,7 @@ msgstr "Beim Planen der Kampagne ist ein Fehler aufgetreten:"
 #: lib/keila_web/templates/sender/verification_failure.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "There was an error when trying to verify your sender. Please try again or contact an administrator."
-msgstr "Bei der Bestätigung des Senders ist ein Fehler aufgetreten. Bitte versuche es erneut oder kontaktiere einen Administrator."
+msgstr "Bei der Bestätigung des Absenders ist ein Fehler aufgetreten. Bitte versuche es erneut oder kontaktiere einen Administrator."
 
 #: lib/keila_web/templates/campaign/_send_dialogs.html.heex:55
 #, elixir-autogen, elixir-format
@@ -1462,18 +1462,18 @@ msgstr "Zurück zur Projektübersicht"
 #, elixir-autogen, elixir-format
 msgid "Before you can get started, you need to create a *sender*.\n\nIn the sender settings, you specify the email address\nand the name from which to send your emails.\n"
 msgstr ""
-"Bevor du loslegen kannst, benötigst du einen *Sender*.\n"
+"Bevor du loslegen kannst, benötigst du einen *Absender*.\n"
 "\n"
-"In den Sendereinstellungen kannst du die E-Mail-Adresse\n"
+"In den Absendereinstellungen kannst du die E-Mail-Adresse\n"
 "und den Namen festlegen, unter dem deine E-Mails versendet werden sollen.\n"
 
 #: lib/keila_web/templates/sender/_empty_state.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Before you can send any emails, you need to create a *sender*.\n\nIn the sender settings, you specify the email address\nand the name  from which you send your emails.\n"
 msgstr ""
-"Bevor du E-Mails versenden kannst, benötigst du einen *Sender*.\n"
+"Bevor du E-Mails versenden kannst, benötigst du einen *Absender*.\n"
 "\n"
-"In den Sendereinstellungen kannst du die E-Mail-Adresse\n"
+"In den Absendereinstellungen kannst du die E-Mail-Adresse\n"
 "und den Namen festlegen, unter dem deine E-Mails versendet werden sollen.\n"
 
 #: lib/keila_web/templates/layout/_footer.html.heex:30
@@ -1975,7 +1975,7 @@ msgstr "Neuer API-Schlüssel erstellt:"
 #: lib/keila_web/templates/campaign/_settings_dialog.html.heex:49
 #, elixir-autogen, elixir-format
 msgid "Please select a sender"
-msgstr "Bitte wähle einen Sender"
+msgstr "Bitte wähle einen Absender"
 
 #: lib/keila_web/templates/contact/import_live.html.heex:48
 #, elixir-autogen, elixir-format
@@ -2001,7 +2001,7 @@ msgstr "Du kannst ein JSON-Objekt als benutzerdefinierte Daten zu deiner Kampagn
 #: lib/keila_web/templates/campaign/edit_live.html.heex:102
 #, elixir-autogen, elixir-format
 msgid "You must specify a sender before sending/scheduling a campaign."
-msgstr "Vor dem Versenden/Planen der Kampagne muss ein Sender ausgewählt sein."
+msgstr "Vor dem Versenden/Planen der Kampagne muss ein Absender ausgewählt sein."
 
 #: lib/keila_web/templates/email_editor/_wysiwyg_dialogs.html.heex:214
 #, elixir-autogen, elixir-format
@@ -2056,7 +2056,7 @@ msgstr "Gruppe"
 #: lib/keila_web/templates/form/edit_live.html.heex:605
 #, elixir-autogen, elixir-format
 msgid "Sender"
-msgstr "Sender"
+msgstr "Absender"
 
 #: lib/keila_web/templates/campaign/_settings_dialog.html.heex:100
 #: lib/keila_web/templates/campaign/new.html.heex:163
@@ -2117,7 +2117,7 @@ msgstr "Mein Template-Name"
 #: lib/keila_web/templates/sender/_shared_local_config.html.heex:6
 #, elixir-autogen, elixir-format
 msgid "No configuration is required for this sender."
-msgstr "Dieser Sender benötigt keine weitere Konfiguration."
+msgstr "Dieser Absender benötigt keine weitere Konfiguration."
 
 #: lib/keila_web/views/template_view.ex:58
 #, elixir-autogen, elixir-format
@@ -2719,17 +2719,17 @@ msgstr "Projektname"
 #: lib/keila_web/templates/sender/edit_live.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "Sender name"
-msgstr "Sender-Name"
+msgstr "Interner Name"
 
 #: lib/keila_web/templates/sender/edit_live.html.heex:120
 #, elixir-autogen, elixir-format
 msgid "From address"
-msgstr "Absender-Adresse"
+msgstr "Absender-E-Mail-Adresse"
 
 #: lib/keila_web/templates/sender/edit_live.html.heex:133
 #, elixir-autogen, elixir-format
 msgid "From name"
-msgstr "Absender-Name"
+msgstr "Absendername"
 
 #: lib/keila_web/templates/sender/edit_live.html.heex:152
 #, elixir-autogen, elixir-format
@@ -2898,17 +2898,17 @@ msgstr "Bitte klicken Sie auf den Link um Ihre E-Mail Adresse %{email} für die 
 #: lib/keila_web/templates/sender/_shared_ses_config.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "You have verified your email address and can now send emails with this sender."
-msgstr "E-Mail-Adresse erfolgreich bestätigt. Du kannst nun E-Mails mit diesem Sender verschicken."
+msgstr "E-Mail-Adresse erfolgreich bestätigt. Du kannst nun E-Mails mit diesem Absender verschicken."
 
 #: lib/keila_web/templates/sender/_shared_ses_config.html.heex:15
 #, elixir-autogen, elixir-format
 msgid "You need to verify your email address before you can send emails with this sender."
-msgstr "Bestätige bitte deine E-Mail-Adresse, bevor du E-Mails mit diesem Sender versenden kannst."
+msgstr "Bestätige bitte deine E-Mail-Adresse, bevor du E-Mails mit diesem Absender versenden kannst."
 
 #: lib/keila_web/templates/sender/_shared_ses_config.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "After creating this sender, you will receive an email to verify your email address."
-msgstr "Nach der Erstellung dieses Senders erhältst du eine E-Mail, um die angegebene E-Mail-Adresse zu bestätigen."
+msgstr "Nach der Erstellung dieses Absenders erhältst du eine E-Mail, um die angegebene E-Mail-Adresse zu bestätigen."
 
 #: lib/keila_web/templates/sender/_ses_config.html.heex:2
 #, elixir-autogen, elixir-format
@@ -3074,7 +3074,7 @@ msgstr "Beim Senden der Kampagnen-Vorschau ist ein Fehler aufgetreten."
 #: lib/keila_web/live/campaign_edit_live.ex:202
 #, elixir-autogen, elixir-format
 msgid "You must select a sender first."
-msgstr "Erst muss ein Sender ausgewählt werden."
+msgstr "Erst muss ein Absender ausgewählt werden."
 
 #: lib/keila/contacts/import.ex:220
 #, elixir-autogen, elixir-format
@@ -3326,7 +3326,7 @@ msgstr "Von diese E-Mail-Adresse werden deine E-Mails versendet werden."
 #: lib/keila_web/templates/sender/edit_live.html.heex:113
 #, elixir-autogen, elixir-format
 msgid "This is the internal name of your sender. It is not shown to your recipients."
-msgstr "Dies ist der interne Name des Senderes. Der Name wird Empfängern nicht angezeigt."
+msgstr "Dies ist der interne Name des Absenders. Der Name wird Empfängern nicht angezeigt."
 
 #: lib/keila_web/templates/sender/edit_live.html.heex:138
 #, elixir-autogen, elixir-format
@@ -3438,13 +3438,13 @@ msgstr ""
 #: lib/keila_web/templates/form/edit_live.html.heex:634
 #, elixir-autogen, elixir-format
 msgid "**Important:** You must create and select a sender to send emails."
-msgstr "**Wichtig:** Du musst einen Sender erstellen und auswählen, um E-Mails zu versenden."
+msgstr "**Wichtig:** Du musst einen Absender erstellen und auswählen, um E-Mails zu versenden."
 
 #: lib/keila_web/templates/form/edit_live.html.heex:430
 #: lib/keila_web/templates/form/edit_live.html.heex:611
 #, elixir-autogen, elixir-format
 msgid "Select a sender"
-msgstr "Sender auswählen"
+msgstr "Absender auswählen"
 
 #: lib/keila_web/templates/form/edit_live.html.heex:599
 #, elixir-autogen, elixir-format
@@ -3849,7 +3849,7 @@ msgid "Based on Keila"
 msgstr "Basiert auf Keila"
 
 msgid "Login to the mail server failed. Check the user name and password of the sender."
-msgstr "Die Anmeldung am Mailserver ist fehlgeschlagen. Prüfe Benutzername und Passwort des Senders."
+msgstr "Die Anmeldung am Mailserver ist fehlgeschlagen. Prüfe Benutzername und Passwort des Absenders."
 
 msgid "One of the email addresses is not valid."
 msgstr "Eine der E-Mail-Adressen ist ungültig."
@@ -3858,7 +3858,7 @@ msgid "The mail server did not answer in time. Please try again later."
 msgstr "Der Mailserver hat nicht rechtzeitig geantwortet. Bitte versuche es später noch einmal."
 
 msgid "The mail server did not accept the email. Check the settings of the sender."
-msgstr "Der Mailserver hat die E-Mail nicht angenommen. Prüfe die Einstellungen des Senders."
+msgstr "Der Mailserver hat die E-Mail nicht angenommen. Prüfe die Einstellungen des Absenders."
 
 msgid "Only PDF files can be attached."
 msgstr "Es können nur PDF-Dateien angehängt werden."

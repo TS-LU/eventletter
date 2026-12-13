@@ -194,7 +194,10 @@ date.
 
 ## CSV export
 
-Instance admins see **Download CSV** next to the results. The file has one
+Instance admins see **Download CSV** next to the results when the project
+exports lists of people (`EXPORTS=full`, see
+[configuration](configuration.md)). They choose what the list is for, and the
+download is written to the export log. The file has one
 row per invited contact with email, first and last name, the time of the
 invitation and of the answer, whether an organiser entered the answers
 (`true` or `false`), the remark, and one column per date (local date and time

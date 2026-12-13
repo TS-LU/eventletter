@@ -19,6 +19,12 @@
       {select(f, :type_id, type_options(@types), class: "text-black w-full min-w-0")}
     </div>
     {render("_basics_fields.html", f: f, changeset: @changeset)}
+    <KeilaWeb.DossierPicker.fields
+      project_id={@current_project.id}
+      kind={:event}
+      item_id={@event && @event.id}
+      params={@conn.params["dossiers"]}
+    />
     <button class="button button--cta button--large self-start">
       {dgettext("eventletter", "Save and continue")}
     </button>

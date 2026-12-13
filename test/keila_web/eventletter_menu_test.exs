@@ -9,7 +9,10 @@ defmodule KeilaWeb.EventletterMenuTest do
     assert EventletterMenu.soft_hyphens("Veranstaltungsarten") ==
              "Veranstal\u00ADtungs\u00ADarten"
 
-    assert EventletterMenu.soft_hyphens("Projekteinstellungen") == "Projekt\u00ADeinstellungen"
+    assert EventletterMenu.soft_hyphens("Projekteinstellungen") ==
+             "Projekt\u00ADein\u00ADstellungen"
+
+    assert EventletterMenu.soft_hyphens("Kontaktgruppen") == "Kontakt\u00ADgruppen"
     assert EventletterMenu.soft_hyphens("Veranstaltungen") == "Veranstal\u00ADtungen"
     assert EventletterMenu.soft_hyphens("Terminumfragen") == "Termin\u00ADumfragen"
   end

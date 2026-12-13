@@ -387,9 +387,6 @@ msgstr "pas encore invité"
 msgid "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
 msgstr "Le rappel part une fois, 48 heures avant la clôture, à toutes les personnes qui n’ont pas répondu. Il faut pour cela une date de clôture."
 
-msgid "Download CSV"
-msgstr "Télécharger le CSV"
-
 msgid "Your answers"
 msgstr "Vos réponses"
 

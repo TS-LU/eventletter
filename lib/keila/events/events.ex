@@ -1074,7 +1074,11 @@ defmodule Keila.Events do
   participant). Callers must check that the user is a project admin.
   """
   @spec participants_csv(Event.t()) :: String.t()
-  def participants_csv(%Event{} = event) do
+  def participants_csv(%Event{} = event), do: event |> participants_table() |> to_csv()
+
+  @doc "The participant list as rows, the header first."
+  @spec participants_table(Event.t()) :: [[term()]]
+  def participants_table(%Event{} = event) do
     header = [
       "email",
       "first_name",
@@ -1101,7 +1105,7 @@ defmodule Keila.Events do
         ]
       end)
 
-    to_csv([header | rows])
+    [header | rows]
   end
 
   @doc """
@@ -1123,7 +1127,10 @@ defmodule Keila.Events do
   defp csv_field(value) do
     value = to_string(value)
     # Prevent formula injection in spreadsheet applications.
-    value = if String.starts_with?(value, ["=", "+", "-", "@"]), do: "'" <> value, else: value
+    value =
+      if String.starts_with?(value, ["=", "+", "-", "@", "\t", "\r"]),
+        do: "'" <> value,
+        else: value
 
     if String.contains?(value, [",", "\"", "\n", "\r"]),
       do: "\"" <> String.replace(value, "\"", "\"\"") <> "\"",

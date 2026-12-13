@@ -100,4 +100,15 @@
       </p>
     </div>
   <% end %>
+
+  <KeilaWeb.ExportComponents.archive_download
+    project_id={project_id}
+    path={Routes.archive_path(@conn, :event, project_id, @event.id)}
+  />
+
+  <KeilaWeb.ExportComponents.numbers_download
+    :if={@event.invitations_sent_at}
+    project_id={project_id}
+    path={Routes.table_export_path(@conn, :event, project_id, @event.id)}
+  />
 </div>

@@ -9,9 +9,16 @@ defmodule KeilaWeb.ProjectExportController do
 
   plug :authorize
 
-  def show(conn, _params) do
+  def show(conn, params) do
     project = conn.assigns.current_project
+    back = Routes.project_settings_path(conn, :show, project.id, "general")
 
+    KeilaWeb.ListExport.run(conn, params, back, "project_zip", nil, fn conn ->
+      send_zip(conn, project, back)
+    end)
+  end
+
+  defp send_zip(conn, project, back) do
     case Keila.ProjectExport.build(project) do
       {:ok, {filename, binary}} ->
         # Only the project id is logged, never any content.
@@ -26,7 +33,7 @@ defmodule KeilaWeb.ProjectExportController do
       {:error, _reason} ->
         conn
         |> put_flash(:error, dgettext("eventletter", "The export could not be created."))
-        |> redirect(to: Routes.project_settings_path(conn, :show, project.id, "general"))
+        |> redirect(to: back)
     end
   end
 

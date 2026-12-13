@@ -233,4 +233,38 @@ defmodule KeilaWeb.ProjectSettingsControllerTest do
       body
     )
   end
+
+  test "only administrators change the level of exports", %{other_user: other_user} do
+    Keila.ExportHelpers.instance_exports("full")
+    {conn, project} = with_login_and_project(build_conn(), user: other_user)
+
+    conn =
+      put(conn, Routes.project_settings_path(conn, :update, project.id, "data"), %{
+        "settings" => %{"trash_days" => "7", "export_level" => "off"}
+      })
+
+    assert redirected_to(conn) == Routes.project_settings_path(conn, :show, project.id, "data")
+    settings = ProjectSettings.get_or_new(project.id)
+    assert settings.trash_days == 7
+    assert settings.export_level == nil
+  end
+
+  test "allowing more needs a confirmation and is logged", %{conn: conn, project: project} do
+    Keila.ExportHelpers.instance_exports("full")
+    {:ok, _} = ProjectSettings.update(project.id, %{"export_level" => "summary"})
+    path = Routes.project_settings_path(conn, :update, project.id, "data")
+
+    refused = put(conn, path, %{"settings" => %{"export_level" => "full"}})
+    assert html_response(refused, 400)
+    assert Keila.Exports.level(project.id) == :summary
+
+    put(conn, path, %{"settings" => %{"export_level" => "full", "confirm_loosen" => "true"}})
+    assert Keila.Exports.level(project.id) == :full
+
+    assert [%{action: "level", old_level: "summary", new_level: "full"}] =
+             Keila.Exports.list_log(project.id)
+
+    show = Routes.project_settings_path(conn, :show, project.id, "data")
+    assert html_response(get(conn, show), 200) =~ "export-log-title"
+  end
 end

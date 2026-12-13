@@ -22,12 +22,32 @@ defmodule KeilaWeb.AuthController do
   end
 
   defp do_post_register(conn, params = %{"user" => user_params}) do
+    terms = Keila.Notices.terms()
+
+    # Eventletter: terms of use of the operator, if there is a file (ADR 0033)
+    if terms && not terms_acknowledged?(terms, params) do
+      conn
+      |> assign(:terms_error, true)
+      |> render_register(400, Auth.User.creation_changeset(user_params))
+    else
+      register_user(conn, params, user_params, terms)
+    end
+  end
+
+  defp do_post_register(conn, _), do: post_register(conn, %{"user" => %{}})
+
+  defp terms_acknowledged?(terms, params) do
+    Keila.Notices.valid_acknowledgement?(terms, params["terms_ack"], params["terms_hash"])
+  end
+
+  defp register_user(conn, params, user_params, terms) do
     captcha_response = KeilaWeb.Captcha.get_captcha_response(params)
 
     if captcha_valid?(captcha_response) do
       case Auth.create_user(user_params, url_fn: &Routes.auth_url(conn, :activate, &1)) do
         {:ok, user} ->
           maybe_set_cloud_data(user, params["account"])
+          if terms, do: Keila.Notices.acknowledge(terms, user)
 
           conn
           |> assign(:user, user)
@@ -50,12 +70,11 @@ defmodule KeilaWeb.AuthController do
     end
   end
 
-  defp do_post_register(conn, _), do: post_register(conn, %{"user" => %{}})
-
   defp render_register(conn, status \\ 200, changeset) do
     conn
     |> put_status(status)
     |> assign(:changeset, changeset)
+    |> assign(:terms, Keila.Notices.terms())
     |> put_meta(:title, dgettext("auth", "Sign up"))
     |> render("register.html")
   end
@@ -238,8 +257,17 @@ defmodule KeilaWeb.AuthController do
     |> assign(:remember, Map.get(conn.assigns, :remember, true))
     |> put_status(status)
     |> assign(:changeset, changeset)
+    |> assign(:prefill, demo_prefill())
     |> put_meta(:title, dgettext("auth", "Sign in"))
     |> render("login.html")
+  end
+
+  # Eventletter: the demo fills in its public login, one click signs in (ADR 0021)
+  defp demo_prefill do
+    case Keila.Demo.enabled?() && Keila.Demo.login() do
+      {email, password} -> {[value: email], [value: password]}
+      _ -> {[], []}
+    end
   end
 
   defp do_login(conn, user, remember?) do

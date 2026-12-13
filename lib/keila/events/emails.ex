@@ -145,6 +145,10 @@ defmodule Keila.Events.Emails do
     do: dgettext("events", "Cancelled: %{title}", title: event.title)
 
   defp subject(:reminder, event), do: dgettext("events", "Reminder: %{title}", title: event.title)
+
+  defp subject(:promoted, event),
+    do: dgettext("events", "You have a place: %{title}", title: event.title)
+
   defp subject({:message, message}, _event), do: message.subject
 
   defp subject(:confirmation, event),
@@ -158,7 +162,8 @@ defmodule Keila.Events.Emails do
       {:paragraphs, greeting(participant)},
       {:paragraphs, message.body},
       {:event, event},
-      if(attachments != [], do: {:attachments, Enum.map(attachments, & &1.filename)})
+      if(attachments != [], do: {:attachments, Enum.map(attachments, & &1.filename)}),
+      withdraw_part(participant)
     ]
     |> Enum.reject(&is_nil/1)
   end
@@ -173,6 +178,7 @@ defmodule Keila.Events.Emails do
         do: {:attachments, Enum.map(attachments, & &1.filename)}
       ),
       reply_part(kind, event, participant),
+      withdraw_part(participant),
       if(show_access_code?(kind, event), do: {:access_code, event.access_code})
     ]
     |> List.flatten()
@@ -186,6 +192,7 @@ defmodule Keila.Events.Emails do
   defp slot_of({:attachments, _}), do: "dagesuerdnung"
   defp slot_of({:description, _}), do: "dagesuerdnung"
   defp slot_of({:reply, _, _}), do: "schluss"
+  defp slot_of({:withdraw, _}), do: "schluss"
   defp slot_of(_part), do: "main"
 
   defp show_access_code?(:cancellation, _event), do: false
@@ -196,6 +203,17 @@ defmodule Keila.Events.Emails do
   defp opening(:invitation, %Event{invitation_text: text}, _participant)
        when is_binary(text) and text != "" do
     {:paragraphs, text}
+  end
+
+  defp opening(:confirmation, _event, %Participant{state: :waitlisted} = participant) do
+    [
+      {:paragraphs, greeting(participant)},
+      {:paragraphs,
+       dgettext(
+         "events",
+         "All places are taken, so you are on the waiting list. You get an email as soon as a place becomes free for you."
+       )}
+    ]
   end
 
   defp opening(kind, event, participant) do
@@ -233,7 +251,21 @@ defmodule Keila.Events.Emails do
   defp intro(:reminder, _event),
     do: dgettext("events", "This is a reminder of the following event.")
 
+  defp intro(:promoted, _event),
+    do:
+      dgettext(
+        "events",
+        "A place has become free. You are now registered and no longer on the waiting list."
+      )
+
   defp intro(:confirmation, _event), do: dgettext("events", "Thank you for your reply.")
+
+  # Everybody who gave the explicit consent for special categories of data can
+  # take it back from every email (Art. 7(3) GDPR, ADR 0032).
+  defp withdraw_part(%{art9_consent_at: %DateTime{}} = participant),
+    do: {:withdraw, Events.withdraw_url(participant)}
+
+  defp withdraw_part(_participant), do: nil
 
   defp reply_part(:cancellation, _event, _participant), do: nil
   defp reply_part(_kind, %Event{reply_mode: :info}, _participant), do: nil
@@ -344,11 +376,17 @@ defmodule Keila.Events.Emails do
         do:
           ~s(<p style="margin:4px 0 0;">#{escape(dgettext("events", "Where:"))} #{escape(event.location)}</p>)
 
+    more =
+      Enum.map_join(
+        meeting_lines(event),
+        &~s(<p style="margin:4px 0 0;">#{escape(&1)}</p>)
+      )
+
     """
     <div style="margin:8px 0 24px;padding:16px;border-left:4px solid #{style.accent};background:#{style.box_background};">
     <p style="margin:0 0 4px;font-weight:bold;">#{escape(event.title)}</p>
     <p style="margin:0;font-size:20px;font-weight:bold;color:#{style.accent};">#{escape(format_when(event))}</p>
-    #{where}
+    #{where}#{more}
     </div>
     """
   end
@@ -400,6 +438,10 @@ defmodule Keila.Events.Emails do
     """
   end
 
+  defp html_part({:withdraw, url}, _style) do
+    ~s(<p style="margin:0 0 16px;font-size:13px;color:#6b7280;">#{escape(dgettext("events", "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."))} <a href="#{escape(url)}">#{escape(dgettext("events", "Withdraw consent and sign out"))}</a></p>)
+  end
+
   defp html_part({:footer, footer}, _style) do
     ~s(<p style="margin:24px 0 0;font-size:12px;color:#6b7280;">#{escape(footer)}</p>)
   end
@@ -410,6 +452,19 @@ defmodule Keila.Events.Emails do
     <p style="margin:0;font-size:20px;font-weight:bold;">#{escape(dgettext("events", "Entry code:"))} #{escape(code)}</p>
     </div>
     """
+  end
+
+  @doc "Meeting point and external organiser, as lines in the current locale."
+  def meeting_lines(%Event{} = event) do
+    [
+      if(event.meeting_point,
+        do: dgettext("events", "Meeting point:") <> " " <> event.meeting_point
+      ),
+      if(event.external_organiser,
+        do: dgettext("events", "Organised by:") <> " " <> event.external_organiser
+      )
+    ]
+    |> Enum.reject(&is_nil/1)
   end
 
   defp escape(text), do: text |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
@@ -427,8 +482,10 @@ defmodule Keila.Events.Emails do
     [
       event.title,
       ">> " <> format_when(event),
-      if(event.location, do: dgettext("events", "Where:") <> " " <> event.location)
+      if(event.location, do: dgettext("events", "Where:") <> " " <> event.location),
+      meeting_lines(event)
     ]
+    |> List.flatten()
     |> Enum.reject(&is_nil/1)
     |> Enum.join("\n")
   end
@@ -457,6 +514,18 @@ defmodule Keila.Events.Emails do
       dgettext("events", "This link is personal. Anyone who has it can reply on your behalf.")
     ]
     |> Enum.reject(&is_nil/1)
+    |> Enum.join("\n")
+  end
+
+  defp text_part({:withdraw, url}) do
+    [
+      dgettext(
+        "events",
+        "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+      ),
+      dgettext("events", "Withdraw consent and sign out:"),
+      url
+    ]
     |> Enum.join("\n")
   end
 

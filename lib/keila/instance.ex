@@ -29,6 +29,21 @@ defmodule Keila.Instance do
     Application.spec(:keila, :vsn) |> to_string()
   end
 
+  @default_source_code_url "https://github.com/TS-LU/eventletter"
+
+  @doc """
+  Link to the source code of the running version (AGPL-3.0 section 13). The
+  public repository has a tag for every release; an operator who runs a
+  modified version sets `SOURCE_CODE_URL`, which is used as given.
+  """
+  @spec source_code_url() :: String.t()
+  def source_code_url do
+    case Application.get_env(:keila, :source_code_url) do
+      @default_source_code_url -> @default_source_code_url <> "/tree/v" <> current_version()
+      url -> url
+    end
+  end
+
   @doc """
   Returns `true` if the update check has been enabled for the current instance.
   """

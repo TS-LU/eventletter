@@ -441,7 +441,7 @@ defmodule KeilaWeb.PollController do
     back = show_path(conn, poll)
 
     KeilaWeb.ListExport.run(conn, params, back, "poll_results", poll.id, fn conn ->
-      sheets = [{dgettext("eventletter", "Date poll"), Polls.results_table(poll)}]
+      sheets = [{dgettext("eventletter", "Poll"), Polls.results_table(poll)}]
       KeilaWeb.TableDownload.send_table(conn, params["format"], "poll_#{poll.id}", sheets)
     end)
   end

@@ -10,7 +10,7 @@ defmodule KeilaWeb.ProjectSettingsController do
   alias Keila.ProjectSettings
   alias Keila.Roles
 
-  @tabs ~w(general texts sending appointments data members)
+  @tabs ~w(general texts sending appointments privacy data members)
 
   @doc "The tabs in the order they are shown."
   @spec tabs() :: [String.t()]
@@ -54,15 +54,41 @@ defmodule KeilaWeb.ProjectSettingsController do
     save(conn, "appointments", Map.take(params, ["time_zone", "appointment_language"]))
   end
 
+  # Privacy by default (ADR 0032): who is responsible, the purpose of the
+  # organisation, the retention period. The purposes arrive as a list and are
+  # saved only when the list is part of the form.
+  def update(conn, %{"tab" => "privacy", "settings" => params}) do
+    project = current_project(conn)
+
+    fields =
+      ~w(data_controller data_controller_address data_controller_email supervisory_authority
+         dpo_appointed dpo_contact privacy_url retention_months retention_reason
+         last_name_optional organisation_purposes)
+
+    params = Map.take(params, fields)
+
+    case Keila.Privacy.save(project.id, params, conn.assigns.current_user) do
+      {:ok, _settings} ->
+        conn
+        |> put_flash(:info, dgettext("eventletter", "Settings saved."))
+        |> redirect(to: Routes.project_settings_path(conn, :show, project.id, "privacy"))
+
+      {:error, changeset} ->
+        conn |> put_status(400) |> render_tab("privacy", changeset)
+    end
+  end
+
   def update(conn, %{"tab" => "data", "settings" => params}) do
     project = current_project(conn)
     old = Exports.level(project.id)
 
     # Only administrators change the level of exports.
+    fields = ["trash_days"]
+
     params =
       if conn.assigns[:is_admin?] == true,
-        do: Map.take(params, ["trash_days", "export_level", "confirm_loosen"]),
-        else: Map.take(params, ["trash_days"])
+        do: Map.take(params, fields ++ ["export_level", "confirm_loosen"]),
+        else: Map.take(params, fields)
 
     new =
       if Map.has_key?(params, "export_level"),
@@ -205,6 +231,10 @@ defmodule KeilaWeb.ProjectSettingsController do
     |> assign(:templates, Keila.Templates.get_project_templates(project.id))
     |> assign(:tab, tab)
     |> assign(:export_log, export_log(conn, tab, project))
+    |> assign(
+      :privacy_log,
+      if(tab == "privacy", do: Keila.Privacy.list_log(project.id), else: [])
+    )
     |> assign(:members, if(tab == "members", do: Roles.members(project), else: []))
     |> assign(:changeset, changeset)
     |> put_meta(:title, dgettext("eventletter", "Project settings"))

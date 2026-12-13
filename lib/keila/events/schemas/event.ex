@@ -27,6 +27,8 @@ defmodule Keila.Events.Event do
     field(:description, :string)
     field(:location, :string)
     field(:external_url, :string)
+    field(:meeting_point, :string)
+    field(:external_organiser, :string)
     field(:invitation_text, :string)
     field(:access_code, :string)
     field(:access_code_in_emails, :boolean, default: true)
@@ -42,6 +44,8 @@ defmodule Keila.Events.Event do
     field(:reply_deadline, :utc_datetime)
     field(:change_deadline, :utc_datetime)
     field(:capacity, :integer)
+    field(:max_guests, :integer, default: 0)
+    field(:waitlist_enabled, :boolean, default: false)
     field(:language, :string)
 
     field(:state, Ecto.Enum, values: @states, default: :draft)
@@ -60,6 +64,8 @@ defmodule Keila.Events.Event do
     :description,
     :location,
     :external_url,
+    :meeting_point,
+    :external_organiser,
     :invitation_text,
     :access_code,
     :access_code_in_emails,
@@ -69,10 +75,13 @@ defmodule Keila.Events.Event do
     :ends_at,
     :time_zone,
     :all_day,
+    :visibility,
     :allow_maybe,
     :reply_deadline,
     :change_deadline,
     :capacity,
+    :max_guests,
+    :waitlist_enabled,
     :language,
     :sender_id
   ]
@@ -86,6 +95,7 @@ defmodule Keila.Events.Event do
     :time_zone,
     :all_day,
     :external_url,
+    :meeting_point,
     :access_code
   ]
 
@@ -154,6 +164,8 @@ defmodule Keila.Events.Event do
     |> validate_required([:title, :starts_at, :time_zone, :reply_mode])
     |> validate_length(:title, max: 255)
     |> validate_length(:location, max: 255)
+    |> validate_length(:meeting_point, max: 255)
+    |> validate_length(:external_organiser, max: 255)
     |> validate_length(:external_url, max: 2000)
     |> validate_length(:invitation_text, max: 20_000)
     |> validate_length(:access_code, max: 64)
@@ -161,6 +173,9 @@ defmodule Keila.Events.Event do
       message: "must start with http:// or https://"
     )
     |> validate_number(:capacity, greater_than: 0)
+    |> default_guests_of_open_registration()
+    |> validate_required([:max_guests])
+    |> validate_number(:max_guests, greater_than_or_equal_to: 0, less_than_or_equal_to: 20)
     |> validate_inclusion(:reply_mode, [:opt_in, :opt_out, :explicit, :info],
       message: "is not available yet"
     )
@@ -172,6 +187,15 @@ defmodule Keila.Events.Event do
     |> Keila.Events.EventType.validate_signatur()
     |> validate_assoc_project(:sender, Keila.Mailings.Sender)
     |> validate_assoc_project(:template, Keila.Templates.Template)
+  end
+
+  # An event opened to everyone lets people bring three guests unless the
+  # organiser entered a number.
+  defp default_guests_of_open_registration(changeset) do
+    if get_change(changeset, :visibility) == :public and
+         (changeset.params || %{})["max_guests"] in [nil, ""],
+       do: put_change(changeset, :max_guests, 3),
+       else: changeset
   end
 
   defp validate_time_zone(changeset) do

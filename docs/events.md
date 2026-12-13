@@ -1,8 +1,8 @@
 # Events
 
 Events are available since version 0.2.1: event types, invitations, personal
-reply links, reminders, recurring events and attendance. Open registration
-follows in 0.4.0. The design is described in
+reply links, reminders, recurring events and attendance. Places with a waiting
+list and open registration since 0.4.1. The design is described in
 [ADR 0001](adr/0001-fork-keila-with-in-tree-events.md) and
 [ADR 0002](adr/0002-events-module-design.md).
 
@@ -29,11 +29,87 @@ Each event has one reply mode:
 | Opt-in | pending | Only people who accepted |
 | Opt-out | planned | Planned and accepted; people decline if they cannot come |
 | Explicit reply | pending | Only people who accepted |
-| Open registration | no invitation | Confirmed registrations |
 | Information only | no reply | Not applicable |
 
 "Planned" is not a personal acceptance. "Declined" does not unsubscribe anyone
 from newsletters.
+
+## Open registration
+
+**Anyone can register through a public page** gives an event a page where
+people enter their name and address. They get an email and are registered
+after they click **Confirm registration** there. The link holds 48 hours.
+The event page shows the address of the page to pass on, for example on the
+website or a poster. It is not offered for events that only inform.
+
+- A draft opens its page with **Open the registration** (needs a sender),
+  also without any invitation. Sending invitations opens it too.
+- The page closes with the reply deadline or the start of the event.
+- New addresses become contacts of the project with the name as entered.
+  Known contacts keep their data.
+- A new contact is marked (`registration_only` in its data) and put into a
+  contact group named after the event, and into the group of every further
+  event it registers for. An email to all contacts leaves it out; to write to
+  these people, choose the group. Delete the field
+  `registration_only` of a contact who also wants your other emails.
+- Places, guests and the waiting list apply as for invited people. A new event
+  with a public page offers three guests unless you enter another number.
+- Organisers can remove a registration in the list of participants.
+- The form names who is responsible for the data and links your privacy
+  policy. Enter both under **Settings**, **Privacy** of the project. The
+  registration cannot open before the controller, the supervisory authority
+  and the purpose of the organisation are entered; the event page says so
+  while something is missing.
+- If the organisation has a political, religious, ideological, trade union or
+  other special purpose, the form asks for an explicit consent. Everybody who
+  gave it can withdraw it on the reply page or with the link in every email of
+  the event; then they are signed out and their data are deleted.
+- Name, address and the emails to that address are deleted 3 months after the
+  event (set another time under **Privacy**; a longer time needs a reason).
+  Only the number of participants stays.
+- Campaigns do not go to people who only registered. Their contact group can
+  be written to until the event has ended.
+- To protect against abuse, an address gets at most one confirmation email per
+  event and hour, three per hour and five per day in all. A visitor can send
+  the form 30 times an hour. Expired registrations are removed every hour.
+
+### What you remain responsible for
+
+See also [operator-duties.md](operator-duties.md). EventLetter makes the careful way the default, but the operator of an instance
+is the controller of the data. You still need a record of processing, a
+contract with the service that sends your emails and hosts the instance, an
+assessment of the risks where your organisation needs one, and your own
+privacy policy. If you are outside the European Union and people in the Union
+register, the rules may apply to you as well. The texts of the privacy notice
+are not legal advice; have them checked for your organisation.
+
+Design: [ADR 0031](adr/0031-open-registration.md),
+[ADR 0032](adr/0032-privacy-by-default.md).
+
+## Meeting point and external events
+
+**Meeting point** says where the group meets, for example before an
+excursion. **Organised by** names the organiser of an event that is not your
+own; together with the link for more information you can use an event to ask
+who comes along. Both appear in the emails, on the reply page and in the
+calendar entry.
+
+## Places, guests and waiting list
+
+- **Maximum number of participants** limits the places. Without it, the event
+  takes everyone.
+- **Guests each person may bring** (0 to 20) lets people say on their reply
+  page how many come with them. Guests take places. They are not contacts and
+  have no names.
+- **Keep a waiting list.** A reply that finds no place goes on the waiting
+  list. Places that become free go to the people waiting, in the order in
+  which they joined, until the event starts, and they get an email. Who does
+  not fit with their guests waits on, and a smaller group behind them can move
+  up.
+- Without a waiting list, a full event refuses further acceptances. Either
+  way, people who have a place keep it.
+
+Design: [ADR 0030](adr/0030-places-guests-and-waiting-list.md).
 
 ## Personal reply links
 

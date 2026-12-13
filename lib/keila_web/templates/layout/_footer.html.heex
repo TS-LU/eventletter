@@ -8,7 +8,9 @@
           class="h-5 w-5 shrink-0 text-emerald-600"
           img_class="h-5 w-auto max-w-[5rem]"
         />
-        <span class="font-semibold text-gray-100">{@theme.name}</span>
+        <span :if={is_nil(@theme.logo_url)} class="font-semibold text-gray-100">
+          {@theme.name}
+        </span>
       </p>
       <nav aria-label={gettext("Docs")}>
         <ul class="footer__links">

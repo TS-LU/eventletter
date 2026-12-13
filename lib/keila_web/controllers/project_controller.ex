@@ -48,15 +48,41 @@ defmodule KeilaWeb.ProjectController do
   def post_new(conn, params) do
     user = conn.assigns.current_user
 
-    case Projects.create_project(user.id, params["project"] || %{}) do
-      {:ok, project} -> redirect(conn, to: Routes.project_path(conn, :show, project.id))
-      {:error, changeset} -> render_new(conn, 400, changeset)
+    # Eventletter: the purpose of the organisation must be answered (ADR 0032).
+    case parse_purposes(params["purposes"]) do
+      {:ok, purposes} ->
+        case Projects.create_project(user.id, params["project"] || %{}) do
+          {:ok, project} ->
+            Keila.Privacy.save(project.id, %{"organisation_purposes" => purposes}, user)
+            redirect(conn, to: Routes.project_path(conn, :show, project.id))
+
+          {:error, changeset} ->
+            render_new(conn, 400, changeset, selected_purposes(params["purposes"]))
+        end
+
+      :error ->
+        conn
+        |> assign(:purpose_error, true)
+        |> render_new(400, change(%Projects.Project{}), selected_purposes(params["purposes"]))
     end
   end
 
-  defp render_new(conn, status \\ 200, changeset) do
+  # "none" is its own answer and cannot be combined with a purpose.
+  defp parse_purposes(["none"]), do: {:ok, []}
+
+  defp parse_purposes([_ | _] = list) do
+    if Enum.all?(list, &(&1 in Keila.Privacy.purposes())), do: {:ok, list}, else: :error
+  end
+
+  defp parse_purposes(_), do: :error
+
+  defp selected_purposes(list) when is_list(list), do: Enum.filter(list, &is_binary/1)
+  defp selected_purposes(_), do: []
+
+  defp render_new(conn, status \\ 200, changeset, purposes \\ []) do
     conn
     |> put_status(status)
+    |> assign(:purposes, purposes)
     |> assign(:changeset, changeset)
     |> put_meta(:title, gettext("New Project"))
     |> render("new.html")

@@ -88,6 +88,30 @@ background of their own the original values back.
     }
 }
 
+// Rich text (notes, terms, what's new) is written for the dark surfaces with
+// prose-invert. On the light page it takes the grey scale instead. A block that
+// brings a coloured background of its own stays as it is.
+html[data-theme="light"]
+    .prose-invert:not([class*="bg-emerald-"], [class*="bg-pink-"]) {
+    --tw-prose-invert-body: rgb(var(--gray-200));
+    --tw-prose-invert-headings: rgb(var(--gray-100));
+    --tw-prose-invert-lead: rgb(var(--gray-200));
+    --tw-prose-invert-links: rgb(var(--gray-100));
+    --tw-prose-invert-bold: rgb(var(--gray-100));
+    --tw-prose-invert-counters: rgb(var(--gray-300));
+    --tw-prose-invert-bullets: rgb(var(--gray-400));
+    --tw-prose-invert-hr: rgb(var(--gray-600));
+    --tw-prose-invert-quotes: rgb(var(--gray-200));
+    --tw-prose-invert-quote-borders: rgb(var(--gray-600));
+    --tw-prose-invert-captions: rgb(var(--gray-300));
+    --tw-prose-invert-kbd: rgb(var(--gray-100));
+    --tw-prose-invert-code: rgb(var(--gray-100));
+    --tw-prose-invert-pre-code: rgb(var(--gray-100));
+    --tw-prose-invert-pre-bg: var(--el-surface-2);
+    --tw-prose-invert-th-borders: rgb(var(--gray-600));
+    --tw-prose-invert-td-borders: rgb(var(--gray-700));
+}
+
 // Text without a colour of its own on a dark coloured tile stays light. The
 // selector weighs as much as the reset of links, so that text classes win.
 html:where([data-theme="light"])

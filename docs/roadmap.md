@@ -24,26 +24,19 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.3.12 | Dossiers with events and date polls next to campaigns: a timeline of all emails and dates of a topic, tabs per kind; more statistics: clicks per link, opens and clicks over seven days, reply and attendance rates of events, participation in date polls, comparison per dossier. Only sums and rates, no profiles of single people; project settings tab "Texts": signature and footer for the whole project |
 | 0.3.13 | Tagged without an image and without a release, because the release workflow did not start. Its content is in 0.3.14 |
 | 0.3.14 | New look with calmer dark colours and a light appearance, following the device or a choice per device; new side bar and menu, a start page of the project built around tasks (next event, main actions, recent activity), the projects as cards, a clearer event page and dossiers as links in the campaign list, on phone, tablet and computer. Administrators are told about newer releases of EventLetter; the server asks GitHub once a day, and the check can be turned off |
-
-## Next
-
-Built or being built, not released yet. The order is the planned order.
-
-| Version | Content |
-|---|---|
 | 0.3.15 | Phones: the open menu takes the whole screen, and the "New" button of the start page no longer covers the last entry |
 | 0.3.16 | Archive as PDF for an email, an event, a date poll or a whole dossier: content, what was sent when and to how many people, replies and results, change history, attached PDF files page by page and the original email inside the PDF, without names of recipients. The same data and the statistics also as CSV and XLSX. Exports are numbers only by default; lists of people only where the instance and the project allow it, after a warning, with a purpose and a log; project settings tab "Data": days in the trash and the level of exports, never looser than the instance allows |
 | 0.3.17 | Markdown is rendered with MDEx instead of Earmark, which has an open security advisory and is no longer maintained; Keila is named in one place of the interface, the page "Licence and notices"; neutral starting texts |
 | 0.3.18 | Roles per project: responsible (everything, also sending), editing (drafts, preview, test email, no sending), helpers (participant lists, attendance) and read-only (statistics, archive); without a role nothing changes |
 | 0.4.0 | Polls beyond dates, as simple as common poll tools: choice polls with single or multiple choice, yes/no/abstain votes (as an opinion poll unless the statutes allow online votes), a limit per option, results hidden until closing; helper lists with tasks or shifts and places, sign-up and sign-off by personal link, reminder the day before. Creation in three steps, answer pages made for phones. Images as options and a week calendar come later |
-| 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points |
+| 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points, privacy by default, notes before the start for the first administrator and optional terms of use of the operator |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
 ## Code check and after
 
-The versions up to 0.4.x above are built first. After that, independent
-reviewers check the public code: security, correctness, tests, accessibility on
+After 0.4.1 no new features are added for a while. Independent reviewers
+check the public code: security, correctness, tests, accessibility on
 phones and tablets, and the upgrade path. They get the public repository only,
 without secrets, server names or personal data (the same snapshot check as for
 every release). Findings are fixed before new features start.
@@ -56,7 +49,7 @@ planned order; each version stays small enough to release on its own.
 |---|---|
 | 0.4.2 | Fixes from the code check: findings are fixed first, with tests, before anything new is added |
 | 0.5.0 | Writing without code: simple placeholders for emails, names without code and adapted to the language, for example `%Vorname%`, `%Name%`, `%E-Mail%` in German and `%Prénom%`, `%Nom%`, `%E-mail%` in French (English and Luxembourgish in the same way). All variants point to the same Liquid fields (`{{ contact.first_name }}` and so on) and can have a fallback value. Buttons "Insert placeholder" in the visual editor, in the fill-in mode and in the subject line, labelled in the language of the interface. With it: event block in newsletters and a calendar attachment (ICS) in emails |
-| 0.5.1 | Luxembourgish for the whole interface, step by step: sign-in and account first, then events, polls and settings; the dates in the French interface follow the interface language instead of the browser language |
+| 0.5.1 | Luxembourgish for the whole interface, step by step: sign-in and account first, then events, polls and settings; the dates in the French interface follow the interface language instead of the browser language; `lb` added to the languages of the interface, so that Luxembourgish texts that exist already, such as the notes before the start, are shown |
 | 0.5.2 | Delivery, sign-in and backup: download of the full backup from the page "Backups" (ADR 0024, draft): the backup script prepares an encrypted copy in a folder that the application can only read; for administrators only, after confirming again with the password and the second factor or passkey, with the passphrase entered at the download, a warning that the file holds all personal data of the members, a log entry, an email to the owner and a limit per hour. Without that folder nothing is offered. Reading returned emails (bounces) from a mailbox through IMAP and matching them to the participant, with a hint where the mail server reports a delivery; device groups of opens and clicks (phone, computer, privacy proxy) as sums, without storing the user agent; sign-in with a passkey alone, without a password |
 | 0.5.3 | Easier planning: date polls with progress on phones ("3 of 8 answered"), a result page that explains the recommended date, a calendar-style grid to pick dates and a change history like the one of events; event form in sections, an event template library, search across events, polls and campaigns |
 | 0.6.0 | Poll block in newsletters; documentation site generated from the `docs` folder |
@@ -69,6 +62,7 @@ Not planned for a date. Frozen on purpose until the versions above are done.
 | Version | Content |
 |---|---|
 | Not scheduled | Nextcloud integration (see the section below), including the automatic export of archive PDFs to Nextcloud (new files only) |
+| Not scheduled | Anonymous installation statistics: once a day an instance sends only its version and a random installation id to a collection point of the project at eventletter.org. IP addresses are not stored. Switched on by default, the operator can switch it off with a setting. The data protection side, including the notice at installation, is reviewed before it is built |
 
 ## Dependencies and upkeep
 

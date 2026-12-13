@@ -64,6 +64,9 @@ defmodule Keila.Events.NotificationWorker do
         :cancellation ->
           participant.state != :declined
 
+        :promoted ->
+          participant.state == :accepted
+
         # ADR 0009: a message goes to whoever is still in its group.
         :message ->
           case event_message(notification) do
@@ -119,7 +122,7 @@ defmodule Keila.Events.NotificationWorker do
           {:message, event_message} ->
             EventMessages.attach_files(message, event_message)
 
-          kind when kind in [:invitation, :update, :reminder] ->
+          kind when kind in [:invitation, :update, :reminder, :promoted] ->
             Events.attach_event_files(message, event)
 
           _ ->

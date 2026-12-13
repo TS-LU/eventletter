@@ -10,6 +10,88 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-13
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Events with limited places can keep a waiting list. Free places go to the
+  people waiting, who get an email
+- People can bring guests, as many as the event allows. Guests take places
+- Events have a meeting point and, for events of others, an organiser
+- Open registration: a public page where people register with name and address
+  and confirm by email. New contacts from it are kept apart from emails to all
+  contacts, and the form names who is responsible for the data
+- Privacy by default for the open registration. A project names who is
+  responsible, the address and email for privacy requests, the supervisory
+  authority and, if there is one, the data protection officer; without these
+  the registration cannot open. The purpose of the organisation is asked when
+  a project is created and can be changed in **Settings**, **Privacy**; every
+  change is logged. For a political, religious, ideological, trade union or
+  other special purpose the form asks for an explicit consent that is never
+  pre-ticked. The consent can be withdrawn on the reply page and with a link
+  in every email of the event; then the person is signed out and the name and
+  address are deleted
+- Registrations are deleted after a retention period, 3 months by default,
+  longer only with a written reason. Name, address and the emails to that
+  address in the send log go; the number of participants stays
+- A privacy notice in two stages: a short text next to the form and a page
+  with all details. The last name can be optional. The confirmation email
+  says what happens without confirmation and who is responsible
+- Public registration, confirmation and reply pages link to the source code of
+  the running version (AGPL-3.0 section 13)
+- "Important notes before the start" for the first administrator of an
+  instance: what running an instance means, the typical duties of an operator
+  and what the software does by default. The page has to be read to the end
+  and is acknowledged once. It adds no terms of use and does not limit the
+  rights under the AGPL; the acknowledgement is stored with version, time and
+  account. The text is available in English, German, French and Luxembourgish
+- Terms of use of the operator at the registration of an account: with
+  `TERMS_FILE` (a Markdown file) the form shows the text, asks for a tick and
+  records it. Without the file there is no such step
+- A page for operators with their duties: [operator-duties.md](docs/operator-duties.md)
+
+### Changed
+
+- People who only registered for an event cannot be reached by campaigns any
+  more, except through the contact group of that event until the event has
+  ended, and are not invited to other events or polls
+- The controller and the link to the privacy policy moved from **Data** to
+  **Privacy** in the project settings
+- A logo with dark lettering gets a light surface behind it in dark mode, and a
+  wide logo is left out of the narrow side bar.
+- The mark is green everywhere, the error page follows light or dark, and the
+  picture shown when a link is shared has the current mark.
+- Better contrast in the footer of public pages and on the active contacts tab,
+  and larger touch targets in the email preview.
+- The Luxembourgish texts use the official spelling ("Dir", "Iech", "Mir").
+- The poll form works like a small editor. Options and tasks can be sorted by
+  dragging, places are limited with a switch and set with plus and minus, dates
+  are picked in a calendar, and a preview shows what invitees will see. On
+  phones the buttons stay in one row at the bottom of the screen.
+- The administration says "Polls" wherever all kinds of polls are meant: on
+  the start page of a project, in dossiers, the trash, the activity list and
+  the PDF files. "Find a date" stays one kind of poll
+
+### Fixed
+
+- The compose file passes `BACKUP_KEEP_DAYS` and `SOURCE_CODE_URL` on to the
+  app; before, they only worked outside Docker. An empty `SOURCE_CODE_URL`
+  means the tag of the running version
+- Dates are written in the same language as the rest of the page.
+- The demo follows the language of the browser and no longer offers to create
+  a project.
+- The sign-in form of the demo is filled in, so one click signs in.
+- In the light appearance, notes, "What's new" and other formatted texts are
+  readable again. They were pale grey on white and their headings white.
+- The menu "Account and info" is tidier: the appearance switch is below the
+  other groups with the same kind of heading, the rows are closer together and
+  German says "Konto" instead of "Account".
+
+The texts of the privacy notice and of the consent are not legal advice. Have
+them checked for your organisation.
+
 ## [0.4.0] - 2026-12-13
 
 Based on Keila 0.40.2.
@@ -965,7 +1047,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.0...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.1...main
+[0.4.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.1
 [0.4.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.0
 [0.3.18]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.18
 [0.3.17]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.17

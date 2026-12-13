@@ -93,5 +93,5 @@ defmodule KeilaWeb.EventSeriesView do
 
   def format_when(%Event{} = event), do: Emails.format_when(event)
 
-  def state_label(%Event{} = event), do: KeilaWeb.EventView.state_label(event.state)
+  def state_label(%Event{} = event), do: KeilaWeb.EventView.state_label(event)
 end

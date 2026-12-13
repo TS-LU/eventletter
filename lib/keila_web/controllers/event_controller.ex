@@ -366,6 +366,22 @@ defmodule KeilaWeb.EventController do
     end
   end
 
+  def open_registration(conn, _params) do
+    event = conn.assigns.event
+
+    case Events.open_registration(event, actor(conn)) do
+      {:ok, event} ->
+        conn
+        |> put_flash(:info, dgettext("eventletter", "The registration is open."))
+        |> redirect(to: show_path(conn, event))
+
+      {:error, reason} ->
+        conn
+        |> put_flash(:error, EventView.error_message(reason))
+        |> redirect(to: show_path(conn, event))
+    end
+  end
+
   def remove_participant(conn, %{"participant_id" => participant_id}) do
     event = conn.assigns.event
 

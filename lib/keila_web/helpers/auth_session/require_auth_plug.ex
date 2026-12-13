@@ -35,7 +35,8 @@ defmodule KeilaWeb.AuthSession.RequireAuthPlug do
         end
 
       %User{} ->
-        conn
+        # Eventletter: an administrator reads the important notes once (ADR 0033)
+        KeilaWeb.InstallNoticePlug.call(conn)
     end
   end
 

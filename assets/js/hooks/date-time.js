@@ -1,3 +1,12 @@
+// Eventletter: dates are written in the language of the page, with the region
+// of the browser where both agree.
+const pageLocale = () => {
+  const lang = document.documentElement.lang
+  if (!lang) return undefined
+  const prefix = lang.toLowerCase()
+  return (navigator.languages || []).find(l => l.toLowerCase().startsWith(prefix)) || lang
+}
+
 /**
  * This hook can be used on inputs with type=time.
  * Specify a UTC ISO 8601 string as data-value.
@@ -46,7 +55,7 @@ const putLocalDateTime = el => {
   const resolution = el.dataset.resolution
   if (resolution === "short" || resolution === "day") {
     const time = resolution === "short" ? "2-digit" : undefined
-    el.innerText = date.toLocaleString(undefined, {
+    el.innerText = date.toLocaleString(pageLocale(), {
       weekday: "short",
       day: "2-digit",
       month: "2-digit",
@@ -58,7 +67,7 @@ const putLocalDateTime = el => {
     return
   }
 
-  el.innerText = date.toLocaleString(undefined, {
+  el.innerText = date.toLocaleString(pageLocale(), {
     weekday: "short",
     year: "numeric",
     month: "short",
@@ -86,7 +95,7 @@ const putLocalDate = el => {
   if (!rawDate) return
 
   const date = new Date(rawDate + "T00:00:00Z")
-  el.innerText = date.toLocaleDateString(undefined, {
+  el.innerText = date.toLocaleDateString(pageLocale(), {
     year: "numeric",
     month: "long",
     day: "numeric"

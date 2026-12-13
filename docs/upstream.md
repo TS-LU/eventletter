@@ -95,9 +95,9 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `CHANGELOG.md` | EventLetter changelog (Keila: CHANGELOG.keila.md) |
 | `CONTRIBUTING.md` | EventLetter contribution rules |
 | `README.md` | EventLetter readme |
-| `assets/js/app.js` | Marked imports of the date row script of date polls (ADR 0011), of the "What's new" window script, of the side menu script (`hooks/eventletter-menu.js`), of light and dark (`hooks/eventletter-theme.js`), of inserting at the cursor (`editor/insert-at-cursor.js`) and of the hook of the visual editor (`hooks/visual-editor.js`, ADR 0017) and of the choice limit of polls (`hooks/poll-choices.js`, ADR 0029) |
+| `assets/js/app.js` | Marked imports of the date row script of date polls (ADR 0011), of the "What's new" window script, of the side menu script (`hooks/eventletter-menu.js`), of light and dark (`hooks/eventletter-theme.js`), of inserting at the cursor (`editor/insert-at-cursor.js`) and of the hook of the visual editor (`hooks/visual-editor.js`, ADR 0017) and of the choice limit of polls (`hooks/poll-choices.js`, ADR 0029) and of the text to read to the end (`hooks/notice-gate.js`, ADR 0033) |
 | `assets/css/_header.scss` | Focus ring on the button of the hidden menu switch |
-| `assets/js/hooks/date-time.js` | Short form of the local date and time, with an optional time zone, for the cards of the project list |
+| `assets/js/hooks/date-time.js` | Short form of the local date and time, with an optional time zone, for the cards of the project list; dates in the language of the page |
 | `assets/css/styles.scss` | Theme colours as CSS variables (ADR 0004); imports of `_eventletter_footer.scss`, `_eventletter_touch.scss` (touch targets of at least 44 px on touch screens; nothing wider than the screen) and `_eventletter_menu.scss` (side menu in groups; page columns follow the width of the bar; page footer hidden for signed-in users); import of `_eventletter_visual_editor.scss` (ADR 0017); buttons filled with the accent colour or with a neutral border, at least 44 px high, wider page margins, import of `_eventletter_tokens.scss` |
 | `assets/package-lock.json` | Dependency changes for the build |
 | `assets/js/campaign-editors/mjml/index.js` | Code editor as insert target; takes over the source after the visual editor changed it (ADR 0017) |
@@ -112,7 +112,11 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `assets/js/hooks/campaign-stats-chart.js` | Colours of legend, grid and axis follow light or dark |
 | `assets/tailwind.config.js` | Theme colours as CSS variables (ADR 0004); the grey scale comes from custom properties too (`_eventletter_tokens.scss`), and so does the colour of `text-white` |
 | `config/config.exs` | Oban cron entries for reminders, series and emptying the trash (ADR 0015); filtered request parameters (codes, tokens); esbuild entries `js/visual-editor.js` and `js/fill-in.js` (ADR 0017) and `js/passkey.js` (ADR 0014) |
-| `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings; update check with `DISABLE_UPDATE_CHECK` |
+| `lib/keila/mailings/mailings.ex`, `lib/keila_web/live/campaign_edit_live.ex` | An email to all contacts leaves out contacts that only registered for an event (`Registrations.audience_filter/1`, ADR 0031, one line each) |
+| `config/config.exs` | Oban cron entry that removes expired registrations (ADR 0031, one line) and one that erases registrations after the retention period (ADR 0032, one line) |
+| `lib/keila_web/controllers/project_controller.ex`, `lib/keila_web/templates/project/new.html.heex` | The question about the purpose of the organisation when a project is created, saved with `Keila.Privacy.save/3` (ADR 0032) |
+| `lib/keila_web/views/helpers/theme_helpers.ex` | The source link of the public pages points to the tag of the running version (`Keila.Instance.source_code_url/0`, ADR 0032, one line) |
+| `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `TERMS_FILE`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings; update check with `DISABLE_UPDATE_CHECK` |
 | `lib/keila/instance.ex` | The update check reads the releases of EventLetter instead of those of Keila |
 | `lib/keila/instance/schemas/release.ex` | A release needs no changelog text |
 | `lib/keila/auth/emails.ex` | EventLetter name in system emails |
@@ -136,19 +140,19 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`); passes on that the editor was opened from the assistant (ADR 0022) |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/controllers/account_controller.ex` | Changing the password needs the current password and, with two-factor sign-in, a code; the new session keeps the choice to stay signed in |
-| `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form |
+| `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form; terms of use of the operator at the registration (ADR 0033); the demo login is filled in |
 | `lib/keila_web/endpoint.ex` | EventLetter endpoint settings; session cookie kept for 30 days (`max_age`) |
 | `lib/keila_web/helpers/auth_session/auth_session.ex` | The session token gets its lifetime from `KeilaWeb.AuthSession.Lifetime` |
 | `lib/keila_web/helpers/auth_session/auth_session_plug.ex` | Extends the session token while it is used; marks an expired session |
-| `lib/keila_web/helpers/auth_session/require_auth_plug.ex` | Notice "You were signed out" after an expired session |
+| `lib/keila_web/helpers/auth_session/require_auth_plug.ex` | Notice "You were signed out" after an expired session; administrators go to the notes before the start until they are acknowledged (ADR 0033, one call) |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line) |
-| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash, campaign groups, two-factor reset by an administrator, "What's new" plug and page, settings of a project in tabs (ADR 0019), page "Backups" and export of a project as ZIP (ADR 0020), assistants for a new email and a new event (ADR 0022), `KeilaWeb.DemoPlug` in the browser pipeline (ADR 0021); `KeilaWeb.LoginCsrfPlug` instead of `protect_from_forgery` in the browser pipeline |
+| `lib/keila_web/router.ex` | Routes for events, email preview, themes, attachments, archive downloads, API campaign copy, API for event types and events, two-factor sign-in, campaign and event templates, new layout form, sending a campaign to more recipients, trash, campaign groups, two-factor reset by an administrator, "What's new" plug and page, settings of a project in tabs (ADR 0019), page "Backups" and export of a project as ZIP (ADR 0020), page "Important notes before the start" (ADR 0033), assistants for a new email and a new event (ADR 0022), `KeilaWeb.DemoPlug` in the browser pipeline (ADR 0021); `KeilaWeb.LoginCsrfPlug` instead of `protect_from_forgery` in the browser pipeline |
 | `lib/keila_web/live/campaign_edit_live.ex` | Attachments section and test-mail errors (ADR 0005); "Save as template" event (ADR 0010); upload size limit in the demo instance (ADR 0021, one line); link back to the assistant (ADR 0022) |
 | `lib/keila_web/live/content_template_edit_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/components/file_manager_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password; the switch between light and dark |
-| `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open; box "Stay signed in on this device" |
-| `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder |
+| `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open; box "Stay signed in on this device", in the accent colour; the demo fills in its login |
+| `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder; the terms of use of the operator with the scroll area and the box, if there is a file (ADR 0033) |
 | `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
 | `lib/keila_web/templates/campaign/_settings_dialog.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010); visual editor mode and insert target on the subject (ADR 0017); link back to the assistant (ADR 0022) |
@@ -156,6 +160,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call); filter by campaign group above the list and the dossiers of each campaign as links (ADR 0016, two component calls, empty state only without a group filter); filled button for a new campaign, card title style |
 | `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns; buttons to download the numbers as CSV and XLSX |
 | `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017); link to the assistant (ADR 0022) |
+| `lib/keila_web/templates/contact/_tabs.html.heex` | White text on the active tab for enough contrast (marked) |
 | `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004) |
@@ -167,12 +172,12 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/project/show.html.heex` | Heading with the button "New" in place of "Settings"; cards replaced by one call of `_eventletter_home.html.heex` (start page) and one of `_eventletter_overview.html.heex` (four groups); setup hints only while a sender or contacts are missing. On an upstream merge, keep the call and move new Keila cards into the EventLetter file |
 | `lib/keila_web/controllers/project_controller.ex` | Numbers of upcoming events and open date polls for the overview; next event and activity of the start page (`Keila.ProjectHome`); figures for the cards of the project list |
 | `lib/keila_web/views/project_view.ex` | Tasks and activity texts of the start page |
-| `lib/keila_web/templates/project/index.html.heex` | The list of projects shows the cards of `KeilaWeb.ProjectCards`, the last one creates a project. On an upstream merge, keep the calls |
+| `lib/keila_web/templates/project/index.html.heex` | The list of projects shows the cards of `KeilaWeb.ProjectCards`, the last one creates a project (not in the demo, nor does the welcome box offer it). On an upstream merge, keep the calls |
 | `lib/keila_web/views/layout_view.ex` | `show_project_submenu?/2` removed; the project menu shows all entries on every page |
 | `lib/keila_web/live/sender_edit_live.ex` | "Check connection" submits the form to `Keila.Mailings.ConnectionCheck` without saving |
 | `lib/keila_web/templates/sender/_smtp_config.html.heex` | Button "Check connection" (`KeilaWeb.ConnectionCheck`) |
 | `lib/keila_web/templates/sender/edit_live.html.heex` | Result of the connection check |
-| `lib/keila_web/templates/public_form_layout/root.html.heex` | Theme logo, name and colours (ADR 0004); brand line without a theme |
+| `lib/keila_web/templates/public_form_layout/root.html.heex` | Theme logo, name and colours (ADR 0004); brand line without a theme; `lang` attribute |
 | `lib/keila_web/templates/template/_edit_hybrid.html.heex` | Header and logo fields of classic layouts (ADR 0010, one component call) |
 | `lib/keila_web/templates/template/_empty_state.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/templates/template/clone.html.heex` | Layouts instead of templates in the interface (ADR 0010) |
@@ -194,7 +199,9 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `test/keila/auth/system_mailer_worker_test.exs` | Tests adapted for hooks |
 | `test/keila_web/controllers/account_controller_test.exs` | Password change with the current password |
 | `test/keila_web/controllers/template_controller_test.exs` | Tests adapted for hooks ("layout" headings, ADR 0010) |
+| `test/keila/mailings/message_pruner_test.exs` | Longer time limit for the batch test, marked |
 | `test/support/test_sender_adapter.ex` | Tests adapted for hooks |
+| `test/test_helper.exs` | Marked call of `Keila.SandboxIndexes` (`test/support/sandbox_indexes.ex`), so that tests do not wait for the root group of other tests |
 
 ## Monthly routine
 

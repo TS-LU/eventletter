@@ -295,10 +295,15 @@ defmodule Keila.Events do
           audit!(updated, nil, actor, "event_updated", event.version, updated.version)
         end
 
+        promote_waiting(updated)
         updated
       else
         {:error, changeset} -> Repo.rollback(changeset)
       end
+    end)
+    |> tap(fn
+      {:ok, updated} -> enqueue_pending_notifications(updated)
+      _ -> :ok
     end)
   end
 
@@ -315,6 +320,8 @@ defmodule Keila.Events do
         :description,
         :location,
         :external_url,
+        :meeting_point,
+        :external_organiser,
         :invitation_text,
         :starts_at,
         :ends_at,
@@ -325,6 +332,9 @@ defmodule Keila.Events do
         :reply_deadline,
         :change_deadline,
         :capacity,
+        :max_guests,
+        :visibility,
+        :waitlist_enabled,
         :language,
         :sender_id
       ])
@@ -470,7 +480,9 @@ defmodule Keila.Events do
     existing = MapSet.new(exclude_ids)
     include_inactive? = Keyword.get(opts, :include_inactive, false)
 
+    # People who only registered for an event are not invited to others.
     (by_segment ++ by_id)
+    |> Enum.reject(&Keila.Events.Registrations.registration_only?/1)
     |> Enum.uniq_by(& &1.id)
     |> Enum.reject(&MapSet.member?(existing, &1.id))
     |> Enum.filter(&(include_inactive? or &1.status == :active))
@@ -558,11 +570,27 @@ defmodule Keila.Events do
   def remove_participant(%Participant{} = participant, actor) do
     event = Repo.get!(Event, participant.event_id)
 
-    if is_nil(event.invitations_sent_at) do
-      Repo.delete(participant)
-    else
-      set_state(participant, event, :cancelled_by_organiser, actor)
-    end
+    Repo.transaction(fn ->
+      event = lock_event!(event)
+
+      result =
+        if is_nil(event.invitations_sent_at),
+          do: Repo.delete(participant),
+          else: set_state(participant, event, :cancelled_by_organiser, actor)
+
+      case result do
+        {:ok, removed} ->
+          promote_waiting(event)
+          removed
+
+        {:error, reason} ->
+          Repo.rollback(reason)
+      end
+    end)
+    |> tap(fn
+      {:ok, _} -> enqueue_pending_notifications(event)
+      _ -> :ok
+    end)
   end
 
   defp initial_state(:opt_out), do: :planned
@@ -592,8 +620,8 @@ defmodule Keila.Events do
 
   @doc """
   Returns counts per reply state and the number of expected participants
-  (according to the reply mode). Rows whose contact was deleted are counted
-  separately as `:removed`.
+  (according to the reply mode), guests included (`:guests` alone).
+  Rows whose contact was deleted are counted separately as `:removed`.
   """
   @spec counts(Event.t()) :: %{atom() => non_neg_integer()}
   def counts(%Event{} = event) do
@@ -615,11 +643,20 @@ defmodule Keila.Events do
     base = Map.new(Participant.states(), &{&1, 0})
     counts = Map.merge(base, by_state)
 
+    guests =
+      event
+      |> participants_query()
+      |> where([p], not is_nil(p.contact_id))
+      |> where([p], p.state in ^expected_states(event.reply_mode))
+      |> select([p], coalesce(sum(p.guest_count), 0))
+      |> Repo.one()
+
     expected =
       @expected_states |> Map.fetch!(event.reply_mode) |> Enum.map(&counts[&1]) |> Enum.sum()
 
     counts
-    |> Map.put(:expected, expected)
+    |> Map.put(:expected, expected + guests)
+    |> Map.put(:guests, guests)
     |> Map.put(:removed, removed)
     |> Map.put(:total, Enum.sum(Map.values(by_state)))
   end
@@ -634,11 +671,15 @@ defmodule Keila.Events do
 
   @doc """
   Changes the reply of a participant. `action` is `:accept`, `:decline` or
-  `:maybe`.
+  `:maybe`. The option `:guests` says how many guests come along; without it
+  the number stays.
 
-  Checks reply mode, event state, deadlines and capacity in one transaction.
+  Checks reply mode, event state, deadlines and places in one transaction.
   The event row is locked when a capacity is set. Organisers (`{:user, id}`)
   are not bound by deadlines.
+
+  With a waiting list, a reply that finds no place puts the person on it
+  (state `:waitlisted`), and places that become free go to the people waiting.
 
   Returns `{:error, reason}` with reason one of `:event_closed`,
   `:no_reply_possible`, `:invalid_action`, `:deadline_passed`,
@@ -658,17 +699,24 @@ defmodule Keila.Events do
 
       with :ok <- check_event_open(event),
            :ok <- check_participant(participant),
-           {:ok, new_state} <- state_for_action(event, participant, action),
+           {:ok, wanted_state} <- state_for_action(event, participant, action),
            :ok <- check_deadlines(event, participant, actor),
-           :ok <- check_capacity(event, participant, new_state) do
-        if new_state == participant.state do
+           guests = guests_for(event, participant, action, opts),
+           {:ok, new_state} <- check_capacity(event, participant, wanted_state, guests) do
+        if new_state == participant.state and guests == participant.guest_count do
           participant
         else
-          do_set_state(participant, event, new_state, actor)
+          updated = do_set_state(participant, event, new_state, actor, guests)
+          promote_waiting(event)
+          Repo.get!(Participant, updated.id)
         end
       else
         {:error, reason} -> Repo.rollback(reason)
       end
+    end)
+    |> tap(fn
+      {:ok, updated} -> enqueue_pending_notifications(%Event{id: updated.event_id})
+      _ -> :ok
     end)
   end
 
@@ -678,6 +726,17 @@ defmodule Keila.Events do
       participant -> reply(participant, action, opts)
     end
   end
+
+  # Guests only come with someone who attends, at most as many as the event
+  # allows.
+  defp guests_for(event, participant, :accept, opts) do
+    opts
+    |> Keyword.get(:guests, participant.guest_count)
+    |> max(0)
+    |> min(event.max_guests)
+  end
+
+  defp guests_for(_event, _participant, _action, _opts), do: 0
 
   @doc """
   Returns why the participant cannot reply on the public page right now, or
@@ -740,29 +799,100 @@ defmodule Keila.Events do
   defp passed?(nil, _now), do: false
   defp passed?(deadline, now), do: DateTime.compare(now, deadline) == :gt
 
-  defp check_capacity(%Event{capacity: nil}, _participant, _new_state), do: :ok
+  defp check_capacity(%Event{capacity: nil}, _participant, new_state, _guests),
+    do: {:ok, new_state}
 
-  defp check_capacity(%Event{} = event, participant, new_state) do
+  defp check_capacity(%Event{} = event, participant, new_state, guests) do
     expected = expected_states(event.reply_mode)
+    attends? = participant.state in expected
 
-    if new_state in expected and participant.state not in expected do
-      taken =
-        event
-        |> participants_query()
-        |> where([p], p.state in ^expected and p.id != ^participant.id)
-        |> Repo.aggregate(:count)
+    cond do
+      new_state not in expected -> {:ok, new_state}
+      attends? and guests <= participant.guest_count -> {:ok, new_state}
+      places_taken(event, participant.id) + 1 + guests <= event.capacity -> {:ok, new_state}
+      # Whoever has a place keeps it; only the additional guests do not fit.
+      attends? -> {:error, :full}
+      event.waitlist_enabled -> {:ok, :waitlisted}
+      true -> {:error, :full}
+    end
+  end
 
-      if taken >= event.capacity, do: {:error, :full}, else: :ok
+  @doc """
+  Places taken by the people who are expected and their guests, without
+  `except_id`.
+  """
+  @spec places_taken(Event.t(), Participant.id() | nil) :: non_neg_integer()
+  def places_taken(%Event{} = event, except_id \\ nil) do
+    query =
+      event
+      |> participants_query()
+      |> where([p], p.state in ^expected_states(event.reply_mode) and not is_nil(p.contact_id))
+
+    query = if except_id, do: where(query, [p], p.id != ^except_id), else: query
+
+    query
+    |> select([p], coalesce(sum(1 + p.guest_count), 0))
+    |> Repo.one()
+  end
+
+  # Gives free places to the waiting list, in the order in which people joined
+  # it. Who does not fit with their guests waits on; a smaller group behind
+  # them can move up. The caller holds the lock on the event.
+  defp promote_waiting(%Event{waitlist_enabled: true, state: :published} = event) do
+    if passed?(event.starts_at, DateTime.utc_now()) do
+      :ok
     else
+      free = if event.capacity, do: event.capacity - places_taken(event)
+
+      event
+      |> participants_query()
+      |> where([p], p.state == :waitlisted and not is_nil(p.contact_id))
+      |> order_by([p], asc: p.waitlisted_at, asc: p.id)
+      |> Repo.all()
+      |> Enum.reduce(free, &promote(event, &1, &2))
+
       :ok
     end
   end
 
-  defp set_state(participant, event, state, actor) do
-    Repo.transaction(fn -> do_set_state(participant, event, state, actor) end)
+  defp promote_waiting(%Event{}), do: :ok
+
+  defp promote(event, participant, free) do
+    needed = 1 + participant.guest_count
+
+    if is_nil(free) or needed <= free do
+      do_set_state(participant, event, :accepted, :system, participant.guest_count)
+      insert_promotion!(event, participant)
+      free && free - needed
+    else
+      free
+    end
   end
 
-  defp do_set_state(participant, event, state, actor) do
+  # One email each time somebody moves up.
+  defp insert_promotion!(event, participant) do
+    since = participant.waitlisted_at || participant.updated_at
+
+    {:ok, _} =
+      %{
+        project_id: event.project_id,
+        event_id: event.id,
+        participant_id: participant.id,
+        kind: :promoted,
+        event_version: event.version,
+        dedupe_key: "promoted:#{participant.id}:#{inspect(since)}"
+      }
+      |> Notification.creation_changeset()
+      |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
+  end
+
+  defp set_state(participant, event, state, actor) do
+    Repo.transaction(fn ->
+      do_set_state(participant, event, state, actor, participant.guest_count)
+    end)
+  end
+
+  defp do_set_state(participant, event, state, actor, guests) do
     replied_by =
       case actor do
         {:user, _} -> :organiser
@@ -770,7 +900,18 @@ defmodule Keila.Events do
         _ -> :self
       end
 
-    updated = participant |> Participant.reply_changeset(state, replied_by) |> Repo.update!()
+    waitlisted_at =
+      cond do
+        state != :waitlisted -> nil
+        participant.state == :waitlisted -> participant.waitlisted_at
+        true -> DateTime.utc_now()
+      end
+
+    updated =
+      participant
+      |> Participant.reply_changeset(state, replied_by)
+      |> Ecto.Changeset.change(guest_count: guests, waitlisted_at: waitlisted_at)
+      |> Repo.update!()
 
     audit!(
       event,
@@ -825,6 +966,33 @@ defmodule Keila.Events do
       hmac
     )
   end
+
+  @doc "Returns the personal link that withdraws the consent of a participant (ADR 0032)."
+  @spec withdraw_url(Participant.t()) :: String.t()
+  def withdraw_url(%Participant{} = participant) do
+    hmac = Keila.PersonalLinks.hmac("event-withdraw", participant.id, participant.link_version)
+
+    KeilaWeb.Router.Helpers.public_event_url(
+      KeilaWeb.Endpoint,
+      :withdraw,
+      participant.id,
+      participant.link_version,
+      hmac
+    )
+  end
+
+  @doc "Checks a withdraw link like `verify_reply_link/3`; the link is made for this purpose only."
+  @spec verify_withdraw_link(String.t(), String.t(), String.t()) ::
+          {:ok, Participant.t()} | :error
+  def verify_withdraw_link(participant_id, link_version, hmac),
+    do:
+      Keila.PersonalLinks.verify(
+        "event-withdraw",
+        participant_id,
+        link_version,
+        hmac,
+        &get_participant/1
+      )
 
   @doc "Revokes all reply links of a participant issued so far."
   @spec revoke_reply_link(Participant.t(), actor()) :: {:ok, Participant.t()}
@@ -897,7 +1065,7 @@ defmodule Keila.Events do
 
           invited =
             from(n in Notification,
-              where: n.event_id == ^event.id and n.kind == :invitation,
+              where: n.event_id == ^event.id and n.kind in [:invitation, :confirmation],
               select: n.participant_id
             )
 
@@ -925,6 +1093,44 @@ defmodule Keila.Events do
           _ -> :ok
         end)
     end
+  end
+
+  @doc """
+  Publishes a draft with a public registration page, without sending
+  invitations (ADR 0031). Needs a sender for the confirmation emails.
+  """
+  @spec open_registration(Event.t(), actor()) :: {:ok, Event.t()} | {:error, atom()}
+  def open_registration(%Event{} = event, actor) do
+    Repo.transaction(fn ->
+      event = lock_event!(event)
+
+      cond do
+        event.state != :draft ->
+          Repo.rollback(:event_closed)
+
+        event.visibility != :public or event.reply_mode == :info ->
+          Repo.rollback(:not_supported)
+
+        is_nil(event.sender_id) ->
+          Repo.rollback(:no_sender)
+
+        # Who is responsible for the data must be named first (ADR 0032).
+        not Keila.Privacy.ready?(event.project_id) ->
+          Repo.rollback(:privacy_not_ready)
+
+        true ->
+          updated = event |> Event.state_changeset(:published) |> Repo.update!()
+          audit!(updated, nil, actor, "registration_opened", nil, "published")
+          updated
+      end
+    end)
+  end
+
+  @doc "Sends the email that confirms a registration, with the personal link."
+  @spec send_confirmation(Event.t(), Participant.t()) :: :ok
+  def send_confirmation(%Event{} = event, %Participant{} = participant) do
+    insert_notification!(event, participant, :confirmation)
+    enqueue_pending_notifications(event)
   end
 
   @doc """
@@ -1325,8 +1531,12 @@ defmodule Keila.Events do
     |> Repo.insert!()
   end
 
+  # Not `FOR UPDATE`: a transaction that added a participant holds a share lock
+  # on the key of the event, and two of those would deadlock. The lock still
+  # conflicts with itself and with deleting the event, so callers run one after
+  # the other. Only an insert that refers to the event is not held back.
   defp lock_event!(%Event{id: id}) do
-    from(e in Event, where: e.id == ^id, lock: "FOR UPDATE") |> Repo.one!()
+    from(e in Event, where: e.id == ^id, lock: "FOR NO KEY UPDATE") |> Repo.one!()
   end
 
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)

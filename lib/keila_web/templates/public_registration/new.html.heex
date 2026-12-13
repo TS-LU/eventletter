@@ -1,0 +1,131 @@
+<div class="bg-white rounded p-6 md:p-8 flex flex-col gap-4">
+  <h1 class="text-2xl font-bold">{@event.title}</h1>
+
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+    <dt class="font-semibold">{dgettext("events", "When")}</dt>
+    <dd>{format_when(@event)}</dd>
+    <%= if @event.location do %>
+      <dt class="font-semibold">{dgettext("events", "Where")}</dt>
+      <dd>{@event.location}</dd>
+    <% end %>
+    <%= if @event.meeting_point do %>
+      <dt class="font-semibold">{dgettext("events", "Meeting point")}</dt>
+      <dd>{@event.meeting_point}</dd>
+    <% end %>
+    <%= if @event.external_organiser do %>
+      <dt class="font-semibold">{dgettext("events", "Organised by")}</dt>
+      <dd>{@event.external_organiser}</dd>
+    <% end %>
+  </dl>
+
+  <p :if={@event.description} class="whitespace-pre-line">{@event.description}</p>
+
+  <p :if={@error} class="p-3 bg-red-100 rounded" role="alert">{error_message(@error)}</p>
+
+  <%= if @full? do %>
+    <p class="p-3 bg-gray-100 rounded">{dgettext("events", "All places are taken.")}</p>
+  <% else %>
+    <form
+      method="post"
+      action={Routes.public_registration_path(@conn, :create, @event.id)}
+      class="flex flex-col gap-3"
+      id="registration-form"
+    >
+      <h2 class="text-xl font-semibold">{dgettext("events", "Register")}</h2>
+      <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+      <label class="flex flex-col gap-1">
+        <span class="font-semibold">{dgettext("events", "First name")}</span>
+        <input
+          type="text"
+          name="registration[first_name]"
+          value={@values["first_name"]}
+          required
+          maxlength="100"
+          autocomplete="given-name"
+          class="border-2 border-gray-300 rounded p-2"
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-semibold">
+          {dgettext("events", "Last name")}
+          <span :if={@privacy.last_name_optional} class="font-normal text-gray-600">
+            ({dgettext("events", "optional")})
+          </span>
+        </span>
+        <input
+          type="text"
+          name="registration[last_name]"
+          value={@values["last_name"]}
+          required={!@privacy.last_name_optional}
+          maxlength="100"
+          autocomplete="family-name"
+          class="border-2 border-gray-300 rounded p-2"
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-semibold">{dgettext("events", "Email address")}</span>
+        <input
+          type="email"
+          name="registration[email]"
+          value={@values["email"]}
+          required
+          maxlength="254"
+          autocomplete="email"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          class="border-2 border-gray-300 rounded p-2"
+        />
+      </label>
+      <label :if={@event.max_guests > 0} class="flex flex-col gap-1">
+        <span class="font-semibold">{dgettext("events", "Guests you bring")}</span>
+        <select name="registration[guest_count]" class="border-2 border-gray-300 rounded p-2 w-32">
+          <option :for={count <- 0..@event.max_guests} value={count}>{count}</option>
+        </select>
+      </label>
+      <div class="hidden" aria-hidden="true">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+      <%!-- Eventletter: explicit consent for special categories of data (Art. 9 GDPR), never pre-ticked (ADR 0032). --%>
+      <div :if={@consent_required?} class="flex flex-col gap-1">
+        <label class="flex gap-3 items-start min-h-[2.75rem]">
+          <input
+            type="checkbox"
+            name="registration[art9_consent]"
+            value="true"
+            required
+            class="mt-1 h-5 w-5 shrink-0"
+            aria-describedby="consent-error"
+          />
+          <span>{consent_text(@privacy)}</span>
+        </label>
+        <p
+          :if={error_fields(@error)[:art9_consent]}
+          id="consent-error"
+          class="text-red-700"
+          role="alert"
+        >
+          {dgettext("events", "Please tick the box to register.")}
+        </p>
+      </div>
+      <%!-- Eventletter: first stage of the privacy notice (ADR 0032). --%>
+      <section
+        class="text-sm text-gray-700 flex flex-col gap-2"
+        aria-label={dgettext("events", "Privacy")}
+      >
+        <p>{notice_text(@privacy)}</p>
+        <p>
+          <a
+            href={Routes.public_registration_path(@conn, :privacy, @event.id)}
+            class="underline inline-flex items-center min-h-[2.75rem]"
+          >
+            {dgettext("events", "Privacy notice")}
+          </a>
+        </p>
+      </section>
+      <button type="submit" class="button button--cta button--large">
+        {dgettext("events", "Register")}
+      </button>
+    </form>
+  <% end %>
+</div>

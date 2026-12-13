@@ -1,0 +1,86 @@
+<%!-- Second stage of the privacy notice (ADR 0032) --%>
+<div class="bg-white rounded p-6 md:p-8 flex flex-col gap-4">
+  <h1 class="text-2xl font-bold">{dgettext("events", "Privacy notice")}</h1>
+  <p class="text-sm text-gray-600">{@event.title}</p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Who is responsible")}</h2>
+  <p>{controller_details(@privacy)}</p>
+  <p :if={@privacy.dpo_appointed}>
+    {dgettext("events", "Data protection officer: %{contact}.", contact: @privacy.dpo_contact)}
+  </p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Why and on what basis")}</h2>
+  <p>
+    {dgettext(
+      "events",
+      "Your name, email address and number of guests are used to register you for this event, to send the confirmation and messages about this event, and to organise the event. The basis is the registration that you ask for (Art. 6(1)(b) GDPR) and our interest in organising the event (Art. 6(1)(f) GDPR)."
+    )}
+  </p>
+  <p :if={Keila.Privacy.art9_required?(@privacy)}>
+    {dgettext(
+      "events",
+      "Because taking part in an event of this organisation can reveal an opinion or membership, we ask for your explicit consent (Art. 9(2)(a) GDPR). You can withdraw it at any time with the link in every message about the event or on your reply page. Then you are signed out and your data are deleted."
+    )}
+  </p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Until you confirm")}</h2>
+  <p>
+    {dgettext(
+      "events",
+      "We send one email with a link. Without your confirmation, we delete your details after %{hours} hours and you are not registered. To limit misuse, we keep a value derived from your email address for 24 hours; it cannot be turned back into the address (Art. 6(1)(f) GDPR).",
+      hours: @hours
+    )}
+  </p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Recipients and tracking")}</h2>
+  <p>
+    {dgettext(
+      "events",
+      "Your details are visible to the people who organise this event and to the service that sends the emails for this system. We do not track opens or clicks and load no external content on the registration pages or in the registration emails."
+    )}
+  </p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "How long we keep your data")}</h2>
+  <p>
+    {dgettext(
+      "events",
+      "We delete your name, email address and number of guests %{period} after the event, unless you are still registered for another event. Only the number of participants stays, without names. In the backups, deleted data are overwritten after %{days} days.",
+      period: period_text(@privacy),
+      days: Keila.Privacy.backup_days()
+    )}
+  </p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Your rights")}</h2>
+  <p>
+    {dgettext(
+      "events",
+      "You have the right of access, rectification, erasure and restriction of processing, and the right to object. To use them, write to the address above."
+    )}
+  </p>
+  <p>
+    {dgettext(
+      "events",
+      "You can complain to the supervisory authority: %{authority}.",
+      authority: @privacy.supervisory_authority
+    )}
+  </p>
+
+  <p :if={@privacy.privacy_url}>
+    <a
+      href={@privacy.privacy_url}
+      class="underline inline-flex items-center min-h-[2.75rem]"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {dgettext("events", "Privacy policy of the organisation")}
+    </a>
+  </p>
+  <p>
+    <a
+      href={Routes.public_registration_path(@conn, :new, @event.id)}
+      class="underline inline-flex items-center min-h-[2.75rem]"
+    >
+      {dgettext("events", "Back to the registration")}
+    </a>
+  </p>
+</div>

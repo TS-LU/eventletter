@@ -24,6 +24,7 @@ defmodule Keila.Demo.SeedTest do
 
     user = Repo.get_by!(Keila.Auth.User, email: "visitor@example.org")
     assert user.activated_at
+    refute user.locale
     refute Auth.has_permission?(user.id, project.group_id, "administer_keila")
 
     assert {:ok, _} =

@@ -30,12 +30,17 @@ defmodule Keila.Events.Participant do
 
     field(:state, Ecto.Enum, values: @states)
     field(:guest_count, :integer, default: 0)
+    field(:waitlisted_at, :utc_datetime_usec)
     field(:replied_at, :utc_datetime)
     field(:replied_by, Ecto.Enum, values: @replied_by)
     field(:attendance, Ecto.Enum, values: @attendance)
     field(:link_version, :integer, default: 1)
     field(:delivery_failed_at, :utc_datetime)
     field(:delivery_failed_by, :string)
+    # Explicit consent to special categories of data (Art. 9 GDPR, ADR 0032).
+    field(:art9_consent_at, :utc_datetime)
+    field(:consent_version, :string)
+    field(:consent_withdrawn_at, :utc_datetime)
 
     timestamps()
   end

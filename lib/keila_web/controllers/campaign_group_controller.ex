@@ -166,8 +166,8 @@ defmodule KeilaWeb.CampaignGroupController do
       :info,
       dngettext(
         "eventletter",
-        "The dossier now has %{count} date poll.",
-        "The dossier now has %{count} date polls.",
+        "The dossier now has %{count} poll.",
+        "The dossier now has %{count} polls.",
         count
       )
     )

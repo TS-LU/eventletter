@@ -46,7 +46,7 @@ msgstr "API-Key"
 #: lib/keila_web/templates/layout/_menu.html.heex:144
 #, elixir-autogen, elixir-format
 msgid "Account"
-msgstr "Account"
+msgstr "Konto"
 
 #: lib/keila_web/templates/form/edit_live.html.heex:779
 #, elixir-autogen, elixir-format

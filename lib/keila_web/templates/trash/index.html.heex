@@ -4,7 +4,7 @@
     <p class="text-gray-300 max-w-2xl">
       {dgettext(
         "eventletter",
-        "Deleted contacts, campaigns, event drafts and date poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again.",
+        "Deleted contacts, campaigns, event drafts and poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again.",
         days: Keila.Trash.retention_days(@current_project.id)
       )}
     </p>

@@ -27,7 +27,7 @@ defmodule Keila.Mailings.CampaignAudience do
   end
 
   defp count(%Campaign{} = campaign, segment) do
-    segment_filter = if segment, do: segment.filter, else: %{}
+    segment_filter = Keila.Events.Registrations.audience_filter(segment)
     filter = %{"$and" => [segment_filter, %{"status" => "active"}]}
     Contacts.get_project_contacts_count(campaign.project_id, filter: filter)
   end

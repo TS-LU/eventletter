@@ -115,6 +115,8 @@ defmodule Keila.Archive.Documents do
     details = [
       [dgettext("eventletter", "Date"), period(event.starts_at, event.ends_at, event, context)],
       [dgettext("eventletter", "Place"), present(event.location)],
+      [dgettext("eventletter", "Meeting point"), present(event.meeting_point)],
+      [dgettext("eventletter", "Organised by"), present(event.external_organiser)],
       [
         dgettext("eventletter", "Reply by"),
         event.reply_deadline && datetime(event.reply_deadline, context)
@@ -205,7 +207,7 @@ defmodule Keila.Archive.Documents do
     sections =
       [
         %{
-          heading: dgettext("eventletter", "Date poll"),
+          heading: dgettext("eventletter", "Poll"),
           blocks: [
             pairs(details),
             %{type: "text", paragraphs: Text.paragraphs(poll.description)}
@@ -226,7 +228,7 @@ defmodule Keila.Archive.Documents do
       |> Enum.reject(&is_nil/1)
 
     %{
-      kind: dgettext("eventletter", "Date poll"),
+      kind: dgettext("eventletter", "Poll"),
       title: poll.title,
       meta: [[dgettext("eventletter", "Fixed date"), chosen || "–"]],
       sections: sections,
@@ -274,7 +276,7 @@ defmodule Keila.Archive.Documents do
       meta: [
         [dgettext("eventletter", "Emails"), length(campaigns)],
         [dgettext("eventletter", "Events"), length(events)],
-        [dgettext("eventletter", "Date polls"), length(polls)]
+        [dgettext("eventletter", "Polls"), length(polls)]
       ],
       sections: overview ++ item_sections,
       files: Enum.flat_map(items, & &1.files),

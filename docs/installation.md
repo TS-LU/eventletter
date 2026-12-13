@@ -21,6 +21,10 @@ curl -fsSL https://raw.githubusercontent.com/TS-LU/eventletter/main/deploy/.env.
 chmod 600 .env
 ```
 
+The first administrator reads a page "Important notes before the start" after
+the first sign-in. It lists what you take on by running an instance (see
+[operator-duties.md](operator-duties.md)); it adds no terms of use.
+
 ## 2. Configure
 
 Edit `.env`. At least set:

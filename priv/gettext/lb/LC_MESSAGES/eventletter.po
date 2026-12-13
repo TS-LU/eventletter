@@ -93,3 +93,237 @@ msgstr "Et ass nach keen agelueden. Op der Säit vum Event wiels du aus, wie age
 
 msgid "Open the event and invite"
 msgstr "Event opmaachen an alueden"
+
+#, elixir-autogen, elixir-format
+msgid "A data protection officer is appointed"
+msgstr "E Dateschutzbeoptraagten ass benannt"
+
+#, elixir-autogen, elixir-format
+msgid "Address"
+msgstr "Adress"
+
+#, elixir-autogen, elixir-format
+msgid "Before it can open, the privacy settings need to be completed:"
+msgstr "Fir dass si opgoe kann, mussen als éischt d’Dateschutz-Astellunge komplett sinn:"
+
+#, elixir-autogen, elixir-format
+msgid "Before registration can open, the project settings (tab Privacy) must name who is responsible for the data and the supervisory authority, and the purpose of the organisation must be answered."
+msgstr "Éier d’Umeldung opgoe kann, mussen an den Astellunge vum Projet (Reider Dateschutz) de Responsabelen an d’Kontrollautoritéit genannt an d’Fro nom Zweck vun der Organisatioun beäntwert sinn."
+
+#, elixir-autogen, elixir-format
+msgid "Complete: the registration of events can open."
+msgstr "Komplett: D’Umeldung fir Evenementer kann opgoen."
+
+#, elixir-autogen, elixir-format
+msgid "Contact of the data protection officer"
+msgstr "Kontakt vum Dateschutzbeoptraagten"
+
+#, elixir-autogen, elixir-format
+msgid "Email address for privacy requests"
+msgstr "E-Mail-Adress fir Dateschutzufroen"
+
+#, elixir-autogen, elixir-format
+msgid "Empty means %{months} months. Name and email address are deleted after this time. A longer time needs a reason below."
+msgstr "Eidel heescht %{months} Méint. Numm an E-Mail-Adress ginn no dëser Zäit geläscht. Eng méi laang Zäit brauch ënnen eng Begrënnung."
+
+#, elixir-autogen, elixir-format
+msgid "Ideological or philosophical"
+msgstr "Ideologesch oder philosophesch"
+
+#, elixir-autogen, elixir-format
+msgid "Is the organisation active for a political, religious, ideological or trade union purpose? Then taking part in an event can reveal such an opinion or membership, and the registration form asks for an explicit consent. You can change this later in the project settings."
+msgstr "Ass d’Organisatioun politesch, reliéis, ideologesch oder gewerkschaftlech aktiv? Da kann d’Participatioun un engem Evenement esou eng Iwwerzeegung oder Memberschaft verroden, an d’Umeldeformular freet no enger ausdrécklecher Averständnis. Dir kënnt dat méi spéit an den Astellunge vum Projet änneren."
+
+#, elixir-autogen, elixir-format
+msgid "Is the organisation active for a political, religious, ideological or trade union purpose? Then the registration form asks for an explicit consent. Every change is logged."
+msgstr "Ass d’Organisatioun politesch, reliéis, ideologesch oder gewerkschaftlech aktiv? Da freet d’Umeldeformular no enger ausdrécklecher Averständnis. All Ännerung gëtt protokolléiert."
+
+#, elixir-autogen, elixir-format
+msgid "Link to the privacy policy"
+msgstr "Link zur Dateschutzerklärung"
+
+#, elixir-autogen, elixir-format
+msgid "Log of changes"
+msgstr "Protokoll vun den Ännerungen"
+
+#, elixir-autogen, elixir-format
+msgid "Months to keep registrations after the event"
+msgstr "Méint, déi Umeldunge no dem Evenement gespäichert ginn"
+
+#, elixir-autogen, elixir-format
+msgid "Months to keep registrations: %{old} → %{new}"
+msgstr "Méint bis d’Umeldunge geläscht ginn: %{old} → %{new}"
+
+#, elixir-autogen, elixir-format
+msgid "None of these"
+msgstr "Keen dovun"
+
+#, elixir-autogen, elixir-format
+msgid "Optional. Shown next to the built-in privacy notice."
+msgstr "Optional. Gëtt niewent dem agebaute Dateschutzhiweis ugewisen."
+
+#, elixir-autogen, elixir-format
+msgid "Other special categories (for example health or origin)"
+msgstr "Aner besonnesch Kategorien (zum Beispill Gesondheet oder Hierkonft)"
+
+#, elixir-autogen, elixir-format
+msgid "Please answer this question: choose \"None of these\", or one or more purposes, but not both."
+msgstr "Wgl. beäntwert dës Fro: Wielt „Keen dovun“ oder een oder méi Zwecker, awer net béid."
+
+#, elixir-autogen, elixir-format
+msgid "Political"
+msgstr "Politesch"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy"
+msgstr "Dateschutz"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy settings"
+msgstr "Dateschutz-Astellungen"
+
+#, elixir-autogen, elixir-format
+msgid "Purpose of the organisation"
+msgstr "Zweck vun der Organisatioun"
+
+#, elixir-autogen, elixir-format
+msgid "Purpose of the organisation: %{old} → %{new}"
+msgstr "Zweck vun der Organisatioun: %{old} → %{new}"
+
+#, elixir-autogen, elixir-format
+msgid "Reason for a longer time"
+msgstr "Begrënnung fir eng méi laang Zäit"
+
+#, elixir-autogen, elixir-format
+msgid "Religious"
+msgstr "Reliéis"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible for personal data (name)"
+msgstr "Responsabel fir perséinlech Daten (Numm)"
+
+#, elixir-autogen, elixir-format
+msgid "Still missing:"
+msgstr "Et feelt nach:"
+
+#, elixir-autogen, elixir-format
+msgid "Supervisory authority"
+msgstr "Kontrollautoritéit"
+
+#, elixir-autogen, elixir-format
+msgid "The authority of your country where people can complain, with its address or website."
+msgstr "D’Autoritéit vun Ärem Land, bei där sech d’Persoune beschwéiere kënnen, mat Adress oder Websäit."
+
+#, elixir-autogen, elixir-format
+msgid "The last name is optional on the registration form. Otherwise it is required, for the list of participants and the entry."
+msgstr "De Familljennumm ass am Umeldeformular optional. Soss ass en obligatoresch, fir d’Lëscht vun den Participanten an den Abléck."
+
+#, elixir-autogen, elixir-format
+msgid "These details appear in the privacy notice of the public registration of events. The registration can open only when they are complete. The protections cannot be switched off."
+msgstr "Dës Angabe stinn am Dateschutzhiweis vun der ëffentlecher Umeldung fir Evenementer. D’Umeldung kann nëmmen opgoen, wann si komplett sinn. D’Schutzfunktioune kënnen net ausgeschalt ginn."
+
+#, elixir-autogen, elixir-format
+msgid "Trade union"
+msgstr "Gewerkschaftlech"
+
+#, elixir-autogen, elixir-format
+msgid "address"
+msgstr "Adress"
+
+#, elixir-autogen, elixir-format
+msgid "contact of the data protection officer"
+msgstr "Kontakt vum Dateschutzbeoptraagten"
+
+#, elixir-autogen, elixir-format
+msgid "email address"
+msgstr "E-Mail-Adress"
+
+#, elixir-autogen, elixir-format
+msgid "name of the responsible party"
+msgstr "Numm vum Responsabelen"
+
+#, elixir-autogen, elixir-format
+msgid "none"
+msgstr "keen"
+
+#, elixir-autogen, elixir-format
+msgid "not answered"
+msgstr "net beäntwert"
+
+#, elixir-autogen, elixir-format
+msgid "purpose of the organisation"
+msgstr "Zweck vun der Organisatioun"
+
+#, elixir-autogen, elixir-format
+msgid "required"
+msgstr "obligatoresch"
+
+#, elixir-autogen, elixir-format
+msgid "standard"
+msgstr "Standard"
+
+#, elixir-autogen, elixir-format
+msgid "supervisory authority"
+msgstr "Kontrollautoritéit"
+
+#, elixir-autogen, elixir-format
+msgid "Important notes before the start"
+msgstr "Wichteg Hiweiser virum Start"
+
+#, elixir-autogen, elixir-format
+msgid "Please read these notes once to the end. They are information, not terms of use."
+msgstr "Liest wgl. dës Hiweiser eemol bis zum Enn. Si si Informatioun, keng Benotzungsbedéngungen."
+
+#, elixir-autogen, elixir-format
+msgid "Please read the text and tick the box to continue."
+msgstr "Liest wgl. den Text a kräizt d’Këschtchen un, fir virunzefueren."
+
+#, elixir-autogen, elixir-format
+msgid "I have taken note of these notes."
+msgstr "Ech hunn dës Hiweiser zur Kenntnis geholl."
+
+#, elixir-autogen, elixir-format
+msgid "Taken note of on %{date} by %{email}."
+msgstr "Zur Kenntnis geholl den %{date} vum %{email}."
+
+#, elixir-autogen, elixir-format
+msgid "Jump to the end of the text"
+msgstr "Bis zum Enn vum Text sprangen"
+
+#, elixir-autogen, elixir-format
+msgid "Read the text to the end, then tick the box below."
+msgstr "Liest den Text bis zum Enn a kräizt dann ënnen d’Këschtchen un."
+
+#, elixir-autogen, elixir-format
+msgid "You have reached the end. Tick the box to continue."
+msgstr "Dir sidd um Enn ukomm. Kräizt d’Këschtchen un, fir virunzefueren."
+
+#, elixir-autogen, elixir-format
+msgid "Terms of use"
+msgstr "Benotzungsbedéngungen"
+
+#, elixir-autogen, elixir-format
+msgid "Please read the terms of use and tick the box to sign up."
+msgstr "Liest wgl. d’Benotzungsbedéngungen a kräizt d’Këschtchen un, fir Iech anzeschreiwen."
+
+#, elixir-autogen, elixir-format
+msgid "I have read the terms of use and accept them."
+msgstr "Ech hunn d’Benotzungsbedéngungen gelies an akzeptéieren se."
+
+#, elixir-autogen, elixir-format
+msgid "New poll"
+msgstr "Nei Ëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "Poll"
+msgstr "Ëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "Polls"
+msgstr "Ëmfroen"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} poll"
+msgid_plural "%{count} polls"
+msgstr[0] "%{count} Ëmfro"
+msgstr[1] "%{count} Ëmfroen"

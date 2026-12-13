@@ -53,6 +53,27 @@ defmodule KeilaWeb.ThemeHelpers do
     """
   end
 
+  @doc """
+  Sets light or dark on `<html>` before the first paint, from the choice stored
+  in the browser. Used by the app and the error page.
+  """
+  def theme_mode_script(assigns) do
+    ~H"""
+    <script>
+      (function () {
+        var choice = "auto"
+        try {
+          choice = window.localStorage.getItem("eventletter-theme") || "auto"
+        } catch (_error) {}
+        var light =
+          choice === "light" ||
+          (choice !== "dark" && window.matchMedia("(prefers-color-scheme: light)").matches)
+        document.documentElement.dataset.theme = light ? "light" : "dark"
+      })()
+    </script>
+    """
+  end
+
   @doc "Favicon link for a theme with a logo."
   attr :theme, Theme, required: true
 
@@ -80,6 +101,7 @@ defmodule KeilaWeb.ThemeHelpers do
       <img
         src={@theme.logo_url}
         alt={@theme.name}
+        data-brand-logo
         class={["object-contain object-left", @img_class || @class]}
       />
     <% else %>
@@ -96,14 +118,14 @@ defmodule KeilaWeb.ThemeHelpers do
 
   def public_brand_footer(assigns) do
     ~H"""
-    <footer class="mt-8 flex items-center justify-center gap-2 text-sm text-gray-500">
+    <footer class="mt-8 flex items-center justify-center gap-2 text-sm text-gray-600">
       <%= if Themes.default_brand?(@theme) do %>
         <span class="flex h-5 w-5">{KeilaWeb.IconHelper.render_icon(:logo)}</span>
         <span>{@theme.name}</span>
         <span aria-hidden="true">·</span>
       <% end %>
       <a
-        href={Application.get_env(:keila, :source_code_url)}
+        href={Keila.Instance.source_code_url()}
         class="underline inline-flex items-center min-h-[2.75rem]"
       >
         {Gettext.dgettext(KeilaWeb.Gettext.Backend, "eventletter", "Source code")}

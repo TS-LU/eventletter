@@ -29,5 +29,48 @@
         )}
       <% end %>
     </div>
+
+    <%!-- Eventletter: purpose of the organisation, no preselection (ADR 0032) --%>
+    <fieldset class="form-row flex flex-col gap-1" aria-describedby="purposes-help">
+      <legend class="mb-1">
+        {dgettext("eventletter", "Purpose of the organisation")}
+        <span class="text-gray-400">({dgettext("eventletter", "required")})</span>
+      </legend>
+      <p id="purposes-help" class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Is the organisation active for a political, religious, ideological or trade union purpose? Then taking part in an event can reveal such an opinion or membership, and the registration form asks for an explicit consent. You can change this later in the project settings."
+        )}
+      </p>
+      <p :if={assigns[:purpose_error]} class="p-3 bg-red-100 text-red-900 rounded" role="alert">
+        {dgettext(
+          "eventletter",
+          "Please answer this question: choose \"None of these\", or one or more purposes, but not both."
+        )}
+      </p>
+      <label
+        :for={{value, name} <- Keila.Privacy.purpose_options()}
+        class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]"
+      >
+        <input
+          type="checkbox"
+          name="purposes[]"
+          value={value}
+          checked={value in @purposes}
+          class="mt-1"
+        />
+        <span>{name}</span>
+      </label>
+      <label class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]">
+        <input
+          type="checkbox"
+          name="purposes[]"
+          value="none"
+          checked={"none" in @purposes}
+          class="mt-1"
+        />
+        <span>{dgettext("eventletter", "None of these")}</span>
+      </label>
+    </fieldset>
   </.form>
 </div>

@@ -23,9 +23,12 @@ import { FileManager } from "./hooks/file_manager"
 import { FormFieldKey } from "./hooks/form-field-key"
 import { RememberUnsaved } from "./hooks/remember-unsaved"
 import { Sortable } from "./hooks/sortable"
+import "./hooks/brand-logo" // Eventletter: dark and wide logos
 import "./hooks/poll-dates" // Eventletter: date rows of the date poll form (ADR 0011)
 import "./hooks/poll-choices" // Eventletter: options of a choice (ADR 0029)
+import "./hooks/poll-editor" // Eventletter: sorting, calendar and preview of the poll form
 import "./hooks/whats-new" // Eventletter: "What's new" window after an update
+import "./hooks/notice-gate" // Eventletter: text to read to the end before acknowledging (ADR 0033)
 import "./hooks/eventletter-menu" // Eventletter: side menu in collapsible groups
 import "./hooks/eventletter-theme" // Eventletter: light and dark interface
 import "./editor/insert-at-cursor" // Eventletter: insert text at the cursor (ADR 0017)

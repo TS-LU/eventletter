@@ -1,10 +1,10 @@
 <div class="flex flex-col gap-8">
   <section aria-labelledby="group-polls-heading">
     <h2 id="group-polls-heading" class="text-xl mb-4">
-      {dgettext("eventletter", "Date polls in this dossier")}
+      {dgettext("eventletter", "Polls in this dossier")}
     </h2>
     <p :if={@polls == []} class="text-gray-400" id="group-polls-empty">
-      {dgettext("eventletter", "No date polls in this dossier yet. Choose them below.")}
+      {dgettext("eventletter", "No polls in this dossier yet. Choose them below.")}
     </p>
     <ul :if={@polls != []} class="flex flex-col gap-2" id="group-polls">
       <li
@@ -25,16 +25,16 @@
 
   <section aria-labelledby="choose-polls-heading">
     <h2 id="choose-polls-heading" class="text-xl mb-4">
-      {dgettext("eventletter", "Choose date polls")}
+      {dgettext("eventletter", "Choose polls")}
     </h2>
     <%= if @all_items == [] do %>
-      <p class="text-gray-400">{dgettext("eventletter", "The project has no date polls yet.")}</p>
+      <p class="text-gray-400">{dgettext("eventletter", "The project has no polls yet.")}</p>
     <% else %>
       {render("_choose.html",
         id: "choose-polls",
         action: Routes.campaign_group_path(@conn, :set_polls, @current_project.id, @group.id),
         name: "poll_ids[]",
-        legend: dgettext("eventletter", "Date polls of the project"),
+        legend: dgettext("eventletter", "Polls of the project"),
         selected: MapSet.new(@polls, & &1.id),
         options: Enum.map(@all_items, &poll_option/1)
       )}

@@ -170,6 +170,21 @@ defmodule KeilaWeb.EventView do
   def reply_mode_label(:info), do: dgettext("eventletter", "Information only")
   def reply_mode_label(:open), do: dgettext("eventletter", "Open registration")
 
+  # Nothing for a new event that has not chosen a number of guests.
+  def guests_value(form, %{data: %{id: nil}}) do
+    case Phoenix.HTML.Form.input_value(form, :max_guests) do
+      0 -> if form.params["max_guests"] == "0", do: "0", else: ""
+      value -> value
+    end
+  end
+
+  def guests_value(form, _changeset), do: Phoenix.HTML.Form.input_value(form, :max_guests)
+
+  # A public event can be published for registration without any invitation.
+  def state_label(%{state: :published, invitations_sent_at: nil}),
+    do: dgettext("eventletter", "Published")
+
+  def state_label(%{state: state}), do: state_label(state)
   def state_label(:draft), do: dgettext("eventletter", "Draft")
   def state_label(:published), do: dgettext("eventletter", "Invitations sent")
   def state_label(:cancelled), do: dgettext("eventletter", "Cancelled")
@@ -280,6 +295,13 @@ defmodule KeilaWeb.EventView do
 
   def error_message(:no_sender),
     do: dgettext("eventletter", "Please choose a sender for this event first.")
+
+  def error_message(:privacy_not_ready),
+    do:
+      dgettext(
+        "eventletter",
+        "Before registration can open, the project settings (tab Privacy) must name who is responsible for the data and the supervisory authority, and the purpose of the organisation must be answered."
+      )
 
   def error_message(:capacity_exceeded),
     do:

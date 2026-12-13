@@ -1,0 +1,44 @@
+<%!--
+  Text that has to be read to the end before it can be acknowledged (ADR 0033).
+  Without JavaScript, the checkbox is available at once. With it, the checkbox
+  becomes available when the end of the text has been reached by scrolling, by
+  the keyboard or with the link "Jump to the end of the text", or when the
+  text fits on the screen. The server does not trust the script: the page that
+  receives the form checks the checkbox and the hash of the text.
+--%>
+<div
+  data-notice-gate
+  data-notice-done={
+    dgettext("eventletter", "You have reached the end. Tick the box to continue.")
+  }
+  class="flex flex-col gap-3"
+>
+  <a href={"##{@id}-end"} data-notice-jump class="underline touch-target self-start">
+    {dgettext("eventletter", "Jump to the end of the text")}
+  </a>
+  <div
+    id={@id}
+    data-notice-text
+    tabindex="0"
+    role="region"
+    aria-label={@label}
+    class="prose prose-invert max-w-none max-h-96 overflow-y-auto rounded border border-gray-600 bg-gray-800 p-4"
+  >
+    {Phoenix.HTML.raw(@html)}
+    <span id={"#{@id}-end"} tabindex="-1" data-notice-end></span>
+  </div>
+  <p data-notice-status role="status" aria-live="polite" class="text-sm text-gray-300">
+    {dgettext("eventletter", "Read the text to the end, then tick the box below.")}
+  </p>
+  <input type="hidden" name={@hash_name} value={@hash} />
+  <label class="flex items-start gap-3 touch-target">
+    <input
+      type="checkbox"
+      name={@ack_name}
+      value="true"
+      data-notice-ack
+      class="mt-1 h-6 w-6 shrink-0 text-black"
+    />
+    <span>{@ack_label}</span>
+  </label>
+</div>

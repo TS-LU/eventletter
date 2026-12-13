@@ -66,6 +66,7 @@ Keila's newsletter features.
 | [Start page built around tasks](#a-start-page-built-around-your-tasks), light or dark | – | ✓ |
 | [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |
 | [Date polls](#date-polls) with personal links and a results grid | – | ✓ |
+| [Open registration](docs/events.md#open-registration) with confirmation by email, limited places, guests and a waiting list | – | ✓ |
 | [Campaign and event templates](#campaign-and-event-templates) | – | ✓ |
 | [Layouts without HTML](#layouts-without-html) | – | ✓ |
 | [PDF attachments](#pdf-attachments) for campaigns and events | – | ✓ |

@@ -1655,8 +1655,8 @@ msgstr "Campagne"
 msgid "Event draft"
 msgstr "Brouillon d’événement"
 
-msgid "Date poll draft"
-msgstr "Brouillon de sondage de dates"
+msgid "Poll draft"
+msgstr "Brouillon de sondage"
 
 msgid "Contacts"
 msgstr "Contacts"
@@ -1667,8 +1667,8 @@ msgstr "Campagnes"
 msgid "Event drafts"
 msgstr "Brouillons d’événements"
 
-msgid "Date poll drafts"
-msgstr "Brouillons de sondages de dates"
+msgid "Poll drafts"
+msgstr "Brouillons de sondages"
 
 msgid "A contact with the same email address exists already. Delete or change it first, then restore again."
 msgstr "Un contact avec la même adresse e-mail existe déjà. Supprime-le ou modifie-le d’abord, puis restaure à nouveau."
@@ -1679,8 +1679,8 @@ msgstr "L’élément n’a pas pu être restauré, car il entre en conflit avec
 msgid "The item is no longer in the trash."
 msgstr "L’élément n’est plus dans la corbeille."
 
-msgid "Deleted contacts, campaigns, event drafts and date poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again."
-msgstr "Les contacts, campagnes, brouillons d’événements et brouillons de sondages de dates supprimés restent ici %{days} jours. Un élément restauré revient sans son historique : journal d’activité, e-mails envoyés, statistiques et fichiers ne sont plus là. Une campagne restaurée redevient un brouillon."
+msgid "Deleted contacts, campaigns, event drafts and poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again."
+msgstr "Les contacts, campagnes, brouillons d’événements et brouillons de sondages supprimés restent ici %{days} jours. Un élément restauré revient sans son historique : journal d’activité, e-mails envoyés, statistiques et fichiers ne sont plus là. Une campagne restaurée redevient un brouillon."
 
 msgid "Kinds of items"
 msgstr "Types d’éléments"
@@ -1986,8 +1986,8 @@ msgstr "L'export n'a pas pu être créé."
 msgid "Take your data along"
 msgstr "Emporter vos données"
 
-msgid "A ZIP file with contacts, emails, events, date polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
-msgstr "Un fichier ZIP avec les contacts, les e-mails, les événements, les sondages de dates ainsi que les listes de participants et de résultats en fichiers CSV. Il contient des données personnelles, conservez-le donc en lieu sûr. Ce n'est pas une sauvegarde de l'instance."
+msgid "A ZIP file with contacts, emails, events, polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
+msgstr "Un fichier ZIP avec les contacts, les e-mails, les événements, les sondages ainsi que les listes de participants et de résultats en fichiers CSV. Il contient des données personnelles, conservez-le donc en lieu sûr. Ce n'est pas une sauvegarde de l'instance."
 
 msgid "Download the data of this project"
 msgstr "Télécharger les données de ce projet"
@@ -2169,8 +2169,8 @@ msgid "Delete this dossier? What is in it stays. The dossier does not go to the 
 msgstr "Supprimer ce dossier ? Son contenu est conservé. Le dossier ne va pas dans la corbeille."
 
 #, elixir-autogen, elixir-format
-msgid "Organise emails, events and date polls together. An item can be in several dossiers. Deleting a dossier keeps what is in it."
-msgstr "Organisez ensemble les e-mails, les événements et les sondages de dates. Un élément peut être dans plusieurs dossiers. Supprimer un dossier conserve son contenu."
+msgid "Organise emails, events and polls together. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr "Organisez ensemble les e-mails, les événements et les sondages. Un élément peut être dans plusieurs dossiers. Supprimer un dossier conserve son contenu."
 
 #, elixir-autogen, elixir-format
 msgid "Sections of the dossier"
@@ -2197,20 +2197,20 @@ msgid "Date of the event"
 msgstr "Date de l’événement"
 
 #, elixir-autogen, elixir-format
-msgid "Date poll, draft"
-msgstr "Sondage de dates, brouillon"
+msgid "Poll, draft"
+msgstr "Sondage, brouillon"
 
 #, elixir-autogen, elixir-format
-msgid "Date poll started"
-msgstr "Sondage de dates lancé"
+msgid "Poll started"
+msgstr "Sondage lancé"
 
 #, elixir-autogen, elixir-format
-msgid "Date poll ends"
-msgstr "Fin du sondage de dates"
+msgid "Poll ends"
+msgstr "Fin du sondage"
 
 #, elixir-autogen, elixir-format
-msgid "Nothing in this dossier yet. Choose emails, events and date polls in the tabs."
-msgstr "Rien dans ce dossier pour l’instant. Choisis des e-mails, des événements et des sondages de dates dans les onglets."
+msgid "Nothing in this dossier yet. Choose emails, events and polls in the tabs."
+msgstr "Rien dans ce dossier pour l’instant. Choisis des e-mails, des événements et des sondages dans les onglets."
 
 #, elixir-autogen, elixir-format
 msgid "Events in this dossier"
@@ -2233,24 +2233,24 @@ msgid "Events of the project"
 msgstr "Événements du projet"
 
 #, elixir-autogen, elixir-format
-msgid "Date polls in this dossier"
-msgstr "Sondages de dates de ce dossier"
+msgid "Polls in this dossier"
+msgstr "Sondages de ce dossier"
 
 #, elixir-autogen, elixir-format
-msgid "Choose date polls"
-msgstr "Choisir des sondages de dates"
+msgid "Choose polls"
+msgstr "Choisir des sondages"
 
 #, elixir-autogen, elixir-format
-msgid "No date polls in this dossier yet. Choose them below."
-msgstr "Aucun sondage de dates dans ce dossier. Choisis-les ci-dessous."
+msgid "No polls in this dossier yet. Choose them below."
+msgstr "Aucun sondage dans ce dossier. Choisis-les ci-dessous."
 
 #, elixir-autogen, elixir-format
-msgid "The project has no date polls yet."
-msgstr "Le projet n’a pas encore de sondages de dates."
+msgid "The project has no polls yet."
+msgstr "Le projet n’a pas encore de sondages."
 
 #, elixir-autogen, elixir-format
-msgid "Date polls of the project"
-msgstr "Sondages de dates du projet"
+msgid "Polls of the project"
+msgstr "Sondages du projet"
 
 #, elixir-autogen, elixir-format
 msgid "The dossier now has %{count} event."
@@ -2259,10 +2259,10 @@ msgstr[0] "Le dossier contient maintenant %{count} événement."
 msgstr[1] "Le dossier contient maintenant %{count} événements."
 
 #, elixir-autogen, elixir-format
-msgid "The dossier now has %{count} date poll."
-msgid_plural "The dossier now has %{count} date polls."
-msgstr[0] "Le dossier contient maintenant %{count} sondage de dates."
-msgstr[1] "Le dossier contient maintenant %{count} sondages de dates."
+msgid "The dossier now has %{count} poll."
+msgid_plural "The dossier now has %{count} polls."
+msgstr[0] "Le dossier contient maintenant %{count} sondage."
+msgstr[1] "Le dossier contient maintenant %{count} sondages."
 
 #, elixir-autogen, elixir-format
 msgid "%{count} event"
@@ -2271,10 +2271,10 @@ msgstr[0] "%{count} événement"
 msgstr[1] "%{count} événements"
 
 #, elixir-autogen, elixir-format
-msgid "%{count} date poll"
-msgid_plural "%{count} date polls"
-msgstr[0] "%{count} sondage de dates"
-msgstr[1] "%{count} sondages de dates"
+msgid "%{count} poll"
+msgid_plural "%{count} polls"
+msgstr[0] "%{count} sondage"
+msgstr[1] "%{count} sondages"
 
 #, elixir-autogen, elixir-format
 msgid "Statistics"
@@ -2313,8 +2313,8 @@ msgid "No invitations of an event in this dossier were sent yet."
 msgstr "Aucune invitation à un événement de ce dossier n’a encore été envoyée."
 
 #, elixir-autogen, elixir-format
-msgid "Nobody was invited to a date poll of this dossier yet."
-msgstr "Personne n’a encore été invité à un sondage de dates de ce dossier."
+msgid "Nobody was invited to a poll of this dossier yet."
+msgstr "Personne n’a encore été invité à un sondage de ce dossier."
 
 #, elixir-autogen, elixir-format
 msgid "Invited"
@@ -2341,12 +2341,12 @@ msgid "Comparison of the dossiers"
 msgstr "Comparaison des dossiers"
 
 #, elixir-autogen, elixir-format
-msgid "These texts are used when you start a new visual email, and at the end of the emails of events and date polls without their own template. Emails that already exist are not changed."
-msgstr "Ces textes sont utilisés pour les nouveaux e-mails visuels et à la fin des e-mails d’événements et de sondages de dates sans modèle propre. Les e-mails existants ne sont pas modifiés."
+msgid "These texts are used when you start a new visual email, and at the end of the emails of events and polls without their own template. Emails that already exist are not changed."
+msgstr "Ces textes sont utilisés pour les nouveaux e-mails visuels et à la fin des e-mails d’événements et de sondages sans modèle propre. Les e-mails existants ne sont pas modifiés."
 
 #, elixir-autogen, elixir-format
-msgid "Added at the end of the text of a new visual email and of the emails of events and date polls. Line breaks are kept."
-msgstr "Ajoutée à la fin du texte d’un nouvel e-mail visuel et des e-mails d’événements et de sondages de dates. Les retours à la ligne sont conservés."
+msgid "Added at the end of the text of a new visual email and of the emails of events and polls. Line breaks are kept."
+msgstr "Ajoutée à la fin du texte d’un nouvel e-mail visuel et des e-mails d’événements et de sondages. Les retours à la ligne sont conservés."
 
 #, elixir-autogen, elixir-format
 msgid "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
@@ -2357,8 +2357,8 @@ msgid "What you can do yourself"
 msgstr "Ce que tu peux faire toi-même"
 
 #, elixir-autogen, elixir-format
-msgid "Download the data of one project as a ZIP file with CSV files of contacts, emails, events, date polls and participants: in the project settings, tab \"General\", \"Download the data of this project\"."
-msgstr "Télécharger les données d’un projet en fichier ZIP avec des fichiers CSV des contacts, e-mails, événements, sondages de dates et participants : dans les paramètres du projet, onglet « Général », « Télécharger les données de ce projet »."
+msgid "Download the data of one project as a ZIP file with CSV files of contacts, emails, events, polls and participants: in the project settings, tab \"General\", \"Download the data of this project\"."
+msgstr "Télécharger les données d’un projet en fichier ZIP avec des fichiers CSV des contacts, e-mails, événements, sondages et participants : dans les paramètres du projet, onglet « Général », « Télécharger les données de ce projet »."
 
 #, elixir-autogen, elixir-format
 msgid "That file is not a complete backup: images, layouts, senders and settings are missing."
@@ -2424,8 +2424,8 @@ msgstr "Envoyer une invitation"
 msgid "Find a date"
 msgstr "Trouver une date"
 
-msgid "New date poll"
-msgstr "Nouveau sondage de dates"
+msgid "New poll"
+msgstr "Nouveau sondage"
 
 msgid "Campaign “%{subject}” sent"
 msgstr "Campagne « %{subject} » envoyée"
@@ -2459,8 +2459,8 @@ msgid_plural "open polls"
 msgstr[0] "sondage ouvert"
 msgstr[1] "sondages ouverts"
 
-msgid "Date poll “%{title}”: 1 answer"
-msgid_plural "Date poll “%{title}”: %{count} answers"
+msgid "Poll “%{title}”: 1 answer"
+msgid_plural "Poll “%{title}”: %{count} answers"
 msgstr[0] "Sondage « %{title} » : 1 réponse"
 msgstr[1] "Sondage « %{title} » : %{count} réponses"
 
@@ -2616,8 +2616,8 @@ msgstr "Si nécessaire"
 msgid "No"
 msgstr "Non"
 
-msgid "Date poll"
-msgstr "Sondage de dates"
+msgid "Poll"
+msgstr "Sondage"
 
 msgid "Replied"
 msgstr "Ont répondu"
@@ -2628,8 +2628,8 @@ msgstr "Taux de réponse en %"
 msgid "Attendance rate in %"
 msgstr "Taux de présence en %"
 
-msgid "Date polls"
-msgstr "Sondages de dates"
+msgid "Polls"
+msgstr "Sondages"
 
 msgid "Answer rate in %"
 msgstr "Participation en %"
@@ -2883,8 +2883,8 @@ msgid "Everything, also sending and the settings."
 msgstr "Tout, y compris l’envoi et les paramètres."
 
 #, elixir-autogen, elixir-format
-msgid "Prepares emails, events and date polls and sends test emails. Does not send to the recipients."
-msgstr "Prépare les e-mails, les événements et les sondages de dates et envoie des e-mails de test. N’envoie pas aux destinataires."
+msgid "Prepares emails, events and polls and sends test emails. Does not send to the recipients."
+msgstr "Prépare les e-mails, les événements et les sondages et envoie des e-mails de test. N’envoie pas aux destinataires."
 
 #, elixir-autogen, elixir-format
 msgid "Sees replies and participant lists and records attendance."
@@ -2953,3 +2953,287 @@ msgstr "Ajouter"
 #, elixir-autogen, elixir-format
 msgid "Sending needs the role of a responsible member of the project."
 msgstr "L’envoi demande le rôle de responsable du projet."
+
+#, elixir-autogen, elixir-format
+msgid "Keep a waiting list"
+msgstr "Tenir une liste d’attente"
+
+#, elixir-autogen, elixir-format
+msgid "When all places are taken, further acceptances go on the waiting list. A place that becomes free goes to the next person, who gets an email."
+msgstr "Quand toutes les places sont prises, les nouvelles inscriptions vont sur la liste d’attente. Une place qui se libère revient à la personne suivante, qui reçoit un e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "Guests each person may bring"
+msgstr "Personnes accompagnantes autorisées par inscription"
+
+#, elixir-autogen, elixir-format
+msgid "Meeting point"
+msgstr "Point de rendez-vous"
+
+#, elixir-autogen, elixir-format
+msgid "Organised by"
+msgstr "Organisé par"
+
+#, elixir-autogen, elixir-format
+msgid "Meeting point (optional)"
+msgstr "Point de rendez-vous (facultatif)"
+
+#, elixir-autogen, elixir-format
+msgid "Organised by, if not by you (optional)"
+msgstr "Organisé par, si ce n’est pas vous (facultatif)"
+
+#, elixir-autogen, elixir-format
+msgid "The registration is open."
+msgstr "Les inscriptions sont ouvertes."
+
+#, elixir-autogen, elixir-format
+msgid "Anyone can register through a public page"
+msgstr "Inscription ouverte à tous via une page publique"
+
+#, elixir-autogen, elixir-format
+msgid "People enter their name and address and confirm by email. They then become contacts of this project. Not for events that only inform."
+msgstr "Les personnes saisissent leur nom et leur adresse et confirment par e-mail. Elles deviennent ensuite des contacts de ce projet. Pas pour les événements purement informatifs."
+
+#, elixir-autogen, elixir-format
+msgid "The public registration page is not open yet."
+msgstr "La page publique d’inscription n’est pas encore ouverte."
+
+#, elixir-autogen, elixir-format
+msgid "Link to the public registration page"
+msgstr "Lien vers la page publique d’inscription"
+
+#, elixir-autogen, elixir-format
+msgid "The registration is closed."
+msgstr "Les inscriptions sont closes."
+
+#, elixir-autogen, elixir-format
+msgid "Open the registration"
+msgstr "Ouvrir les inscriptions"
+
+#, elixir-autogen, elixir-format
+msgid "Published"
+msgstr "Publiée"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible for personal data"
+msgstr "Responsable des données personnelles"
+
+#, elixir-autogen, elixir-format
+msgid "Link to the privacy policy"
+msgstr "Lien vers la politique de confidentialité"
+
+#, elixir-autogen, elixir-format
+msgid "Both are shown on the public registration form of events."
+msgstr "Les deux figurent sur le formulaire public d’inscription aux événements."
+
+#, elixir-autogen, elixir-format
+msgid "Empty means three with a public registration page, otherwise none."
+msgstr "Vide : trois avec une page d’inscription publique, sinon aucun."
+
+#, elixir-autogen, elixir-format
+msgid "A data protection officer is appointed"
+msgstr "Un délégué à la protection des données est désigné"
+
+#, elixir-autogen, elixir-format
+msgid "Address"
+msgstr "Adresse"
+
+#, elixir-autogen, elixir-format
+msgid "Before it can open, the privacy settings need to be completed:"
+msgstr "Pour qu’elle puisse s’ouvrir, les paramètres de confidentialité doivent d’abord être complétés :"
+
+#, elixir-autogen, elixir-format
+msgid "Before registration can open, the project settings (tab Privacy) must name who is responsible for the data and the supervisory authority, and the purpose of the organisation must be answered."
+msgstr "Avant que l’inscription puisse s’ouvrir, les paramètres du projet (onglet Confidentialité) doivent indiquer le responsable des données et l’autorité de contrôle, et la question sur l’objet de l’organisation doit avoir une réponse."
+
+#, elixir-autogen, elixir-format
+msgid "Complete: the registration of events can open."
+msgstr "Complet : l’inscription aux événements peut s’ouvrir."
+
+#, elixir-autogen, elixir-format
+msgid "Contact of the data protection officer"
+msgstr "Contact du délégué à la protection des données"
+
+#, elixir-autogen, elixir-format
+msgid "Email address for privacy requests"
+msgstr "Adresse e-mail pour les demandes relatives aux données"
+
+#, elixir-autogen, elixir-format
+msgid "Empty means %{months} months. Name and email address are deleted after this time. A longer time needs a reason below."
+msgstr "Vide signifie %{months} mois. Le nom et l’adresse e-mail sont supprimés après ce délai. Un délai plus long demande une raison ci-dessous."
+
+#, elixir-autogen, elixir-format
+msgid "Ideological or philosophical"
+msgstr "Idéologique ou philosophique"
+
+#, elixir-autogen, elixir-format
+msgid "Is the organisation active for a political, religious, ideological or trade union purpose? Then taking part in an event can reveal such an opinion or membership, and the registration form asks for an explicit consent. You can change this later in the project settings."
+msgstr "L’organisation est-elle active à des fins politiques, religieuses, idéologiques ou syndicales ? Dans ce cas, la participation à un événement peut révéler une telle opinion ou appartenance, et le formulaire d’inscription demande un consentement explicite. Vous pouvez le modifier plus tard dans les paramètres du projet."
+
+#, elixir-autogen, elixir-format
+msgid "Is the organisation active for a political, religious, ideological or trade union purpose? Then the registration form asks for an explicit consent. Every change is logged."
+msgstr "L’organisation est-elle active à des fins politiques, religieuses, idéologiques ou syndicales ? Dans ce cas, le formulaire d’inscription demande un consentement explicite. Chaque modification est consignée."
+
+#, elixir-autogen, elixir-format
+msgid "Log of changes"
+msgstr "Journal des modifications"
+
+#, elixir-autogen, elixir-format
+msgid "Months to keep registrations after the event"
+msgstr "Mois de conservation des inscriptions après l’événement"
+
+#, elixir-autogen, elixir-format
+msgid "Months to keep registrations: %{old} → %{new}"
+msgstr "Mois de conservation des inscriptions : %{old} → %{new}"
+
+#, elixir-autogen, elixir-format
+msgid "None of these"
+msgstr "Aucun de ceux-ci"
+
+#, elixir-autogen, elixir-format
+msgid "Optional. Shown next to the built-in privacy notice."
+msgstr "Facultatif. Affiché à côté de l’avis de confidentialité intégré."
+
+#, elixir-autogen, elixir-format
+msgid "Other special categories (for example health or origin)"
+msgstr "Autres catégories particulières (par exemple santé ou origine)"
+
+#, elixir-autogen, elixir-format
+msgid "Please answer this question: choose \"None of these\", or one or more purposes, but not both."
+msgstr "Veuillez répondre à cette question : choisissez « Aucun de ceux-ci » ou un ou plusieurs objets, mais pas les deux."
+
+#, elixir-autogen, elixir-format
+msgid "Political"
+msgstr "Politique"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy"
+msgstr "Confidentialité"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy settings"
+msgstr "Paramètres de confidentialité"
+
+#, elixir-autogen, elixir-format
+msgid "Purpose of the organisation"
+msgstr "Objet de l’organisation"
+
+#, elixir-autogen, elixir-format
+msgid "Purpose of the organisation: %{old} → %{new}"
+msgstr "Objet de l’organisation : %{old} → %{new}"
+
+#, elixir-autogen, elixir-format
+msgid "Reason for a longer time"
+msgstr "Raison d’un délai plus long"
+
+#, elixir-autogen, elixir-format
+msgid "Religious"
+msgstr "Religieux"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible for personal data (name)"
+msgstr "Responsable des données personnelles (nom)"
+
+#, elixir-autogen, elixir-format
+msgid "Still missing:"
+msgstr "Il manque encore :"
+
+#, elixir-autogen, elixir-format
+msgid "Supervisory authority"
+msgstr "Autorité de contrôle"
+
+#, elixir-autogen, elixir-format
+msgid "The authority of your country where people can complain, with its address or website."
+msgstr "L’autorité de votre pays auprès de laquelle les personnes peuvent déposer une plainte, avec son adresse ou son site."
+
+#, elixir-autogen, elixir-format
+msgid "The last name is optional on the registration form. Otherwise it is required, for the list of participants and the entry."
+msgstr "Le nom de famille est facultatif dans le formulaire d’inscription. Sinon il est obligatoire, pour la liste des participants et l’entrée."
+
+#, elixir-autogen, elixir-format
+msgid "These details appear in the privacy notice of the public registration of events. The registration can open only when they are complete. The protections cannot be switched off."
+msgstr "Ces indications figurent dans l’avis de confidentialité de l’inscription publique aux événements. L’inscription ne peut s’ouvrir que lorsqu’elles sont complètes. Les protections ne peuvent pas être désactivées."
+
+#, elixir-autogen, elixir-format
+msgid "Trade union"
+msgstr "Syndical"
+
+#, elixir-autogen, elixir-format
+msgid "address"
+msgstr "adresse"
+
+#, elixir-autogen, elixir-format
+msgid "contact of the data protection officer"
+msgstr "contact du délégué à la protection des données"
+
+#, elixir-autogen, elixir-format
+msgid "email address"
+msgstr "adresse e-mail"
+
+#, elixir-autogen, elixir-format
+msgid "name of the responsible party"
+msgstr "nom du responsable"
+
+#, elixir-autogen, elixir-format
+msgid "not answered"
+msgstr "sans réponse"
+
+#, elixir-autogen, elixir-format
+msgid "purpose of the organisation"
+msgstr "objet de l’organisation"
+
+#, elixir-autogen, elixir-format
+msgid "required"
+msgstr "obligatoire"
+
+#, elixir-autogen, elixir-format
+msgid "standard"
+msgstr "standard"
+
+#, elixir-autogen, elixir-format
+msgid "supervisory authority"
+msgstr "autorité de contrôle"
+
+#, elixir-autogen, elixir-format
+msgid "Important notes before the start"
+msgstr "Informations importantes avant le démarrage"
+
+#, elixir-autogen, elixir-format
+msgid "Please read these notes once to the end. They are information, not terms of use."
+msgstr "Veuillez lire ces informations une fois jusqu’à la fin. Ce sont des informations, pas des conditions d’utilisation."
+
+#, elixir-autogen, elixir-format
+msgid "Please read the text and tick the box to continue."
+msgstr "Veuillez lire le texte et cocher la case pour continuer."
+
+#, elixir-autogen, elixir-format
+msgid "I have taken note of these notes."
+msgstr "J’ai pris connaissance de ces informations."
+
+#, elixir-autogen, elixir-format
+msgid "Taken note of on %{date} by %{email}."
+msgstr "Pris connaissance le %{date} par %{email}."
+
+#, elixir-autogen, elixir-format
+msgid "Jump to the end of the text"
+msgstr "Aller à la fin du texte"
+
+#, elixir-autogen, elixir-format
+msgid "Read the text to the end, then tick the box below."
+msgstr "Lisez le texte jusqu’à la fin, puis cochez la case ci-dessous."
+
+#, elixir-autogen, elixir-format
+msgid "You have reached the end. Tick the box to continue."
+msgstr "Vous êtes arrivé à la fin. Cochez la case pour continuer."
+
+#, elixir-autogen, elixir-format
+msgid "Terms of use"
+msgstr "Conditions d’utilisation"
+
+#, elixir-autogen, elixir-format
+msgid "Please read the terms of use and tick the box to sign up."
+msgstr "Veuillez lire les conditions d’utilisation et cocher la case pour vous inscrire."
+
+#, elixir-autogen, elixir-format
+msgid "I have read the terms of use and accept them."
+msgstr "J’ai lu les conditions d’utilisation et je les accepte."

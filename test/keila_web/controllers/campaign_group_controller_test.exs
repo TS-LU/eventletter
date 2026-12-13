@@ -236,7 +236,7 @@ defmodule KeilaWeb.CampaignGroupControllerTest do
       conn |> get(Routes.campaign_group_path(conn, :index, project.id)) |> html_response(200)
 
     assert index =~ "1 event"
-    assert index =~ "1 date poll"
+    assert index =~ "1 poll"
   end
 
   test "a deleted draft event is in the dossier again after restoring it", %{project: project} do

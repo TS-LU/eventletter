@@ -28,6 +28,48 @@ defmodule KeilaWeb.ProjectSettingsControllerTest do
     assert body =~ ~s(aria-current="page")
   end
 
+  test "the privacy tab saves who is responsible and the purposes", %{
+    conn: conn,
+    project: project
+  } do
+    show = Routes.project_settings_path(conn, :show, project.id, "privacy")
+    body = conn |> get(show) |> html_response(200)
+    assert body =~ "Still missing:"
+    assert body =~ "settings[organisation_purposes][]"
+
+    conn =
+      put(conn, Routes.project_settings_path(conn, :update, project.id, "privacy"), %{
+        "settings" => %{
+          "data_controller" => "Example Club",
+          "data_controller_address" => "1 Main Street",
+          "data_controller_email" => "privacy@example.org",
+          "supervisory_authority" => "Example Authority",
+          "organisation_purposes" => ["none"]
+        }
+      })
+
+    assert redirected_to(conn) == show
+    assert Keila.Privacy.ready?(project.id)
+
+    settings = ProjectSettings.get_or_new(project.id)
+    assert settings.organisation_purposes == []
+    assert settings.purpose_set_at
+
+    body = conn |> recycle() |> get(show) |> html_response(200)
+    assert body =~ "Complete: the registration of events can open."
+    assert body =~ "Purpose of the organisation: not answered"
+  end
+
+  test "an invalid email address is not saved", %{conn: conn, project: project} do
+    conn =
+      put(conn, Routes.project_settings_path(conn, :update, project.id, "privacy"), %{
+        "settings" => %{"data_controller_email" => "not an address"}
+      })
+
+    assert html_response(conn, 400)
+    refute Keila.Privacy.ready?(project.id)
+  end
+
   test "an unknown tab shows the general tab", %{conn: conn, project: project} do
     conn = get(conn, Routes.project_settings_path(conn, :show, project.id, "nope"))
     assert redirected_to(conn) == Routes.project_settings_path(conn, :show, project.id, "general")

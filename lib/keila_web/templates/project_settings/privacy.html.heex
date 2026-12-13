@@ -1,0 +1,207 @@
+<%!-- Eventletter: privacy by default for the open registration (ADR 0032). --%>
+<% settings = Ecto.Changeset.apply_changes(@changeset) %>
+<% missing = Keila.Privacy.missing(settings) %>
+<% none_checked? =
+  Keila.Privacy.purpose_answered?(settings) and settings.organisation_purposes == [] %>
+<div class="container flex py-8 sm:py-11 sm:mb-4">
+  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-3xl">
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {dgettext("eventletter", "Project settings")}
+    </h1>
+    <div class="flex-grow flex flex-row justify-end gap-4">
+      <button form="settings-form" class="button button--cta button--large min-h-[2.75rem]">
+        {dgettext("eventletter", "Save")}
+      </button>
+    </div>
+  </div>
+</div>
+
+{render("_tabs.html", assigns)}
+
+<div class="container max-w-3xl flex flex-col gap-8">
+  <p class="text-gray-300">
+    {dgettext(
+      "eventletter",
+      "These details appear in the privacy notice of the public registration of events. The registration can open only when they are complete. The protections cannot be switched off."
+    )}
+  </p>
+  <p :if={missing != []} class="p-3 bg-yellow-100 text-yellow-900 rounded" role="status">
+    {dgettext("eventletter", "Still missing:")} {Enum.map_join(missing, ", ", &missing_label/1)}
+  </p>
+  <p :if={missing == []} class="text-gray-300" role="status">
+    {dgettext("eventletter", "Complete: the registration of events can open.")}
+  </p>
+
+  <.form
+    :let={f}
+    for={@changeset}
+    as={:settings}
+    id="settings-form"
+    action={Routes.project_settings_path(@conn, :update, @current_project.id, "privacy")}
+    method="put"
+    class="flex flex-col gap-4"
+  >
+    <fieldset class="form-row flex flex-col gap-1">
+      <legend class="mb-1">{dgettext("eventletter", "Purpose of the organisation")}</legend>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Is the organisation active for a political, religious, ideological or trade union purpose? Then the registration form asks for an explicit consent. Every change is logged."
+        )}
+      </p>
+      <label
+        :for={{value, name} <- Keila.Privacy.purpose_options()}
+        class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]"
+      >
+        <input
+          type="checkbox"
+          name="settings[organisation_purposes][]"
+          value={value}
+          checked={value in (settings.organisation_purposes || [])}
+          class="mt-1"
+        />
+        <span>{name}</span>
+      </label>
+      <label class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]">
+        <input
+          type="checkbox"
+          name="settings[organisation_purposes][]"
+          value="none"
+          checked={none_checked?}
+          class="mt-1"
+        />
+        <span>{dgettext("eventletter", "None of these")}</span>
+      </label>
+    </fieldset>
+
+    <div class="form-row">
+      {label(
+        f,
+        :data_controller,
+        dgettext("eventletter", "Responsible for personal data (name)")
+      )}
+      <%= with_validation(f, :data_controller) do %>
+        {text_input(f, :data_controller, class: "text-black min-h-[2.75rem]", maxlength: 255)}
+      <% end %>
+    </div>
+    <div class="form-row">
+      {label(f, :data_controller_address, dgettext("eventletter", "Address"))}
+      <%= with_validation(f, :data_controller_address) do %>
+        {text_input(f, :data_controller_address,
+          class: "text-black min-h-[2.75rem]",
+          maxlength: 255,
+          autocomplete: "street-address"
+        )}
+      <% end %>
+    </div>
+    <div class="form-row">
+      {label(
+        f,
+        :data_controller_email,
+        dgettext("eventletter", "Email address for privacy requests")
+      )}
+      <%= with_validation(f, :data_controller_email) do %>
+        {email_input(f, :data_controller_email,
+          class: "text-black min-h-[2.75rem]",
+          maxlength: 254
+        )}
+      <% end %>
+    </div>
+    <div class="form-row">
+      {label(f, :supervisory_authority, dgettext("eventletter", "Supervisory authority"))}
+      <%= with_validation(f, :supervisory_authority) do %>
+        {text_input(f, :supervisory_authority,
+          class: "text-black min-h-[2.75rem]",
+          maxlength: 255
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "The authority of your country where people can complain, with its address or website."
+        )}
+      </p>
+    </div>
+
+    <label class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]">
+      {checkbox(f, :dpo_appointed, class: "mt-1")}
+      <span>{dgettext("eventletter", "A data protection officer is appointed")}</span>
+    </label>
+    <div class="form-row">
+      {label(f, :dpo_contact, dgettext("eventletter", "Contact of the data protection officer"))}
+      <%= with_validation(f, :dpo_contact) do %>
+        {text_input(f, :dpo_contact, class: "text-black min-h-[2.75rem]", maxlength: 255)}
+      <% end %>
+    </div>
+
+    <div class="form-row">
+      {label(f, :privacy_url, dgettext("eventletter", "Link to the privacy policy"))}
+      <%= with_validation(f, :privacy_url) do %>
+        {url_input(f, :privacy_url,
+          class: "text-black min-h-[2.75rem]",
+          maxlength: 255,
+          placeholder: "https://"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext("eventletter", "Optional. Shown next to the built-in privacy notice.")}
+      </p>
+    </div>
+
+    <div class="form-row">
+      {label(
+        f,
+        :retention_months,
+        dgettext("eventletter", "Months to keep registrations after the event")
+      )}
+      <%= with_validation(f, :retention_months) do %>
+        {number_input(f, :retention_months,
+          min: 1,
+          max: 120,
+          placeholder: Keila.Privacy.default_retention_months(),
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Empty means %{months} months. Name and email address are deleted after this time. A longer time needs a reason below.",
+          months: Keila.Privacy.default_retention_months()
+        )}
+      </p>
+    </div>
+    <div class="form-row">
+      {label(f, :retention_reason, dgettext("eventletter", "Reason for a longer time"))}
+      <%= with_validation(f, :retention_reason) do %>
+        {textarea(f, :retention_reason, class: "text-black", rows: 3, maxlength: 1000)}
+      <% end %>
+    </div>
+
+    <label class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]">
+      {checkbox(f, :last_name_optional, class: "mt-1")}
+      <span>
+        {dgettext(
+          "eventletter",
+          "The last name is optional on the registration form. Otherwise it is required, for the list of participants and the entry."
+        )}
+      </span>
+    </label>
+  </.form>
+
+  <section class="flex flex-col gap-2" aria-labelledby="privacy-log-title">
+    <h2 id="privacy-log-title" class="text-xl text-gray-100">
+      {dgettext("eventletter", "Log of changes")}
+    </h2>
+    <p :if={@privacy_log == []} class="text-gray-400">
+      {dgettext("eventletter", "Nothing yet.")}
+    </p>
+    <ul class="el-rows">
+      <li :for={entry <- @privacy_log} class="el-row flex-col items-start">
+        <span>{privacy_log_text(entry)}</span>
+        <span class="text-sm text-gray-400">
+          {Calendar.strftime(entry.inserted_at, "%d.%m.%Y %H:%M")} UTC · {entry.user_email}
+        </span>
+      </li>
+    </ul>
+  </section>
+</div>

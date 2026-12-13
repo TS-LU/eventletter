@@ -143,7 +143,9 @@ defmodule KeilaWeb.CampaignAssistantController do
   end
 
   defp recipient_count(project_id, segment) do
-    filter = %{"$and" => [(segment && segment.filter) || %{}, %{"status" => "active"}]}
+    # Eventletter: the same contacts as the delivery (ADR 0031)
+    segment_filter = Keila.Events.Registrations.audience_filter(segment)
+    filter = %{"$and" => [segment_filter, %{"status" => "active"}]}
     Contacts.get_project_contacts_count(project_id, filter: filter)
   end
 

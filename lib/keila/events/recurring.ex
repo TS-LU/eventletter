@@ -26,6 +26,8 @@ defmodule Keila.Events.Recurring do
     :description,
     :location,
     :external_url,
+    :meeting_point,
+    :external_organiser,
     :invitation_text,
     :access_code,
     :access_code_in_emails,
@@ -36,6 +38,9 @@ defmodule Keila.Events.Recurring do
     :reply_mode,
     :allow_maybe,
     :capacity,
+    :max_guests,
+    :visibility,
+    :waitlist_enabled,
     :language,
     :sender_id
   ]

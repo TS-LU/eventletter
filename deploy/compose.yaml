@@ -60,12 +60,20 @@ services:
       THEME_BODY_FONT: "${THEME_BODY_FONT:-}"
       TWO_FACTOR: "${TWO_FACTOR:-optional}"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1,::1}"
+      # Source of a modified version (AGPL-3.0 section 13); empty = the release tag.
+      SOURCE_CODE_URL: "${SOURCE_CODE_URL:-}"
+      # Days your backups are kept; the privacy notice of the open registration names it.
+      BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS:-7}"
+      # Your own terms of use for new accounts. Without the file there is no such step.
+      TERMS_FILE: /terms/terms.md
       # The page "Backups" reads the status file that ops/backup.sh writes.
       BACKUP_STATUS_FILE: /backup-status/backup-status.json
     volumes:
       - uploads:/data/uploads
       # Only the status file; the backups themselves stay out of reach.
       - ./backup-status:/backup-status:ro
+      # Optional: terms/terms.md with your terms of use (docs/operator-duties.md).
+      - ./terms:/terms:ro
     networks: [internal]
 
 volumes:

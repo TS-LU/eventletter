@@ -2,7 +2,7 @@
 <div class="container flex py-8 sm:py-11 mb-2">
   <div class="flex-grow gap-4 flex flex-col">
     <p class="text-sm text-gray-400">
-      {state_label(@event.state)} · {reply_mode_label(@event.reply_mode)}
+      {state_label(@event)} · {reply_mode_label(@event.reply_mode)}
     </p>
     <h1 class="text-2xl sm:text-3xl text-gray-100">{@event.title}</h1>
     <p>
@@ -11,7 +11,64 @@
         · {@event.location}
       <% end %>
     </p>
+    <p :if={@event.meeting_point} class="text-gray-300">
+      {dgettext("eventletter", "Meeting point")}: {@event.meeting_point}
+    </p>
+    <p :if={@event.external_organiser} class="text-gray-300">
+      {dgettext("eventletter", "Organised by")}: {@event.external_organiser}
+    </p>
   </div>
+</div>
+
+<div
+  :if={@event.visibility == :public and @event.reply_mode != :info}
+  class="container mb-6 flex flex-col gap-2"
+  id="registration"
+>
+  <p
+    :if={!Keila.Privacy.ready?(project_id)}
+    id="registration-privacy-missing"
+    class="text-gray-300"
+  >
+    {dgettext(
+      "eventletter",
+      "Before it can open, the privacy settings need to be completed:"
+    )}
+    <a
+      class="underline"
+      href={Routes.project_settings_path(@conn, :show, project_id, "privacy")}
+    >
+      {dgettext("eventletter", "Privacy settings")}
+    </a>
+  </p>
+  <%= cond do %>
+    <% @event.state == :draft -> %>
+      <p class="text-gray-300">
+        {dgettext("eventletter", "The public registration page is not open yet.")}
+      </p>
+      <.form
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+        for={%{}}
+        action={Routes.event_path(@conn, :open_registration, project_id, @event.id)}
+      >
+        <button class="button button--text">
+          {dgettext("eventletter", "Open the registration")}
+        </button>
+      </.form>
+    <% Keila.Events.Registrations.open?(@event) -> %>
+      <label for="registration-link" class="text-gray-300">
+        {dgettext("eventletter", "Link to the public registration page")}
+      </label>
+      <input
+        id="registration-link"
+        type="text"
+        readonly
+        class="text-black w-full max-w-2xl"
+        value={Routes.public_registration_url(@conn, :new, @event.id)}
+      />
+    <% true -> %>
+      <p class="text-gray-300">{dgettext("eventletter", "The registration is closed.")}</p>
+  <% end %>
 </div>
 
 <%!-- One main action for the state of the event; the rest under "More" --%>

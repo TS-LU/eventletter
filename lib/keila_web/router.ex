@@ -85,6 +85,10 @@ defmodule KeilaWeb.Router do
     # Eventletter: copyright, warranty and licence (section 5 (d) of the AGPL)
     get "/account/licence", LicenceController, :index
 
+    # Eventletter: important notes before the start, for administrators (ADR 0033)
+    get "/admin/notice", NoticeController, :install
+    post "/admin/notice", NoticeController, :acknowledge
+
     # Eventletter: two-factor sign-in in the account settings (ADR 0013)
     get "/account/two-factor", TwoFactorController, :show
     post "/account/two-factor/setup", TwoFactorController, :post_setup
@@ -233,6 +237,7 @@ defmodule KeilaWeb.Router do
     post "/projects/:project_id/events/:id/invite/preview", EventController, :preview_invite
     post "/projects/:project_id/events/:id/participants", EventController, :add_participants
     post "/projects/:project_id/events/:id/send", EventController, :send_invitations
+    post "/projects/:project_id/events/:id/publish", EventController, :open_registration
     post "/projects/:project_id/events/:id/updates", EventController, :send_updates
     post "/projects/:project_id/events/:id/remind", EventController, :remind_now
     get "/projects/:project_id/events/:id/messages/new", EventMessageController, :new
@@ -544,6 +549,16 @@ defmodule KeilaWeb.Router do
     post "/r/:event_id", PublicEventController, :reply
     get "/r/:event_id/calendar.ics", PublicEventController, :ics
     get "/r/:event_id/files/:id", PublicEventController, :attachment
+    # Eventletter: withdraw the consent for special categories of data (ADR 0032)
+    post "/r/:event_id/withdraw", PublicEventController, :withdraw_own
+    get "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :withdraw
+    post "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :post_withdraw
+    # Eventletter: open registration (ADR 0031)
+    get "/register/:event_id", PublicRegistrationController, :new
+    get "/register/:event_id/privacy", PublicRegistrationController, :privacy
+    post "/register/:event_id", PublicRegistrationController, :create
+    get "/confirm/:token", PublicRegistrationController, :confirm
+    post "/confirm/:token", PublicRegistrationController, :post_confirm
     get "/:participant_id/:link_version/:hmac", PublicEventController, :link
   end
 

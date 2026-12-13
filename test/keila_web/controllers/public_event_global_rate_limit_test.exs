@@ -1,6 +1,7 @@
 defmodule KeilaWeb.PublicEventGlobalRateLimitTest do
   # Not async: changes the application environment and a shared bucket.
   use KeilaWeb.ConnCase, async: false
+  import KeilaWeb.RateLimitHelpers
 
   import Keila.EventsTestHelper
   alias Keila.Events
@@ -28,13 +29,11 @@ defmodule KeilaWeb.PublicEventGlobalRateLimitTest do
   end
 
   test "all link requests together count against the global limit", %{participants: ps} do
-    [p1, p2, p3, p4] = ps
+    # Each request is for one of the four people, none of whom is near the limit
+    # for one person
+    open = fn _ -> get(build_conn(), link_path(Enum.random(ps))) end
 
-    for p <- [p1, p2, p3] do
-      assert redirected_to(get(build_conn(), link_path(p)))
-    end
-
-    assert html_response(get(build_conn(), link_path(p4)), 429)
+    assert html_response(assert_refused_after(build_conn(), 3, 302, open), 429)
   end
 
   defp link_path(p) do

@@ -90,9 +90,9 @@ EventLetter maintains English, German and French. Other languages from Keila
 are kept but may miss strings for new features.
 
 Emails and reply pages of events are also in Luxembourgish (`lb`, domain
-`events`). Address readers with the polite form and these spellings:
-"Däer" (not "Dir"), "Äech" (not "Iech"), "Mäer" (not "mir" or "mär", written
-"mäer" inside a sentence) and "wgl." (not "w.e.g.").
+`events`). Address readers with the polite form and use the official spelling,
+as spellchecker.lu checks it: for example "Dir", "Iech" and "Mir", and "wgl."
+for "please".
 
 Help with translations is welcome. Open tasks are listed under
 [good first issue](https://github.com/TS-LU/eventletter/labels/good%20first%20issue).

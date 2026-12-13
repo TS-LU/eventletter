@@ -88,6 +88,9 @@ defmodule Keila.Mailings.MessagePrunerTest do
     assert Repo.reload(queued).html_body == "queued"
   end
 
+  # Eventletter: inserting 10001 rows one by one takes more than the default
+  # 60 seconds on a busy CI runner.
+  @tag timeout: 300_000
   test "prunes messages in batches and re-enqueues itself", %{
     threshold: threshold,
     project: project

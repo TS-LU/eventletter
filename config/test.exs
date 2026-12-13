@@ -55,3 +55,7 @@ config :keila, KeilaCloud.Billing,
   enabled: false,
   # Disable paddle signature verification
   paddle_signature_verification_enabled: false
+
+# The notice before the start would send every administrator of the test
+# users to its page; the tests of the notice switch it on.
+config :keila, Keila.Notices, install_notice: false

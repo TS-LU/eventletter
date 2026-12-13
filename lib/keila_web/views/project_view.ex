@@ -20,8 +20,8 @@ defmodule KeilaWeb.ProjectView do
       },
       %{
         icon: :chart_bar,
-        title: dgettext("eventletter", "Find a date"),
-        detail: dgettext("eventletter", "New date poll"),
+        title: dgettext("polls", "Polls"),
+        detail: dgettext("eventletter", "New poll"),
         href: Routes.poll_path(conn, :new, project_id)
       }
     ]
@@ -54,8 +54,8 @@ defmodule KeilaWeb.ProjectView do
   def activity_text(%{kind: :poll_answers, title: title, count: count}) do
     dngettext(
       "eventletter",
-      "Date poll “%{title}”: 1 answer",
-      "Date poll “%{title}”: %{count} answers",
+      "Poll “%{title}”: 1 answer",
+      "Poll “%{title}”: %{count} answers",
       count,
       title: title
     )

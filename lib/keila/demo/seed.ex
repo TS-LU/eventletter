@@ -94,7 +94,8 @@ defmodule Keila.Demo.Seed do
   defp seed(email, password) do
     {:ok, user} =
       Auth.create_user(
-        %{email: email, password: password, given_name: "Demo", locale: "en"},
+        # No language: the pages follow the browser of each visitor.
+        %{email: email, password: password, given_name: "Demo"},
         skip_activation_email: true,
         url_fn: & &1
       )

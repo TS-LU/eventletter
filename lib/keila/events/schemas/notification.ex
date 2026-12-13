@@ -14,7 +14,8 @@ defmodule Keila.Events.Notification do
            :cancellation,
            :reminder,
            :confirmation,
-           :message
+           :message,
+           :promoted
          ])
   @states Enum.with_index([:pending, :sent, :skipped, :failed])
 

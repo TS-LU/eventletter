@@ -43,6 +43,15 @@ The rest of this page describes date polls. Where it speaks of dates, the
 same applies to the options of the other kinds, except for fixing the date,
 the calendar file and creating an event, which only date polls have.
 
+## The form
+
+Options, tasks and helper shifts can be sorted by dragging the handle, or with
+the arrow keys. For a choice, **Limit the places** shows a number of places for
+each option. The dates of a date poll can be picked in a calendar, and a time
+chip sets the time for all chosen days. Next to the form, or behind the
+**Preview** tab on small screens, a preview shows what invitees will see. The
+form also works without JavaScript, then with plain fields.
+
 ## In four steps
 
 1. **Create the poll.** Menu **Polls**, **New poll**, **Date poll**. One page in

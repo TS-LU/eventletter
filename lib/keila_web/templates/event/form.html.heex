@@ -112,6 +112,24 @@
     </div>
 
     <div class="form-row">
+      {label(f, :meeting_point, dgettext("eventletter", "Meeting point (optional)"))}
+      <%= with_validation(f, :meeting_point) do %>
+        {text_input(f, :meeting_point, class: "text-black")}
+      <% end %>
+    </div>
+
+    <div class="form-row">
+      {label(
+        f,
+        :external_organiser,
+        dgettext("eventletter", "Organised by, if not by you (optional)")
+      )}
+      <%= with_validation(f, :external_organiser) do %>
+        {text_input(f, :external_organiser, class: "text-black")}
+      <% end %>
+    </div>
+
+    <div class="form-row">
       {label(f, :access_code, dgettext("eventletter", "Entry code (optional)"))}
       <%= with_validation(f, :access_code) do %>
         {text_input(f, :access_code, class: "text-black", autocomplete: "off")}
@@ -238,6 +256,48 @@
       <%= with_validation(f, :capacity) do %>
         {number_input(f, :capacity, class: "text-black", min: 1)}
       <% end %>
+    </div>
+
+    <div class="form-row flex items-center gap-2">
+      {checkbox(f, :visibility, checked_value: "public", unchecked_value: "invited")}
+      {label(f, :visibility, dgettext("eventletter", "Anyone can register through a public page"))}
+    </div>
+    <p class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "eventletter",
+        "People enter their name and address and confirm by email. They then become contacts of this project. Not for events that only inform."
+      )}
+    </p>
+
+    <div class="form-row flex items-center gap-2">
+      {checkbox(f, :waitlist_enabled)}
+      {label(f, :waitlist_enabled, dgettext("eventletter", "Keep a waiting list"))}
+    </div>
+    <p class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "eventletter",
+        "When all places are taken, further acceptances go on the waiting list. A place that becomes free goes to the next person, who gets an email."
+      )}
+    </p>
+
+    <div class="form-row">
+      {label(f, :max_guests, dgettext("eventletter", "Guests each person may bring"))}
+      <%= with_validation(f, :max_guests) do %>
+        <%!-- Empty for a new event, so that opening it to everyone can
+              offer three guests. --%>
+        {number_input(f, :max_guests,
+          class: "text-black w-32",
+          min: 0,
+          max: 20,
+          value: guests_value(f, @changeset)
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Empty means three with a public registration page, otherwise none."
+        )}
+      </p>
     </div>
 
     <h2 class="text-xl mt-4">{dgettext("eventletter", "Emails")}</h2>

@@ -51,7 +51,9 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `EXPORTS` | `summary` | *EventLetter.* The most a project may export: `off` nothing, `summary` numbers and contents without lists of people, `full` also participant lists, poll results and the project ZIP. A project can be stricter in its settings on the tab "Data" ([ADR 0025](adr/0025-export-levels.md)). The contact export of Keila is not part of this |
 | `TRASH_DAYS` | `30` | *EventLetter.* Days a deleted item stays in the trash. A project can set fewer |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
-| `SOURCE_CODE_URL` | EventLetter repository | *EventLetter.* Source code link in the footer. Set it to your own repository if you run a modified version (AGPL-3.0) |
+| `SOURCE_CODE_URL` | Tag of the running version in the EventLetter repository | *EventLetter.* Source code link in the footer and on the public pages. Set it to your own repository if you run a modified version (AGPL-3.0) |
+| `TERMS_FILE` | not set | *EventLetter.* Path of a Markdown file with your own terms of use. If it exists, the registration of an account shows the text in a scroll area and asks for the acknowledgement; the time and the version are recorded. Without the file there is no such step. See [Operator duties](operator-duties.md) |
+| `BACKUP_KEEP_DAYS` | `7` | *EventLetter.* Days your backups are kept. Use the value of your backup script; the privacy notice of the open registration says that deleted data are overwritten in the backups after this time |
 | `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |
 | `USER_CONTENT_BASE_URL` | none | Public URL under which another web server serves `USER_CONTENT_DIR`. When set, EventLetter no longer serves the files itself |
 | `HASHID_SALT` | derived from `SECRET_KEY_BASE` | Salt for the short public ids in links. Set it once and never change it, or existing links stop working |

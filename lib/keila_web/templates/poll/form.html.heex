@@ -4,11 +4,11 @@
 <% rows = option_rows(@changeset, @answered_option_ids) %>
 <% empty_rows = max(min(max_options() - length(rows), max(5 - length(rows), 3)), 0) %>
 <div class="container flex py-8 sm:py-11 sm:mb-4">
-  <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-2xl">
-    <h1 class="text-2xl md:text-3xl text-gray-100">
+  <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center max-w-5xl">
+    <h1 class="flex-grow text-2xl md:text-3xl text-gray-100">
       {if editing?, do: dgettext("polls", "Edit poll"), else: dgettext("polls", "New poll")}
     </h1>
-    <div class="flex-grow flex flex-row justify-end gap-4">
+    <div class="evp-actions">
       <a
         href={
           if editing?,
@@ -25,7 +25,8 @@
         </button>
       <% else %>
         <button form="poll-form" name="next" value="show" class="button">
-          {dgettext("polls", "Save draft")}
+          <span class="sm:hidden">{dgettext("polls", "Draft")}</span>
+          <span class="hidden sm:inline">{dgettext("polls", "Save draft")}</span>
         </button>
         <button
           form="poll-form"
@@ -33,14 +34,23 @@
           value="preview"
           class="button button--cta button--large"
         >
-          {dgettext("polls", "Preview and invite")}
+          <span class="sm:hidden">{dgettext("polls", "Preview & invite")}</span>
+          <span class="hidden sm:inline">{dgettext("polls", "Preview and invite")}</span>
         </button>
       <% end %>
     </div>
   </div>
 </div>
 
-<div class="container">
+<div class="container evp" data-poll-editor data-texts={preview_texts(kind)}>
+  <div class="evp-tabs" hidden data-editor-js role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-editor-tab="edit">
+      {dgettext("polls", "Edit")}
+    </button>
+    <button type="button" role="tab" aria-selected="false" data-editor-tab="preview">
+      {dgettext("polls", "Preview")}
+    </button>
+  </div>
   <.form
     :let={f}
     for={@changeset}
@@ -52,7 +62,7 @@
         else: Routes.poll_path(@conn, :create, @current_project.id)
     }
     method={if editing?, do: "put", else: "post"}
-    class="max-w-2xl flex flex-col gap-4"
+    class="evp-form max-w-2xl flex flex-col gap-4"
   >
     <input type="hidden" name="poll[kind]" value={kind} />
 
@@ -65,13 +75,16 @@
         :for={choice <- Keila.Polls.Poll.kinds()}
         href={Routes.poll_path(@conn, :new, @current_project.id, kind: choice)}
         class={[
-          "flex flex-col gap-1 p-3 rounded-lg border-2",
+          "evp-kind flex flex-col gap-1 p-3 rounded-lg border-2",
           if(choice == kind, do: "border-emerald-500 bg-gray-800", else: "border-gray-700")
         ]}
         aria-current={choice == kind && "page"}
       >
         <span class="font-bold">{poll_kind_label(choice)}</span>
         <span class="text-sm text-gray-400">{kind_description(choice)}</span>
+        <span class="evp-chips" aria-hidden="true">
+          <span :for={chip <- kind_examples(choice)}>{chip}</span>
+        </span>
       </a>
     </nav>
     <p :if={kind == :vote} class="p-3 rounded border border-amber-500 text-sm">{vote_note()}</p>
@@ -107,7 +120,16 @@
     <%= cond do %>
       <% kind == :vote -> %>
         <h2 class="text-xl mt-4">2. {dgettext("polls", "Answers")}</h2>
-        <p class="text-gray-300">{dgettext("polls", "Yes, no or abstain.")}</p>
+        <p class="text-gray-300">
+          {dgettext("polls", "Yes, no or abstain.")}
+          <a
+            :if={not editing?}
+            class="underline"
+            href={Routes.poll_path(@conn, :new, @current_project.id, kind: :choice)}
+          >
+            {dgettext("polls", "For your own answers choose “Choice”.")}
+          </a>
+        </p>
       <% kind == :choice -> %>
         <h2 class="text-xl mt-4">2. {dgettext("polls", "Options")}</h2>
         <p class="text-sm text-gray-400 -mt-2">
@@ -135,6 +157,17 @@
           data-poll-choices
           data-max={max_options()}
         >
+          <label class="evp-switch" hidden data-editor-js>
+            <input type="checkbox" role="switch" data-limit-places />
+            <span aria-hidden="true"></span>
+            {dgettext("polls", "Limit the places")}
+          </label>
+          <p class="text-sm text-gray-400" data-places-help>
+            {dgettext(
+              "polls",
+              "Places: this many people may choose the row. Once it is full, nobody else can choose it. Empty means no limit."
+            )}
+          </p>
           <div class="flex flex-col gap-2" data-choice-rows>
             <%= for {row, index} <- Enum.with_index(rows ++ List.duplicate(%{id: nil, label: nil, capacity: nil}, empty_rows)) do %>
               <.choice_row row={row} index={index} />
@@ -152,6 +185,12 @@
           <%= with_validation(f, :max_choices) do %>
             {number_input(f, :max_choices, class: "text-black", min: 1, max: max_options())}
           <% end %>
+          <div class="evp-picks" hidden data-editor-js>
+            <button type="button" data-max-choices="1">{dgettext("polls", "Only one")}</button>
+            <button type="button" data-max-choices="">
+              {dgettext("polls", "As many as they like")}
+            </button>
+          </div>
           <p class="text-sm text-gray-400">
             {dgettext("polls", "Enter 1 for a single choice. Empty means as many as they like.")}
           </p>
@@ -223,6 +262,27 @@
           }
           data-warn-past={dgettext("polls", "This date is in the past.")}
         >
+          <div
+            :if={kind == :date}
+            class="evp-calendar"
+            hidden
+            data-editor-js
+            data-poll-calendar
+            data-previous={dgettext("polls", "Previous month")}
+            data-next={dgettext("polls", "Next month")}
+          >
+            <p class="text-sm text-gray-400">
+              {dgettext("polls", "Tap days or drag across them.")}
+            </p>
+            <div data-calendar></div>
+            <p class="text-sm text-gray-400">{dgettext("polls", "Time for all chosen days")}</p>
+            <div class="evp-picks">
+              <button type="button" data-time="">{dgettext("polls", "Whole day")}</button>
+              <button type="button" data-time="18:00" data-end="20:00">18:00 – 20:00</button>
+              <button type="button" data-time="19:00" data-end="21:00">19:00 – 21:00</button>
+            </div>
+          </div>
+
           <div id="poll-options" class="flex flex-col gap-2" data-poll-rows>
             <%= for {row, index} <- Enum.with_index(rows ++ List.duplicate(%{id: nil, date: nil, start: nil, end: nil, all_day: false}, empty_rows)) do %>
               <.date_row row={row} index={index} helpers={kind == :helpers} />
@@ -449,4 +509,9 @@
       </p>
     </details>
   </.form>
+
+  <aside class="evp-preview" hidden data-editor-js aria-label={dgettext("polls", "Preview")}>
+    <p class="text-sm text-gray-400 mb-2">{dgettext("polls", "This is what invitees see")}</p>
+    <div class="evp-sheet" data-poll-preview></div>
+  </aside>
 </div>

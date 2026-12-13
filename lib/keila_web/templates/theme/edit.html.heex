@@ -1,7 +1,9 @@
 <% theme = @preview_theme %>
 <div class="container flex py-8 sm:py-11 sm:mb-4">
   <div class="flex-grow gap-4 flex flex-col-reverse sm:flex-row sm:items-center max-w-5xl">
-    <h1 class="text-2xl md:text-3xl text-gray-100">{dgettext("eventletter", "Theme")}</h1>
+    <h1 class="text-2xl md:text-3xl text-gray-100">
+      {dgettext("eventletter", "Project design")}
+    </h1>
     <div class="flex-grow flex flex-row justify-end gap-4">
       <button form="theme-form" class="button button--cta button--large">
         {dgettext("eventletter", "Save")}
@@ -128,7 +130,11 @@
     >
       <div class="flex items-center gap-3">
         <.theme_logo theme={theme} class="h-12 w-12 text-gray-700" />
-        <span class="text-xl" x-bind:style="'font-family:' + stacks[heading]">
+        <span
+          :if={is_nil(theme.logo_url)}
+          class="text-xl"
+          x-bind:style="'font-family:' + stacks[heading]"
+        >
           {theme.name}
         </span>
       </div>

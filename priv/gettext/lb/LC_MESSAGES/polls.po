@@ -20,7 +20,7 @@ msgid "Not answered"
 msgstr "Net beäntwert"
 
 msgid "Please mark for each date whether you can come."
-msgstr "Markéiert wgl. fir all Datum, ob Däer komme kënnt."
+msgstr "Markéiert wgl. fir all Datum, ob Dir komme kënnt."
 
 msgid "Save answers"
 msgstr "Äntwerte späicheren"
@@ -83,10 +83,10 @@ msgid "Hello,"
 msgstr "Moien,"
 
 msgid "We are looking for a date. Please tell us which of these dates suit you."
-msgstr "Mäer sichen en Datum. Sot eis wgl., wéi eng vun dësen Datumer Äech passen."
+msgstr "Mir sichen en Datum. Sot eis wgl., wéi eng vun dësen Datumer Iech passen."
 
 msgid "You have not answered the date poll yet. Please tell us which of these dates suit you."
-msgstr "Däer hutt nach net op d’Datumsëmfro geäntwert. Sot eis wgl., wéi eng vun dësen Datumer Äech passen."
+msgstr "Dir hutt nach net op d’Datumsëmfro geäntwert. Sot eis wgl., wéi eng vun dësen Datumer Iech passen."
 
 msgid "Where: %{location}"
 msgstr "Wou: %{location}"
@@ -98,10 +98,10 @@ msgid "Your answers"
 msgstr "Är Äntwerten"
 
 msgid "You can change your answers on this page until %{date}."
-msgstr "Däer kënnt Är Äntwerten op dëser Säit bis %{date} änneren."
+msgstr "Dir kënnt Är Äntwerten op dëser Säit bis %{date} änneren."
 
 msgid "You can change your answers on this page as long as the poll is open."
-msgstr "Däer kënnt Är Äntwerten op dëser Säit änneren, soulaang d’Ëmfro leeft."
+msgstr "Dir kënnt Är Äntwerten op dëser Säit änneren, soulaang d’Ëmfro leeft."
 
 msgid "All day"
 msgstr "De ganzen Dag"
@@ -158,7 +158,7 @@ msgid "All answers"
 msgstr "All Äntwerten"
 
 msgid "you"
-msgstr "Däer"
+msgstr "Dir"
 
 msgid "Total"
 msgstr "Total"
@@ -182,7 +182,7 @@ msgid "Thank you for your answers. The date has been fixed:"
 msgstr "Merci fir Är Äntwerten. Den Termin steet fest:"
 
 msgid "The calendar file attached to this email adds the date to your calendar."
-msgstr "Mat der ugehaange Kalennerdatei kënnt Däer den Termin an Äre Kalenner androen."
+msgstr "Mat der ugehaange Kalennerdatei kënnt Dir den Termin an Äre Kalenner androen."
 
 msgid "Date fixed: %{title}"
 msgstr "Termin steet fest: %{title}"
@@ -232,19 +232,19 @@ msgstr "Androen"
 
 #, elixir-autogen, elixir-format
 msgid "We would like to know your opinion. Please cast your vote."
-msgstr "Mäer géifen gär Är Meenung wëssen. Stëmmt wgl. of."
+msgstr "Mir géifen gär Är Meenung wëssen. Stëmmt wgl. of."
 
 #, elixir-autogen, elixir-format
 msgid "Please tell us what you choose."
-msgstr "Sot eis wgl., wat Däer auswielt."
+msgstr "Sot eis wgl., wat Dir auswielt."
 
 #, elixir-autogen, elixir-format
 msgid "We are looking for helpers. Please sign up where you can help."
-msgstr "Mäer siche Leit, déi hëllefen. Drot Äech wgl. do an, wou Däer hëllefe kënnt."
+msgstr "Mir siche Leit, déi hëllefen. Drot Iech wgl. do an, wou Dir hëllefe kënnt."
 
 #, elixir-autogen, elixir-format
 msgid "You have not answered yet. Please take a moment to do so."
-msgstr "Däer hutt nach net geäntwert. Huelt Äech wgl. kuerz Zäit dofir."
+msgstr "Dir hutt nach net geäntwert. Huelt Iech wgl. kuerz Zäit dofir."
 
 #, elixir-autogen, elixir-format
 msgid "Abstain"
@@ -340,11 +340,11 @@ msgstr "Kee Resultat matdeelen"
 
 #, elixir-autogen, elixir-format
 msgid "You are not signed up for anything."
-msgstr "Däer sidd néierens agedroen."
+msgstr "Dir sidd néierens agedroen."
 
 #, elixir-autogen, elixir-format
 msgid "Please tick everything you can help with."
-msgstr "Kräizt wgl. alles un, wou Däer hëllefe kënnt."
+msgstr "Kräizt wgl. alles un, wou Dir hëllefe kënnt."
 
 #, elixir-autogen, elixir-format
 msgid "Please choose one."
@@ -428,7 +428,7 @@ msgstr "Wielt wgl. eng Optioun."
 
 #, elixir-autogen, elixir-format
 msgid "You chose more options than allowed."
-msgstr "Däer hutt méi Optiounen ausgewielt wéi erlaabt."
+msgstr "Dir hutt méi Optiounen ausgewielt wéi erlaabt."
 
 #, elixir-autogen, elixir-format
 msgid "This option is full. Please choose another one."
@@ -442,11 +442,11 @@ msgstr[1] "%{count} Plaze fräi"
 
 #, elixir-autogen, elixir-format
 msgid "Thank you for helping. This is what you signed up for tomorrow:"
-msgstr "Merci fir d’Hëllef. Dofir hutt Däer Äech fir muer ageschriwwen:"
+msgstr "Merci fir d’Hëllef. Dofir hutt Dir Iech fir muer ageschriwwen:"
 
 #, elixir-autogen, elixir-format
 msgid "If you cannot come, please tell the organisers in good time."
-msgstr "Wann Däer net komme kënnt, sot den Organisateure wgl. fréi genuch Bescheed."
+msgstr "Wann Dir net komme kënnt, sot den Organisateure wgl. fréi genuch Bescheed."
 
 #, elixir-autogen, elixir-format
 msgid "See your sign-up"
@@ -515,3 +515,63 @@ msgstr "D’Zuel vun de Plaze kann net méi kleng si wéi d’Zuel vun de Leit, 
 #, elixir-autogen, elixir-format
 msgid "With limited places, people still see when an option is full."
 msgstr "Wann d’Plazen limitéiert sinn, gesinn d’Leit trotzdeem, wann eng Optioun voll ass."
+
+#, elixir-autogen, elixir-format
+msgid "Edit"
+msgstr "Änneren"
+
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr "Kucken"
+
+#, elixir-autogen, elixir-format
+msgid "This is what invitees see"
+msgstr "Sou gesinn et déi Invitéiert"
+
+#, elixir-autogen, elixir-format
+msgid "Preview & invite"
+msgstr "Kucken & invitéieren"
+
+#, elixir-autogen, elixir-format
+msgid "Your own answers"
+msgstr "Eege Äntwerten"
+
+#, elixir-autogen, elixir-format
+msgid "For your own answers choose “Choice”."
+msgstr "Fir eege Äntwerte wielt wgl. „Auswiel“."
+
+#, elixir-autogen, elixir-format
+msgid "Limit the places"
+msgstr "D’Plaze begrenzen"
+
+#, elixir-autogen, elixir-format
+msgid "Places: this many people may choose the row. Once it is full, nobody else can choose it. Empty means no limit."
+msgstr "Plazen: Esou vill Leit däerfen d’Zeil wielen. Wann se voll ass, kann se keen méi wielen. Eidel heescht ouni Limitt."
+
+#, elixir-autogen, elixir-format
+msgid "Only one"
+msgstr "Nëmmen eng"
+
+#, elixir-autogen, elixir-format
+msgid "As many as they like"
+msgstr "Esou vill wéi ee wëll"
+
+#, elixir-autogen, elixir-format
+msgid "Drag to sort, or use the arrow keys"
+msgstr "Fir ze sortéieren zéien oder d’Feiltaste benotzen"
+
+#, elixir-autogen, elixir-format
+msgid "Previous month"
+msgstr "Mount virdrun"
+
+#, elixir-autogen, elixir-format
+msgid "Next month"
+msgstr "Nächste Mount"
+
+#, elixir-autogen, elixir-format
+msgid "Tap days or drag across them."
+msgstr "Deeg untippen oder mat der Maus driwwer zéien."
+
+#, elixir-autogen, elixir-format
+msgid "Time for all chosen days"
+msgstr "Zäit fir all gewielt Deeg"

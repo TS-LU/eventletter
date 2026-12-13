@@ -119,6 +119,9 @@
               </td>
               <td class="py-2 pr-4" data-cell="reply">
                 <span class={["el-chip", "el-chip--#{p.state}"]}>{reply_label(p.state)}</span>
+                <span :if={p.guest_count > 0} class="text-sm text-gray-400">
+                  +{p.guest_count}
+                </span>
               </td>
               <td class="py-2 pr-4" data-cell="email">
                 <KeilaWeb.DeliveryStatus.label

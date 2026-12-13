@@ -48,6 +48,34 @@ defmodule KeilaWeb.DemoPlugTest do
     refute body =~ "the password"
   end
 
+  test "the list of projects offers no new project", %{conn: conn} do
+    new_project = Routes.project_path(conn, :new)
+    assert html_response(get(conn, Routes.project_path(conn, :index)), 200) =~ new_project
+
+    System.put_env("DEMO_MODE", "true")
+    refute html_response(get(conn, Routes.project_path(conn, :index)), 200) =~ new_project
+  end
+
+  test "the sign-in form is filled in only in the demo" do
+    System.put_env("DEMO_LOGIN_EMAIL", "demo@example.org")
+    System.put_env("DEMO_LOGIN_PASSWORD", "open sesame")
+
+    on_exit(fn ->
+      System.delete_env("DEMO_LOGIN_EMAIL")
+      System.delete_env("DEMO_LOGIN_PASSWORD")
+    end)
+
+    path = Routes.auth_path(build_conn(), :login)
+    body = html_response(get(build_conn(), path), 200)
+    refute body =~ "demo@example.org"
+    refute body =~ "open sesame"
+
+    System.put_env("DEMO_MODE", "true")
+    body = html_response(get(build_conn(), path), 200)
+    assert body =~ ~s(value="demo@example.org")
+    assert body =~ ~s(value="open sesame")
+  end
+
   test "the sign-in page shows the demo login", %{} do
     System.put_env("DEMO_MODE", "true")
     System.put_env("DEMO_LOGIN_EMAIL", "demo@example.org")

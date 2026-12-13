@@ -427,18 +427,11 @@ defmodule KeilaWeb.CampaignEditLive do
 
     if !Map.has_key?(socket.assigns, :segment_id) ||
          Map.get(socket.assigns, :segment_id) != segment_id do
+      # Eventletter: the same contacts as the delivery (ADR 0031)
       segment_filter =
-        case segment_id do
-          nil ->
-            %{}
-
-          segment_id ->
-            segments = socket.assigns.segments
-
-            Enum.find_value(segments, fn segment ->
-              if segment.id == segment_id, do: segment.filter
-            end)
-        end
+        socket.assigns.segments
+        |> Enum.find(&(&1.id == segment_id))
+        |> Keila.Events.Registrations.audience_filter()
 
       filter = %{"$and" => [segment_filter, %{"status" => "active"}]}
 

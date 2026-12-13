@@ -34,6 +34,27 @@
         {password_input(f, :password, class: "text-black", autocomplete: "new-password")}
       <% end %>
     </div>
+    <%!-- Eventletter: terms of use of the operator, only if the operator set a file (ADR 0033) --%>
+    <div :if={@terms} class="flex flex-col gap-3" data-test="terms">
+      <h2 class="text-2xl font-bold">{dgettext("eventletter", "Terms of use")}</h2>
+      <p
+        :if={assigns[:terms_error]}
+        class="rounded border border-red-400 bg-red-950 p-3"
+        role="alert"
+        data-test="terms-error"
+      >
+        {dgettext("eventletter", "Please read the terms of use and tick the box to sign up.")}
+      </p>
+      {KeilaWeb.NoticeView.render("_gate.html",
+        id: "terms-text",
+        html: @terms.html,
+        hash: @terms.hash,
+        hash_name: "terms_hash",
+        ack_name: "terms_ack",
+        label: dgettext("eventletter", "Terms of use"),
+        ack_label: dgettext("eventletter", "I have read the terms of use and accept them.")
+      )}
+    </div>
     <div class="flex flex-col">
       <%= with_validation(f, :captcha) do %>
         {captcha_tag()}
@@ -46,7 +67,7 @@
       {hidden_input(f, :locale, value: Gettext.get_locale())}
     </div>
     <div class="flex justify-end mt-8">
-      <button class="button button--cta button--large">
+      <button class="button button--cta button--large" data-notice-submit>
         {render_icon(:key)}
         {gettext("Sign up now")}
       </button>

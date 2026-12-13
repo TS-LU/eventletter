@@ -40,7 +40,7 @@
         <%= for p <- @participants do %>
           <tr>
             <td>{participant_name(p)}</td>
-            <td>{reply_label(p.state)}</td>
+            <td>{reply_label(p.state)}{if p.guest_count > 0, do: " +#{p.guest_count}"}</td>
             <td class="mark">{if p.attendance == :present, do: "✓"}</td>
             <td class="mark">{if p.attendance == :absent, do: "✓"}</td>
             <td class="mark">{if p.attendance == :excused, do: "✓"}</td>

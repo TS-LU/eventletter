@@ -3,7 +3,7 @@
   <div class="flex-grow gap-2 flex flex-col">
     <a
       href={Routes.event_path(@conn, :show, project_id, @event.id)}
-      class="text-sm text-gray-400 hover:underline"
+      class="inline-flex items-center self-start min-h-[2.75rem] text-sm text-gray-400 hover:underline"
     >
       ← {@event.title}
     </a>
@@ -21,9 +21,10 @@
         href={
           Routes.event_email_path(@conn, :show, project_id, @event.id, kind: kind, width: @width)
         }
-        class={
-          if kind == @kind, do: "underline text-white", else: "text-gray-300 hover:underline"
-        }
+        class={[
+          "inline-flex items-center min-h-[2.75rem]",
+          if(kind == @kind, do: "underline text-white", else: "text-gray-300 hover:underline")
+        ]}
         aria-current={if kind == @kind, do: "page"}
       >
         {kind_label(kind)}
@@ -35,9 +36,10 @@
         href={
           Routes.event_email_path(@conn, :show, project_id, @event.id, kind: @kind, width: width)
         }
-        class={
-          if width == @width, do: "underline text-white", else: "text-gray-300 hover:underline"
-        }
+        class={[
+          "inline-flex items-center min-h-[2.75rem]",
+          if(width == @width, do: "underline text-white", else: "text-gray-300 hover:underline")
+        ]}
       >
         {width_label(width)}
       </a>

@@ -49,7 +49,9 @@
         <div class="flex-grow min-w-[12rem]">
           <p class="text-gray-100">{participant_name(p)}</p>
           <p class="text-sm text-gray-400">
-            {reply_label(p.state)} · {attendance_label(p.attendance)}
+            {reply_label(p.state)}{if p.guest_count > 0, do: " +#{p.guest_count}"} · {attendance_label(
+              p.attendance
+            )}
           </p>
         </div>
         <div class="flex flex-wrap gap-2">

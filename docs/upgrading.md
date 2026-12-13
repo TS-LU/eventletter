@@ -19,6 +19,43 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.4.1
+
+- **Backup first.** Six migrations run; they add columns and tables.
+- **Fill in the privacy settings of each project** under **Settings**,
+  **Privacy** (controller, address, email, supervisory authority, purpose of
+  the organisation) before you open a registration. Registrations that are open
+  now close until you do. The controller and the link to the privacy policy
+  moved there from **Data**.
+- Registrations are deleted 3 months after the event unless you set another
+  time. Set `BACKUP_KEEP_DAYS` to the value of your backup script (default 7);
+  the privacy notice says that deleted data are overwritten after that time.
+- Public registration is off for every event until somebody turns it on. It is
+  a form that anyone can reach and that sends an email to the address entered.
+  The instance limits these emails per hour and day, and the log names a limit
+  that was hit.
+- **Set `TRUSTED_PROXIES` if a proxy stands in front of the app.** Without it
+  the address of a visitor is unknown, the limit of 30 forms per visitor and
+  hour does not apply, and the log says so. The other limits still apply.
+- Contacts that exist only because of a registration are left out of emails to
+  all contacts. They are in a contact group of their event. If such a person
+  agrees to get your other emails, open the contact, remove
+  `"registration_only": "yes"` from the field **Data** and save.
+- Once an hour the server removes expired registrations.
+- **The first administrator reads "Important notes before the start" once.**
+  After the update the page appears at the next click, and every screen of an
+  administrator leads there until it is acknowledged. It adds no terms of use.
+  Other users and public pages are not affected. One migration adds the table
+  that stores the acknowledgement.
+- Optional: your own terms of use for new accounts. Put them in
+  `terms/terms.md` next to `compose.yaml` (the compose file mounts the folder),
+  or set `TERMS_FILE`. Without the file nothing changes. Add `./terms:/terms:ro`
+  and `TERMS_FILE: /terms/terms.md` to a compose file you copied earlier. See
+  [operator-duties.md](operator-duties.md).
+- Add `BACKUP_KEEP_DAYS` and `SOURCE_CODE_URL` to the `environment` of a
+  compose file you copied earlier, as in `deploy/compose.yaml`; the new file
+  passes them on.
+
 ### 0.4.0
 
 - **Backup first.** One migration runs; it adds columns and lets an option be
@@ -213,7 +250,7 @@ No new settings and no migration.
 
 ### 0.3.2
 
-- **Backup first.** Five migrations run on the first start: group messages for
+- **Backup first.** Six migrations run on the first start: group messages for
   events (`events_messages`, plus a link from event files to the message),
   notifications of date polls, campaign templates and their files, sending
   a campaign again to more recipients, and remarks and entered answers of date

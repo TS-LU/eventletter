@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <% assigns = Map.put(assigns, :conn_or_socket, assigns[:conn] || assigns[:socket]) %>
 <% theme = theme(assigns) %>
-<html style={theme_style(theme)}>
+<html lang={Gettext.get_locale()} style={theme_style(theme)}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />

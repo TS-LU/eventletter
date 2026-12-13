@@ -1101,3 +1101,59 @@ msgstr "La limite ne peut pas être inférieure au nombre de personnes déjà in
 #, elixir-autogen, elixir-format
 msgid "With limited places, people still see when an option is full."
 msgstr "Avec des places limitées, les personnes voient quand même qu’une option est complète."
+
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr "Aperçu"
+
+#, elixir-autogen, elixir-format
+msgid "This is what invitees see"
+msgstr "Voici ce que voient les personnes invitées"
+
+#, elixir-autogen, elixir-format
+msgid "Preview & invite"
+msgstr "Aperçu et inviter"
+
+#, elixir-autogen, elixir-format
+msgid "Your own answers"
+msgstr "Vos propres réponses"
+
+#, elixir-autogen, elixir-format
+msgid "For your own answers choose “Choice”."
+msgstr "Pour vos propres réponses, choisissez « Choix »."
+
+#, elixir-autogen, elixir-format
+msgid "Limit the places"
+msgstr "Limiter les places"
+
+#, elixir-autogen, elixir-format
+msgid "Places: this many people may choose the row. Once it is full, nobody else can choose it. Empty means no limit."
+msgstr "Places : autant de personnes peuvent choisir la ligne. Une fois complète, plus personne ne peut la choisir. Vide signifie sans limite."
+
+#, elixir-autogen, elixir-format
+msgid "Only one"
+msgstr "Une seule"
+
+#, elixir-autogen, elixir-format
+msgid "As many as they like"
+msgstr "Autant qu’on veut"
+
+#, elixir-autogen, elixir-format
+msgid "Drag to sort, or use the arrow keys"
+msgstr "Glisser pour trier, ou utiliser les flèches"
+
+#, elixir-autogen, elixir-format
+msgid "Previous month"
+msgstr "Mois précédent"
+
+#, elixir-autogen, elixir-format
+msgid "Next month"
+msgstr "Mois suivant"
+
+#, elixir-autogen, elixir-format
+msgid "Tap days or drag across them."
+msgstr "Touchez des jours ou faites glisser la souris."
+
+#, elixir-autogen, elixir-format
+msgid "Time for all chosen days"
+msgstr "Heure pour tous les jours choisis"

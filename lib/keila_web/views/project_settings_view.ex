@@ -8,8 +8,46 @@ defmodule KeilaWeb.ProjectSettingsView do
   def tab_title("sending"), do: dgettext("eventletter", "Sending")
   def tab_title("appointments"), do: dgettext("eventletter", "Appointments and polls")
 
+  def tab_title("privacy"), do: dgettext("eventletter", "Privacy")
   def tab_title("data"), do: dgettext("eventletter", "Data")
   def tab_title("members"), do: dgettext("eventletter", "Members")
+
+  @doc "Name of a missing privacy field."
+  def missing_label(:data_controller),
+    do: dgettext("eventletter", "name of the responsible party")
+
+  def missing_label(:data_controller_address), do: dgettext("eventletter", "address")
+  def missing_label(:data_controller_email), do: dgettext("eventletter", "email address")
+  def missing_label(:supervisory_authority), do: dgettext("eventletter", "supervisory authority")
+
+  def missing_label(:organisation_purposes),
+    do: dgettext("eventletter", "purpose of the organisation")
+
+  def missing_label(:dpo_contact),
+    do: dgettext("eventletter", "contact of the data protection officer")
+
+  @doc "One line of the privacy log in words."
+  def privacy_log_text(%{action: "purposes", old_value: old, new_value: new}),
+    do:
+      dgettext("eventletter", "Purpose of the organisation: %{old} → %{new}",
+        old: purposes_text(old),
+        new: purposes_text(new)
+      )
+
+  def privacy_log_text(%{action: "retention", old_value: old, new_value: new}),
+    do:
+      dgettext("eventletter", "Months to keep registrations: %{old} → %{new}",
+        old: old || dgettext("eventletter", "standard"),
+        new: new || dgettext("eventletter", "standard")
+      )
+
+  def privacy_log_text(%{action: action}), do: action
+
+  defp purposes_text(nil), do: dgettext("eventletter", "not answered")
+  defp purposes_text(""), do: dgettext("eventletter", "none")
+
+  defp purposes_text(value),
+    do: value |> String.split(",") |> Enum.map_join(", ", &Keila.Privacy.purpose_label/1)
 
   @doc "Name of a role."
   def role_label(:responsible), do: dgettext("eventletter", "Responsible")
@@ -25,7 +63,7 @@ defmodule KeilaWeb.ProjectSettingsView do
     do:
       dgettext(
         "eventletter",
-        "Prepares emails, events and date polls and sends test emails. Does not send to the recipients."
+        "Prepares emails, events and polls and sends test emails. Does not send to the recipients."
       )
 
   def role_description(:helper),

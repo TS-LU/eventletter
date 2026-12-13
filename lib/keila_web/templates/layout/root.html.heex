@@ -5,18 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <%!-- Eventletter: light or dark is set before the first paint --%>
-    <script>
-      (function () {
-        var choice = "auto"
-        try {
-          choice = window.localStorage.getItem("eventletter-theme") || "auto"
-        } catch (_error) {}
-        var light =
-          choice === "light" ||
-          (choice !== "dark" && window.matchMedia("(prefers-color-scheme: light)").matches)
-        document.documentElement.dataset.theme = light ? "light" : "dark"
-      })()
-    </script>
+    <.theme_mode_script />
     {csrf_meta_tag()}
     <title>
       {get_meta(

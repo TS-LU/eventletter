@@ -23,7 +23,7 @@ yourself, on your computer or on a server.
 - **No uploads.** The editor, the attachments of emails and templates refuse
   every file.
 - **A banner** says that the data is invented and when it is made new next. On
-  the sign-in page it shows the demo login.
+  the sign-in page it shows the demo login, and the form is filled in with it.
 - **A normal user.** The demo login is not an administrator. It owns the
   project "Example Club".
 

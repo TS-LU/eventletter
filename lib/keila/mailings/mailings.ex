@@ -598,7 +598,9 @@ defmodule Keila.Mailings do
       |> change(sent_at: DateTime.truncate(DateTime.utc_now(), :second))
       |> Repo.update()
 
-    segment_filter = if campaign.segment, do: campaign.segment.filter, else: %{}
+    # Eventletter: without a group, contacts that only registered for an event
+    # are left out (ADR 0031)
+    segment_filter = Keila.Events.Registrations.audience_filter(campaign.segment)
     filter = %{"$and" => [segment_filter, %{"status" => "active"}]}
 
     Keila.Contacts.stream_project_contacts(campaign.project_id, filter: filter)

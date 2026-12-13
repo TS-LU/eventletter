@@ -174,3 +174,255 @@ msgstr "Votre réponse : %{title}"
 
 msgid "This page was opened for another invitation in the meantime, or it is too old. Nothing was saved. Please check the reply below and choose again."
 msgstr "Cette page a été ouverte entre-temps pour une autre invitation, ou elle est trop ancienne. Rien n’a été enregistré. Veuillez vérifier la réponse ci-dessous et choisir à nouveau."
+
+#, elixir-autogen, elixir-format
+msgid "You have a place: %{title}"
+msgstr "Vous avez une place : %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "A place has become free. You are now registered and no longer on the waiting list."
+msgstr "Une place s’est libérée. Vous êtes maintenant inscrit et vous n’êtes plus sur la liste d’attente."
+
+#, elixir-autogen, elixir-format
+msgid "You are on the waiting list."
+msgstr "Vous êtes sur la liste d’attente."
+
+#, elixir-autogen, elixir-format
+msgid "All places are taken. You get an email as soon as a place becomes free for you."
+msgstr "Toutes les places sont prises. Vous recevrez un e-mail dès qu’une place se libère pour vous."
+
+#, elixir-autogen, elixir-format
+msgid "Guests you bring"
+msgstr "Personnes qui vous accompagnent"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} guest"
+msgid_plural "%{count} guests"
+msgstr[0] "%{count} invité"
+msgstr[1] "%{count} invités"
+
+#, elixir-autogen, elixir-format
+msgid "Meeting point:"
+msgstr "Point de rendez-vous :"
+
+#, elixir-autogen, elixir-format
+msgid "Organised by:"
+msgstr "Organisé par :"
+
+#, elixir-autogen, elixir-format
+msgid "Meeting point"
+msgstr "Point de rendez-vous"
+
+#, elixir-autogen, elixir-format
+msgid "Organised by"
+msgstr "Organisé par"
+
+#, elixir-autogen, elixir-format
+msgid "All places are taken, so you are on the waiting list. You get an email as soon as a place becomes free for you."
+msgstr "Toutes les places sont prises, vous êtes donc sur la liste d’attente. Vous recevrez un e-mail dès qu’une place se libère pour vous."
+
+#, elixir-autogen, elixir-format
+msgid "Please confirm: %{title}"
+msgstr "Merci de confirmer : %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm registration"
+msgstr "Confirmer l’inscription"
+
+#, elixir-autogen, elixir-format
+msgid "The link can be used for %{count} hours."
+msgstr "Le lien est valable %{count} heures."
+
+#, elixir-autogen, elixir-format
+msgid "You are registered."
+msgstr "Vous êtes inscrit."
+
+#, elixir-autogen, elixir-format
+msgid "Register %{name} (%{email})?"
+msgstr "Inscrire %{name} (%{email}) ?"
+
+#, elixir-autogen, elixir-format
+msgid "All places are taken."
+msgstr "Toutes les places sont prises."
+
+#, elixir-autogen, elixir-format
+msgid "Registration not possible"
+msgstr "Inscription impossible"
+
+#, elixir-autogen, elixir-format
+msgid "This link is not valid or has expired, or the registration is closed. You can register again on the page of the event."
+msgstr "Ce lien n’est pas valable ou a expiré, ou les inscriptions sont closes. Vous pouvez vous inscrire à nouveau sur la page de l’événement."
+
+#, elixir-autogen, elixir-format
+msgid "Register"
+msgstr "S’inscrire"
+
+#, elixir-autogen, elixir-format
+msgid "First name"
+msgstr "Prénom"
+
+#, elixir-autogen, elixir-format
+msgid "Last name"
+msgstr "Nom"
+
+#, elixir-autogen, elixir-format
+msgid "Email address"
+msgstr "Adresse e-mail"
+
+#, elixir-autogen, elixir-format
+msgid "Check your email"
+msgstr "Consultez votre boîte e-mail"
+
+#, elixir-autogen, elixir-format
+msgid "We sent an email to your address. Open the link in it and confirm. Without that, you are not registered."
+msgstr "Nous vous avons envoyé un e-mail. Ouvrez le lien et confirmez. Sans confirmation, vous n’êtes pas inscrit."
+
+#, elixir-autogen, elixir-format
+msgid "Nothing there after a few minutes? Look in the spam folder."
+msgstr "Rien après quelques minutes ? Regardez dans le dossier spam."
+
+#, elixir-autogen, elixir-format
+msgid "Please check your name and email address."
+msgstr "Merci de vérifier votre nom et votre adresse e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "The registration is not possible right now."
+msgstr "L’inscription n’est pas possible pour le moment."
+
+#, elixir-autogen, elixir-format
+msgid "Your name and email address are used only for your registration for this event and for messages about it."
+msgstr "Votre nom et votre adresse e-mail ne servent qu’à votre inscription à cet événement et aux messages à son sujet."
+
+#, elixir-autogen, elixir-format
+msgid "Responsible for your data:"
+msgstr "Responsable de vos données :"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy policy"
+msgstr "Politique de confidentialité"
+
+#, elixir-autogen, elixir-format
+msgid "Registration %{title}"
+msgstr "Inscription %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Back to the registration"
+msgstr "Retour à l’inscription"
+
+#, elixir-autogen, elixir-format
+msgid "Because taking part in an event of this organisation can reveal an opinion or membership, we ask for your explicit consent (Art. 9(2)(a) GDPR). You can withdraw it at any time with the link in every message about the event or on your reply page. Then you are signed out and your data are deleted."
+msgstr "Comme la participation à un événement de cette organisation peut révéler une opinion ou une appartenance, nous demandons votre consentement explicite (art. 9, par. 2, point a, RGPD). Vous pouvez le retirer à tout moment avec le lien dans chaque message sur l’événement ou sur votre page de réponse. Vous êtes alors désinscrit et vos données sont supprimées."
+
+#, elixir-autogen, elixir-format
+msgid "Data protection officer: %{contact}."
+msgstr "Délégué à la protection des données : %{contact}."
+
+#, elixir-autogen, elixir-format
+msgid "How long we keep your data"
+msgstr "Combien de temps nous conservons vos données"
+
+#, elixir-autogen, elixir-format
+msgid "I expressly consent to %{organisation} processing my details for this event. I am aware that this reveals my participation in an event of this organisation (%{purposes}). I can withdraw my consent at any time; then I am signed out."
+msgstr "Je consens expressément à ce que %{organisation} traite mes données pour cet événement. Je suis conscient que cela révèle ma participation à un événement de cette organisation (%{purposes}). Je peux retirer mon consentement à tout moment ; je suis alors désinscrit."
+
+#, elixir-autogen, elixir-format
+msgid "If you withdraw your consent, you are signed out of this event and your name and email address are deleted."
+msgstr "Si vous retirez votre consentement, vous êtes désinscrit de cet événement et votre nom et votre adresse e-mail sont supprimés."
+
+#, elixir-autogen, elixir-format
+msgid "optional"
+msgstr "facultatif"
+
+#, elixir-autogen, elixir-format
+msgid "Please tick the box to register."
+msgstr "Veuillez cocher la case pour vous inscrire."
+
+#, elixir-autogen, elixir-format
+msgid "Privacy"
+msgstr "Confidentialité"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy notice"
+msgstr "Avis de confidentialité"
+
+#, elixir-autogen, elixir-format
+msgid "Privacy policy of the organisation"
+msgstr "Politique de confidentialité de l’organisation"
+
+#, elixir-autogen, elixir-format
+msgid "Recipients and tracking"
+msgstr "Destinataires et suivi"
+
+#, elixir-autogen, elixir-format
+msgid "Until you confirm"
+msgstr "Jusqu’à votre confirmation"
+
+#, elixir-autogen, elixir-format
+msgid "We delete your name, email address and number of guests %{period} after the event, unless you are still registered for another event. Only the number of participants stays, without names. In the backups, deleted data are overwritten after %{days} days."
+msgstr "Nous supprimons votre nom, votre adresse e-mail et le nombre de vos invités %{period} après l’événement, sauf si vous êtes encore inscrit à un autre événement. Seul le nombre de participants reste, sans noms. Dans les sauvegardes, les données supprimées sont écrasées après %{days} jours."
+
+#, elixir-autogen, elixir-format
+msgid "We send one email with a link. Without your confirmation, we delete your details after %{hours} hours and you are not registered. To limit misuse, we keep a value derived from your email address for 24 hours; it cannot be turned back into the address (Art. 6(1)(f) GDPR)."
+msgstr "Nous envoyons un e-mail avec un lien. Sans votre confirmation, nous supprimons vos données après %{hours} heures et vous n’êtes pas inscrit. Pour limiter les abus, nous conservons pendant 24 heures une valeur dérivée de votre adresse e-mail ; elle ne permet pas de retrouver l’adresse (art. 6, par. 1, point f, RGPD)."
+
+#, elixir-autogen, elixir-format
+msgid "We use your name and email address to register you for this event and to send you the confirmation and messages about it. Without these details, registration is not possible. We delete them %{period} after the event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object."
+msgstr "Nous utilisons votre nom et votre adresse e-mail pour vous inscrire à cet événement et vous envoyer la confirmation et les messages à ce sujet. Sans ces données, l’inscription n’est pas possible. Nous les supprimons %{period} après l’événement. Responsable : %{controller}. Vous avez les droits d’accès, de rectification, d’effacement et de limitation, et vous pouvez vous opposer."
+
+#, elixir-autogen, elixir-format
+msgid "Who is responsible"
+msgstr "Qui est responsable"
+
+#, elixir-autogen, elixir-format
+msgid "Why and on what basis"
+msgstr "Pourquoi et sur quelle base"
+
+#, elixir-autogen, elixir-format
+msgid "Withdraw consent and sign out"
+msgstr "Retirer le consentement et se désinscrire"
+
+#, elixir-autogen, elixir-format
+msgid "Withdraw consent and sign out:"
+msgstr "Retirer le consentement et se désinscrire :"
+
+#, elixir-autogen, elixir-format
+msgid "Without your confirmation, we delete the details after %{hours} hours, and you are not registered. If this was not you, ignore this message. Responsible: %{controller}."
+msgstr "Sans votre confirmation, nous supprimons les données après %{hours} heures et vous n’êtes pas inscrit. Si ce n’était pas vous, ignorez ce message. Responsable : %{controller}."
+
+#, elixir-autogen, elixir-format
+msgid "You can complain to the supervisory authority: %{authority}."
+msgstr "Vous pouvez déposer une plainte auprès de l’autorité de contrôle : %{authority}."
+
+#, elixir-autogen, elixir-format
+msgid "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+msgstr "Vous pouvez retirer votre consentement à tout moment. Vous êtes alors désinscrit de cet événement et vos données sont supprimées."
+
+#, elixir-autogen, elixir-format
+msgid "You have the right of access, rectification, erasure and restriction of processing, and the right to object. To use them, write to the address above."
+msgstr "Vous avez le droit d’accès, de rectification, d’effacement et de limitation du traitement, ainsi que le droit d’opposition. Pour les exercer, écrivez à l’adresse indiquée ci-dessus."
+
+#, elixir-autogen, elixir-format
+msgid "Your consent is withdrawn. You are signed out of this event, and your name and email address are deleted."
+msgstr "Votre consentement est retiré. Vous êtes désinscrit de cet événement et votre nom et votre adresse e-mail sont supprimés."
+
+#, elixir-autogen, elixir-format
+msgid "Your details are visible to the people who organise this event and to the service that sends the emails for this system. We do not track opens or clicks and load no external content on the registration pages or in the registration emails."
+msgstr "Vos données sont visibles par les personnes qui organisent cet événement et par le service qui envoie les e-mails de ce système. Nous ne suivons ni les ouvertures ni les clics et ne chargeons aucun contenu externe sur les pages d’inscription ni dans les e-mails d’inscription."
+
+#, elixir-autogen, elixir-format
+msgid "Your name, email address and number of guests are used to register you for this event, to send the confirmation and messages about this event, and to organise the event. The basis is the registration that you ask for (Art. 6(1)(b) GDPR) and our interest in organising the event (Art. 6(1)(f) GDPR)."
+msgstr "Votre nom, votre adresse e-mail et le nombre de vos invités servent à vous inscrire à cet événement, à envoyer la confirmation et les messages à son sujet et à organiser l’événement. La base est l’inscription que vous demandez (art. 6, par. 1, point b, RGPD) et notre intérêt à organiser l’événement (art. 6, par. 1, point f, RGPD)."
+
+#, elixir-autogen, elixir-format
+msgid "Your rights"
+msgstr "Vos droits"
+
+#, elixir-autogen, elixir-format
+msgid "somebody, probably you, entered this address to register. Please confirm with the button."
+msgstr "quelqu’un, probablement vous, a saisi cette adresse pour s’inscrire. Merci de confirmer avec le bouton."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} month"
+msgid_plural "%{count} months"
+msgstr[0] "%{count} mois"
+msgstr[1] "%{count} mois"

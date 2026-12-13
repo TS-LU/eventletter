@@ -1098,3 +1098,59 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "With limited places, people still see when an option is full."
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Preview"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "This is what invitees see"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Preview & invite"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Your own answers"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "For your own answers choose “Choice”."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Limit the places"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Places: this many people may choose the row. Once it is full, nobody else can choose it. Empty means no limit."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Only one"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "As many as they like"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Drag to sort, or use the arrow keys"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Previous month"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Next month"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Tap days or drag across them."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Time for all chosen days"
+msgstr ""

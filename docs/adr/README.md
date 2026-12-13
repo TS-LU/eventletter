@@ -35,3 +35,7 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0027](0027-markdown-renderer.md) | MDEx renders Markdown | Accepted |
 | [0028](0028-project-roles.md) | Roles in a project | Accepted |
 | [0029](0029-votes-choices-and-helper-lists.md) | Votes, choices and helper lists | Accepted |
+| [0030](0030-places-guests-and-waiting-list.md) | Places, guests and a waiting list | Accepted |
+| [0031](0031-open-registration.md) | Open registration with confirmation by email | Accepted |
+| [0032](0032-privacy-by-default.md) | Privacy by default for the open registration | Accepted |
+| [0033](0033-notices-before-the-start-and-terms-of-use.md) | Notes before the start and the operator's terms of use | Accepted |

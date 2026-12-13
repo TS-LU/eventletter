@@ -1,6 +1,9 @@
 defmodule KeilaWeb.ProjectControllerTest do
   use KeilaWeb.ConnCase
 
+  import Ecto.Query
+  alias Keila.Repo
+
   @tag :project_controller
   test "shows project form", %{conn: conn} do
     conn =
@@ -26,7 +29,10 @@ defmodule KeilaWeb.ProjectControllerTest do
     conn =
       conn
       |> with_login()
-      |> post(Routes.project_path(conn, :post_new, project: %{name: "My Project"}))
+      |> post(
+        Routes.project_path(conn, :post_new),
+        %{project: %{name: "My Project"}, purposes: ["none"]}
+      )
 
     redirected_path = redirected_to(conn, 302)
     assert redirected_path =~ ~r{/projects/(.*)$}
@@ -40,11 +46,54 @@ defmodule KeilaWeb.ProjectControllerTest do
   end
 
   @tag :project_controller
+  test "the purpose of the organisation must be answered", %{conn: conn} do
+    conn = with_login(conn)
+    path = Routes.project_path(conn, :post_new)
+
+    # No answer, and "none" together with a purpose, create nothing.
+    assert conn |> post(path, %{project: %{name: "No answer"}}) |> html_response(400) =~
+             "Please answer this question"
+
+    assert conn
+           |> recycle()
+           |> post(path, %{project: %{name: "Both"}, purposes: ["none", "political"]})
+           |> html_response(400) =~ "Please answer this question"
+
+    assert Repo.all(from(p in Keila.Projects.Project, where: p.name in ["No answer", "Both"])) ==
+             []
+  end
+
+  @tag :project_controller
+  test "the answer is saved and logged", %{conn: conn} do
+    conn =
+      conn
+      |> with_login()
+      |> post(Routes.project_path(conn, :post_new), %{
+        project: %{name: "Party"},
+        purposes: ["political", "trade_union"]
+      })
+
+    assert redirected_to(conn, 302) =~ ~r{/projects/}
+    project = Repo.one!(from(p in Keila.Projects.Project, where: p.name == "Party"))
+
+    settings = Keila.ProjectSettings.get_or_new(project.id)
+    assert settings.organisation_purposes == ["political", "trade_union"]
+    assert settings.purpose_set_at
+    assert Keila.Privacy.art9_required?(settings)
+
+    assert [%{action: "purposes", old_value: nil, new_value: "political,trade_union"}] =
+             Keila.Privacy.list_log(project.id)
+  end
+
+  @tag :project_controller
   test "the list shows a card with figures for each project", %{conn: conn} do
     conn =
       conn
       |> with_login()
-      |> post(Routes.project_path(conn, :post_new, project: %{name: "My Project"}))
+      |> post(
+        Routes.project_path(conn, :post_new),
+        %{project: %{name: "My Project"}, purposes: ["none"]}
+      )
 
     html = conn |> recycle() |> get(Routes.project_path(conn, :index)) |> html_response(200)
 

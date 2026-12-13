@@ -276,10 +276,11 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Reminders before the event or the deadline | 0.3.0 | Available |
 | Attendance list on the day, printable list | 0.3.0 | Available |
 | Organiser screens fully in German and French | 0.3.1 | Available |
-| Open registration with email confirmation | 0.4.1 | Planned |
-| Guests (number of accompanying persons) | 0.4.1 | Planned |
-| Capacity limit and waiting list | 0.4.1 | Planned |
-| External events and meeting points | 0.4.1 | Planned |
+| Capacity limit, guests, waiting list with automatic move-up | 0.4.1 | Available |
+| Public registration page with confirmation by email | 0.4.1 | Available |
+| Privacy by default for the open registration: controller named first, explicit consent for special purposes with withdrawal, deletion after a retention period | 0.4.1 | Available |
+| Meeting point and external organiser of an event | 0.4.1 | Available |
+| Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
 | Event block in newsletters | 0.5.0 | Planned |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
 | Calendar attachment (ICS) in emails | 0.5.0 | Planned |

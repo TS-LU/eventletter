@@ -1,7 +1,7 @@
 <p :if={@timeline == []} class="text-gray-400" id="group-timeline-empty">
   {dgettext(
     "eventletter",
-    "Nothing in this dossier yet. Choose emails, events and date polls in the tabs."
+    "Nothing in this dossier yet. Choose emails, events and polls in the tabs."
   )}
 </p>
 <ol :if={@timeline != []} class="flex flex-col gap-2" id="group-timeline">

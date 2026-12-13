@@ -472,9 +472,13 @@ if config_env() == :prod do
 
   # Link to the source code of this instance (AGPL-3.0 section 13).
   # Set SOURCE_CODE_URL when you run a modified version.
-  config :keila,
-         :source_code_url,
-         System.get_env("SOURCE_CODE_URL") || "https://github.com/TS-LU/eventletter"
+  source_code_url =
+    case System.get_env("SOURCE_CODE_URL") do
+      url when url in [nil, ""] -> "https://github.com/TS-LU/eventletter"
+      url -> url
+    end
+
+  config :keila, :source_code_url, source_code_url
 
   # Disable tz auto-update check
   if System.get_env("DISABLE_TZDATA_UPDATES") in [1, "1", "true", "TRUE"] do
@@ -485,6 +489,21 @@ if config_env() == :prod do
   if System.get_env("DISABLE_PRECEDENCE_HEADER") in [1, "1", "true", "TRUE"] do
     config(:keila, Keila.Mailings, enable_precedence_header: false)
   end
+
+  # How long the backups of this instance are kept. The privacy notice of the
+  # open registration says that deleted data are overwritten in the backups
+  # after this time (ADR 0032). Use the value of the backup script.
+  backup_keep_days =
+    case Integer.parse(System.get_env("BACKUP_KEEP_DAYS") || "7") do
+      {days, ""} when days > 0 -> days
+      _ -> 7
+    end
+
+  config :keila, :backup_keep_days, backup_keep_days
+
+  # Terms of use of the operator, shown at the registration of an account
+  # (ADR 0033). A Markdown file; without it there is no such step.
+  config :keila, Keila.Notices, terms_file: System.get_env("TERMS_FILE")
 
   # Message body retention
   message_retention_days =

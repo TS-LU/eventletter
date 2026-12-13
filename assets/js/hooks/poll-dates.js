@@ -58,7 +58,7 @@ function rowKey(row) {
   return date && `${date} ${field(row, "start").value} ${task ? task.value.trim() : ""}`
 }
 
-function refresh(root) {
+export function refresh(root) {
   const lang = document.documentElement.lang || undefined
   const weekday = new Intl.DateTimeFormat(lang, { weekday: "long" })
   const today = isoDate(new Date())
@@ -88,7 +88,7 @@ function refresh(root) {
     .forEach(button => (button.disabled = full))
 }
 
-function addRow(root, after) {
+export function addRow(root, after) {
   if (rows(root).length >= Number(root.dataset.max)) return null
   const row = newRow(root)
   if (after) after.after(row)

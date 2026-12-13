@@ -6,6 +6,11 @@ defmodule Keila.ProjectSettings.Settings do
   use Keila.Schema, prefix: "nps"
 
   @languages ~w(de en fr lb)
+  @purposes ~w(political religious ideological trade_union other_special)
+
+  @doc "Purposes of an organisation that make the participation a special category (Art. 9 GDPR)."
+  @spec purposes() :: [String.t()]
+  def purposes, do: @purposes
 
   @doc "Languages a project can write its texts in."
   @spec languages() :: [String.t()]
@@ -24,6 +29,21 @@ defmodule Keila.ProjectSettings.Settings do
     field(:appointment_language, :string)
     field(:export_level, :string)
     field(:trash_days, :integer)
+    # Named on the public registration form (ADR 0031).
+    field(:data_controller, :string)
+    field(:privacy_url, :string)
+
+    # Privacy by default (ADR 0032).
+    field(:organisation_purposes, {:array, :string}, default: [])
+    field(:purpose_set_at, :utc_datetime)
+    field(:data_controller_address, :string)
+    field(:data_controller_email, :string)
+    field(:supervisory_authority, :string)
+    field(:dpo_appointed, :boolean, default: false)
+    field(:dpo_contact, :string)
+    field(:retention_months, :integer)
+    field(:retention_reason, :string)
+    field(:last_name_optional, :boolean, default: false)
 
     timestamps()
   end
@@ -40,8 +60,28 @@ defmodule Keila.ProjectSettings.Settings do
       :time_zone,
       :appointment_language,
       :export_level,
-      :trash_days
+      :trash_days,
+      :data_controller,
+      :privacy_url,
+      :organisation_purposes,
+      :data_controller_address,
+      :data_controller_email,
+      :supervisory_authority,
+      :dpo_appointed,
+      :dpo_contact,
+      :retention_months,
+      :retention_reason,
+      :last_name_optional,
+      :purpose_set_at
     ])
+    |> validate_privacy()
+    |> update_change(:data_controller, &blank_to_nil/1)
+    |> update_change(:privacy_url, &blank_to_nil/1)
+    |> validate_length(:data_controller, max: 255)
+    |> validate_length(:privacy_url, max: 255)
+    |> validate_format(:privacy_url, ~r{\Ahttps?://[^\s<>"]+\z},
+      message: "must start with http:// or https://"
+    )
     |> update_change(:language, &blank_to_nil/1)
     |> update_change(:signature, &blank_to_nil/1)
     |> update_change(:footer_text, &blank_to_nil/1)
@@ -58,6 +98,40 @@ defmodule Keila.ProjectSettings.Settings do
     )
     |> validate_length(:signature, max: 1000)
     |> validate_length(:footer_text, max: 200)
+  end
+
+  # Only the shape is checked here; whether the open registration may be
+  # switched on is decided by Keila.Privacy.ready?/1.
+  defp validate_privacy(changeset) do
+    changeset
+    |> update_change(:data_controller_address, &blank_to_nil/1)
+    |> update_change(:data_controller_email, &blank_to_nil/1)
+    |> update_change(:supervisory_authority, &blank_to_nil/1)
+    |> update_change(:dpo_contact, &blank_to_nil/1)
+    |> update_change(:retention_reason, &blank_to_nil/1)
+    |> validate_length(:data_controller_address, max: 255)
+    |> validate_length(:data_controller_email, max: 254)
+    |> validate_length(:supervisory_authority, max: 255)
+    |> validate_length(:dpo_contact, max: 255)
+    |> validate_length(:retention_reason, max: 1000)
+    |> validate_format(:data_controller_email, ~r{\A[^\s<>"@]+@[^\s<>"@]+\z},
+      message: "is not a valid email address"
+    )
+    |> validate_subset(:organisation_purposes, @purposes)
+    |> validate_number(:retention_months, greater_than_or_equal_to: 1, less_than_or_equal_to: 120)
+    |> validate_longer_retention()
+  end
+
+  # Keeping the data longer than the default needs a reason that is written down.
+  defp validate_longer_retention(changeset) do
+    months = get_field(changeset, :retention_months)
+    reason = get_field(changeset, :retention_reason)
+
+    if is_integer(months) and months > Keila.Privacy.default_retention_months() and is_nil(reason) do
+      add_error(changeset, :retention_reason, "can't be blank")
+    else
+      changeset
+    end
   end
 
   defp validate_time_zone(changeset) do

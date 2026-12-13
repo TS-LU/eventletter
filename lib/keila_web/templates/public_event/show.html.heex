@@ -8,6 +8,14 @@
       <dt class="font-semibold">{dgettext("events", "Where")}</dt>
       <dd>{@event.location}</dd>
     <% end %>
+    <%= if @event.meeting_point do %>
+      <dt class="font-semibold">{dgettext("events", "Meeting point")}</dt>
+      <dd>{@event.meeting_point}</dd>
+    <% end %>
+    <%= if @event.external_organiser do %>
+      <dt class="font-semibold">{dgettext("events", "Organised by")}</dt>
+      <dd>{@event.external_organiser}</dd>
+    <% end %>
   </dl>
 
   <%= if @event.description do %>
@@ -55,8 +63,18 @@
     <p>
       <span class="font-semibold">{dgettext("events", "Your reply:")}</span>
       {reply_label(@participant.state)}
+      <span :if={@participant.guest_count > 0}>
+        ({dngettext("events", "%{count} guest", "%{count} guests", @participant.guest_count)})
+      </span>
     </p>
   <% end %>
+
+  <p :if={@participant.state == :waitlisted} class="p-3 bg-gray-100 rounded">
+    {dgettext(
+      "events",
+      "All places are taken. You get an email as soon as a place becomes free for you."
+    )}
+  </p>
 
   <%= if can_reply?(@event) and @reply_blocker && blocker_message(@reply_blocker) && @error != @reply_blocker do %>
     <p class="p-3 bg-gray-100 rounded" data-test="reply-blocked">
@@ -75,10 +93,24 @@
     <form
       method="post"
       action={Routes.public_event_path(@conn, :reply, @event.id)}
-      class="flex flex-wrap gap-2"
+      class="flex flex-wrap items-end gap-2"
     >
       <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
       <input type="hidden" name="form" value={@form_token} />
+      <div :if={@event.max_guests > 0} class="w-full flex flex-col gap-1">
+        <label for="reply-guests" class="font-semibold">
+          {dgettext("events", "Guests you bring")}
+        </label>
+        <select id="reply-guests" name="guests" class="border-2 border-gray-300 rounded p-2 w-32">
+          <option
+            :for={count <- 0..@event.max_guests}
+            value={count}
+            selected={count == @participant.guest_count}
+          >
+            {count}
+          </option>
+        </select>
+      </div>
       <button type="submit" name="reply" value="accept" class="button button--cta">
         {dgettext("events", "I will attend")}
       </button>
@@ -100,6 +132,27 @@
       </a>
     </p>
   <% end %>
+
+  <%!-- Eventletter: take back the consent for special categories of data (ADR 0032) --%>
+  <form
+    :if={@participant.art9_consent_at}
+    method="post"
+    action={Routes.public_event_path(@conn, :withdraw_own, @event.id)}
+    class="flex flex-col gap-2"
+    id="withdraw-form"
+  >
+    <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+    <input type="hidden" name="form" value={@form_token} />
+    <p class="text-sm text-gray-600">
+      {dgettext(
+        "events",
+        "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+      )}
+    </p>
+    <button type="submit" class="button">
+      {dgettext("events", "Withdraw consent and sign out")}
+    </button>
+  </form>
 
   <p class="text-sm text-gray-600">
     {dgettext(

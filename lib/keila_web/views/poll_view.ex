@@ -134,7 +134,15 @@ defmodule KeilaWeb.PollView do
   """
   def date_row(assigns) do
     ~H"""
-    <div class="flex flex-col gap-1 p-2 rounded bg-gray-800" data-poll-row>
+    <div
+      class="evp-date flex flex-col gap-1 p-2 rounded bg-gray-800"
+      data-poll-row
+      data-editor-row
+      data-answered={@row[:answered] && "true"}
+    >
+      <div :if={assigns[:helpers]} class="flex justify-start">
+        <.drag_handle />
+      </div>
       <div class="grid gap-2 grid-cols-2 sm:grid-cols-4 items-end">
         <label :if={assigns[:helpers]} class="flex flex-col text-sm text-gray-300 col-span-2">
           {dgettext("polls", "Task")}
@@ -194,17 +202,9 @@ defmodule KeilaWeb.PollView do
           />
           {dgettext("polls", "Whole day")}
         </label>
-        <label :if={assigns[:helpers]} class="flex flex-col text-sm text-gray-300">
-          {dgettext("polls", "Places")}
-          <input
-            type="number"
-            min="1"
-            max="10000"
-            name={"poll[options][#{@index}][capacity]"}
-            value={@row[:capacity]}
-            class="text-black"
-          />
-        </label>
+        <div :if={assigns[:helpers]} class="col-span-2">
+          <.places name={"poll[options][#{@index}][capacity]"} value={@row[:capacity]} />
+        </div>
       </div>
       <%= if @row[:answered] do %>
         <p class="text-sm text-gray-400">
@@ -233,31 +233,72 @@ defmodule KeilaWeb.PollView do
   @doc "One row of the options of a choice: its text and, if wanted, its places."
   def choice_row(assigns) do
     ~H"""
-    <div class="grid gap-2 grid-cols-[1fr_7rem] items-end" data-choice-row>
+    <div class="evp-row" data-choice-row data-editor-row>
       <input :if={@row.id} type="hidden" name={"poll[options][#{@index}][id]"} value={@row.id} />
-      <label class="flex flex-col text-sm text-gray-300">
-        {dgettext("polls", "Option")}
+      <.drag_handle />
+      <label class="evp-row__text">
+        <span class="sr-only">{dgettext("polls", "Option")}</span>
         <input
           type="text"
           name={"poll[options][#{@index}][label]"}
           value={@row.label}
+          placeholder={dgettext("polls", "Option")}
           maxlength="255"
           class="text-black"
           data-choice-label
         />
       </label>
-      <label class="flex flex-col text-sm text-gray-300">
-        {dgettext("polls", "Places (optional)")}
-        <input
-          type="number"
-          min="1"
-          max="10000"
-          name={"poll[options][#{@index}][capacity]"}
-          value={@row.capacity}
-          class="text-black"
-        />
-      </label>
+      <button
+        type="button"
+        class="evp-row__remove"
+        hidden
+        data-editor-js
+        data-remove-row
+        aria-label={dgettext("polls", "Remove")}
+      >
+        ×
+      </button>
+      <div class="evp-row__seats" data-seats>
+        <.places name={"poll[options][#{@index}][capacity]"} value={@row.capacity} />
+      </div>
     </div>
+    """
+  end
+
+  defp drag_handle(assigns) do
+    ~H"""
+    <button
+      type="button"
+      class="evp-handle"
+      hidden
+      data-editor-js
+      data-drag
+      aria-label={dgettext("polls", "Drag to sort, or use the arrow keys")}
+    >
+      ⠿
+    </button>
+    """
+  end
+
+  # A number with buttons to count up and down; the field works on its own.
+  defp places(assigns) do
+    ~H"""
+    <span class="evp-places">
+      <span class="text-sm text-gray-300">{dgettext("polls", "Places")}</span>
+      <button type="button" hidden data-editor-js data-step="-1" aria-label="−1">−</button>
+      <input
+        type="number"
+        min="1"
+        max="10000"
+        name={@name}
+        value={@value}
+        placeholder="∞"
+        aria-label={dgettext("polls", "Places")}
+        class="text-black"
+        data-places
+      />
+      <button type="button" hidden data-editor-js data-step="1" aria-label="+1">+</button>
+    </span>
     """
   end
 
@@ -364,6 +405,34 @@ defmodule KeilaWeb.PollView do
 
   def kind_description(:helpers),
     do: dgettext("polls", "People sign up for tasks or shifts with limited places.")
+
+  @doc "Short examples that tell the kinds apart in the form."
+  def kind_examples(:date), do: [answer_label(:yes), answer_label(:maybe), answer_label(:no)]
+
+  def kind_examples(:vote),
+    do: [answer_label(:yes), answer_label(:no), dgettext("polls", "Abstain")]
+
+  def kind_examples(:choice), do: [dgettext("polls", "Your own answers")]
+  def kind_examples(:helpers), do: ["2 / 4"]
+
+  @doc "The texts of the live preview in the form, as JSON for its script."
+  def preview_texts(kind) do
+    Jason.encode!(%{
+      kind: kind,
+      untitled: dgettext("polls", "Title"),
+      empty: "…",
+      date: dgettext("polls", "Please mark for each date whether you can come."),
+      one: dgettext("polls", "Please choose one."),
+      many: dgettext("polls", "Please choose everything that applies."),
+      helpers: dgettext("polls", "Please tick everything you can help with."),
+      yes: answer_label(:yes),
+      maybe: answer_label(:maybe),
+      no: answer_label(:no),
+      abstain: dgettext("polls", "Abstain"),
+      places: dgettext("polls", "Places"),
+      submit: dgettext("polls", "Save answers")
+    })
+  end
 
   @doc "What a vote is and is not, shown to organisers and participants."
   def vote_note,

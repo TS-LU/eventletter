@@ -1,5 +1,6 @@
 defmodule KeilaWeb.PublicEventControllerTest do
   use KeilaWeb.ConnCase, async: true
+  import KeilaWeb.RateLimitHelpers
 
   import Keila.EventsTestHelper
   alias Keila.Events
@@ -148,8 +149,13 @@ defmodule KeilaWeb.PublicEventControllerTest do
   } do
     path = link_path(p)
 
-    for _ <- 1..30, do: assert(redirected_to(get(build_conn(), path)) == "/e/r/#{event.id}")
-    assert html_response(get(build_conn(), path), 429)
+    open = fn _ ->
+      conn = get(build_conn(), path)
+      if conn.status == 302, do: assert(redirected_to(conn) == "/e/r/#{event.id}")
+      conn
+    end
+
+    assert html_response(assert_refused_after(build_conn(), 30, 302, open), 429)
 
     # Another participant behind the same proxy address is not affected
     {other_event, [other]} = published_event!(project)
@@ -163,17 +169,11 @@ defmodule KeilaWeb.PublicEventControllerTest do
   } do
     conn = get(conn, link_path(p))
 
-    conn =
-      Enum.reduce(1..30, conn, fn _, conn ->
-        conn = post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"})
-        assert html_response(conn, 200)
-        conn
-      end)
+    reply = fn conn ->
+      post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"})
+    end
 
-    assert html_response(
-             post(recycle(conn), "/e/r/#{event.id}", %{"form" => form(p), "reply" => "accept"}),
-             429
-           )
+    assert html_response(assert_refused_after(conn, 30, 200, reply), 429)
   end
 
   describe "security review" do

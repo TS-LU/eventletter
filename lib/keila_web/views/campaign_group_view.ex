@@ -38,9 +38,9 @@ defmodule KeilaWeb.CampaignGroupView do
   def entry_label(:campaign_draft), do: dgettext("eventletter", "Email draft")
   def entry_label(:invitation), do: dgettext("eventletter", "Invitations sent")
   def entry_label(:event), do: dgettext("eventletter", "Date of the event")
-  def entry_label(:poll_draft), do: dgettext("eventletter", "Date poll, draft")
-  def entry_label(:poll_start), do: dgettext("eventletter", "Date poll started")
-  def entry_label(:poll_end), do: dgettext("eventletter", "Date poll ends")
+  def entry_label(:poll_draft), do: dgettext("eventletter", "Poll, draft")
+  def entry_label(:poll_start), do: dgettext("eventletter", "Poll started")
+  def entry_label(:poll_end), do: dgettext("eventletter", "Poll ends")
 
   def entry_title(%{item: %Keila.Mailings.Campaign{subject: subject}}), do: subject
   def entry_title(%{item: %{title: title}}), do: title

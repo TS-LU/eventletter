@@ -15,11 +15,11 @@ defmodule KeilaWeb.PublicEventController do
   use KeilaWeb, :controller
 
   alias Keila.Events
-  alias Keila.Events.Emails
+  alias Keila.Events.{Emails, Registrations}
   alias KeilaWeb.PublicLinks
 
   plug :put_privacy_headers
-  plug :rate_limit when action in [:link, :reply]
+  plug :rate_limit when action in [:link, :reply, :withdraw, :post_withdraw, :withdraw_own]
 
   @spec link(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def link(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
@@ -50,12 +50,16 @@ defmodule KeilaWeb.PublicEventController do
       # The form must have been rendered for the person of this session.
       with {:ok, _} <- PublicLinks.verify_form_token(params["form"], participant),
            {:ok, participant} <-
-             Events.reply(participant, String.to_existing_atom(action), actor: :participant) do
+             Events.reply(
+               participant,
+               String.to_existing_atom(action),
+               [actor: :participant] ++ guests(params)
+             ) do
         event = Events.get_event(participant.event_id)
         put_event_locale(event)
 
         conn
-        |> put_flash(:info, dgettext("events", "Your reply has been saved."))
+        |> put_flash(:info, saved_message(participant))
         |> render_show(event, participant, nil)
       else
         {:error, :other_person} ->
@@ -78,6 +82,69 @@ defmodule KeilaWeb.PublicEventController do
   end
 
   def reply(conn, _params), do: render_invalid(conn)
+
+  # Withdrawing the consent for special categories of data (ADR 0032). The link
+  # of an email only shows the page; the button on it changes anything, so mail
+  # scanners that open links withdraw nobody.
+  @spec withdraw(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def withdraw(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
+    with {:ok, participant} <- Events.verify_withdraw_link(id, version, hmac),
+         %{} = event <- Events.get_event(participant.event_id) do
+      put_event_locale(event)
+      render(conn, "withdraw.html", event: event, action: withdraw_path(participant), done: false)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  @spec post_withdraw(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def post_withdraw(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
+    with {:ok, participant} <- Events.verify_withdraw_link(id, version, hmac),
+         %{} = event <- Events.get_event(participant.event_id) do
+      Registrations.withdraw(participant)
+      put_event_locale(event)
+      render(conn, "withdraw.html", event: event, action: nil, done: true)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  @spec withdraw_own(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def withdraw_own(conn, %{"event_id" => event_id} = params) do
+    with {:ok, participant} <- session_participant(conn, event_id),
+         {:ok, _} <- PublicLinks.verify_form_token(params["form"], participant),
+         %{} = event <- Events.get_event(participant.event_id) do
+      Registrations.withdraw(participant)
+      put_event_locale(event)
+      render(conn, "withdraw.html", event: event, action: nil, done: true)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  defp withdraw_path(participant) do
+    Routes.public_event_path(
+      KeilaWeb.Endpoint,
+      :post_withdraw,
+      participant.id,
+      participant.link_version,
+      Keila.PersonalLinks.hmac("event-withdraw", participant.id, participant.link_version)
+    )
+  end
+
+  defp guests(%{"guests" => guests}) when is_binary(guests) do
+    case Integer.parse(guests) do
+      {count, ""} -> [guests: count]
+      _ -> []
+    end
+  end
+
+  defp guests(_params), do: []
+
+  defp saved_message(%{state: :waitlisted}),
+    do: dgettext("events", "You are on the waiting list.")
+
+  defp saved_message(_participant), do: dgettext("events", "Your reply has been saved.")
 
   @spec ics(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def ics(conn, %{"event_id" => event_id}) do
@@ -160,7 +227,7 @@ defmodule KeilaWeb.PublicEventController do
 
   defp participant_bucket(%{params: %{"participant_id" => id}} = conn)
        when is_binary(id) and byte_size(id) <= 64 do
-    if action_name(conn) == :link, do: "event-link:" <> id
+    if action_name(conn) in [:link, :withdraw, :post_withdraw], do: "event-link:" <> id
   end
 
   defp participant_bucket(%{params: %{"event_id" => event_id}} = conn) do

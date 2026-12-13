@@ -27,7 +27,7 @@ defmodule Keila.Events.Ics do
         time_lines(event),
         "SUMMARY:#{escape(event.title)}",
         event.location && "LOCATION:#{escape(event.location)}",
-        event.description && "DESCRIPTION:#{escape(event.description)}",
+        description(event),
         event.external_url && "URL:#{escape(event.external_url)}",
         "STATUS:#{if event.state == :cancelled, do: "CANCELLED", else: "CONFIRMED"}",
         "END:VEVENT",
@@ -37,6 +37,18 @@ defmodule Keila.Events.Ics do
       |> Enum.reject(&is_nil/1)
 
     Enum.map_join(lines, "", &(fold(&1) <> "\r\n"))
+  end
+
+  # The meeting point belongs to what people read in their calendar.
+  defp description(event) do
+    meeting =
+      Keila.Events.Emails.with_event_locale(event, fn ->
+        Keila.Events.Emails.meeting_lines(event)
+      end)
+
+    text = [event.description | meeting] |> Enum.reject(&is_nil/1) |> Enum.join("\n")
+
+    if text != "", do: "DESCRIPTION:#{escape(text)}"
   end
 
   defp time_lines(%Event{all_day: true} = event) do

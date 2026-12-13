@@ -39,6 +39,11 @@
           {dgettext("eventletter", "Notices about included software")}
         </a>
       </li>
+      <li :if={assigns[:is_admin?]}>
+        <a href="/admin/notice" class="underline touch-target">
+          {dgettext("eventletter", "Important notes before the start")}
+        </a>
+      </li>
       <li>
         <a href={@source_code_url} class="underline touch-target">
           {gettext("Source code of this instance (AGPL-3.0)")}

@@ -16,7 +16,8 @@
           to separate your gardening business newsletter from
           your chess club member list.
           """)}
-          <p>
+          <%!-- Eventletter: the demo does not allow new projects --%>
+          <p :if={not Keila.Demo.enabled?()}>
             <a class="button button--cta button--large" href={Routes.project_path(@conn, :new)}>
               {render_icon(:document_add)}
               {gettext("Create your first project")}
@@ -43,6 +44,7 @@
       />
     <% end %>
     <KeilaWeb.ProjectCards.new_card
+      :if={not Keila.Demo.enabled?()}
       href={Routes.project_path(@conn, :new)}
       label={gettext("Create a new project")}
     />

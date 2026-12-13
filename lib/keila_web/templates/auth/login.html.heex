@@ -16,17 +16,22 @@
       {label(f, :email, dgettext("eventletter", "Email"))}
       <%!-- Eventletter: neutral placeholder --%>
       <%= with_validation(f, :email) do %>
-        {email_input(f, :email,
-          placeholder: "name@example.org",
-          class: "text-black",
-          autocomplete: "email"
+        {email_input(
+          f,
+          :email,
+          [placeholder: "name@example.org", class: "text-black", autocomplete: "email"] ++
+            elem(@prefill, 0)
         )}
       <% end %>
     </div>
     <div class="flex flex-col">
       {label(f, :password, dgettext("eventletter", "Password"))}
       <%= with_validation(f, :password) do %>
-        {password_input(f, :password, class: "text-black", autocomplete: "current-password")}
+        {password_input(
+          f,
+          :password,
+          [class: "text-black", autocomplete: "current-password"] ++ elem(@prefill, 1)
+        )}
       <% end %>
     </div>
     <%!-- Eventletter: stay signed in on this device, checked by default --%>
@@ -37,7 +42,7 @@
         name="user[remember]"
         value="true"
         checked={@remember}
-        class="w-6 h-6"
+        class="w-6 h-6 text-emerald-700"
       />
       {dgettext("eventletter", "Stay signed in on this device")}
     </label>

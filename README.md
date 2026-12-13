@@ -5,6 +5,11 @@
 <h1 align="center">EventLetter</h1>
 
 <p align="center">
+  <a href="https://demo.eventletter.org"><img src="docs/images/demo-button.svg" alt="Try the live demo" width="320" height="64"></a><br>
+  <sub>Login <code>demo@example.org</code>, password <code>demo-eventletter</code></sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/TS-LU/eventletter/releases/latest"><img src="https://img.shields.io/github/v/release/TS-LU/eventletter" alt="Latest release"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/github/license/TS-LU/eventletter" alt="License: AGPL-3.0"></a>
   <a href="https://github.com/TS-LU/eventletter/pkgs/container/eventletter"><img src="https://img.shields.io/badge/image-ghcr.io%2Fts--lu%2Feventletter-blue?logo=docker&logoColor=white" alt="Container image on ghcr.io"></a>
@@ -30,9 +35,21 @@ trouve des dates et envoie la newsletter des associations, des entreprises et de
 en français, les pages pour les membres aussi en luxembourgeois. Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.3. The data model can still
+> **Status:** in active use by a club, version 0.4. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
+
+## Live demo
+
+Try EventLetter in the browser, without installing anything:
+**<https://demo.eventletter.org>**
+
+| Login | Password |
+|---|---|
+| `demo@example.org` | `demo-eventletter` |
+
+The demo holds invented example data only, sends no email and is reset every
+three hours. Please do not enter real data.
 
 ## What EventLetter adds to Keila
 

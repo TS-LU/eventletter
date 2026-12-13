@@ -114,9 +114,16 @@
         <% end %>
       <% end %>
     </ul>
+    <p
+      :if={not KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+      class="p-3 ring ring-gray-600"
+    >
+      {dgettext("eventletter", "Sending needs the role of a responsible member of the project.")}
+    </p>
     <div class="flex flex-wrap gap-4">
       <%= if @check.problems == [] do %>
         <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
           for={%{}}
           id="poll-start"
           action={Routes.poll_path(@conn, :start, project_id, poll.id)}

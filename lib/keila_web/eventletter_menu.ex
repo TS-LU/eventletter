@@ -39,14 +39,14 @@ defmodule KeilaWeb.EventletterMenu do
   """
   @spec top_items(Plug.Conn.t(), map()) :: [item()]
   def top_items(conn, project) do
-    [
+    allowed(conn, [
       item(
         :dossiers,
         dgettext("eventletter", "Dossiers"),
         :folder,
         Routes.campaign_group_path(conn, :index, project.id)
       )
-    ]
+    ])
   end
 
   @doc """
@@ -56,6 +56,21 @@ defmodule KeilaWeb.EventletterMenu do
   def project_groups(conn, project) do
     id = project.id
 
+    # Pages and groups the role does not open are left out (ADR 0028).
+    for group <- groups(conn, id),
+        items = allowed(conn, group.items),
+        items != [] do
+      %{group | items: items}
+    end
+  end
+
+  defp allowed(conn, items) do
+    for item <- items, KeilaWeb.EventletterPermissions.open?(conn, item.path) do
+      %{item | sub: allowed(conn, item.sub)}
+    end
+  end
+
+  defp groups(conn, id) do
     [
       group(:contacts, gettext("Contacts"), :user_group, [
         item(

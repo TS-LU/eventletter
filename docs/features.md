@@ -374,7 +374,7 @@ These come unchanged from Keila.
 | Archive as PDF for emails, events, date polls and dossiers, with attached PDF files, without names of recipients | 0.3.16, Available |
 | Numbers of emails, events, date polls, dossiers and campaign statistics as XLSX and CSV, without names; lists of participants and results also as XLSX | 0.3.16, Available |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | 0.3.16, Available |
-| Roles per project (responsible, editing, helpers, read-only) | Planned (0.3.18) |
+| Roles per project (responsible, editing, helping, reading) | 0.3.18, Available |
 | Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.0, after the code check) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | Planned (0.4.0) |
 | Helper lists: tasks or shifts with places, sign-up by personal link | Planned (0.4.0) |

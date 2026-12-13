@@ -92,7 +92,9 @@ defmodule KeilaWeb.ContentTemplateController do
         "senders" => Keila.Mailings.get_project_senders(project.id),
         "templates" => Keila.Templates.get_project_templates(project.id),
         "segments" => Keila.Contacts.get_project_segments(project.id),
-        "locale" => Gettext.get_locale()
+        "locale" => Gettext.get_locale(),
+        # Eventletter: the file library checks the role of this user (ADR 0028)
+        "user_id" => conn.assigns.current_user.id
       }
     )
   end

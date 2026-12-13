@@ -122,6 +122,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `priv/gettext/en/` | English texts say EventLetter where Keila names itself |
 | `lib/keila_web/api/`, `lib/keila/contacts/query.ex`, placeholders in `lib/keila_web/templates/` and `priv/gettext/` | Name EventLetter instead of Keila and use example.org as the example address |
 | `lib/keila/mailings/renderer/liquid_renderer.ex`, `lib/keila/mailings/renderer/body_renderer/block.ex`, `lib/keila_web/gettext/markdown_helpers.ex` | Markdown is rendered by `Keila.Markdown` (MDEx) instead of Earmark (ADR 0027) |
+| `lib/keila_web/router.ex` | Plug for the roles of a project on all routes inside a project (ADR 0028) |
+| `lib/keila_web/api/plugs/api_authorization_plug.ex`, `lib/keila_web/controllers/campaign_controller.ex`, `lib/keila_web/live/campaign_edit_live.ex`, `lib/keila_web/templates/campaign/edit_live.html.heex` | Roles of a project: API keys of responsible members only, no sending without the right (ADR 0028) |
 | `lib/keila/mailer.ex` | Newer Swoosh versions (1.31 for idna 8) return the parse error of an invalid address instead of raising it; it is mapped to `:invalid_email` as before; in the demo instance `deliver/2` drops the email (ADR 0021, one function) |
 | `lib/keila/mailings/campaign_renderer.ex` | MJML of a visual campaign goes through `KeilaWeb.VisualEditor.prepare_for_render/1` (unsubscribe footer, font without download; ADR 0017, one call) |
 | `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005); header `X-Eventletter-Message` with the message id (one call of `Keila.Delivery.put_header/2`) |

@@ -234,7 +234,7 @@ Then put a reverse proxy with TLS in front of it. The step-by-step guide is in
 | For | Read |
 |---|---|
 | Administrators | [Installation](docs/installation.md) · [Installation with Plesk](docs/installation-plesk.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Two-factor sign-in](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
+| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Two-factor sign-in](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Roles](docs/roles.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
 | Contributors | [Contributing](CONTRIBUTING.md) · [Development setup](docs/development.md) · [Architecture decisions](docs/adr/README.md) · [Working with upstream Keila](docs/upstream.md) |
 | Everyone | [Features](docs/features.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |
 

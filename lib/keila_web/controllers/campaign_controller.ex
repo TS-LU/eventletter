@@ -203,7 +203,10 @@ defmodule KeilaWeb.CampaignController do
     project = current_project(conn)
     campaign = conn.assigns.campaign
 
-    if is_nil(campaign.sent_at) do
+    # Eventletter: without the right to send, a scheduled email is only shown (ADR 0028)
+    may_send? = Keila.Roles.allows?(conn.assigns.project_role, :manage)
+
+    if is_nil(campaign.sent_at) and (may_send? or is_nil(campaign.scheduled_for)) do
       senders = Mailings.get_project_senders(project.id)
       templates = Templates.get_project_templates(project.id)
       segments = Contacts.get_project_segments(project.id)
@@ -219,11 +222,14 @@ defmodule KeilaWeb.CampaignController do
           "account" => account,
           "locale" => Gettext.get_locale(),
           # Eventletter: link back to the assistant (ADR 0022)
-          "assistant" => conn.query_params["assistant"] == "1"
+          "assistant" => conn.query_params["assistant"] == "1",
+          # Eventletter: the editor checks the role of this user (ADR 0028)
+          "user_id" => conn.assigns.current_user.id
         }
       )
     else
-      redirect(conn, to: Routes.campaign_path(conn, :stats, project.id, campaign.id))
+      action = if is_nil(campaign.sent_at), do: :view, else: :stats
+      redirect(conn, to: Routes.campaign_path(conn, action, project.id, campaign.id))
     end
   end
 

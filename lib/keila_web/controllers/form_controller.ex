@@ -44,6 +44,8 @@ defmodule KeilaWeb.FormController do
         "form" => conn.assigns.form,
         "locale" => Gettext.get_locale(),
         "double_opt_in_available" => double_opt_in_available?,
+        # Eventletter: the file library checks the role of this user (ADR 0028)
+        "user_id" => conn.assigns.current_user.id,
         "welcome_email_available" => welcome_email_available?
       }
     )

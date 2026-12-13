@@ -29,6 +29,7 @@
 - [What's new window](whats-new.md): the notes shown once after an update
 - [Trash](trash.md): restore deleted contacts, campaigns and drafts within 30 days
 - [Dossiers](dossiers.md): collect campaigns that belong together
+- [Roles](roles.md): who may send, prepare, help or read in a project
 - [Exports](exports.md): the archive as PDF, numbers as CSV and XLSX, lists of people and who may download them
 - Campaign editor, contacts and forms (Keila documentation): https://www.keila.io/docs/
 

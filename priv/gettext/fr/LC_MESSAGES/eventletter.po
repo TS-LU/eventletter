@@ -618,10 +618,8 @@ msgstr "Rechercher par nom"
 msgid "Send a cancellation email to everyone who has not declined"
 msgstr "Envoyer un e-mail d’annulation à tous ceux qui n’ont pas refusé"
 
-
 msgid "Send invitations"
 msgstr "Envoyer les invitations"
-
 
 msgid "Send update"
 msgstr "Envoyer une mise à jour"
@@ -2851,3 +2849,107 @@ msgstr "Lire la licence"
 #, elixir-autogen, elixir-format
 msgid "Notices about included software"
 msgstr "Mentions sur les logiciels inclus"
+
+#, elixir-autogen, elixir-format
+msgid "Not allowed"
+msgstr "Non autorisé"
+
+#, elixir-autogen, elixir-format
+msgid "Your role in this project does not allow this. A person responsible for the project can change it."
+msgstr "Votre rôle dans ce projet ne le permet pas. Une personne responsable du projet peut le changer."
+
+#, elixir-autogen, elixir-format
+msgid "Members"
+msgstr "Membres"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible"
+msgstr "Responsable"
+
+#, elixir-autogen, elixir-format
+msgid "Editing"
+msgstr "Rédaction"
+
+#, elixir-autogen, elixir-format
+msgid "Helping"
+msgstr "Aide"
+
+#, elixir-autogen, elixir-format
+msgid "Reading"
+msgstr "Lecture"
+
+#, elixir-autogen, elixir-format
+msgid "Everything, also sending and the settings."
+msgstr "Tout, y compris l’envoi et les paramètres."
+
+#, elixir-autogen, elixir-format
+msgid "Prepares emails, events and date polls and sends test emails. Does not send to the recipients."
+msgstr "Prépare les e-mails, les événements et les sondages de dates et envoie des e-mails de test. N’envoie pas aux destinataires."
+
+#, elixir-autogen, elixir-format
+msgid "Sees replies and participant lists and records attendance."
+msgstr "Voit les réponses et les listes de participants et note les présences."
+
+#, elixir-autogen, elixir-format
+msgid "Sees numbers, sent emails and the archive."
+msgstr "Voit les chiffres, les e-mails envoyés et l’archive."
+
+#, elixir-autogen, elixir-format
+msgid "Member added."
+msgstr "Membre ajouté."
+
+#, elixir-autogen, elixir-format
+msgid "Member removed."
+msgstr "Membre retiré."
+
+#, elixir-autogen, elixir-format
+msgid "There is no account with this email address. Create the user first."
+msgstr "Il n’y a pas de compte avec cette adresse e-mail. Créez d’abord l’utilisateur."
+
+#, elixir-autogen, elixir-format
+msgid "This user is already a member of the project."
+msgstr "Cet utilisateur est déjà membre du projet."
+
+#, elixir-autogen, elixir-format
+msgid "A project needs at least one responsible member."
+msgstr "Un projet a besoin d’au moins un membre responsable."
+
+#, elixir-autogen, elixir-format
+msgid "This user is not a member of the project."
+msgstr "Cet utilisateur n’est pas membre du projet."
+
+#, elixir-autogen, elixir-format
+msgid "Only administrators add members."
+msgstr "Seuls les administrateurs ajoutent des membres."
+
+#, elixir-autogen, elixir-format
+msgid "Role of %{email}"
+msgstr "Rôle de %{email}"
+
+#, elixir-autogen, elixir-format
+msgid "Remove %{email} from the project?"
+msgstr "Retirer %{email} du projet ?"
+
+#, elixir-autogen, elixir-format
+msgid "Add a member"
+msgstr "Ajouter un membre"
+
+#, elixir-autogen, elixir-format
+msgid "Email address of the user"
+msgstr "Adresse e-mail de l’utilisateur"
+
+#, elixir-autogen, elixir-format
+msgid "Role"
+msgstr "Rôle"
+
+#, elixir-autogen, elixir-format
+msgid "The user needs an account. Administrators create accounts."
+msgstr "L’utilisateur a besoin d’un compte. Les administrateurs créent les comptes."
+
+#, elixir-autogen, elixir-format
+msgid "Add"
+msgstr "Ajouter"
+
+#, elixir-autogen, elixir-format
+msgid "Sending needs the role of a responsible member of the project."
+msgstr "L’envoi demande le rôle de responsable du projet."

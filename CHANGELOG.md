@@ -10,6 +10,19 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.3.18] - 2026-12-13
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Roles in a project: responsible, editing, helping and reading. Set them
+  under "Project settings", tab "Members"
+- Administrators add members to a project there. Until now a project had only
+  the user who created it
+- [A guide to the roles](docs/roles.md). Everybody who is a member today stays
+  responsible, so nothing changes until a role is chosen
+
 ## [0.3.17] - 2026-12-13
 
 Based on Keila 0.40.2.
@@ -933,7 +946,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.17...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.3.18...main
+[0.3.18]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.18
 [0.3.17]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.17
 [0.3.16]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.16
 [0.3.15]: https://github.com/TS-LU/eventletter/releases/tag/v0.3.15

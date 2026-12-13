@@ -20,6 +20,8 @@ defmodule KeilaWeb.ContentTemplateEditLive do
 
     socket =
       socket
+      # Eventletter: for the file library (ADR 0028)
+      |> assign(:user_id, session["user_id"])
       |> assign(:current_project, session["current_project"])
       |> assign(:content_template, content_template)
       |> assign(:template_changeset, Ecto.Changeset.change(content_template))

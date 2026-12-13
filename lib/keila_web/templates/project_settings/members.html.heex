@@ -1,0 +1,94 @@
+<div class="container py-8 sm:py-11 sm:mb-4">
+  <h1 class="text-2xl md:text-3xl text-gray-100">
+    {dgettext("eventletter", "Project settings")}
+  </h1>
+</div>
+
+{render("_tabs.html", assigns)}
+
+<div class="container max-w-3xl flex flex-col gap-8">
+  <dl class="flex flex-col gap-2">
+    <div :for={role <- Keila.Roles.roles()} class="flex flex-col sm:flex-row sm:gap-3">
+      <dt class="font-bold sm:w-40 shrink-0">{role_label(role)}</dt>
+      <dd class="text-gray-300">{role_description(role)}</dd>
+    </div>
+  </dl>
+
+  <ul class="flex flex-col gap-4">
+    <li
+      :for={member <- @members}
+      class="flex flex-col sm:flex-row sm:items-center gap-3 border-t border-gray-700 pt-4"
+      data-test="member"
+    >
+      <span class="flex-grow break-all">{member.user.email}</span>
+      <.form
+        for={%{}}
+        action={Routes.project_settings_path(@conn, :update, @current_project.id, "members")}
+        method="put"
+        class="flex gap-2"
+      >
+        <input type="hidden" name="user_id" value={member.user.id} />
+        <select
+          name="role"
+          class="text-black min-h-[2.75rem]"
+          aria-label={dgettext("eventletter", "Role of %{email}", email: member.user.email)}
+        >
+          {Phoenix.HTML.Form.options_for_select(role_options(), to_string(member.role))}
+        </select>
+        <button class="button min-h-[2.75rem]">{dgettext("eventletter", "Save")}</button>
+      </.form>
+      <.form
+        for={%{}}
+        action={Routes.project_settings_path(@conn, :update, @current_project.id, "members")}
+        method="put"
+      >
+        <input type="hidden" name="remove_user_id" value={member.user.id} />
+        <button
+          class="button min-h-[2.75rem]"
+          data-confirm={
+            dgettext("eventletter", "Remove %{email} from the project?", email: member.user.email)
+          }
+        >
+          {dgettext("eventletter", "Remove")}
+        </button>
+      </.form>
+    </li>
+  </ul>
+
+  <.form
+    :if={assigns[:is_admin?] == true}
+    for={%{}}
+    as={:member}
+    id="add-member"
+    action={Routes.project_settings_path(@conn, :update, @current_project.id, "members")}
+    method="put"
+    class="flex flex-col gap-4 border-t border-gray-700 pt-6"
+  >
+    <h2 class="text-xl">{dgettext("eventletter", "Add a member")}</h2>
+    <div class="form-row">
+      <label for="member_email">{dgettext("eventletter", "Email address of the user")}</label>
+      <input
+        type="email"
+        id="member_email"
+        name="member[email]"
+        required
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        class="text-black min-h-[2.75rem]"
+      />
+    </div>
+    <div class="form-row">
+      <label for="member_role">{dgettext("eventletter", "Role")}</label>
+      <select id="member_role" name="member[role]" class="text-black min-h-[2.75rem]">
+        {Phoenix.HTML.Form.options_for_select(role_options(), "editor")}
+      </select>
+    </div>
+    <p class="text-sm text-gray-400">
+      {dgettext("eventletter", "The user needs an account. Administrators create accounts.")}
+    </p>
+    <div>
+      <button class="button button--cta min-h-[2.75rem]">{dgettext("eventletter", "Add")}</button>
+    </div>
+  </.form>
+</div>

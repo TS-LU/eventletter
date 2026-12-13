@@ -67,8 +67,12 @@
     </a>
   </p>
 
+  <p :if={not KeilaWeb.EventletterPermissions.may?(@conn, :manage)} class="p-3 ring ring-gray-600">
+    {dgettext("eventletter", "Sending needs the role of a responsible member of the project.")}
+  </p>
   <%= if Keila.Events.SendCheck.sendable?(@check) do %>
     <.form
+      :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
       for={%{}}
       action={Routes.event_path(@conn, send_action(@kind), project_id, @event.id)}
       class="flex flex-col gap-4"

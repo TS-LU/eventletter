@@ -23,6 +23,8 @@ defmodule KeilaWeb.TemplateEditLive do
       socket
       |> assign(:template, template)
       |> assign(:changeset, Ecto.Changeset.change(template))
+      # Eventletter: for the file library (ADR 0028)
+      |> assign(:user_id, session["user_id"])
       |> assign(:current_project, session["current_project"])
       |> assign(:style_template, style_template)
       |> put_template_preview()

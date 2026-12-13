@@ -97,7 +97,9 @@ defmodule KeilaWeb.TemplateController do
       session: %{
         "current_project" => project,
         "template" => template,
-        "locale" => Gettext.get_locale()
+        "locale" => Gettext.get_locale(),
+        # Eventletter: the file library checks the role of this user (ADR 0028)
+        "user_id" => conn.assigns.current_user.id
       }
     )
   end
@@ -118,7 +120,8 @@ defmodule KeilaWeb.TemplateController do
             "current_project" => project,
             "template" => template,
             "changeset" => changeset,
-            "locale" => Gettext.get_locale()
+            "locale" => Gettext.get_locale(),
+            "user_id" => conn.assigns.current_user.id
           }
         )
     end

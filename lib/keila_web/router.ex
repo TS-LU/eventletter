@@ -153,7 +153,13 @@ defmodule KeilaWeb.Router do
 
   # Authenticated Routes within a Project context
   scope "/", KeilaWeb do
-    pipe_through [:browser, KeilaWeb.AuthSession.RequireAuthPlug, KeilaWeb.ProjectPlug]
+    # Eventletter: what each role may do (ADR 0028)
+    pipe_through [
+      :browser,
+      KeilaWeb.AuthSession.RequireAuthPlug,
+      KeilaWeb.ProjectPlug,
+      KeilaWeb.EventletterPermissions
+    ]
 
     get "/projects/:project_id", ProjectController, :show
     get "/projects/:project_id/edit", ProjectController, :edit

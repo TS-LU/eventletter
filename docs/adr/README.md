@@ -33,3 +33,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0025](0025-export-levels.md) | Levels of exports | Accepted |
 | [0026](0026-archive-pdf.md) | Archive as PDF | Accepted |
 | [0027](0027-markdown-renderer.md) | MDEx renders Markdown | Accepted |
+| [0028](0028-project-roles.md) | Roles in a project | Accepted |

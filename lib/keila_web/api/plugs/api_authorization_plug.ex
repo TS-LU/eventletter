@@ -11,7 +11,9 @@ defmodule KeilaWeb.Api.Plugs.Authorization do
          %Auth.Token{data: %{"project_id" => project_id}, user_id: user_id} <-
            Auth.find_api_key(api_key),
          project = %Projects.Project{} <-
-           Projects.get_user_project(user_id, project_id) do
+           Projects.get_user_project(user_id, project_id),
+         # Eventletter: a key acts for a responsible member only (ADR 0028)
+         :responsible <- Keila.Roles.role(project.id, user_id) do
       conn
       |> assign(:current_project, project)
       # Eventletter: the key's user, for the event history (ADR 0012)

@@ -19,6 +19,13 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.3.18
+
+- **Backup first.** One migration runs; it only adds a table.
+- Everybody who is a member of a project stays responsible. Before you give
+  members a role with fewer rights, check their API keys: a key works only as
+  long as its owner is responsible.
+
 ### 0.3.17
 
 No new settings and no migration.

@@ -8,8 +8,9 @@ defmodule KeilaWeb.ProjectSettingsController do
 
   alias Keila.Exports
   alias Keila.ProjectSettings
+  alias Keila.Roles
 
-  @tabs ~w(general texts sending appointments data)
+  @tabs ~w(general texts sending appointments data members)
 
   @doc "The tabs in the order they are shown."
   @spec tabs() :: [String.t()]
@@ -94,7 +95,93 @@ defmodule KeilaWeb.ProjectSettingsController do
     end
   end
 
+  # Members and their roles (ADR 0028). Only administrators add members, as
+  # only they may know which accounts exist.
+  def update(conn, %{"tab" => "members", "member" => %{"email" => email} = member}) do
+    if conn.assigns[:is_admin?] == true do
+      result = Roles.add_member(current_project(conn), email, role_param(member))
+      members_done(conn, result, dgettext("eventletter", "Member added."))
+    else
+      members_done(conn, {:error, :admin_only}, nil)
+    end
+  end
+
+  def update(conn, %{"tab" => "members", "user_id" => user_id, "role" => _} = params) do
+    result =
+      with {:ok, user_id} <- cast_user_id(user_id) do
+        Roles.set_role(current_project(conn), user_id, role_param(params))
+      end
+
+    members_done(conn, result, dgettext("eventletter", "Settings saved."))
+  end
+
+  def update(conn, %{"tab" => "members", "remove_user_id" => user_id}) do
+    result =
+      with {:ok, user_id} <- cast_user_id(user_id) do
+        Roles.remove_member(current_project(conn), user_id)
+      end
+
+    members_done(conn, result, dgettext("eventletter", "Member removed."))
+  end
+
   def update(conn, _params), do: index(conn, %{})
+
+  # An unknown role is the one with the fewest rights.
+  defp role_param(%{"role" => role}),
+    do: Enum.find(Roles.roles(), :reader, &(to_string(&1) == role))
+
+  defp role_param(_params), do: :reader
+
+  defp cast_user_id(user_id) do
+    case Keila.Auth.User.Id.cast(user_id) do
+      {:ok, id} -> {:ok, id}
+      _ -> {:error, :not_a_member}
+    end
+  end
+
+  # Somebody who gave up their own responsibility has no settings any more.
+  defp members_done(conn, :ok, message) do
+    project = current_project(conn)
+    conn = put_flash(conn, :info, message)
+
+    cond do
+      Keila.Projects.get_user_project(conn.assigns.current_user.id, project.id) == nil ->
+        redirect(conn, to: Routes.project_path(conn, :index))
+
+      Roles.role(project.id, conn.assigns.current_user.id) != :responsible ->
+        redirect(conn, to: Routes.project_path(conn, :show, project.id))
+
+      true ->
+        redirect(conn, to: Routes.project_settings_path(conn, :show, project.id, "members"))
+    end
+  end
+
+  defp members_done(conn, {:error, reason}, _message) do
+    project = current_project(conn)
+
+    conn
+    |> put_flash(:error, members_error(reason))
+    |> redirect(to: Routes.project_settings_path(conn, :show, project.id, "members"))
+  end
+
+  defp members_error(:unknown_user),
+    do:
+      dgettext(
+        "eventletter",
+        "There is no account with this email address. Create the user first."
+      )
+
+  defp members_error(:already_member),
+    do: dgettext("eventletter", "This user is already a member of the project.")
+
+  defp members_error(:last_responsible),
+    do: dgettext("eventletter", "A project needs at least one responsible member.")
+
+  defp members_error(:not_a_member),
+    do: dgettext("eventletter", "This user is not a member of the project.")
+
+  defp members_error(:admin_only),
+    do: dgettext("eventletter", "Only administrators add members.")
 
   defp save(conn, tab, params) do
     project = current_project(conn)
@@ -118,6 +205,7 @@ defmodule KeilaWeb.ProjectSettingsController do
     |> assign(:templates, Keila.Templates.get_project_templates(project.id))
     |> assign(:tab, tab)
     |> assign(:export_log, export_log(conn, tab, project))
+    |> assign(:members, if(tab == "members", do: Roles.members(project), else: []))
     |> assign(:changeset, changeset)
     |> put_meta(:title, dgettext("eventletter", "Project settings"))
     |> render("#{tab}.html")

@@ -280,6 +280,7 @@
               {KeilaWeb.CampaignView.format_file_size(file.byte_size)}
             </span>
             <.form
+              :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
               for={%{}}
               action={
                 Routes.event_template_path(

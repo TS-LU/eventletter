@@ -9,6 +9,33 @@ defmodule KeilaWeb.ProjectSettingsView do
   def tab_title("appointments"), do: dgettext("eventletter", "Appointments and polls")
 
   def tab_title("data"), do: dgettext("eventletter", "Data")
+  def tab_title("members"), do: dgettext("eventletter", "Members")
+
+  @doc "Name of a role."
+  def role_label(:responsible), do: dgettext("eventletter", "Responsible")
+  def role_label(:editor), do: dgettext("eventletter", "Editing")
+  def role_label(:helper), do: dgettext("eventletter", "Helping")
+  def role_label(:reader), do: dgettext("eventletter", "Reading")
+
+  @doc "What a role may do, in one sentence."
+  def role_description(:responsible),
+    do: dgettext("eventletter", "Everything, also sending and the settings.")
+
+  def role_description(:editor),
+    do:
+      dgettext(
+        "eventletter",
+        "Prepares emails, events and date polls and sends test emails. Does not send to the recipients."
+      )
+
+  def role_description(:helper),
+    do: dgettext("eventletter", "Sees replies and participant lists and records attendance.")
+
+  def role_description(:reader),
+    do: dgettext("eventletter", "Sees numbers, sent emails and the archive.")
+
+  @doc "Choices of a role."
+  def role_options, do: Enum.map(Keila.Roles.roles(), &{role_label(&1), to_string(&1)})
 
   @doc "Levels of exports this instance allows."
   def export_level_options do

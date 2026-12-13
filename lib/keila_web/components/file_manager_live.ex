@@ -20,6 +20,8 @@ defmodule KeilaWeb.FileManagerLiveComponent do
     {:ok,
      socket
      |> assign(assigns)
+     # Eventletter: only responsible members delete files (ADR 0028)
+     |> then(&assign(&1, :may_delete?, may?(&1, :manage)))
      |> put_files()}
   end
 
@@ -34,6 +36,28 @@ defmodule KeilaWeb.FileManagerLiveComponent do
   end
 
   def handle_event("upload", _, socket) do
+    # Eventletter: checked at the moment of the upload (ADR 0028)
+    if may?(socket, :edit), do: upload(socket), else: {:noreply, socket}
+  end
+
+  # The library belongs to the whole project and a file can be part of emails,
+  # templates and layouts, so only responsible members delete it (ADR 0028).
+  def handle_event("delete_upload", params, socket) do
+    if may?(socket, :manage), do: delete_upload(params, socket), else: {:noreply, socket}
+  end
+
+  def handle_event("change-page", %{"page" => page}, socket) do
+    page = String.to_integer(page)
+
+    socket =
+      socket
+      |> assign(:page, page)
+      |> put_files()
+
+    {:noreply, socket}
+  end
+
+  defp upload(socket) do
     consume_uploaded_entries(socket, :files, fn %{path: path}, entry ->
       meta = [filename: entry.client_name, type: entry.client_type]
 
@@ -43,7 +67,7 @@ defmodule KeilaWeb.FileManagerLiveComponent do
     {:noreply, socket |> put_files()}
   end
 
-  def handle_event("delete_upload", %{"id" => file_uuid}, socket) do
+  defp delete_upload(%{"id" => file_uuid}, socket) do
     project_id = socket.assigns.current_project_id
     campaign_id = socket.assigns[:current_campaign_id]
 
@@ -87,15 +111,13 @@ defmodule KeilaWeb.FileManagerLiveComponent do
     end
   end
 
-  def handle_event("change-page", %{"page" => page}, socket) do
-    page = String.to_integer(page)
+  # From the role as it is now. Nobody who is no member any more.
+  defp may?(socket, permission) do
+    user_id = socket.assigns[:current_user_id]
+    project_id = socket.assigns.current_project_id
 
-    socket =
-      socket
-      |> assign(:page, page)
-      |> put_files()
-
-    {:noreply, socket}
+    !!(user_id && Keila.Projects.get_user_project(user_id, project_id)) and
+      Keila.Roles.allows?(Keila.Roles.role(project_id, user_id), permission)
   end
 
   defp put_files(socket) do

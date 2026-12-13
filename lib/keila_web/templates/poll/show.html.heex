@@ -38,12 +38,17 @@
         >
           {render_icon(:mail)} {dgettext("polls", "Preview and invite")}
         </a>
-        <.form for={%{}} action={Routes.poll_path(@conn, :open, project_id, poll.id)}>
+        <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+          for={%{}}
+          action={Routes.poll_path(@conn, :open, project_id, poll.id)}
+        >
           <button class="button button--text">
             {render_icon(:check)} {dgettext("polls", "Open for answers")}
           </button>
         </.form>
         <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
           for={%{}}
           method="delete"
           action={Routes.poll_path(@conn, :delete, project_id, poll.id)}
@@ -58,6 +63,7 @@
       <% end %>
       <%= if Keila.Polls.accepts_answers?(poll) and @uninvited_count > 0 do %>
         <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
           for={%{}}
           action={Routes.poll_path(@conn, :send_invitations, project_id, poll.id)}
         >
@@ -90,7 +96,11 @@
         </a>
       <% end %>
       <%= if poll.state == :closed do %>
-        <.form for={%{}} action={Routes.poll_path(@conn, :archive, project_id, poll.id)}>
+        <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+          for={%{}}
+          action={Routes.poll_path(@conn, :archive, project_id, poll.id)}
+        >
           <button class="button button--text">
             {render_icon(:archive)} {dgettext("polls", "Archive")}
           </button>
@@ -112,7 +122,11 @@
         </a>
       <% end %>
       <%= if poll.state in [:closed, :archived] and poll.chosen_option_id && is_nil(poll.event_id) do %>
-        <.form for={%{}} action={Routes.poll_path(@conn, :create_event, project_id, poll.id)}>
+        <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+          for={%{}}
+          action={Routes.poll_path(@conn, :create_event, project_id, poll.id)}
+        >
           <button class="button button--cta">
             {render_icon(:calendar)} {dgettext("polls", "Create event from chosen date")}
           </button>
@@ -194,6 +208,7 @@
       </p>
       <%= if @reminder_count > 0 and Keila.Polls.accepts_answers?(poll) and poll.sender_id do %>
         <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
           for={%{}}
           id="poll-remind-now"
           action={Routes.poll_path(@conn, :remind_now, project_id, poll.id)}
@@ -489,6 +504,7 @@
 
       <%= if poll.state in [:open, :closed] do %>
         <.form
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
           for={%{}}
           id="poll-close"
           action={Routes.poll_path(@conn, :close, project_id, poll.id)}

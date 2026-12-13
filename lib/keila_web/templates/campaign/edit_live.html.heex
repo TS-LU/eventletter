@@ -72,7 +72,17 @@
           {render_icon(:cog)}
           {gettext("Settings")}
         </button>
-        <%= if is_nil(get_field(@changeset, :scheduled_for)) do %>
+        <%!-- Eventletter: without the right to send there is only the test email (ADR 0028) --%>
+        <button
+          :if={not @may_send}
+          type="button"
+          class="button button--large button--cta"
+          @click.prevent="$dispatch('x-show', { dialog: 'preview' })"
+        >
+          {render_icon(:eye)}
+          {gettext("Send preview")}
+        </button>
+        <%= if @may_send and is_nil(get_field(@changeset, :scheduled_for)) do %>
           <div class="relative">
             <a
               href="#"
@@ -110,7 +120,8 @@
               </button>
             </div>
           </div>
-        <% else %>
+        <% end %>
+        <%= if @may_send and not is_nil(get_field(@changeset, :scheduled_for)) do %>
           <button
             class="button button--large button--cta"
             @click.prevent="$dispatch('x-show', { dialog: 'schedule' })"

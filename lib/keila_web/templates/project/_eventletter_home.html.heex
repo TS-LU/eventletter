@@ -41,6 +41,7 @@
         <%= case KeilaWeb.EventView.main_action(next.event, false) do %>
           <% :send_invitations -> %>
             <a
+              :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
               href={
                 Routes.event_send_path(@conn, :new, project_id, next.event.id, kind: :invitation)
               }
@@ -51,6 +52,7 @@
             </a>
           <% :remind when next.can_remind? -> %>
             <a
+              :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
               href={
                 Routes.event_send_path(@conn, :new, project_id, next.event.id, kind: :reminder)
               }
@@ -62,6 +64,7 @@
           <% _ -> %>
         <% end %>
         <a
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :participants)}
           href={Routes.event_path(@conn, :show, project_id, next.event.id)}
           class="evh-hero__button"
         >
@@ -71,12 +74,17 @@
     </section>
   <% end %>
 
-  <section aria-labelledby="evh-tasks-title" class="evh-section">
+  <section
+    :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+    aria-labelledby="evh-tasks-title"
+    class="evh-section"
+  >
     <h2 id="evh-tasks-title" class="evh-label">
       {dgettext("eventletter", "What would you like to do?")}
     </h2>
     <ul class="evh-tasks">
-      <%= for task <- KeilaWeb.ProjectView.tasks(@conn, project_id) do %>
+      <%= for task <- KeilaWeb.ProjectView.tasks(@conn, project_id),
+              KeilaWeb.EventletterPermissions.open?(@conn, task.href) do %>
         <li>
           <a href={task.href} class="evh-task">
             <span class="evh-task__icon" aria-hidden="true">{render_icon(task.icon)}</span>
@@ -92,7 +100,7 @@
   </section>
 
   <ul class="evh-numbers">
-    <li>
+    <li :if={KeilaWeb.EventletterPermissions.may?(@conn, :contacts)}>
       <a href={Routes.contact_path(@conn, :index, project_id)} class="evh-number">
         <strong>{@contacts_count}</strong>
         <span>{dngettext("eventletter", "contact", "contacts", @contacts_count)}</span>
@@ -112,7 +120,12 @@
     </li>
   </ul>
 
-  <section :if={@home.activity != []} aria-labelledby="evh-activity-title" class="evh-section">
+  <%!-- Replies name people --%>
+  <section
+    :if={@home.activity != [] and KeilaWeb.EventletterPermissions.may?(@conn, :participants)}
+    aria-labelledby="evh-activity-title"
+    class="evh-section"
+  >
     <h2 id="evh-activity-title" class="evh-label">{dgettext("eventletter", "Activity")}</h2>
     <ul class="evh-activity">
       <%= for entry <- @home.activity do %>

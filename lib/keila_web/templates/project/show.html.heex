@@ -5,7 +5,11 @@
     <h1 class="evh-head__title">{@current_project.name}</h1>
     <p class="evh-head__sub">{dgettext("eventletter", "What is coming up?")}</p>
   </div>
-  <details class="evh-new" data-evm-new>
+  <details
+    :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+    class="evh-new"
+    data-evm-new
+  >
     <summary class="button button--cta evh-new__button">
       {render_icon(:plus)}
       <span class="evh-new__label">{dgettext("eventletter", "New")}</span>
@@ -19,7 +23,8 @@
 </div>
 
 <%!-- Eventletter: setup hints only while a sender or contacts are missing --%>
-<%= if @senders_count == 0 || @contacts_count == 0 do %>
+<%= if (@senders_count == 0 || @contacts_count == 0) and
+      KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
   <div class="container mb-8">
     <div class="flex gap-4 p-4 sm:p-8 bg-onboarding ">
       <%= if @senders_count == 0 do %>

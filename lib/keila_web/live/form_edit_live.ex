@@ -17,6 +17,8 @@ defmodule KeilaWeb.FormEditLive do
       socket
       |> assign(:form, form)
       |> assign(:changeset, Ecto.Changeset.change(form))
+      # Eventletter: for the file library (ADR 0028)
+      |> assign(:user_id, session["user_id"])
       |> assign(:current_project, current_project)
       |> assign(:senders, senders)
       |> assign(:templates, templates)

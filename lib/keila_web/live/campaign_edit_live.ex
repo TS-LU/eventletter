@@ -46,6 +46,8 @@ defmodule KeilaWeb.CampaignEditLive do
       |> put_recipient_count()
       # Eventletter: no sending in the demo instance (ADR 0021)
       |> Keila.Demo.lock_live_sending()
+      # Eventletter: sending needs the role for it (ADR 0028)
+      |> KeilaWeb.CampaignSendGuard.attach(session)
 
     {:ok, socket}
   end
@@ -53,7 +55,8 @@ defmodule KeilaWeb.CampaignEditLive do
   # Files of the campaign (ADR 0005). Uploads are stored as soon as they
   # are complete, independently of saving the campaign.
   defp handle_attachment_progress(:attachment, entry, socket) do
-    if entry.done? do
+    # Eventletter: the role is checked here as well (ADR 0028)
+    if entry.done? and KeilaWeb.CampaignSendGuard.may_change?(socket) do
       result =
         consume_uploaded_entry(socket, entry, fn %{path: path} ->
           {:ok,

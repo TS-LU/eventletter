@@ -32,6 +32,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.4.1 | Open registration with email confirmation, places per event, guests, waiting list with automatic move-up, external events and meeting points, privacy by default, notes before the start for the first administrator and optional terms of use of the operator |
 | 0.4.2 | Security fix for the permission check in the editors, and no more false warning about a missing attachment before sending |
 | 0.4.3 | Fixes from the code check: security, roles, backups and recipient checks; new API keys only read unless more is chosen and expire; unsubscribing needs a click; opens and clicks are no longer measured |
+| 0.4.4 | Clicks per link can be counted without knowing who clicked, off unless chosen; remarks in polls are removed with the contact; the timed jobs of an instance can be shifted |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -49,7 +50,7 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| 0.4.4 | Further fixes from the code check: findings are fixed first, with tests, before anything new is added. A further 0.4 release follows if needed |
+| 0.4.5 | Further fixes from the code check: findings are fixed first, with tests, before anything new is added. A further 0.4 release follows if needed |
 | 0.5.0 | The checked, stable state: no new features |
 | 0.5.1 | Writing without code: simple placeholders for emails, names without code and adapted to the language, for example `%Vorname%`, `%Name%`, `%E-Mail%` in German and `%Prénom%`, `%Nom%`, `%E-mail%` in French (English and Luxembourgish in the same way). All variants point to the same Liquid fields (`{{ contact.first_name }}` and so on) and can have a fallback value. Buttons "Insert placeholder" in the visual editor, in the fill-in mode and in the subject line, labelled in the language of the interface. With it: event block in newsletters and a calendar attachment (ICS) in emails |
 | 0.5.2 | Luxembourgish for the whole interface, step by step: sign-in and account first, then events, polls and settings; the dates in the French interface follow the interface language instead of the browser language; `lb` added to the languages of the interface, so that Luxembourgish texts that exist already, such as the notes before the start, are shown |

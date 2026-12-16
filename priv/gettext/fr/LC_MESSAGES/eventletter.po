@@ -3269,3 +3269,18 @@ msgstr "N’expire jamais"
 #, elixir-autogen, elixir-format
 msgid "Expires on %{date}"
 msgstr "Expire le %{date}"
+
+msgid "What is measured in newsletters"
+msgstr "Ce qui est mesuré dans les newsletters"
+
+msgid "Nothing"
+msgstr "Rien"
+
+msgid "Clicks per link, without knowing who"
+msgstr "Clics par lien, sans savoir par qui"
+
+msgid "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+msgstr "Pour compter, les liens passent par ce serveur et sont comptés par lien et par jour, sans pixel et sans rien qui identifie une personne. Seules les newsletters avec au moins 5 destinataires sont comptées."
+
+msgid "clicks, counted without knowing who"
+msgstr "clics, comptés sans savoir par qui"

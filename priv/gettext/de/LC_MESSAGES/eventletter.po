@@ -3269,3 +3269,18 @@ msgstr "Läuft nie ab"
 #, elixir-autogen, elixir-format
 msgid "Expires on %{date}"
 msgstr "Läuft ab am %{date}"
+
+msgid "What is measured in newsletters"
+msgstr "Was in Newslettern gemessen wird"
+
+msgid "Nothing"
+msgstr "Nichts"
+
+msgid "Clicks per link, without knowing who"
+msgstr "Klicks je Link, ohne zu wissen von wem"
+
+msgid "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+msgstr "Zum Zählen laufen die Links über diesen Server und werden je Link und Tag gezählt, ohne Zählpixel und ohne etwas, das eine lesende Person erkennbar macht. Gezählt wird nur bei Newslettern mit mindestens 5 Empfängern."
+
+msgid "clicks, counted without knowing who"
+msgstr "Klicks, gezählt ohne zu wissen von wem"

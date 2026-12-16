@@ -358,4 +358,24 @@ msgstr "Leeft ni of"
 
 #, elixir-autogen, elixir-format, fuzzy
 msgid "Expires on %{date}"
-msgstr "Leeft of den %{date}"
+msgstr "Leeft den %{date} of"
+
+#, fuzzy
+msgid "What is measured in newsletters"
+msgstr "Wat an den Newslettere gemooss gëtt"
+
+#, fuzzy
+msgid "Nothing"
+msgstr "Näischt"
+
+#, fuzzy
+msgid "Clicks per link, without knowing who"
+msgstr "Klicke pro Link, ouni ze wëssen, vu wiem"
+
+#, fuzzy
+msgid "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+msgstr "Fir ze zielen, lafen d'Linken iwwer dëse Server a gi pro Link an Dag gezielt, ouni Pixel an ouni eppes, dat eng Persoun erkennbar mécht. Gezielt gëtt nëmme bei Newslettere mat op d'mannst 5 Empfänger."
+
+#, fuzzy
+msgid "clicks, counted without knowing who"
+msgstr "Klicken, gezielt ouni ze wëssen, vu wiem"

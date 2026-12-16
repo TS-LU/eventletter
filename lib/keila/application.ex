@@ -49,8 +49,10 @@ defmodule Keila.Application do
     :ok
   end
 
+  # Eventletter: the times of the cron jobs can be shifted (CRON_OFFSET_MINUTES)
   defp oban_config() do
-    Application.get_env(:keila, Oban)
+    offset = Keila.CronOffset.parse!(Application.get_env(:keila, :cron_offset_minutes))
+    Keila.CronOffset.apply_to(Application.get_env(:keila, Oban), offset)
   end
 
   defp maybe_run_migrations() do

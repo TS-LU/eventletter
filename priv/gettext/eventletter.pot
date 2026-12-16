@@ -3110,3 +3110,18 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Expires on %{date}"
 msgstr ""
+
+msgid "What is measured in newsletters"
+msgstr ""
+
+msgid "Nothing"
+msgstr ""
+
+msgid "Clicks per link, without knowing who"
+msgstr ""
+
+msgid "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+msgstr ""
+
+msgid "clicks, counted without knowing who"
+msgstr ""

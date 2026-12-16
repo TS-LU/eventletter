@@ -12,6 +12,19 @@ defmodule Keila.PollsTest do
     %{project: project, user: user}
   end
 
+  # The statement the migration runs once on the data that exists already.
+  defp remark_cleanup_sql do
+    module = Keila.Repo.Migrations.ParticipantsClearRemarksOnContactDelete
+
+    unless Code.ensure_loaded?(module) do
+      "priv/repo/migrations/*_participants_clear_remarks_on_contact_delete.exs"
+      |> Path.wildcard()
+      |> Enum.each(&Code.require_file/1)
+    end
+
+    module.cleanup_sql()
+  end
+
   defp at(days, hour) do
     DateTime.utc_now()
     |> DateTime.add(days * 86_400, :second)
@@ -188,6 +201,45 @@ defmodule Keila.PollsTest do
       refute Polls.remarks?(poll3)
       assert {:ok, p3} = Polls.answer_all(p3, %{hd(ids(poll3)) => "yes"}, remark: "hello")
       assert is_nil(p3.remark)
+    end
+
+    test "a deleted contact takes the remark with it, the answers stay", %{project: project} do
+      {poll, [p1, p2]} = open_with!(project, 2, %{"allow_remarks" => true})
+      [a | _] = ids(poll)
+      {:ok, p1} = Polls.answer_all(p1, %{a => "yes"}, remark: "after 8 pm")
+      {:ok, p2} = Polls.answer_all(p2, %{a => "yes"}, remark: "bring cake")
+
+      :ok = Keila.Contacts.delete_contact(p1.contact_id)
+
+      deleted = Keila.Repo.get!(Keila.Polls.Participant, p1.id)
+      assert is_nil(deleted.contact_id)
+      assert is_nil(deleted.remark)
+      assert deleted.link_version == p1.link_version + 1
+      assert Polls.answers_of(deleted)[a] == :yes
+
+      assert Keila.Repo.get!(Keila.Polls.Participant, p2.id).remark == "bring cake"
+
+      :ok = Keila.Contacts.delete_project_contacts(project.id)
+      assert is_nil(Keila.Repo.get!(Keila.Polls.Participant, p2.id).remark)
+    end
+
+    test "the update removes remarks of contacts deleted earlier", %{project: project} do
+      {poll, [p1, p2]} = open_with!(project, 2, %{"allow_remarks" => true})
+      [a | _] = ids(poll)
+      {:ok, p1} = Polls.answer_all(p1, %{a => "yes"}, remark: "left behind")
+      {:ok, p2} = Polls.answer_all(p2, %{a => "yes"}, remark: "still here")
+
+      # The state before this release: no contact, but the remark is there.
+      :ok = Keila.Contacts.delete_contact(p1.contact_id)
+
+      Keila.Repo.get!(Keila.Polls.Participant, p1.id)
+      |> Ecto.Changeset.change(remark: "left behind")
+      |> Keila.Repo.update!()
+
+      Keila.Repo.query!(remark_cleanup_sql())
+
+      assert is_nil(Keila.Repo.get!(Keila.Polls.Participant, p1.id).remark)
+      assert Keila.Repo.get!(Keila.Polls.Participant, p2.id).remark == "still here"
     end
 
     test "unknown options and values are rejected", %{project: project} do

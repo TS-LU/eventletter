@@ -29,6 +29,8 @@ defmodule Keila.ProjectSettings.Settings do
     field(:appointment_language, :string)
     field(:export_level, :string)
     field(:trash_days, :integer)
+    # What is measured in newsletters: "off" (empty) or "counted".
+    field(:tracking_level, :string)
     # Named on the public registration form (ADR 0031).
     field(:data_controller, :string)
     field(:privacy_url, :string)
@@ -61,6 +63,7 @@ defmodule Keila.ProjectSettings.Settings do
       :appointment_language,
       :export_level,
       :trash_days,
+      :tracking_level,
       :data_controller,
       :privacy_url,
       :organisation_purposes,
@@ -92,6 +95,7 @@ defmodule Keila.ProjectSettings.Settings do
     |> validate_time_zone()
     |> update_change(:export_level, &blank_to_nil/1)
     |> validate_export_level()
+    |> validate_inclusion(:tracking_level, ["off", "counted"])
     |> validate_number(:trash_days,
       greater_than_or_equal_to: 1,
       less_than_or_equal_to: Keila.Trash.instance_days()

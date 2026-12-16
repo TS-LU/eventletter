@@ -240,7 +240,9 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 - Not a membership database or CRM: contacts are imported from the
   organisation's own member list
 - Not a ticket shop: no payments
-- No tracking of individual readers, no profiling
+- No tracking of individual readers in the emails it sends, no profiling.
+  Clicks can be counted per link without knowing who, off unless chosen
+  ([ADR 0035](adr/0035-measuring-newsletters.md))
 
 ## Principles
 
@@ -343,6 +345,7 @@ These come unchanged from Keila.
 | Campaign templates: reusable texts and files outside the campaign list, new campaign from a template, "Save as template" | Available |
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
+| Clicks per link counted without knowing who clicked, no pixel, off unless chosen | Next release |
 | API keys with rights (read, write, send) that expire after 90 days | 0.4.3, Available |
 | A command that sets up the first project and its responsible person, without open registration | 0.4.3, Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
@@ -378,7 +381,9 @@ These come unchanged from Keila.
 | Signature and footer text of the project also at the end of the emails of events and date polls | 0.3.12, Available |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | 0.3.16, Available |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
-| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available; since 0.4.3 new emails measure no clicks |
+| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available; since 0.4.3 new emails measure no clicks, since 0.4.4 a project can count clicks without knowing who clicked |
+| Clicks per link counted without knowing who clicked, per project, off unless chosen, only from five recipients | 0.4.4, Available |
+| The timed jobs of an instance can be shifted (`CRON_OFFSET_MINUTES`) | 0.4.4, Available |
 | New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | 0.3.14, Available |
 | Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | 0.3.14, Available |
 | Archive as PDF for emails, events, date polls and dossiers, with attached PDF files, without names of recipients | 0.3.16, Available |

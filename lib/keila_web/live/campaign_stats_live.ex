@@ -11,6 +11,7 @@ defmodule KeilaWeb.CampaignStatsLive do
     campaign = session["campaign"]
     stats = Mailings.get_campaign_stats(campaign.id)
     link_stats = Tracking.get_link_stats(campaign.id)
+    click_total = Tracking.get_click_total(campaign.id)
     account = session["account"]
 
     Keila.if_cloud do
@@ -27,6 +28,7 @@ defmodule KeilaWeb.CampaignStatsLive do
       |> assign(:chart_datasets, chart_datasets(stats))
       |> assign(:chart_labels, chart_labels(stats))
       |> assign(:link_stats, link_stats)
+      |> assign(:click_total, click_total)
       |> assign(:account, account)
       |> assign(:subscription, subscription)
       |> put_default_assigns()
@@ -55,6 +57,7 @@ defmodule KeilaWeb.CampaignStatsLive do
       socket
       |> assign(:stats, stats)
       |> assign(:link_stats, link_stats)
+      |> assign(:click_total, Tracking.get_click_total(socket.assigns.campaign.id))
       |> assign(:chart_datasets, chart_datasets(stats))
       |> assign(:chart_labels, chart_labels(stats))
 

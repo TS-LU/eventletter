@@ -40,6 +40,27 @@
       </p>
     </div>
 
+    <div class="form-row">
+      {label(f, :tracking_level, dgettext("eventletter", "What is measured in newsletters"))}
+      <%= with_validation(f, :tracking_level) do %>
+        {select(
+          f,
+          :tracking_level,
+          [
+            {dgettext("eventletter", "Nothing"), "off"},
+            {dgettext("eventletter", "Clicks per link, without knowing who"), "counted"}
+          ],
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+        )}
+      </p>
+    </div>
+
     <%= if assigns[:is_admin?] == true do %>
       <div class="form-row">
         {label(f, :export_level, dgettext("eventletter", "Exports of this project"))}

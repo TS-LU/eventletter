@@ -40,3 +40,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0032](0032-privacy-by-default.md) | Privacy by default for the open registration | Accepted |
 | [0033](0033-notices-before-the-start-and-terms-of-use.md) | Notes before the start and the operator's terms of use | Accepted |
 | [0034](0034-api-keys-with-rights.md) | API keys with rights and an end | Accepted |
+| [0035](0035-measuring-newsletters.md) | What a newsletter measures | Accepted |

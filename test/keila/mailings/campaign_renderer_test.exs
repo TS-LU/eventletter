@@ -72,8 +72,8 @@ defmodule Keila.Mailings.CampaignRendererTest do
     end
   end
 
-  test "a new campaign does not measure anything" do
-    assert %Keila.Mailings.Campaign.Settings{tracking: :off} =
+  test "a new campaign has no level of its own, so the project decides" do
+    assert %Keila.Mailings.Campaign.Settings{tracking: nil} =
              Keila.Mailings.Campaign.Settings.changeset(%{type: :text})
              |> Ecto.Changeset.apply_changes()
   end

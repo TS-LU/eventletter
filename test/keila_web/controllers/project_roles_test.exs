@@ -89,6 +89,15 @@ defmodule KeilaWeb.ProjectRolesTest do
     end
   end
 
+  describe "what is measured in newsletters" do
+    test "is chosen by a responsible member", %{conn: conn, project: project} do
+      params = %{"settings" => %{"tracking_level" => "counted"}}
+
+      assert status(conn, :put, "/projects/#{project.id}/settings/data", params) == 302
+      assert Keila.ProjectSettings.get_or_new(project.id).tracking_level == "counted"
+    end
+  end
+
   describe "a member who edits" do
     setup context, do: as(:editor, context)
 
@@ -108,6 +117,10 @@ defmodule KeilaWeb.ProjectRolesTest do
       assert status(conn, :post, "#{base}/events/#{event.id}/send") == 403
       assert status(conn, :delete, "#{base}/campaigns") == 403
       assert status(conn, :get, "#{base}/settings/general") == 403
+
+      params = %{"settings" => %{"tracking_level" => "counted"}}
+      assert status(conn, :put, "#{base}/settings/data", params) == 403
+      assert Keila.ProjectSettings.get_or_new(project.id).tracking_level == nil
       assert status(conn, :get, "#{base}/senders") == 403
       assert status(conn, :get, "#{base}/api_keys") == 403
       assert status(conn, :get, "#{base}/contacts/export") == 403

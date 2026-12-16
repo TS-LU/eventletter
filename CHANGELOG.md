@@ -10,6 +10,26 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-16
+
+Based on Keila 0.40.2.
+
+### Added
+
+- `CRON_OFFSET_MINUTES` shifts the timed jobs of an instance, so that several
+  instances on one server do not run them at the same time
+- A project can count clicks per link without knowing who clicked (tab "Data"
+  of the project settings, off unless chosen). The link is the same for every
+  recipient, there is no pixel, and only newsletters with at least five
+  recipients are counted
+- Notes for operators on counting clicks, with a sentence for the privacy notice
+
+### Changed
+
+- Deleting a contact also removes the remarks this person wrote in date polls
+  and choice polls; the answers stay in the count. Remarks of contacts deleted
+  earlier are removed once during the update
+
 ## [0.4.3] - 2026-12-16
 
 Based on Keila 0.40.2.
@@ -1125,7 +1145,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.3...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.4...main
+[0.4.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.4
 [0.4.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.3
 [0.4.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.2
 [0.4.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.1

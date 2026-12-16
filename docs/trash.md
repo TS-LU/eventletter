@@ -16,6 +16,9 @@ Deletions through the REST API and bulk deletes in the contact or campaign
 list also go to the trash. A sender, layout, segment, event type, series or
 contact that was deleted in the meantime is left empty.
 
+The remarks a deleted contact wrote in polls are removed at once and do not
+come back with the contact.
+
 Not in the trash: senders, API keys, users, dossiers and whole
 projects. A CSV import
 deletes no contacts; with "replace" it overwrites the values of existing

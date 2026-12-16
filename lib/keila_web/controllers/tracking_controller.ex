@@ -16,6 +16,18 @@ defmodule KeilaWeb.TrackingController do
     end
   end
 
+  # Eventletter: the user agent only keeps two known scanners out of the count
+  # and is not stored
+  @spec count_click(Conn.t(), map()) :: Conn.t()
+  def count_click(conn, %{"link_id" => link_id, "hmac" => hmac}) do
+    user_agent = conn |> get_req_header("user-agent") |> List.first()
+
+    case Tracking.Counting.count(link_id, hmac, count?: not Tracking.bot?(user_agent)) do
+      {:ok, url} -> redirect(conn, external: url)
+      :error -> raise KeilaWeb.NotFoundError
+    end
+  end
+
   @spec track_click(Conn.t(), map()) :: Conn.t()
   def track_click(
         conn,

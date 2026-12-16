@@ -41,6 +41,7 @@ services:
       DISABLE_UPDATE_CHECK: "${DISABLE_UPDATE_CHECK:-false}"
       EXPORTS: "${EXPORTS:-summary}"
       TRASH_DAYS: "${TRASH_DAYS:-30}"
+      CRON_OFFSET_MINUTES: "${CRON_OFFSET_MINUTES:-0}"
       KEILA_USER: "${KEILA_USER:?set KEILA_USER in .env}"
       KEILA_PASSWORD: "${KEILA_PASSWORD:-}"
       USER_CONTENT_DIR: /data/uploads

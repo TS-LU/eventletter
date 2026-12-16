@@ -407,6 +407,9 @@ if config_env() == :prod do
   config :keila, Keila.Exports, level: System.get_env("EXPORTS")
   config :keila, Keila.Trash, days: System.get_env("TRASH_DAYS")
 
+  # Eventletter: minutes by which all cron jobs run later (0 to 1439).
+  config :keila, :cron_offset_minutes, System.get_env("CRON_OFFSET_MINUTES")
+
   # Instance theme (ADR 0004). Projects can override these values.
   theme =
     [

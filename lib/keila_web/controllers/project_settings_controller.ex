@@ -83,7 +83,7 @@ defmodule KeilaWeb.ProjectSettingsController do
     old = Exports.level(project.id)
 
     # Only administrators change the level of exports.
-    fields = ["trash_days"]
+    fields = ["trash_days", "tracking_level"]
 
     params =
       if conn.assigns[:is_admin?] == true,

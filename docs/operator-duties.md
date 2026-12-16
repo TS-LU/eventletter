@@ -33,6 +33,36 @@ authority has approved the software.
   the GDPR may apply to you as well (Article 3 (2)), and you may have to name a
   representative in the Union (Article 27).
 
+## Counting clicks in newsletters
+
+Nothing is measured unless a project chooses it (tab "Data" of the project
+settings). With "Clicks per link", links in newsletters lead through your server
+so that it can count how often each link is used
+([ADR 0035](adr/0035-measuring-newsletters.md)). EventLetter stores nothing
+about the reader. What your web server logs is your part:
+
+- Switch off the access log for paths that start with `/t/c/`, or shorten the
+  IP addresses in it.
+- A proxy or content delivery network in front of the instance, such as
+  Cloudflare, keeps logs of its own. Check what it stores and for how long, and
+  name it in your privacy notice.
+
+A sentence for your privacy notice; add the legal basis and the purpose for
+your organisation:
+
+- English: "Links in our emails lead through our server, so that we can count
+  how often a link is clicked in total. In doing so we store nothing that makes
+  you recognisable."
+- Deutsch: „Links in unseren Mails laufen über unseren Server, damit wir zählen
+  können, wie oft ein Link insgesamt geklickt wurde. Dabei speichern wir
+  nichts, was Sie erkennbar macht.“
+- Français : « Les liens de nos e-mails passent par notre serveur, afin que
+  nous puissions compter combien de fois un lien est utilisé au total. Nous
+  n’enregistrons rien qui permette de vous reconnaître. »
+
+The sentence about storing nothing is only right if your logs are set up as
+above.
+
 ## What EventLetter does for you
 
 - A project can open a public registration only when it names the controller,

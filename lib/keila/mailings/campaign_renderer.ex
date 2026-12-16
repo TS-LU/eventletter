@@ -2,7 +2,7 @@ defmodule Keila.Mailings.CampaignRenderer do
   @moduledoc """
   Module for rendering a `Keila.Mailings.Campaign` into a `Keila.Mailings.Renderer.Output`
   struct with `render/2` and `render_preview/2`. `to_input/3` maps a campaign into a
-  `Keila.Mailings.Renderer.Input`. Tracking is implemented as a post-render step.
+  `Keila.Mailings.Renderer.Input`. Counting links is a post-render step.
   """
 
   alias Keila.Mailings.Campaign
@@ -10,11 +10,10 @@ defmodule Keila.Mailings.CampaignRenderer do
   alias Keila.Mailings.Renderer
   alias Keila.Mailings.Renderer.{Input, Output}
   alias Keila.Contacts.Contact
-  alias KeilaWeb.Router.Helpers, as: Routes
   require Logger
 
   @doc """
-  Renders a campaign message into `Output` and applies open/click tracking if enabled.
+  Renders a campaign message into `Output` and counts its links if the level allows it.
   """
   @spec render(Campaign.t(), Message.t()) :: Output.t()
   def render(%Campaign{} = campaign, %Message{} = message) do
@@ -90,81 +89,28 @@ defmodule Keila.Mailings.CampaignRenderer do
 
   # Eventletter: only what the level of the message allows (privacy by default)
   defp maybe_put_tracking(%Output{} = output, campaign, message) do
-    if Keila.Tracking.Level.for_message(campaign, message) == :off,
-      do: output,
-      else: put_tracking(output, campaign, message)
+    case Keila.Tracking.Level.for_message(campaign, message) do
+      :off -> output
+      :counted -> put_counting_links(output, campaign)
+    end
   end
 
-  defp put_tracking(%Output{} = output, campaign, message) do
+  # Eventletter: links that count without knowing who, and no pixel
+  defp put_counting_links(%Output{} = output, campaign) do
     html =
       output.html_body
       |> Floki.parse_document!()
-      |> put_click_tracking(campaign.id, message.id)
-      |> put_open_tracking(campaign.id, message.id)
-      |> put_tracking_pixel(campaign.id, message.id)
+      |> Keila.Tracking.Counting.put_links(campaign)
       |> Keila.Templates.Html.to_document()
 
     %Output{output | html_body: html}
   rescue
     e ->
       Logger.warning(
-        "CampaignRenderer: tracking failed for message #{message.id}, sending without tracking: #{Exception.message(e)}"
+        "CampaignRenderer: counting links failed for campaign #{campaign.id}, sending without them: #{Exception.message(e)}"
       )
 
       output
-  end
-
-  @tracking_click_selector "a[href^=\"https://\"], a[href^=\"http://\"]"
-  defp put_click_tracking(html, campaign_id, message_id) do
-    Floki.find_and_update(html, @tracking_click_selector, fn {tag, attributes} ->
-      href = List.keyfind(attributes, "href", 0) |> elem(1)
-      # if not Keila link
-      if String.starts_with?(href, KeilaWeb.Endpoint.url()) do
-        {tag, attributes}
-      else
-        link = Keila.Tracking.get_or_register_link(href, campaign_id)
-
-        params = %{
-          url: href,
-          campaign_id: campaign_id,
-          message_id: message_id,
-          link_id: link.id
-        }
-
-        url = Keila.Tracking.get_tracking_url(KeilaWeb.Endpoint, :click, params)
-
-        {tag, List.keyreplace(attributes, "href", 0, {"href", url})}
-      end
-    end)
-  end
-
-  @tracking_open_selector "img[src^=\"https://\"], img[src^=\"http://\"]"
-  defp put_open_tracking(html, campaign_id, message_id) do
-    Floki.find_and_update(html, @tracking_open_selector, fn {tag, attributes} ->
-      src = List.keyfind(attributes, "src", 0) |> elem(1)
-
-      if String.starts_with?(src, KeilaWeb.Endpoint.url()) do
-        {tag, attributes}
-      else
-        params = %{url: src, campaign_id: campaign_id, message_id: message_id}
-        url = Keila.Tracking.get_tracking_url(KeilaWeb.Endpoint, :open, params)
-
-        {tag, List.keyreplace(attributes, "src", 0, {"src", url})}
-      end
-    end)
-  end
-
-  defp put_tracking_pixel(html, campaign_id, message_id) do
-    pixel_url = Routes.static_url(KeilaWeb.Endpoint, "/images/pixel.gif")
-    params = %{url: pixel_url, campaign_id: campaign_id, message_id: message_id}
-    url = Keila.Tracking.get_tracking_url(KeilaWeb.Endpoint, :open, params)
-
-    img = {"img", [{"src", url}], []}
-
-    Floki.traverse_and_update(html, fn
-      {"body", tags, children} -> {"body", tags, children ++ [img]}
-      other -> other
-    end)
   end
 end
 

@@ -522,6 +522,8 @@ defmodule KeilaWeb.Router do
 
     get "/r/:encoded_url/:message_id/:hmac", TrackingController, :track_open
     get "/c/:encoded_url/:message_id/:link_id/:hmac", TrackingController, :track_click
+    # Eventletter: counting link, the same for every recipient
+    get "/t/c/:link_id/:hmac", TrackingController, :count_click
 
     get "/archive/:id", PublicCampaignController, :show
 

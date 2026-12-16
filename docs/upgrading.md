@@ -17,7 +17,26 @@ Database migrations run automatically on start.
 ## Notes per version
 
 Each release lists what an operator has to do. Migrations run on start and
-only add tables and columns, so they do not change existing data.
+only add tables and columns, so they do not change existing data, unless the
+notes of a version say otherwise.
+
+### 0.4.4
+
+- The update removes the remarks in polls that belong to contacts deleted
+  earlier. This cannot be undone. Make a backup first if you still need one of
+  these remarks.
+- Deleting a contact now removes the remarks of this person in polls.
+- The new setting `CRON_OFFSET_MINUTES` needs no action. Without it the timed
+  jobs run as before.
+- A project can now count clicks per link without knowing who clicked (tab
+  "Data" of the project settings). It stays off unless someone chooses it. The
+  API field `do_not_track: true` keeps a campaign out of the count. Before you
+  switch it on, read what to set up on your web server in
+  [operator-duties.md](operator-duties.md#counting-clicks-in-newsletters).
+- The update changes stored data once. Until now every campaign carried
+  `tracking: off`. This value is removed, so that campaigns follow the setting of
+  their project. This also applies to an `off` that was set through the API. Set
+  it again where a campaign must never be counted.
 
 ### 0.4.3
 

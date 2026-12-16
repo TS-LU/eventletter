@@ -47,7 +47,8 @@ enters who is responsible and which authority supervises.
   exception, until the event has ended. They are not offered for invitations to
   other events or polls.
 - **No tracking.** Registration pages and emails load no external content, and
-  the emails carry no open or click tracking.
+  the emails carry no open or click tracking. What newsletters measure is in
+  [ADR 0035](0035-measuring-newsletters.md).
 - **Notice.** Two stages: a short text next to the form and a page with the
   details (controller, purposes and bases, data, time until confirmation,
   recipients, retention, rights, complaint to the authority).

@@ -310,6 +310,40 @@ defmodule KeilaWeb.CampaignControllerTest do
     end
   end
 
+  describe "LV /projects/:p_id/campaigns/:id/stats with counted links" do
+    @tag :campaign_controller
+    test "adds up all links and shows no click rate", %{conn: conn} do
+      {conn, project} = with_login_and_project(conn)
+
+      campaign =
+        insert!(:mailings_campaign, project_id: project.id, sent_at: ~U[2099-01-01 10:00:00Z])
+
+      Keila.Repo.insert!(%Keila.Mailings.Message{
+        project_id: project.id,
+        campaign_id: campaign.id,
+        status: :sent,
+        sent_at: ~U[2099-01-01 10:00:00Z]
+      })
+
+      for n <- 1..25 do
+        link = Keila.Tracking.get_or_register_link("https://example.org/#{n}", campaign.id)
+
+        Keila.Repo.insert!(%Keila.Tracking.LinkCount{
+          link_id: link.id,
+          campaign_id: campaign.id,
+          day: ~D[2099-01-01],
+          count: 3
+        })
+      end
+
+      conn = get(conn, Routes.campaign_path(conn, :stats, project.id, campaign.id))
+      {:ok, _lv, html} = live(conn)
+
+      assert html =~ "<div class=\"text-3xl\">75</div>"
+      refute html =~ "Click rate"
+    end
+  end
+
   describe "DELETE /projects/" do
     @tag :campaign_controller
     test "deletes campaign", %{conn: conn} do

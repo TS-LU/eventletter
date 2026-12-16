@@ -193,14 +193,40 @@ defmodule Keila.Tracking do
   Retrieves statistics about links for a `Campaign` specified by `campaign_id`.
   """
   def get_link_stats(campaign_id) do
+    # Eventletter: clicks of counting links are numbers per day
+    clicks =
+      from(c in Click, group_by: c.link_id, select: %{link_id: c.link_id, n: count()})
+
+    counted =
+      from(k in Keila.Tracking.LinkCount,
+        group_by: k.link_id,
+        select: %{link_id: k.link_id, n: sum(k.count)}
+      )
+
     from(l in Link, where: l.campaign_id == ^campaign_id)
-    |> join(:left, [l], assoc(l, :clicks))
-    |> group_by([l, c], l.url)
-    |> order_by([l, c], desc: count(c.link_id), asc: l.url)
-    |> select([l, c], [l.url, count(c.link_id)])
+    |> join(:left, [l], c in subquery(clicks), on: c.link_id == l.id)
+    |> join(:left, [l, _c], k in subquery(counted), on: k.link_id == l.id)
+    |> order_by([l, c, k], desc: coalesce(c.n, 0) + coalesce(k.n, 0), asc: l.url)
+    |> select([l, c, k], {l.url, type(coalesce(c.n, 0) + coalesce(k.n, 0), :integer)})
     |> limit(20)
     |> Repo.all()
-    |> Enum.map(&List.to_tuple/1)
+  end
+
+  @doc "All clicks on the links of a campaign, also beyond the listed ones (Eventletter)."
+  @spec get_click_total(Keila.Mailings.Campaign.id()) :: non_neg_integer()
+  def get_click_total(campaign_id) do
+    clicks =
+      from(c in Click,
+        join: l in assoc(c, :link),
+        where: l.campaign_id == ^campaign_id
+      )
+      |> Repo.aggregate(:count)
+
+    counted =
+      from(k in Keila.Tracking.LinkCount, where: k.campaign_id == ^campaign_id)
+      |> Repo.aggregate(:sum, :count)
+
+    clicks + (counted || 0)
   end
 
   defp create_hmac(encoded_url, message_id, link_id \\ nil) do
@@ -218,4 +244,8 @@ defmodule Keila.Tracking do
   defp is_bot?(user_agent) do
     user_agent in @bot_user_agents
   end
+
+  # Eventletter: for the counting links
+  @doc false
+  def bot?(user_agent), do: is_bot?(user_agent)
 end

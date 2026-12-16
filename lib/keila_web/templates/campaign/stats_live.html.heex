@@ -314,7 +314,22 @@
           </div>
         </div>
       <% else %>
-        <div class="flex gap-4 bg-gradient-to-r from-purple-900 to-purple-800 p-4 md:col-span-2 md:col-start-1 md:row-start-1 xl:col-start-2">
+        <%!-- Eventletter: counting links --%>
+        <div :if={@link_stats != []} class="flex flex-row gap-4 xl:p-4">
+          <div class="flex h-14 w-14 p-4 bg-purple-800 rounded-full text-white">
+            {render_icon(:cursor_click)}
+          </div>
+          <div>
+            <div class="text-sm whitespace-normal">
+              {dgettext("eventletter", "clicks, counted without knowing who")}
+            </div>
+            <div class="text-3xl">{@click_total}</div>
+          </div>
+        </div>
+        <div
+          :if={@link_stats == []}
+          class="flex gap-4 bg-gradient-to-r from-purple-900 to-purple-800 p-4 md:col-span-2 md:col-start-1 md:row-start-1 xl:col-start-2"
+        >
           <div class="flex flex-shrink-0 h-14 w-14 p-4 bg-purple-800 rounded-full text-white">
             {render_icon(:eye_off)}
           </div>
@@ -379,7 +394,7 @@
       </div>
     </div>
 
-    <%= if !@campaign.settings.do_not_track and @stats.open_count + @stats.click_count > 0 do %>
+    <%= if @stats.open_count + @stats.click_count > 0 do %>
       <h3 class="font-light text-2xl mt-8 mb-4">{gettext("24-Hour Performance")}</h3>
       <div class="h-64 w-full mt-8 overflow-hidden">
         <canvas
@@ -392,7 +407,9 @@
           data-labels={@chart_labels}
         />
       </div>
+    <% end %>
 
+    <%= if @link_stats != [] do %>
       <h3 class="font-light text-2xl mt-8 mb-4">{gettext("Links")}</h3>
       <table class="w-full text-left">
         <tr>
@@ -402,15 +419,16 @@
           <th>
             {gettext("Clicks")}
           </th>
-          <th>
+          <%!-- Eventletter: counted clicks are not persons, so they give no rate --%>
+          <th :if={@stats.click_count > 0}>
             {gettext("Click rate")}
           </th>
         </tr>
         <%= for {link, clicks} <- @link_stats do %>
           <tr>
-            <td>{link}</td>
-            <td>{clicks}</td>
-            <td>
+            <td class="break-all pr-2 py-1">{link}</td>
+            <td class="pr-2 py-1">{clicks}</td>
+            <td :if={@stats.click_count > 0}>
               <%= if @stats.sent_count > 0 do %>
                 {(clicks / @stats.sent_count * 100) |> Float.round(2)}%
               <% end %>

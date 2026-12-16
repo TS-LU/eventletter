@@ -89,6 +89,11 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 
 | File | Why |
 |---|---|
+| `config/config.exs`, `config/runtime.exs`, `lib/keila/application.ex`, `lib/keila/auth/token.ex`, `lib/keila/release_tasks.ex`, `lib/keila_web/router.ex` | Keys of the whole instance (`Keila.InstanceKeys`, ADR 0036), health, state and numbers (`Keila.Operations`); also `ops/Dockerfile` for the revision |
+| `lib/keila/mailings/delivery_worker.ex`, `lib/keila/mailings/scheduler.ex`, `lib/keila/mailings/deliver_scheduled_campaigns_worker.ex` | **Red zone.** Held sending (ADR 0036): one check in each of the three, the rest is in `Keila.Operations.Sending` |
+| `lib/keila_web/endpoint.ex`, `lib/keila_web/api/`, `lib/keila_web/live/campaign_edit_live.ex`, `lib/keila_web/controllers/campaign_controller.ex`, `lib/keila_web/templates/` (layout, campaign) | Held sending (ADR 0036): 503 for requests that would send, band, note for newsletters that were due |
+| `lib/keila_web/endpoint.ex`, `lib/keila/application.ex`, `lib/keila_web/router.ex` | Maintenance mode (ADR 0036): one plug, queues that start paused |
+| `lib/keila_web/controllers/tracking_controller.ex`, `lib/keila/mailings/deliver_scheduled_campaigns_worker.ex`, `lib/keila/mailings/campaign_render_rescue_worker.ex` | Maintenance mode (ADR 0036): no click counted meanwhile, the jobs of every minute do not pile up |
 | `.github/workflows/ci.yml` | CI and release workflows for EventLetter |
 | `.github/workflows/release.yml` | CI and release workflows for EventLetter |
 | `.gitignore` | EventLetter paths |
@@ -150,6 +155,8 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/helpers/auth_session/auth_session_plug.ex` | Extends the session token while it is used; marks an expired session |
 | `lib/keila_web/helpers/auth_session/require_auth_plug.ex` | Notice "You were signed out" after an expired session; administrators go to the notes before the start until they are acknowledged (ADR 0033, one call) |
 | `lib/keila/tracking/tracking.ex`, `lib/keila_web/controllers/tracking_controller.ex`, `lib/keila_web/router.ex`, `lib/keila/mailings/campaign_renderer.ex`, `lib/keila_web/templates/campaign/stats_live.html.heex` | Counting links without knowing who, and their numbers in the statistics (`Keila.Tracking.Counting`) |
+| `lib/keila/mailings/delivery_worker.ex`, `lib/keila/mailings/scheduler.ex`, `lib/keila/mailings/schemas/message.ex`, `lib/keila_web/live/campaign_stats_live.ex`, `lib/keila_web/templates/campaign/stats_live.html.heex` | Another try after a 4xx reply of the mail server (`Keila.Mailings.DeliveryRetry`); a candidate to offer upstream |
+| `lib/keila/tracking/tracking.ex`, `lib/keila_web/controllers/tracking_controller.ex`, `lib/keila/mailings/mailings.ex`, `lib/keila/campaign_stats.ex`, `config/config.exs` | Old links record nothing; old opens and clicks become sums (`Keila.Tracking.Retention`) |
 | `lib/keila/application.ex`, `config/runtime.exs` | `CRON_OFFSET_MINUTES` shifts the cron jobs (`Keila.CronOffset`) |
 | `lib/keila/auth/auth.ex`, `lib/keila_web/controllers/api_key_controller.ex`, `lib/keila_web/templates/api_key/`, `lib/keila_web/views/api_key_view.ex`, `lib/keila_web/api/errors.ex` | Rights and an end for new API keys (ADR 0034) |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex` | User of the API key for the event history (ADR 0012, one line); checks the rights of the key (ADR 0034) |

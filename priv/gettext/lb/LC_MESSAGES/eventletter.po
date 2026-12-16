@@ -379,3 +379,212 @@ msgstr "Fir ze zielen, lafen d'Linken iwwer dëse Server a gi pro Link an Dag ge
 #, fuzzy
 msgid "clicks, counted without knowing who"
 msgstr "Klicken, gezielt ouni ze wëssen, vu wiem"
+
+msgid "Emails that the mail server asked to send later: %{count}. They are tried again during the next day."
+msgstr "E-Mailen, déi de Mail-Server méi spéit wëll: %{count}. Si ginn am Laf vun engem Dag nach eng Kéier probéiert."
+
+msgid "Days it stays stored who opened or clicked"
+msgstr "Wéi vill Deeg gespäichert bleift, wien opgemaach oder geklickt huet"
+
+msgid "Applies to what was measured per person in earlier newsletters. After this time only the numbers per newsletter and link remain. Empty means %{days} days. This cannot be undone."
+msgstr "Gëllt fir dat, wat a fréieren Newslettere pro Persoun gemooss gouf. Duerno bleiwen nëmmen d'Zuele pro Newsletter a Link. Eidel heescht %{days} Deeg. Dat kann een net réckgängeg maachen."
+
+msgid "This is longer than %{days} days. Be sure that you have a reason for it that you can explain to your readers."
+msgstr "Dat ass méi laang wéi %{days} Deeg. Vergewëssert Iech, datt Dir dofir e Grond hutt, deen Dir de Lieser erkläre kënnt."
+
+msgid "Removed after the retention period"
+msgstr "No der Frist geläscht"
+
+msgid "Opens: %{opens}, clicks: %{clicks}"
+msgstr "Opgemaach: %{opens}, Klicken: %{clicks}"
+
+msgid "Instance keys"
+msgstr "Schlëssele vun der Instanz"
+
+msgid "State of the instance"
+msgstr "Zoustand vun der Instanz"
+
+msgid "Numbers (without personal data)"
+msgstr "Zuelen (ouni perséinlech Daten)"
+
+msgid "Stop and resume sending"
+msgstr "Verschécken ophalen a weiderféieren"
+
+msgid "Maintenance mode"
+msgstr "Ënnerhaltsmodus"
+
+msgid "Command line"
+msgstr "Kommandozeil"
+
+msgid "Give a name of 3 to 60 characters."
+msgstr "Gitt en Numm vun 3 bis 60 Zeechen un."
+
+msgid "Choose at least one right."
+msgstr "Wielt mindestens ee Recht."
+
+msgid "Choose how long the key is valid."
+msgstr "Wielt, wéi laang de Schlëssel gëllt."
+
+msgid "An address range is not valid. Example: 192.0.2.0/24"
+msgstr "Ee Adressberäich ass net gülteg. Beispill: 192.0.2.0/24"
+
+msgid "Key created"
+msgstr "Schlëssel ugeluecht"
+
+msgid "Key revoked"
+msgstr "Schlëssel zréckgezunn"
+
+msgid "Expired key used"
+msgstr "Ofgelafene Schlëssel benotzt"
+
+msgid "Refused requests"
+msgstr "Ofgeleent Ufroen"
+
+msgid "Keys for monitoring and operating this instance. They give no access to contacts, emails or accounts."
+msgstr "Schlësselen, fir dës Instanz ze iwwerwaachen an ze bedreiwen. Si ginn keen Zougang zu Kontakter, E-Mailen oder Konten."
+
+msgid "The interface is switched off. Keys work once ADMIN_API_ENABLED is set to true."
+msgstr "D’Schnëttstell ass ausgeschalt. D’Schlëssele funktionéieren, soubal ADMIN_API_ENABLED op true steet."
+
+msgid "Copy the key now. It is shown only once."
+msgstr "Kopéiert de Schlëssel elo. E gëtt nëmmen eemol gewisen."
+
+msgid "New key"
+msgstr "Neie Schlëssel"
+
+msgid "Name or purpose"
+msgstr "Numm oder Zweck"
+
+msgid "Valid for"
+msgstr "Gülteg fir"
+
+msgid "Allowed addresses (optional)"
+msgstr "Erlaabt Adressen (fräiwëlleg)"
+
+msgid "Create key"
+msgstr "Schlëssel uleeën"
+
+msgid "Expired"
+msgstr "Ofgelaf"
+
+msgid "Last used"
+msgstr "Fir d’lescht benotzt"
+
+msgid "never"
+msgstr "ni"
+
+msgid "History"
+msgstr "Verlaf"
+
+msgid "%{count} day"
+msgid_plural "%{count} days"
+msgstr[0] "%{count} Dag"
+msgstr[1] "%{count} Deeg"
+
+msgid "%{number} days"
+msgstr "%{number} Deeg"
+
+msgid "Sending is held. Nothing is sent until it is released."
+msgstr "De Versand ass ugehalen. Bis zur Fräigab gëtt näischt geschéckt."
+
+msgid "Held: sending was stopped when this newsletter was due. It is not sent on its own. Send it now, give it a new time or remove the time."
+msgstr "Ugehalen: Zum geplangten Termin war de Versand gespaart. Dës Campagne gëtt net vu selwer geschéckt. Schéckt se elo, plangt se nei oder huelt den Termin ewech."
+
+msgid "Held, was due:"
+msgstr "Ugehalen, war geplangt fir:"
+
+msgid "Sending is held"
+msgstr "De Versand ass ugehalen"
+
+msgid "Sending is released"
+msgstr "De Versand ass fräiginn"
+
+msgid "Sending of this instance has been held. No newsletters, invitations or reminders leave it until it is released. You see the reason when you sign in."
+msgstr "De Versand vun dëser Installatioun gouf ugehalen. Bis zur Fräigab gi keng Newsletteren, Invitatiounen oder Erënnerunge geschéckt. De Grond gesitt Dir nom Aloggen."
+
+msgid "Sending of this instance has been released."
+msgstr "De Versand vun dëser Installatioun gouf erëm fräiginn."
+
+msgid "Since %{time} (UTC)"
+msgstr "Zanter %{time} (UTC)"
+
+msgid "Held with key %{key}"
+msgstr "Ugehale mam Schlëssel %{key}"
+
+msgid "Release sending"
+msgstr "Versand erëm fräiginn"
+
+msgid "Sending was held when the instance started."
+msgstr "De Versand gouf beim Start vun der Installatioun ugehalen."
+
+msgid "No reason given."
+msgstr "Kee Grond uginn."
+
+msgid "Sending is not held. There is nothing to release."
+msgstr "De Versand ass net ugehalen. Et gëtt näischt fräizeginn."
+
+msgid "Scheduled newsletters that are due: %{number}"
+msgstr "Fälleg geplangte Campagnen: %{number}"
+
+msgid "Single emails, invitations and reminders that are waiting in the queue are sent after the release."
+msgstr "Eenzel E-Mailen, Invitatiounen an Erënnerungen an der Waardeschlaang ginn no der Fräigab geschéckt."
+
+msgid "What happens to the newsletters that are due?"
+msgstr "Wat soll mat de fällege Campagne geschéien?"
+
+msgid "Let them wait"
+msgstr "Waarde loossen"
+
+msgid "Nothing is sent now. Each newsletter waits until someone sends it, gives it a new time or removes the time."
+msgstr "Elo gëtt näischt geschéckt. All Campagne waart, bis een se schéckt, nei plangt oder den Termin ewechhëlt."
+
+msgid "Send them now"
+msgstr "Elo schécken"
+
+msgid "The newsletters that were due are sent right away."
+msgstr "Déi fälleg Campagne gi direkt geschéckt."
+
+msgid "Do not send them"
+msgstr "Net schécken"
+
+msgid "Their time is removed and they are drafts again."
+msgstr "D’Terminer ginn ewechgeholl, si sinn erëm Brouillonen."
+
+msgid "Sending held"
+msgstr "Versand ugehalen"
+
+msgid "Sending released"
+msgstr "Versand fräiginn"
+
+msgid "Maintenance"
+msgstr "Ënnerhalt"
+
+msgid "Maintenance started"
+msgstr "Ënnerhalt ugefaang"
+
+msgid "Maintenance ended"
+msgstr "Ënnerhalt eriwwer"
+
+msgid "This instance is in maintenance. Visitors see a maintenance page and nothing is sent. Sign in as an administrator to end it."
+msgstr "Dës Installatioun ass am Ënnerhalt. Visiteure gesinn eng Ënnerhaltssäit an et gëtt näischt geschéckt. Loggt Iech als Administrateur an, fir en opzehiewen."
+
+msgid "The maintenance of this instance has ended."
+msgstr "Den Ënnerhalt vun dëser Installatioun ass eriwwer."
+
+msgid "This page is being maintained and is not available at the moment. Please try again a little later."
+msgstr "Dës Säit gëtt grad gewaart an ass am Moment net erreechbar. Probéiert w.e.g. e bësse méi spéit nach eng Kéier."
+
+msgid "Sign in for administrators"
+msgstr "Aloggen fir Administrateuren"
+
+msgid "The instance is not in maintenance."
+msgstr "D’Installatioun ass net am Ënnerhalt."
+
+msgid "Visitors see a maintenance page and nothing is sent. Scheduled newsletters that became due wait for a person afterwards."
+msgstr "Visiteure gesinn eng Ënnerhaltssäit an et gëtt näischt geschéckt. Geplangt Campagnen, déi an där Zäit fälleg goufen, waarden duerno op eng Entscheedung."
+
+msgid "End maintenance"
+msgstr "Ënnerhalt ophiewen"
+
+msgid "Visitors see a maintenance page and nothing is sent."
+msgstr "Visiteure gesinn eng Ënnerhaltssäit an et gëtt näischt geschéckt."

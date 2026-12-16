@@ -26,6 +26,12 @@ defmodule KeilaWeb.CampaignEditLive do
       socket
       |> assign(:current_project, project)
       |> assign(:campaign, campaign)
+      |> attach_hook(:sending_held, :handle_event, &refuse_while_held/3)
+      # Eventletter: due while sending was held (ADR 0036)
+      |> assign(
+        :missed_by_hold,
+        Keila.Operations.Sending.missed?(campaign, Keila.Operations.Sending.state())
+      )
       |> assign(:senders, senders)
       |> assign(:segments, segments)
       |> assign(:templates, templates)
@@ -56,6 +62,20 @@ defmodule KeilaWeb.CampaignEditLive do
 
     {:ok, socket}
   end
+
+  # Eventletter: nothing is sent while sending is held (ADR 0036)
+  defp refuse_while_held(event, _params, socket) when event in ["send", "send-preview"] do
+    if Keila.Operations.Sending.held?() do
+      message =
+        dgettext("eventletter", "Sending is held. Nothing is sent until it is released.")
+
+      {:halt, put_flash(socket, :error, message)}
+    else
+      {:cont, socket}
+    end
+  end
+
+  defp refuse_while_held(_event, _params, socket), do: {:cont, socket}
 
   # Files of the campaign (ADR 0005). Uploads are stored as soon as they
   # are complete, independently of saving the campaign.

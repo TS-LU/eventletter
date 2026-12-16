@@ -289,6 +289,12 @@ defmodule KeilaWeb.EventletterMenu do
         Routes.backup_path(conn, :show)
       ),
       item(
+        :instance_keys,
+        dgettext("eventletter", "Instance keys"),
+        :key,
+        Routes.instance_key_path(conn, :index)
+      ),
+      item(
         :system_info,
         dgettext("admin", "System Info"),
         :information_circle,

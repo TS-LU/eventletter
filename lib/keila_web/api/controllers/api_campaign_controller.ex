@@ -6,6 +6,8 @@ defmodule KeilaWeb.ApiCampaignController do
   alias KeilaWeb.Api.Errors
 
   plug KeilaWeb.Api.Plugs.Authorization
+  # Eventletter: held sending answers 503 (ADR 0036)
+  plug KeilaWeb.Api.Plugs.SendingHeld when action in [:deliver, :schedule]
   plug KeilaWeb.Api.Plugs.Normalization
 
   # Open API Tags

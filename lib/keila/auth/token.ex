@@ -14,8 +14,9 @@ defmodule Keila.Auth.Token do
   end
 
   # Eventletter: auth.two_factor for the code step at sign-in (ADR 0013),
-  # auth.passkey_challenge for a passkey challenge (ADR 0014)
-  @scopes ~w(web.session auth.activate auth.login auth.reset auth.update_email api mailings.verify_sender auth.two_factor auth.passkey_challenge)
+  # auth.passkey_challenge for a passkey challenge (ADR 0014), instance_api for
+  # keys of the whole instance (ADR 0036)
+  @scopes ~w(web.session auth.activate auth.login auth.reset auth.update_email api mailings.verify_sender auth.two_factor auth.passkey_challenge instance_api)
 
   @doc """
   Returns all token scopes.

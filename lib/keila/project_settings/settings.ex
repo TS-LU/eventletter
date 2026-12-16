@@ -31,6 +31,8 @@ defmodule Keila.ProjectSettings.Settings do
     field(:trash_days, :integer)
     # What is measured in newsletters: "off" (empty) or "counted".
     field(:tracking_level, :string)
+    # Days until opens and clicks of single persons become sums (empty: 90).
+    field(:tracking_retention_days, :integer)
     # Named on the public registration form (ADR 0031).
     field(:data_controller, :string)
     field(:privacy_url, :string)
@@ -64,6 +66,7 @@ defmodule Keila.ProjectSettings.Settings do
       :export_level,
       :trash_days,
       :tracking_level,
+      :tracking_retention_days,
       :data_controller,
       :privacy_url,
       :organisation_purposes,
@@ -96,6 +99,10 @@ defmodule Keila.ProjectSettings.Settings do
     |> update_change(:export_level, &blank_to_nil/1)
     |> validate_export_level()
     |> validate_inclusion(:tracking_level, ["off", "counted"])
+    |> validate_number(:tracking_retention_days,
+      greater_than_or_equal_to: Keila.Tracking.Retention.min_days(),
+      less_than_or_equal_to: Keila.Tracking.Retention.max_days()
+    )
     |> validate_number(:trash_days,
       greater_than_or_equal_to: 1,
       less_than_or_equal_to: Keila.Trash.instance_days()

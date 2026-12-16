@@ -249,3 +249,18 @@ a.el-figure:hover {
         height: 1.125rem;
     }
 }
+
+// Band while sending is held (ADR 0036)
+.el-sending-band {
+  background: #451a03;
+  color: #fef3c7;
+}
+
+.el-sending-band__button {
+  border: 1px solid currentColor;
+}
+
+html[data-theme="light"] .el-sending-band {
+  background: #fde68a;
+  color: #1c1917;
+}

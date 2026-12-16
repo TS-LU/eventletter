@@ -126,41 +126,28 @@ defmodule Keila.Tracking do
     {encoded_url, hmac}
   end
 
+  # Eventletter: the links of mails that were sent before measuring was switched
+  # off still lead to their target, but nothing is recorded any more.
   @doc """
-  Tracks the click on a registered link and returns the decoded URL.
+  Returns the URL behind a link with a message ID.
   """
-  @spec track_click_and_get_link(String.t(), Message.id(), Link.id(), String.t(), Keyword.t()) ::
+  @spec track_click_and_get_link(String.t(), Message.id(), Link.id(), String.t()) ::
           {:ok, url :: String.t()} | :error
-  def track_click_and_get_link(encoded_url, message_id, link_id, hmac, opts \\ []) do
-    if valid_hmac?(hmac, encoded_url, message_id, link_id) do
-      unless is_bot?(opts[:user_agent]) do
-        Click.changeset(%{message_id: message_id, link_id: link_id})
-        |> Repo.insert!()
-
-        Keila.Mailings.handle_message_click(message_id, min_delay: opts[:min_delay])
-      end
-
-      {:ok, URI.decode_www_form(encoded_url)}
-    else
-      :error
-    end
+  def track_click_and_get_link(encoded_url, message_id, link_id, hmac) do
+    if valid_hmac?(hmac, encoded_url, message_id, link_id),
+      do: {:ok, URI.decode_www_form(encoded_url)},
+      else: :error
   end
 
   @doc """
-  Tracks a campaign open event and returns the decoded URL.
+  Returns the URL behind an image of an email.
   """
-  @spec track_open_and_get_link(String.t(), Message.id(), String.t(), Keyword.t()) ::
+  @spec track_open_and_get_link(String.t(), Message.id(), String.t()) ::
           {:ok, url :: String.t()} | :error
-  def track_open_and_get_link(encoded_url, message_id, hmac, opts \\ []) do
-    if valid_hmac?(hmac, encoded_url, message_id) do
-      unless is_bot?(opts[:user_agent]) do
-        Keila.Mailings.handle_message_open(message_id, min_delay: opts[:min_delay])
-      end
-
-      {:ok, URI.decode_www_form(encoded_url)}
-    else
-      :error
-    end
+  def track_open_and_get_link(encoded_url, message_id, hmac) do
+    if valid_hmac?(hmac, encoded_url, message_id),
+      do: {:ok, URI.decode_www_form(encoded_url)},
+      else: :error
   end
 
   defp valid_hmac?(hmac, encoded_url, message_id, link_id \\ nil) do

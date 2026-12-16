@@ -8,9 +8,7 @@ defmodule KeilaWeb.TrackingController do
         "message_id" => message_id,
         "hmac" => hmac
       }) do
-    opts = [user_agent: conn |> get_req_header("user-agent") |> List.first()]
-
-    case Tracking.track_open_and_get_link(encoded_url, message_id, hmac, opts) do
+    case Tracking.track_open_and_get_link(encoded_url, message_id, hmac) do
       {:ok, url} -> redirect(conn, external: url)
       :error -> raise KeilaWeb.NotFoundError
     end
@@ -22,7 +20,10 @@ defmodule KeilaWeb.TrackingController do
   def count_click(conn, %{"link_id" => link_id, "hmac" => hmac}) do
     user_agent = conn |> get_req_header("user-agent") |> List.first()
 
-    case Tracking.Counting.count(link_id, hmac, count?: not Tracking.bot?(user_agent)) do
+    # Eventletter: nothing is counted in maintenance (ADR 0036)
+    count? = not Tracking.bot?(user_agent) and not Keila.Operations.Maintenance.enabled?()
+
+    case Tracking.Counting.count(link_id, hmac, count?: count?) do
       {:ok, url} -> redirect(conn, external: url)
       :error -> raise KeilaWeb.NotFoundError
     end
@@ -38,9 +39,7 @@ defmodule KeilaWeb.TrackingController do
           "link_id" => link_id
         }
       ) do
-    opts = [user_agent: conn |> get_req_header("user-agent") |> List.first()]
-
-    case Tracking.track_click_and_get_link(encoded_url, message_id, link_id, hmac, opts) do
+    case Tracking.track_click_and_get_link(encoded_url, message_id, link_id, hmac) do
       {:ok, url} -> redirect(conn, external: url)
       :error -> raise KeilaWeb.NotFoundError
     end

@@ -51,6 +51,11 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `EXPORTS` | `summary` | *EventLetter.* The most a project may export: `off` nothing, `summary` numbers and contents without lists of people, `full` also participant lists, poll results and the project ZIP. A project can be stricter in its settings on the tab "Data" ([ADR 0025](adr/0025-export-levels.md)). The contact export of Keila is not part of this |
 | `TRASH_DAYS` | `30` | *EventLetter.* Days a deleted item stays in the trash. A project can set fewer |
 | `CRON_OFFSET_MINUTES` | `0` | *EventLetter.* Minutes from 0 to 1439 by which all timed jobs run later, for example the nightly cleanup. Use different values when several instances run on one server, so that their jobs do not start at the same time. Times are UTC. Jobs that run every minute stay as they are. The host's own cron job for `ops/backup.sh` is not affected. Another value stops the start with a message |
+| `ADMIN_API_ENABLED` | `false` | *EventLetter.* `true` switches on the interfaces for monitoring and operation below `/api/admin/v1`, which need a [key of the instance](admin-api.md) |
+| `ADMIN_API_RATE_LIMIT_PER_MINUTE` | `60` | *EventLetter.* Requests one instance key may make per minute. `0` means no limit |
+| `ADMIN_API_LOG_DAYS` | `180` | *EventLetter.* Days the history of instance keys is kept |
+| `SENDING_START_HELD` | `false` | *EventLetter.* `true`: every start begins with held sending ([admin-api.md](admin-api.md#stop-sending)) |
+| `HEALTH_ENDPOINTS` | `all` | *EventLetter.* Which of `/health/live` and `/health/ready` answer without a key: `all`, `live` or `off` ([admin-api.md](admin-api.md#health)) |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
 | `SOURCE_CODE_URL` | Tag of the running version in the EventLetter repository | *EventLetter.* Source code link in the footer and on the public pages. Set it to your own repository if you run a modified version (AGPL-3.0) |
 | `TERMS_FILE` | not set | *EventLetter.* Path of a Markdown file with your own terms of use. If it exists, the registration of an account shows the text in a scroll area and asks for the acknowledgement; the time and the version are recorded. Without the file there is no such step. See [Operator duties](operator-duties.md) |

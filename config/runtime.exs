@@ -410,6 +410,38 @@ if config_env() == :prod do
   # Eventletter: minutes by which all cron jobs run later (0 to 1439).
   config :keila, :cron_offset_minutes, System.get_env("CRON_OFFSET_MINUTES")
 
+  # Eventletter: interfaces for monitoring and operation (ADR 0036).
+  admin_number = fn name, default, min ->
+    case System.get_env(name, "") |> String.trim() do
+      "" ->
+        default
+
+      value ->
+        case Integer.parse(value) do
+          {number, ""} when number >= min -> number
+          _ -> raise "#{name} must be a whole number from #{min}, got: #{inspect(value)}"
+        end
+    end
+  end
+
+  health_endpoints =
+    case System.get_env("HEALTH_ENDPOINTS", "") |> String.trim() |> String.downcase() do
+      value when value in ["", "all"] -> :all
+      "live" -> :live
+      "off" -> :off
+      other -> raise "HEALTH_ENDPOINTS must be all, live or off, got: #{inspect(other)}"
+    end
+
+  config :keila, Keila.Operations.Health, endpoints: health_endpoints
+
+  config :keila, Keila.Operations.Sending,
+    start_held: System.get_env("SENDING_START_HELD") in ["1", "true", "TRUE"]
+
+  config :keila, Keila.InstanceKeys,
+    enabled: System.get_env("ADMIN_API_ENABLED") in ["1", "true", "TRUE"],
+    rate_limit_per_minute: admin_number.("ADMIN_API_RATE_LIMIT_PER_MINUTE", 60, 0),
+    log_days: admin_number.("ADMIN_API_LOG_DAYS", 180, 1)
+
   # Instance theme (ADR 0004). Projects can override these values.
   theme =
     [

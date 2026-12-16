@@ -20,6 +20,25 @@ defmodule KeilaWeb.Router do
     plug KeilaWeb.WhatsNewPlug
   end
 
+  # Eventletter: health and the interface of the instance (ADR 0036). No
+  # session, no CSRF token: health is public, the rest needs a key.
+  scope "/health", KeilaWeb.InstanceApi do
+    get "/live", HealthController, :live
+    get "/ready", HealthController, :ready
+  end
+
+  scope "/api/admin/v1", KeilaWeb.InstanceApi do
+    get "/openapi", Controller, :openapi
+    get "/status", Controller, :status
+    get "/metrics", Controller, :metrics
+    put "/sending", Controller, :sending
+    put "/maintenance", Controller, :maintenance
+    options "/status", Controller, :preflight
+    options "/metrics", Controller, :preflight
+    options "/sending", Controller, :preflight
+    options "/maintenance", Controller, :preflight
+  end
+
   # Non-authenticated Routes
   scope "/", KeilaWeb do
     pipe_through :browser
@@ -150,6 +169,19 @@ defmodule KeilaWeb.Router do
     get "/admin/shared-senders/:id/delete", SharedSenderAdminController, :delete_confirmation
 
     get "/admin/instance", InstanceAdminController, :show
+
+    # Eventletter: keys of the instance (ADR 0036)
+    get "/admin/instance-keys", InstanceKeyController, :index
+    post "/admin/instance-keys", InstanceKeyController, :create
+    delete "/admin/instance-keys/:id", InstanceKeyController, :delete
+
+    # Eventletter: end the maintenance (ADR 0036)
+    get "/admin/maintenance", MaintenanceController, :show
+    post "/admin/maintenance", MaintenanceController, :disable
+
+    # Eventletter: release held sending (ADR 0036)
+    get "/admin/sending", SendingHoldController, :show
+    post "/admin/sending", SendingHoldController, :release
 
     # Eventletter: page "Backups" (ADR 0020)
     get "/admin/backups", BackupController, :show

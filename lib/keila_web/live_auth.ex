@@ -50,11 +50,24 @@ defmodule KeilaWeb.LiveAuth do
   @spec recheck(Auth.User.id()) :: :ok | {:error, term()}
   def recheck(user_id), do: Phoenix.PubSub.broadcast(Keila.PubSub, topic(user_id), __MODULE__)
 
+  @doc "Makes every open LiveView check, for example when maintenance starts."
+  def recheck_all(), do: Phoenix.PubSub.broadcast(Keila.PubSub, "live_auth", __MODULE__)
+
   defp topic(user_id), do: "live_auth:#{user_id}"
 
   @doc "Whether the browser session of the socket may still use the LiveView."
   @spec allowed?(Phoenix.LiveView.Socket.t()) :: boolean()
-  def allowed?(socket), do: authorized?(socket.assigns[:live_auth])
+  def allowed?(socket),
+    do: authorized?(socket.assigns[:live_auth]) and not resting?(socket.assigns[:live_auth])
+
+  # In maintenance only administrators of the instance change anything.
+  defp resting?(%{user_id: user_id}),
+    do: Keila.Operations.Maintenance.enabled?() and not instance_admin?(user_id)
+
+  defp resting?(_auth), do: false
+
+  defp instance_admin?(user_id),
+    do: Auth.has_permission?(user_id, Auth.root_group().id, "administer_keila")
 
   def on_mount(:default, _params, session, socket) do
     # The first, static rendering is done by a controller that has checked.
@@ -64,6 +77,7 @@ defmodule KeilaWeb.LiveAuth do
 
       if authorized?(auth) do
         Phoenix.PubSub.subscribe(Keila.PubSub, topic(auth.user_id))
+        Phoenix.PubSub.subscribe(Keila.PubSub, "live_auth")
 
         {:cont,
          socket
@@ -79,15 +93,19 @@ defmodule KeilaWeb.LiveAuth do
   end
 
   defp check_event(_event, _params, socket) do
-    if allowed?(socket),
-      do: {:cont, socket},
-      else: {:halt, redirect(socket, to: @sign_in)}
+    cond do
+      allowed?(socket) -> {:cont, socket}
+      resting?(socket.assigns[:live_auth]) -> {:halt, redirect(socket, to: "/")}
+      true -> {:halt, redirect(socket, to: @sign_in)}
+    end
   end
 
   defp check_message(__MODULE__, socket) do
-    if allowed?(socket),
-      do: {:halt, socket},
-      else: {:halt, redirect(socket, to: @sign_in)}
+    cond do
+      allowed?(socket) -> {:halt, socket}
+      resting?(socket.assigns[:live_auth]) -> {:halt, redirect(socket, to: "/")}
+      true -> {:halt, redirect(socket, to: @sign_in)}
+    end
   end
 
   defp check_message(_message, socket), do: {:cont, socket}

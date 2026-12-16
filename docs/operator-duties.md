@@ -63,6 +63,18 @@ your organisation:
 The sentence about storing nothing is only right if your logs are set up as
 above.
 
+## Keys of the instance
+
+If you switch on the [instance keys](admin-api.md) for monitoring or
+operation: give each tool its own key with only the rights it needs, replace a
+key before it expires, revoke keys that are no longer used and look at the
+history now and then. The numbers per project carry the names of the projects;
+handle them like other data about your users.
+
+Before you restore a backup or start a copy of the instance, set
+`SENDING_START_HELD=true`, so that nothing is sent by mistake. Do not write
+personal data into the reason of a hold.
+
 ## What EventLetter does for you
 
 - A project can open a public registration only when it names the controller,

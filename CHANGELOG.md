@@ -10,6 +10,39 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-16
+
+Based on Keila 0.40.2.
+
+### Added
+
+- Emails that the mail server refuses for the moment (a 4xx reply, for example
+  greylisting) are tried again over about a day before they count as failed; the
+  statistics of a campaign show how many wait
+- Keys of the whole instance for monitoring and operation, with chosen rights,
+  an end, revocation and a history. Off unless `ADMIN_API_ENABLED` is set
+- Health checks at `/health/live` and `/health/ready`, and with a key the state
+  and numbers of the instance (also in the Prometheus format), without personal
+  data
+- Sending of the whole instance can be held and released with a key or, for the
+  release, by an administrator in the browser; a band says so and the
+  administrators get an email. `SENDING_START_HELD` starts the instance with
+  held sending, for example after restoring a backup
+- A maintenance mode, switched with a key: visitors get a maintenance page,
+  nothing is sent and the job queues rest, so that the database can be backed up
+  without stopping the application. Unsubscribing and links in emails keep
+  working. Administrators can end it in the browser
+- A project setting for how long it stays stored who opened or clicked
+  (90 days unless chosen otherwise, 7 to 365)
+
+### Changed
+
+- Opens and clicks of single persons that are older than this period are reduced
+  once a day to numbers per newsletter and link, and removed from the history of
+  the contacts
+- Links and images in emails sent before version 0.4.3 still lead to their
+  target, but opens and clicks are no longer recorded for them
+
 ## [0.4.4] - 2026-12-16
 
 Based on Keila 0.40.2.
@@ -1145,7 +1178,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.4...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.5...main
+[0.4.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.5
 [0.4.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.4
 [0.4.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.3
 [0.4.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.2

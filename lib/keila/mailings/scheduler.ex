@@ -197,7 +197,8 @@ defmodule Keila.Mailings.Scheduler do
     rr_offset = state.rr_offset + 1
     Logger.debug("Scheduler: tick offset #{rr_offset}")
 
-    partitions = fetch_partitions()
+    # Eventletter: nothing is queued while sending is held (ADR 0036)
+    partitions = if Keila.Operations.Sending.held?(), do: [], else: fetch_partitions()
 
     for {adapter, senders} <- partitions do
       schedule_partition_messages(state.table, adapter, senders, rr_offset)
@@ -285,6 +286,8 @@ defmodule Keila.Mailings.Scheduler do
   defp next_message_id(sender) do
     from(m in Message,
       where: m.sender_id == ^sender.id and m.status == :ready,
+      # Eventletter: not before the time of another try
+      where: is_nil(m.retry_at) or m.retry_at <= fragment("(NOW() AT TIME ZONE 'UTC')"),
       order_by: [asc: :priority, asc: :inserted_at],
       limit: 1,
       lock: "FOR UPDATE SKIP LOCKED",
@@ -295,7 +298,10 @@ defmodule Keila.Mailings.Scheduler do
 
   defp fetch_partitions() do
     messages_ready =
-      from(m in Message, where: m.sender_id == parent_as(:sender).id and m.status == :ready)
+      from(m in Message,
+        where: m.sender_id == parent_as(:sender).id and m.status == :ready,
+        where: is_nil(m.retry_at) or m.retry_at <= fragment("(NOW() AT TIME ZONE 'UTC')")
+      )
 
     senders =
       from(s in Sender,

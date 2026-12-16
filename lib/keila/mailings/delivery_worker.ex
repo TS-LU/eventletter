@@ -18,6 +18,18 @@ defmodule Keila.Mailings.DeliveryWorker do
 
   @impl true
   def perform(%Oban.Job{args: %{"message_id" => id}}) do
+    # Eventletter: held sending puts the message back (ADR 0036)
+    if Keila.Operations.Sending.held?(), do: put_back(id), else: deliver(id)
+  end
+
+  defp put_back(id) do
+    from(m in Message, where: m.id == ^id and m.status == :queued)
+    |> Repo.update_all(set: [status: :ready, queued_at: nil])
+
+    {:cancel, :sending_held}
+  end
+
+  defp deliver(id) do
     message =
       from(m in Message,
         where: m.id == ^id and m.status == :queued,
@@ -221,8 +233,18 @@ defmodule Keila.Mailings.DeliveryWorker do
   # Sender not found
   defp handle_result({:error, :no_sender}, nil), do: {:cancel, :no_sender}
 
-  # Another error occurred. Sending is not retried.
+  # Another error occurred.
   defp handle_result({:error, reason}, message) do
+    # Eventletter: a 4xx reply of the mail server is tried again later
+    if Keila.Mailings.DeliveryRetry.temporary?(reason) and
+         Keila.Mailings.DeliveryRetry.retry_later(message) == :ok do
+      :ok
+    else
+      give_up(reason, message)
+    end
+  end
+
+  defp give_up(reason, message) do
     Logger.warning(
       "DeliveryWorker: Failed sending email to #{message.recipient_email} for campaign #{message.campaign_id}: #{inspect(reason)}"
     )

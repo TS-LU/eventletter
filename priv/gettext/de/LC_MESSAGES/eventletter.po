@@ -3284,3 +3284,204 @@ msgstr "Zum Zählen laufen die Links über diesen Server und werden je Link und 
 
 msgid "clicks, counted without knowing who"
 msgstr "Klicks, gezählt ohne zu wissen von wem"
+
+msgid "Emails that the mail server asked to send later: %{count}. They are tried again during the next day."
+msgstr "E-Mails, die der Mailserver später haben will: %{count}. Sie werden innerhalb eines Tages erneut versucht."
+
+msgid "Days it stays stored who opened or clicked"
+msgstr "Tage, die gespeichert bleibt, wer geöffnet oder geklickt hat"
+
+msgid "Applies to what was measured per person in earlier newsletters. After this time only the numbers per newsletter and link remain. Empty means %{days} days. This cannot be undone."
+msgstr "Gilt für das, was in früheren Newslettern je Person gemessen wurde. Danach bleiben nur die Zahlen je Newsletter und Link. Leer bedeutet %{days} Tage. Das lässt sich nicht rückgängig machen."
+
+msgid "This is longer than %{days} days. Be sure that you have a reason for it that you can explain to your readers."
+msgstr "Das ist länger als %{days} Tage. Dafür sollte es einen Grund geben, den du den Lesenden erklären kannst."
+
+msgid "Removed after the retention period"
+msgstr "Nach der Frist entfernt"
+
+msgid "Opens: %{opens}, clicks: %{clicks}"
+msgstr "Öffnungen: %{opens}, Klicks: %{clicks}"
+
+msgid "Instance keys"
+msgstr "Instanz-Schlüssel"
+
+msgid "State of the instance"
+msgstr "Zustand der Instanz"
+
+msgid "Numbers (without personal data)"
+msgstr "Zahlen (ohne Personendaten)"
+
+msgid "Stop and resume sending"
+msgstr "Versand anhalten und fortsetzen"
+
+msgid "Maintenance mode"
+msgstr "Wartungsmodus"
+
+msgid "Command line"
+msgstr "Kommandozeile"
+
+msgid "Give a name of 3 to 60 characters."
+msgstr "Gib einen Namen mit 3 bis 60 Zeichen an."
+
+msgid "Choose at least one right."
+msgstr "Wähle mindestens ein Recht."
+
+msgid "Choose how long the key is valid."
+msgstr "Wähle, wie lange der Schlüssel gilt."
+
+msgid "An address range is not valid. Example: 192.0.2.0/24"
+msgstr "Ein Adressbereich ist ungültig. Beispiel: 192.0.2.0/24"
+
+msgid "Key created"
+msgstr "Schlüssel angelegt"
+
+msgid "Key revoked"
+msgstr "Schlüssel widerrufen"
+
+msgid "Expired key used"
+msgstr "Abgelaufener Schlüssel benutzt"
+
+msgid "Refused requests"
+msgstr "Abgelehnte Anfragen"
+
+msgid "Keys for monitoring and operating this instance. They give no access to contacts, emails or accounts."
+msgstr "Schlüssel für die Überwachung und den Betrieb dieser Instanz. Sie geben keinen Zugriff auf Kontakte, E-Mails oder Konten."
+
+msgid "The interface is switched off. Keys work once ADMIN_API_ENABLED is set to true."
+msgstr "Die Schnittstelle ist ausgeschaltet. Schlüssel wirken erst, wenn ADMIN_API_ENABLED auf true gesetzt ist."
+
+msgid "Copy the key now. It is shown only once."
+msgstr "Kopiere den Schlüssel jetzt. Er wird nur einmal angezeigt."
+
+msgid "New key"
+msgstr "Neuer Schlüssel"
+
+msgid "Name or purpose"
+msgstr "Name oder Zweck"
+
+msgid "Valid for"
+msgstr "Gültig für"
+
+msgid "Allowed addresses (optional)"
+msgstr "Erlaubte Adressen (freiwillig)"
+
+msgid "Create key"
+msgstr "Schlüssel anlegen"
+
+msgid "Expired"
+msgstr "Abgelaufen"
+
+msgid "Last used"
+msgstr "Zuletzt benutzt"
+
+msgid "never"
+msgstr "nie"
+
+msgid "%{number} days"
+msgstr "%{number} Tage"
+
+msgid "Sending is held. Nothing is sent until it is released."
+msgstr "Der Versand ist angehalten. Bis zur Freigabe wird nichts gesendet."
+
+msgid "Held: sending was stopped when this newsletter was due. It is not sent on its own. Send it now, give it a new time or remove the time."
+msgstr "Angehalten: Beim geplanten Termin war der Versand gesperrt. Diese Kampagne wird nicht von selbst gesendet. Sende sie jetzt, plane sie neu oder entferne den Termin."
+
+msgid "Held, was due:"
+msgstr "Angehalten, war geplant für:"
+
+msgid "Sending is held"
+msgstr "Der Versand ist angehalten"
+
+msgid "Sending is released"
+msgstr "Der Versand ist freigegeben"
+
+msgid "Sending of this instance has been held. No newsletters, invitations or reminders leave it until it is released. You see the reason when you sign in."
+msgstr "Der Versand dieser Installation wurde angehalten. Bis zur Freigabe verlassen sie keine Newsletter, Einladungen oder Erinnerungen. Den Grund siehst du nach der Anmeldung."
+
+msgid "Sending of this instance has been released."
+msgstr "Der Versand dieser Installation wurde wieder freigegeben."
+
+msgid "Since %{time} (UTC)"
+msgstr "Seit %{time} (UTC)"
+
+msgid "Held with key %{key}"
+msgstr "Angehalten über den Schlüssel %{key}"
+
+msgid "Release sending"
+msgstr "Versand wieder freigeben"
+
+msgid "Sending was held when the instance started."
+msgstr "Der Versand wurde beim Start der Installation angehalten."
+
+msgid "No reason given."
+msgstr "Kein Grund angegeben."
+
+msgid "Sending is not held. There is nothing to release."
+msgstr "Der Versand ist nicht angehalten. Es gibt nichts freizugeben."
+
+msgid "Scheduled newsletters that are due: %{number}"
+msgstr "Fällige geplante Kampagnen: %{number}"
+
+msgid "Single emails, invitations and reminders that are waiting in the queue are sent after the release."
+msgstr "Einzelmails, Einladungen und Erinnerungen, die in der Warteschlange warten, werden nach der Freigabe gesendet."
+
+msgid "What happens to the newsletters that are due?"
+msgstr "Was soll mit den fälligen Kampagnen geschehen?"
+
+msgid "Let them wait"
+msgstr "Warten lassen"
+
+msgid "Nothing is sent now. Each newsletter waits until someone sends it, gives it a new time or removes the time."
+msgstr "Jetzt wird nichts gesendet. Jede Kampagne wartet, bis jemand sie sendet, neu plant oder den Termin entfernt."
+
+msgid "Send them now"
+msgstr "Jetzt senden"
+
+msgid "The newsletters that were due are sent right away."
+msgstr "Die fälligen Kampagnen werden sofort gesendet."
+
+msgid "Do not send them"
+msgstr "Nicht senden"
+
+msgid "Their time is removed and they are drafts again."
+msgstr "Die Termine werden entfernt, sie sind wieder Entwürfe."
+
+msgid "Sending held"
+msgstr "Versand angehalten"
+
+msgid "Sending released"
+msgstr "Versand freigegeben"
+
+msgid "Maintenance"
+msgstr "Wartung"
+
+msgid "Maintenance started"
+msgstr "Wartung begonnen"
+
+msgid "Maintenance ended"
+msgstr "Wartung beendet"
+
+msgid "This instance is in maintenance. Visitors see a maintenance page and nothing is sent. Sign in as an administrator to end it."
+msgstr "Diese Installation ist in Wartung. Besucher sehen eine Wartungsseite, und es wird nichts gesendet. Melde dich als Administrator an, um sie zu beenden."
+
+msgid "The maintenance of this instance has ended."
+msgstr "Die Wartung dieser Installation ist beendet."
+
+msgid "This page is being maintained and is not available at the moment. Please try again a little later."
+msgstr "Diese Seite wird gerade gewartet und ist im Moment nicht erreichbar. Bitte versuchen Sie es etwas später noch einmal."
+
+msgid "Sign in for administrators"
+msgstr "Anmeldung für Administratoren"
+
+msgid "The instance is not in maintenance."
+msgstr "Die Installation ist nicht in Wartung."
+
+msgid "Visitors see a maintenance page and nothing is sent. Scheduled newsletters that became due wait for a person afterwards."
+msgstr "Besucher sehen eine Wartungsseite, und es wird nichts gesendet. Geplante Kampagnen, die in dieser Zeit fällig wurden, warten danach auf eine Entscheidung."
+
+msgid "End maintenance"
+msgstr "Wartung beenden"
+
+msgid "Visitors see a maintenance page and nothing is sent."
+msgstr "Besucher sehen eine Wartungsseite, und es wird nichts gesendet."

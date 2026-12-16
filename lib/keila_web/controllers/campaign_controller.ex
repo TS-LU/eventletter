@@ -23,6 +23,8 @@ defmodule KeilaWeb.CampaignController do
 
     conn
     |> assign(:campaigns, campaigns)
+    # Eventletter: newsletters that were due while sending was held (ADR 0036)
+    |> assign(:sending_state, Keila.Operations.Sending.state())
     |> put_meta(:title, gettext("Campaigns"))
     |> render("index.html")
   end

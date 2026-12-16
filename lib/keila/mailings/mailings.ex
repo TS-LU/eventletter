@@ -777,6 +777,22 @@ defmodule Keila.Mailings do
       {key, value} -> {key, value}
     end)
     |> Enum.into(%{})
+    |> add_totals(campaign_id)
+  end
+
+  # Eventletter: opens and clicks past the retention period are only sums
+  defp add_totals(stats, campaign_id) do
+    case Repo.get_by(Keila.Tracking.CampaignTotal, campaign_id: campaign_id) do
+      nil ->
+        stats
+
+      total ->
+        %{
+          stats
+          | open_count: stats.open_count + total.opened,
+            click_count: stats.click_count + total.clicked
+        }
+    end
   end
 
   defp message_time_series(_campaign_id, _field, nil = _start_time, _end_time), do: []

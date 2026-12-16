@@ -35,6 +35,10 @@ RUN mkdir -p ${HOME} && \
 ENTRYPOINT ["/opt/app/bin/keila"]
 CMD ["start"]
 
+# Eventletter: the state of the sources the image was built from (ADR 0036)
+ARG EVENTLETTER_REVISION=
+ENV EVENTLETTER_REVISION=${EVENTLETTER_REVISION}
+
 ARG PORT=4000
 ENV PORT=${PORT}
 EXPOSE ${PORT}/tcp

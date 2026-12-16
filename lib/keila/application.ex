@@ -13,6 +13,8 @@ defmodule Keila.Application do
       [
         # Start the Ecto repository
         Keila.Repo,
+        # Eventletter: SENDING_START_HELD, before anything can send (ADR 0036)
+        Keila.Operations.Sending,
         # Start the Telemetry supervisor
         KeilaWeb.Telemetry,
         # Start the PubSub system
@@ -21,8 +23,14 @@ defmodule Keila.Application do
         KeilaWeb.Endpoint,
         # Liquid cache,
         Keila.Mailings.Renderer.LiquidCache,
+        # Eventletter: counts for the brake of instance keys (ADR 0036)
+        Keila.InstanceKeys.RateWindow,
+        {Keila.Operations.Cache, Keila.Operations.HealthCache},
+        {Keila.Operations.Cache, Keila.Operations.StatusCache},
+        {Keila.Operations.Cache, Keila.Operations.MetricsCache},
         # Start Oban
-        {Oban, oban_config()},
+        # Eventletter: in maintenance the queues start paused (ADR 0036)
+        %{id: Oban, start: {__MODULE__, :start_oban, []}, type: :supervisor, shutdown: :infinity},
         # Keila Task Supervisor
         {Task.Supervisor, name: Keila.TaskSupervisor},
         # Keila Hashid Config cache
@@ -47,6 +55,18 @@ defmodule Keila.Application do
   def config_change(changed, _new, removed) do
     KeilaWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  @doc false
+  def start_oban() do
+    config = oban_config()
+
+    config
+    |> Keyword.update(:queues, false, fn
+      queues when is_list(queues) -> Keila.Operations.Maintenance.queues(queues)
+      other -> other
+    end)
+    |> Oban.start_link()
   end
 
   # Eventletter: the times of the cron jobs can be shifted (CRON_OFFSET_MINUTES)

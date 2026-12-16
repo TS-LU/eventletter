@@ -118,7 +118,11 @@ config :keila, Oban,
        {"20 3 * * *", Keila.Events.RetentionWorker},
        {"30 2 * * *", Keila.Events.SeriesWorker},
        # Eventletter: empty expired trash entries (ADR 0015)
-       {"45 2 * * *", Keila.Trash.PurgeWorker}
+       {"45 2 * * *", Keila.Trash.PurgeWorker},
+       # Eventletter: reduce old opens and clicks to sums
+       {"15 3 * * *", Keila.Tracking.RetentionWorker},
+       # Eventletter: history of instance keys (ADR 0036)
+       {"35 3 * * *", Keila.InstanceKeys.PurgeWorker}
      ]}
   ]
 

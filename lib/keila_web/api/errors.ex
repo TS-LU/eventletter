@@ -27,6 +27,15 @@ defmodule KeilaWeb.Api.Errors do
     })
   end
 
+  # Eventletter: sending of the instance is held (ADR 0036)
+  @spec send_sending_held(Conn.t()) :: Conn.t()
+  def send_sending_held(conn) do
+    conn
+    |> put_status(503)
+    |> put_view(KeilaWeb.ApiErrorView)
+    |> render("errors.json", %{errors: [[status: 503, title: "sending_held"]]})
+  end
+
   @spec send_404(Conn.t()) :: Conn.t()
   def send_404(conn) do
     conn

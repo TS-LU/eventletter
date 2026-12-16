@@ -62,6 +62,7 @@ Keila's newsletter features.
 | | Keila | EventLetter |
 |---|:---:|:---:|
 | Newsletters: campaign editors, email templates, contacts, segments, sign-up forms, senders, scheduling, archive, REST API | ✓ | ✓ |
+| [Interfaces for running your own instance](docs/admin-api.md): monitoring, stop sending, maintenance mode | – | ✓ |
 | [Numbers as CSV and XLSX, an archive as PDF](docs/exports.md); lists of people only where the instance and the project allow them | – | ✓ |
 | [Start page built around tasks](#a-start-page-built-around-your-tasks), light or dark | – | ✓ |
 | [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |
@@ -252,7 +253,7 @@ Then put a reverse proxy with TLS in front of it. The step-by-step guide is in
 | For | Read |
 |---|---|
 | Administrators | [Installation](docs/installation.md) · [Installation with Plesk](docs/installation-plesk.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Two-factor sign-in](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Roles](docs/roles.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
+| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Instance keys](docs/admin-api.md) · [Two-factor sign-in](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Roles](docs/roles.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
 | Contributors | [Contributing](CONTRIBUTING.md) · [Development setup](docs/development.md) · [Architecture decisions](docs/adr/README.md) · [Working with upstream Keila](docs/upstream.md) |
 | Everyone | [Features](docs/features.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |
 

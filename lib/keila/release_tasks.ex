@@ -22,6 +22,24 @@ defmodule Keila.ReleaseTasks do
   end
 
   @doc """
+  Eventletter: creates a key of the instance (ADR 0036) and prints it once.
+  Nothing else is printed to standard output, and the key is written nowhere.
+
+      bin/keila eval 'Keila.ReleaseTasks.create_instance_key("monitoring", ["status"], 90)'
+  """
+  def create_instance_key(name, rights \\ ["status"], days \\ 90) do
+    {:ok, _, _} =
+      Ecto.Migrator.with_repo(Keila.Repo, fn _ ->
+        case Keila.InstanceKeys.create(%{name: name, rights: rights, days: days}) do
+          {:ok, token} -> IO.puts(token.key)
+          {:error, field} -> raise ArgumentError, "Invalid #{field}"
+        end
+      end)
+
+    :ok
+  end
+
+  @doc """
   Runs database migrations.
   """
   def migrate do

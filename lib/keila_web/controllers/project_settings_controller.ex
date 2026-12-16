@@ -83,7 +83,7 @@ defmodule KeilaWeb.ProjectSettingsController do
     old = Exports.level(project.id)
 
     # Only administrators change the level of exports.
-    fields = ["trash_days", "tracking_level"]
+    fields = ["trash_days", "tracking_level", "tracking_retention_days"]
 
     params =
       if conn.assigns[:is_admin?] == true,
@@ -233,6 +233,10 @@ defmodule KeilaWeb.ProjectSettingsController do
     |> assign(:templates, Keila.Templates.get_project_templates(project.id))
     |> assign(:tab, tab)
     |> assign(:export_log, export_log(conn, tab, project))
+    |> assign(
+      :cleanups,
+      if(tab == "data", do: Keila.Tracking.Retention.list_cleanups(project.id), else: [])
+    )
     |> assign(
       :privacy_log,
       if(tab == "privacy", do: Keila.Privacy.list_log(project.id), else: [])

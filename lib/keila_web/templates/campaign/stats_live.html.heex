@@ -186,6 +186,14 @@
           </svg>
           <div class="flex-grow">
             <p>{gettext("This campaign is currently being sent out.")}</p>
+            <%!-- Eventletter: emails waiting for another try --%>
+            <p :if={@waiting_count > 0} class="mt-2 text-sm">
+              {dgettext(
+                "eventletter",
+                "Emails that the mail server asked to send later: %{count}. They are tried again during the next day.",
+                count: @waiting_count
+              )}
+            </p>
             <div class="flex gap-4 items-center mt-4">
               <span>{"#{@stats.sent_count}/#{@stats.recipients_count}"}</span>
               <div class="h-3 relative flex-grow rounded-full overflow-hidden">

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang={String.replace(@locale, "_", "-")}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{dgettext("eventletter", "Maintenance")}</title>
+    <style>
+      body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:1rem/1.6 system-ui,sans-serif;background:#f5f6fa;color:#111827}
+      main{max-width:32rem;padding:1.5rem;overflow-wrap:anywhere}
+      a{color:inherit;display:inline-block;min-height:44px;line-height:44px}
+      @media (prefers-color-scheme:dark){body{background:#0b1220;color:#e5e7eb}}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{dgettext("eventletter", "Maintenance")}</h1>
+      <p>
+        {dgettext(
+          "eventletter",
+          "This page is being maintained and is not available at the moment. Please try again a little later."
+        )}
+      </p>
+      <p :if={@message not in [nil, ""]}>{@message}</p>
+      <p>
+        <a href="/auth/login">{dgettext("eventletter", "Sign in for administrators")}</a>
+      </p>
+    </main>
+  </body>
+</html>

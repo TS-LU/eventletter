@@ -84,6 +84,21 @@ defmodule Keila.CampaignStats do
     )
     |> Repo.all()
     |> Map.new()
+    |> add_totals(ids)
+  end
+
+  # Eventletter: opens and clicks past the retention period are only sums
+  defp add_totals(counts, ids) do
+    from(t in Keila.Tracking.CampaignTotal, where: t.campaign_id in ^ids)
+    |> Repo.all()
+    |> Enum.reduce(counts, fn total, counts ->
+      Map.update(
+        counts,
+        total.campaign_id,
+        %{empty_counts() | opened: total.opened, clicked: total.clicked},
+        &%{&1 | opened: &1.opened + total.opened, clicked: &1.clicked + total.clicked}
+      )
+    end)
   end
 
   defp empty_counts, do: Map.new(@counters, &{&1, 0})

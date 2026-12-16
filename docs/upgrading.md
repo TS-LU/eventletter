@@ -20,6 +20,32 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data, unless the
 notes of a version say otherwise.
 
+### 0.4.5
+
+- **This update removes data for good.** Who opened or clicked is now stored for
+  90 days. Older entries are reduced to numbers per campaign and link. The job
+  runs for the first time at 03:15 UTC, at the earliest 24 hours after the
+  update. Before that you can set a longer period, up to 365 days, under
+  Project, Settings, Data. Make a backup first. Segments that filter for opened
+  or clicked no longer find contacts whose entries were removed.
+- Links and images in emails that were sent before 0.4.3 still work, but opens
+  and clicks are no longer recorded for them.
+- Emails that the SMTP server refuses with a 4xx reply are now tried again for
+  about a day. A campaign stays in sending until then.
+- Keys of the whole instance are new and off unless you set
+  `ADMIN_API_ENABLED=true` ([admin-api.md](admin-api.md)). Nothing to do
+  otherwise. The update adds one table; to go back, the table can stay.
+- `/health/live` and `/health/ready` answer without a key and say only yes or
+  no. `HEALTH_ENDPOINTS=off` switches them off. If you take over the new compose
+  file, set `HEALTH_ENDPOINTS` to `all` or `live`, or remove its health check.
+- Sending of the whole instance can now be held. Nothing changes until someone
+  does it or `SENDING_START_HELD=true` is set. The update adds one table,
+  `operations_sending`.
+- A maintenance mode is new. Nothing changes until someone switches it on. The
+  update adds one table.
+- The update adds two indexes on the stored emails. With many stored emails it
+  can take a few minutes.
+
 ### 0.4.4
 
 - The update removes the remarks in polls that belong to contacts deleted

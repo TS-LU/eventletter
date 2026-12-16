@@ -23,6 +23,9 @@ defmodule Keila.Mailings.Message do
 
     field(:receipt, :string)
     field(:queued_at, :utc_datetime)
+    # Eventletter: another try after a temporary refusal (DeliveryRetry)
+    field(:send_attempts, :integer, default: 0)
+    field(:retry_at, :utc_datetime)
     field(:sent_at, :utc_datetime)
     field(:opened_at, :utc_datetime)
     field(:clicked_at, :utc_datetime)

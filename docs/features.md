@@ -346,6 +346,7 @@ These come unchanged from Keila.
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
 | Clicks per link counted without knowing who clicked, no pixel, off unless chosen | Next release |
+| Opens and clicks per person removed after 90 days (7 to 365), the numbers stay | Next release |
 | API keys with rights (read, write, send) that expire after 90 days | 0.4.3, Available |
 | A command that sets up the first project and its responsible person, without open registration | 0.4.3, Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
@@ -384,6 +385,12 @@ These come unchanged from Keila.
 | More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available; since 0.4.3 new emails measure no clicks, since 0.4.4 a project can count clicks without knowing who clicked |
 | Clicks per link counted without knowing who clicked, per project, off unless chosen, only from five recipients | 0.4.4, Available |
 | The timed jobs of an instance can be shifted (`CRON_OFFSET_MINUTES`) | 0.4.4, Available |
+| Who opened or clicked is stored for a limited time per project (90 days unless chosen otherwise, 7 to 365), then reduced to numbers | 0.4.5, Available |
+| Emails that a mail server refuses for the moment are tried again over about a day | 0.4.5, Available |
+| Keys of the whole instance for monitoring and operation, with rights, an end, revocation and a history, off unless switched on | 0.4.5, Available |
+| Health checks, state and numbers of the instance, also in the Prometheus format, without personal data | 0.4.5, Available |
+| Sending of the whole instance can be held and released, also at every start (`SENDING_START_HELD`) | 0.4.5, Available |
+| Maintenance mode with a page for visitors and resting job queues | 0.4.5, Available |
 | New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | 0.3.14, Available |
 | Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | 0.3.14, Available |
 | Archive as PDF for emails, events, date polls and dossiers, with attached PDF files, without names of recipients | 0.3.16, Available |

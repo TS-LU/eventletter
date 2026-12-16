@@ -61,6 +61,43 @@
       </p>
     </div>
 
+    <div class="form-row">
+      {label(
+        f,
+        :tracking_retention_days,
+        dgettext("eventletter", "Days it stays stored who opened or clicked")
+      )}
+      <%= with_validation(f, :tracking_retention_days) do %>
+        {number_input(f, :tracking_retention_days,
+          min: Keila.Tracking.Retention.min_days(),
+          max: Keila.Tracking.Retention.max_days(),
+          placeholder: Keila.Tracking.Retention.default_days(),
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Applies to what was measured per person in earlier newsletters. After this time only the numbers per newsletter and link remain. Empty means %{days} days. This cannot be undone.",
+          days: Keila.Tracking.Retention.default_days()
+        )}
+      </p>
+      <p
+        :if={
+          (@changeset.data.tracking_retention_days || 0) >
+            Keila.Tracking.Retention.warn_above_days()
+        }
+        class="text-sm text-amber-400"
+        role="note"
+      >
+        {dgettext(
+          "eventletter",
+          "This is longer than %{days} days. Be sure that you have a reason for it that you can explain to your readers.",
+          days: Keila.Tracking.Retention.warn_above_days()
+        )}
+      </p>
+    </div>
+
     <%= if assigns[:is_admin?] == true do %>
       <div class="form-row">
         {label(f, :export_level, dgettext("eventletter", "Exports of this project"))}
@@ -85,6 +122,25 @@
       </p>
     <% end %>
   </.form>
+
+  <section :if={@cleanups != []} class="flex flex-col gap-2" aria-labelledby="cleanup-log-title">
+    <h2 id="cleanup-log-title" class="text-xl text-gray-100">
+      {dgettext("eventletter", "Removed after the retention period")}
+    </h2>
+    <ul class="el-rows">
+      <li :for={entry <- @cleanups} class="el-row flex-col items-start">
+        <span>
+          {dgettext("eventletter", "Opens: %{opens}, clicks: %{clicks}",
+            opens: entry.opens,
+            clicks: entry.clicks
+          )}
+        </span>
+        <span class="text-sm text-gray-400">
+          {Calendar.strftime(entry.inserted_at, "%d.%m.%Y %H:%M")} UTC
+        </span>
+      </li>
+    </ul>
+  </section>
 
   <%= if assigns[:is_admin?] == true do %>
     <section class="flex flex-col gap-2" aria-labelledby="export-log-title">

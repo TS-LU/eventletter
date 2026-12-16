@@ -58,6 +58,8 @@ jobs:
           context: .
           file: ./ops/Dockerfile
           push: true
+          build-args: |
+            EVENTLETTER_REVISION=${{ github.sha }}
           sbom: true
           provenance: true
           tags: |

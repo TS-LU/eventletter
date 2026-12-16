@@ -47,6 +47,15 @@
               local_datetime_tag(campaign.sent_at)
             ]
 
+          # Eventletter: due while sending was held (ADR 0036)
+          Keila.Operations.Sending.missed?(campaign, @sending_state) ->
+            [
+              content_tag(:span, render_icon(:clock), class: "inline-flex h-5 w-5"),
+              dgettext("eventletter", "Held, was due:"),
+              " ",
+              local_datetime_tag(campaign.scheduled_for)
+            ]
+
           campaign.scheduled_for ->
             [
               content_tag(:span, render_icon(:clock), class: "inline-flex h-5 w-5"),

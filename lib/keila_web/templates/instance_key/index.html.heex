@@ -1,0 +1,166 @@
+<div class="container py-8 sm:py-11">
+  <h1 class="text-2xl sm:text-3xl text-gray-100">
+    {dgettext("eventletter", "Instance keys")}
+  </h1>
+  <p class="max-w-2xl mt-4">
+    {dgettext(
+      "eventletter",
+      "Keys for monitoring and operating this instance. They give no access to contacts, emails or accounts."
+    )}
+  </p>
+  <p :if={!@enabled?} class="max-w-2xl mt-4 border border-gray-600 p-4">
+    {dgettext(
+      "eventletter",
+      "The interface is switched off. Keys work once ADMIN_API_ENABLED is set to true."
+    )}
+  </p>
+</div>
+
+<div :if={@new_token} class="container mb-8">
+  <div class="bg-gray-800 border border-emerald-700 p-4 sm:p-8">
+    <h2 class="font-light text-2xl mb-2 break-words">{@new_token.data["name"]}</h2>
+    <p class="font-bold text-emerald-500">
+      {dgettext("eventletter", "Copy the key now. It is shown only once.")}
+    </p>
+    <input
+      type="text"
+      id="new-instance-key"
+      class="text-white bg-gray-900 w-full min-w-0 min-h-[44px] mt-2"
+      readonly
+      value={@new_token.key}
+      onclick="this.select()"
+    />
+  </div>
+</div>
+
+<div class="container mb-8">
+  <.form
+    :let={_f}
+    for={@conn}
+    as="instance_key"
+    action={Routes.instance_key_path(@conn, :create)}
+    class="max-w-md flex flex-col gap-4"
+  >
+    <h2 class="text-xl text-gray-100">{dgettext("eventletter", "New key")}</h2>
+    <p :if={@error} class="text-red-400" role="alert">{error_message(@error)}</p>
+
+    <label class="flex flex-col gap-1">
+      {dgettext("eventletter", "Name or purpose")}
+      <input
+        type="text"
+        name="instance_key[name]"
+        required
+        minlength="3"
+        maxlength="60"
+        class="text-black min-h-[44px]"
+      />
+    </label>
+
+    <fieldset class="flex flex-col">
+      <legend>{dgettext("eventletter", "What the key may do")}</legend>
+      <label
+        :for={right <- Keila.InstanceKeys.rights()}
+        class="flex gap-3 items-center min-h-[44px]"
+      >
+        <input
+          type="checkbox"
+          name="instance_key[rights][]"
+          value={right}
+          checked={right == "status"}
+        />
+        {right_label(right)}
+      </label>
+    </fieldset>
+
+    <label class="flex flex-col gap-1">
+      {dgettext("eventletter", "Valid for")}
+      <select name="instance_key[days]" class="text-black min-h-[44px]">
+        <option
+          :for={days <- Keila.InstanceKeys.lifetimes()}
+          value={days}
+          selected={days == Keila.InstanceKeys.default_lifetime()}
+        >
+          {dgettext("eventletter", "%{number} days", number: days)}
+        </option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      {dgettext("eventletter", "Allowed addresses (optional)")}
+      <input
+        type="text"
+        name="instance_key[allowed_cidrs]"
+        placeholder="192.0.2.0/24, 2001:db8::/32"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        class="text-black min-h-[44px]"
+      />
+    </label>
+
+    <div>
+      <button class="button button--cta button--large min-h-[44px]">
+        {dgettext("eventletter", "Create key")}
+      </button>
+    </div>
+  </.form>
+</div>
+
+<div class="container grid gap-4 mb-8">
+  <div
+    :for={key <- @keys}
+    class="bg-gray-800 p-4 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4"
+  >
+    <div class="flex-grow min-w-0 break-words">
+      <h2 class="font-light text-2xl">
+        {key.data["name"]} <span class="text-sm">{key.data["hint"]}…</span>
+      </h2>
+      <p class="text-sm">{rights_label(key)}</p>
+      <p class="text-sm">{origin_label(key)}, {local_datetime_tag(key.inserted_at)}</p>
+      <p class={["text-sm", Keila.InstanceKeys.expired?(key) && "text-red-400"]}>
+        <%= if Keila.InstanceKeys.expired?(key) do %>
+          {dgettext("eventletter", "Expired")}
+        <% else %>
+          {dgettext("eventletter", "Expires on %{date}",
+            date: Calendar.strftime(key.expires_at, "%Y-%m-%d")
+          )}
+        <% end %>
+      </p>
+      <p class="text-sm">
+        {dgettext("eventletter", "Last used")}:
+        <%= if at = last_used(key) do %>
+          {local_datetime_tag(at)}
+        <% else %>
+          {dgettext("eventletter", "never")}
+        <% end %>
+      </p>
+      <p :if={key.data["allowed_cidrs"] not in [nil, []]} class="text-sm">
+        {Enum.join(key.data["allowed_cidrs"], ", ")}
+      </p>
+    </div>
+    <div class="flex justify-end">
+      <.form
+        :let={_f}
+        for={@conn}
+        action={Routes.instance_key_path(@conn, :delete, key.id)}
+        method="delete"
+      >
+        <button class="button button--text button--large min-h-[44px]">
+          {render_icon(:trash)}
+          {gettext("Revoke")}
+        </button>
+      </.form>
+    </div>
+  </div>
+</div>
+
+<div :if={@events != []} class="container mb-12">
+  <h2 class="text-xl text-gray-100 mb-4">{dgettext("eventletter", "History")}</h2>
+  <ul class="flex flex-col gap-2 text-sm">
+    <li :for={event <- @events} class="break-words">
+      {local_datetime_tag(event.inserted_at)}: {action_label(event.action)}
+      <span :if={event.key_hint}>{event.key_hint}…</span>
+      <span :if={event.count > 1}>({event.count})</span>
+    </li>
+  </ul>
+</div>

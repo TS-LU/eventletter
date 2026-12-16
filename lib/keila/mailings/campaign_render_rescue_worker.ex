@@ -3,7 +3,11 @@ defmodule Keila.Mailings.CampaignRenderRescueWorker do
   This worker looks for unrendered campaign messages and enqueues a `CampaignRenderWorker` for the associated campaigns.
   """
 
-  use Oban.Worker, queue: :system
+  # Eventletter: runs every minute; in maintenance they must not pile up
+  use Oban.Worker,
+    queue: :system,
+    unique: [period: :infinity, states: :incomplete]
+
   require Logger
   import Ecto.Query
   alias Keila.Mailings.Message

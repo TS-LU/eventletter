@@ -3125,3 +3125,204 @@ msgstr ""
 
 msgid "clicks, counted without knowing who"
 msgstr ""
+
+msgid "Emails that the mail server asked to send later: %{count}. They are tried again during the next day."
+msgstr ""
+
+msgid "Days it stays stored who opened or clicked"
+msgstr ""
+
+msgid "Applies to what was measured per person in earlier newsletters. After this time only the numbers per newsletter and link remain. Empty means %{days} days. This cannot be undone."
+msgstr ""
+
+msgid "This is longer than %{days} days. Be sure that you have a reason for it that you can explain to your readers."
+msgstr ""
+
+msgid "Removed after the retention period"
+msgstr ""
+
+msgid "Opens: %{opens}, clicks: %{clicks}"
+msgstr ""
+
+msgid "Instance keys"
+msgstr ""
+
+msgid "State of the instance"
+msgstr ""
+
+msgid "Numbers (without personal data)"
+msgstr ""
+
+msgid "Stop and resume sending"
+msgstr ""
+
+msgid "Maintenance mode"
+msgstr ""
+
+msgid "Command line"
+msgstr ""
+
+msgid "Give a name of 3 to 60 characters."
+msgstr ""
+
+msgid "Choose at least one right."
+msgstr ""
+
+msgid "Choose how long the key is valid."
+msgstr ""
+
+msgid "An address range is not valid. Example: 192.0.2.0/24"
+msgstr ""
+
+msgid "Key created"
+msgstr ""
+
+msgid "Key revoked"
+msgstr ""
+
+msgid "Expired key used"
+msgstr ""
+
+msgid "Refused requests"
+msgstr ""
+
+msgid "Keys for monitoring and operating this instance. They give no access to contacts, emails or accounts."
+msgstr ""
+
+msgid "The interface is switched off. Keys work once ADMIN_API_ENABLED is set to true."
+msgstr ""
+
+msgid "Copy the key now. It is shown only once."
+msgstr ""
+
+msgid "New key"
+msgstr ""
+
+msgid "Name or purpose"
+msgstr ""
+
+msgid "Valid for"
+msgstr ""
+
+msgid "Allowed addresses (optional)"
+msgstr ""
+
+msgid "Create key"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Last used"
+msgstr ""
+
+msgid "never"
+msgstr ""
+
+msgid "%{number} days"
+msgstr ""
+
+msgid "Sending is held. Nothing is sent until it is released."
+msgstr ""
+
+msgid "Held: sending was stopped when this newsletter was due. It is not sent on its own. Send it now, give it a new time or remove the time."
+msgstr ""
+
+msgid "Held, was due:"
+msgstr ""
+
+msgid "Sending is held"
+msgstr ""
+
+msgid "Sending is released"
+msgstr ""
+
+msgid "Sending of this instance has been held. No newsletters, invitations or reminders leave it until it is released. You see the reason when you sign in."
+msgstr ""
+
+msgid "Sending of this instance has been released."
+msgstr ""
+
+msgid "Since %{time} (UTC)"
+msgstr ""
+
+msgid "Held with key %{key}"
+msgstr ""
+
+msgid "Release sending"
+msgstr ""
+
+msgid "Sending was held when the instance started."
+msgstr ""
+
+msgid "No reason given."
+msgstr ""
+
+msgid "Sending is not held. There is nothing to release."
+msgstr ""
+
+msgid "Scheduled newsletters that are due: %{number}"
+msgstr ""
+
+msgid "Single emails, invitations and reminders that are waiting in the queue are sent after the release."
+msgstr ""
+
+msgid "What happens to the newsletters that are due?"
+msgstr ""
+
+msgid "Let them wait"
+msgstr ""
+
+msgid "Nothing is sent now. Each newsletter waits until someone sends it, gives it a new time or removes the time."
+msgstr ""
+
+msgid "Send them now"
+msgstr ""
+
+msgid "The newsletters that were due are sent right away."
+msgstr ""
+
+msgid "Do not send them"
+msgstr ""
+
+msgid "Their time is removed and they are drafts again."
+msgstr ""
+
+msgid "Sending held"
+msgstr ""
+
+msgid "Sending released"
+msgstr ""
+
+msgid "Maintenance"
+msgstr ""
+
+msgid "Maintenance started"
+msgstr ""
+
+msgid "Maintenance ended"
+msgstr ""
+
+msgid "This instance is in maintenance. Visitors see a maintenance page and nothing is sent. Sign in as an administrator to end it."
+msgstr ""
+
+msgid "The maintenance of this instance has ended."
+msgstr ""
+
+msgid "This page is being maintained and is not available at the moment. Please try again a little later."
+msgstr ""
+
+msgid "Sign in for administrators"
+msgstr ""
+
+msgid "The instance is not in maintenance."
+msgstr ""
+
+msgid "Visitors see a maintenance page and nothing is sent. Scheduled newsletters that became due wait for a person afterwards."
+msgstr ""
+
+msgid "End maintenance"
+msgstr ""
+
+msgid "Visitors see a maintenance page and nothing is sent."
+msgstr ""

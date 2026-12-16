@@ -45,6 +45,15 @@ defmodule KeilaWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
+  # Eventletter: requests to the instance interface stay small (ADR 0036)
+  @instance_api_parsers Plug.Parsers.init(
+                          parsers: [:urlencoded, {:multipart, length: 4096}, :json],
+                          pass: ["*/*"],
+                          length: 4096,
+                          json_decoder: Jason
+                        )
+  plug :parse_instance_api
+
   plug Plug.Parsers,
     # Multipart limit allows event attachments of up to 10 MB.
     parsers: [:urlencoded, {:multipart, length: 12_000_000}, :json],
@@ -54,5 +63,12 @@ defmodule KeilaWeb.Endpoint do
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options
+  # Eventletter: maintenance mode (ADR 0036)
+  plug KeilaWeb.MaintenancePlug
   plug KeilaWeb.Router
+
+  defp parse_instance_api(%{path_info: ["api", "admin" | _]} = conn, _),
+    do: Plug.Parsers.call(conn, @instance_api_parsers)
+
+  defp parse_instance_api(conn, _), do: conn
 end

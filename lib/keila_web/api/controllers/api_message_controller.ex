@@ -10,6 +10,8 @@ defmodule KeilaWeb.ApiMessageController do
   alias KeilaWeb.Api.Errors
 
   plug KeilaWeb.Api.Plugs.Authorization
+  # Eventletter: held sending answers 503 (ADR 0036)
+  plug KeilaWeb.Api.Plugs.SendingHeld when action == :create
   plug KeilaWeb.Api.Plugs.Normalization
 
   tags(["Transactional Messages"])

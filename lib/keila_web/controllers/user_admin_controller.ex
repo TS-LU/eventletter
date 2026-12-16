@@ -86,7 +86,30 @@ defmodule KeilaWeb.UserAdminController do
         render_delete_confirmation(conn, ids)
 
       _ ->
-        Enum.each(ids, fn id -> :ok = Admin.purge_user(id) end)
+        # Eventletter: all or none; a shared project stops the deletion
+        result =
+          Keila.Repo.transaction(fn ->
+            for id <- Enum.sort(Enum.uniq(ids)) do
+              case Admin.purge_user(id) do
+                :ok -> :ok
+                {:error, reason} -> Keila.Repo.rollback(reason)
+              end
+            end
+          end)
+
+        conn =
+          case result do
+            {:ok, _} ->
+              conn
+
+            {:error, :shared_project} ->
+              put_flash(
+                conn,
+                :error,
+                gettext("A shared project blocks the deletion. No users were deleted.")
+              )
+          end
+
         redirect(conn, to: Routes.user_admin_path(conn, :index))
     end
   end

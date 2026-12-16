@@ -31,9 +31,9 @@ defmodule KeilaWeb.EventletterPermissions do
 
   @participants [
     {KeilaWeb.EventController,
-     [:show, :attendance, :attendance_print, :set_attendance, :export, :reply, :attachment]},
+     [:show, :attendance, :attendance_print, :set_attendance, :export, :attachment]},
     {KeilaWeb.EventMessageController, :show},
-    {KeilaWeb.PollController, [:show, :roster, :export, :edit_answers, :save_answers]}
+    {KeilaWeb.PollController, [:show, :roster, :export]}
   ]
 
   @contacts [
@@ -86,7 +86,9 @@ defmodule KeilaWeb.EventletterPermissions do
        :invite,
        :preview_invite,
        :add_participants,
-       :remove_participant
+       :remove_participant,
+       # Entering the reply of another person is for those who edit, not for helpers
+       :reply
      ]},
     {KeilaWeb.EventMessageController, [:new, :create, :edit, :update, :test]},
     {KeilaWeb.EventEmailController, [:show, :test]},
@@ -102,7 +104,10 @@ defmodule KeilaWeb.EventletterPermissions do
        :add_participants,
        :remove_participant,
        :preview,
-       :test_email
+       :test_email,
+       # Entering the answers of another person is for those who edit, not for helpers
+       :edit_answers,
+       :save_answers
      ]},
     {KeilaWeb.CampaignGroupController,
      [:create, :update, :set_campaigns, :set_events, :set_polls]}

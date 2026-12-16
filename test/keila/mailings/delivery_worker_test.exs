@@ -113,6 +113,8 @@ defmodule Keila.Mailings.DeliveryWorkerTest do
         sender_id: sender.id,
         status: :queued,
         contact_id: contact.id,
+        # Eventletter: the delivery checks the address of a campaign message
+        recipient_email: contact.email,
         campaign_id: campaign.id
       )
 
@@ -175,6 +177,8 @@ defmodule Keila.Mailings.DeliveryWorkerTest do
         sender_id: sender.id,
         status: :queued,
         contact_id: contact.id,
+        # Eventletter: the delivery checks the address of a campaign message
+        recipient_email: contact.email,
         campaign_id: campaign.id,
         headers: %{"list-unsubscribe" => "<https://example.com/custom>"}
       )

@@ -22,7 +22,8 @@
 
 <%= if assigns[:token] do %>
   <div class="container mb-8">
-    <div class="bg-gradient-to-r from-gray-900 to-emerald-900 p-8">
+    <%!-- Eventletter: readable in the light theme and on phones --%>
+    <div class="bg-gray-800 border border-emerald-700 p-4 sm:p-8">
       <h2 class="font-light text-2xl mb-2">
         {gettext("New API key created:")}
         <%= if @token.data["name"] && String.length(@token.data["name"]) > 0 do %>
@@ -38,17 +39,17 @@
       <p class="font-bold text-emerald-500">
         {gettext("Important: The private API Key is displayed only once and cannot be recovered.")}
       </p>
-      <div class="flex flex-row mt-2 relative" x-data="{showFeedback: false}">
+      <div class="flex flex-col sm:flex-row gap-2 mt-2 relative" x-data="{showFeedback: false}">
         <input
           type="text"
-          class="text-white bg-gray-900"
+          class="text-white bg-gray-900 w-full min-w-0 min-h-[44px]"
           readonly
           value={@token.key}
           x-ref="input"
           @click="$refs.input.focus(); $refs.input.select()"
         />
         <button
-          class="button"
+          class="button justify-center shrink-0"
           @click="navigator.clipboard.writeText($refs.input.value); showFeedback = true; setTimeout(() => {showFeedback = false}, 2000)"
         >
           {render_icon(:clipboard)}
@@ -68,8 +69,9 @@
 
 <div class="container grid gap-4 md:gap-8">
   <%= for token <- @tokens do %>
-    <div class="bg-gray-800 p-8 flex flex-row items-center gap-4">
-      <h2 class="font-light text-2xl flex items-center gap-2">
+    <%!-- Eventletter: stacked on phones --%>
+    <div class="bg-gray-800 p-4 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-4">
+      <h2 class="font-light text-2xl flex flex-wrap items-center gap-2 min-w-0 break-words">
         <%= if token.data["name"] && String.length(token.data["name"]) > 0 do %>
           {token.data["name"]}
           <span class="text-sm">{token.id}</span>
@@ -77,10 +79,11 @@
           {token.id}
         <% end %>
       </h2>
-      <p class="flex-grow text-sm flex items-center gap-2">
-        {local_datetime_tag(token.inserted_at)}
-      </p>
-      <br />
+      <div class="flex-grow text-sm flex flex-col gap-1">
+        <p>{local_datetime_tag(token.inserted_at)}</p>
+        <p>{KeilaWeb.ApiKeyView.rights_label(token)}</p>
+        <p>{KeilaWeb.ApiKeyView.expiry_label(token)}</p>
+      </div>
       <div class="flex flex-row gap-4 justify-end">
         <.delete_form
           struct={token}

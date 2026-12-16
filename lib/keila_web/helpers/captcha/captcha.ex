@@ -3,7 +3,8 @@ defmodule KeilaWeb.Captcha do
   Helper module for handling captchas.
 
   ## Configuration
-  By default, the staging environment of hCaptcha is used.
+  Eventletter: a captcha needs a site key and a secret key. Without both, no
+  widget is shown and nothing is checked.
   """
 
   use PhoenixHTMLHelpers
@@ -19,7 +20,17 @@ defmodule KeilaWeb.Captcha do
     ]
   ]
 
+  # Eventletter: no captcha without keys
+  @spec enabled?() :: boolean()
+  def enabled?() do
+    Enum.all?([:site_key, :secret_key], &(config()[&1] not in [nil, ""]))
+  end
+
   def captcha_tag() do
+    if enabled?(), do: widget(), else: []
+  end
+
+  defp widget() do
     [
       content_tag(:div, nil,
         class: div_class(),
@@ -32,15 +43,19 @@ defmodule KeilaWeb.Captcha do
 
   @spec get_captcha_response(map()) :: String.t() | nil
   def get_captcha_response(params) when is_map(params) do
-    params[response_param()]
+    if enabled?(), do: params[response_param()]
   end
 
   @spec captcha_valid?(String.t()) :: boolean()
-  def captcha_valid?(response)
-
-  def captcha_valid?(response) when response in [nil, ""], do: false
-
   def captcha_valid?(response) do
+    cond do
+      not enabled?() -> true
+      response in [nil, ""] -> false
+      true -> verify(response)
+    end
+  end
+
+  defp verify(response) do
     request_opts = [request_body(response), receive_timeout: 5_000]
 
     with {:ok, %{body: %{"success" => true}}} <- Req.post(verify_url(), request_opts) do
@@ -95,6 +110,6 @@ defmodule KeilaWeb.Captcha do
   end
 
   defp config() do
-    Application.get_env(:keila, KeilaWeb.Captcha)
+    Application.get_env(:keila, KeilaWeb.Captcha) || []
   end
 end

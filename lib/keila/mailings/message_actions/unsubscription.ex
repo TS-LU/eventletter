@@ -8,10 +8,15 @@ defmodule Keila.Mailings.MessageActions.Unsubscription do
   """
   @spec handle(Message.id()) :: :ok
   def handle(message_id) do
-    message_id
-    |> maybe_update_message()
-    |> tap_if_not_nil(&update_contact/1)
-    |> tap_if_not_nil(&log_event/1)
+    # Eventletter: the mark on the message and the status of the contact are
+    # stored together, so that a repeated request still has both to do
+    {:ok, _} =
+      Repo.transaction(fn ->
+        message_id
+        |> maybe_update_message()
+        |> tap_if_not_nil(&update_contact/1)
+        |> tap_if_not_nil(&log_event/1)
+      end)
 
     :ok
   end

@@ -22,4 +22,23 @@ defmodule Keila.AdminTest do
     assert nil == Repo.get(Project, project1.id)
     assert [^project2] = Repo.all(Project)
   end
+
+  @tag :admin
+  test "purge user keeps a project that is shared across accounts" do
+    _root = insert!(:group)
+
+    {:ok, owner} = Auth.create_user(params(:user), skip_activation_email: true)
+    {:ok, member} = Auth.create_user(params(:user), skip_activation_email: true)
+    owner_account = Keila.Accounts.get_user_account(owner.id)
+    member_account = Keila.Accounts.get_user_account(member.id)
+    refute owner_account.id == member_account.id
+
+    {:ok, project} = Projects.create_project(owner.id, params(:project))
+    :ok = Keila.Roles.add_member(project, member.email, :responsible)
+
+    assert {:error, :shared_project} = Admin.purge_user(owner.id)
+
+    assert Repo.get(User, owner.id)
+    assert Projects.get_user_project(member.id, project.id)
+  end
 end

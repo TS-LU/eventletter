@@ -343,6 +343,8 @@ These come unchanged from Keila.
 | Campaign templates: reusable texts and files outside the campaign list, new campaign from a template, "Save as template" | Available |
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
+| API keys with rights (read, write, send) that expire after 90 days | 0.4.3, Available |
+| A command that sets up the first project and its responsible person, without open registration | 0.4.3, Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
 | Administrators remove the second factor of a user who lost the phone, with their own password and code | 0.3.8, Available |
 | Brake for wrong passwords: pauses sign-in after five wrong passwords, longer when it goes on, with an email to the owner | 0.3.8, Available |
@@ -376,7 +378,7 @@ These come unchanged from Keila.
 | Signature and footer text of the project also at the end of the emails of events and date polls | 0.3.12, Available |
 | Project settings: days in the trash and level of exports, never looser than the instance allows | 0.3.16, Available |
 | Dossiers with events and date polls, timeline of a topic, tabs per kind | 0.3.12, Available |
-| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available |
+| More statistics: clicks per link, seven-day course, reply and attendance rates, participation in date polls, comparison per dossier | 0.3.12, Available; since 0.4.3 new emails measure no clicks |
 | New look with a start page of the project built around tasks (next event, main actions, recent activity), light or dark, on phone, tablet and computer | 0.3.14, Available |
 | Update check against the releases of EventLetter on GitHub (notice for administrators and page "System info"), made by the server once a day and can be turned off | 0.3.14, Available |
 | Archive as PDF for emails, events, date polls and dossiers, with attached PDF files, without names of recipients | 0.3.16, Available |
@@ -410,9 +412,10 @@ These come unchanged from Keila.
 | Docker image `ghcr.io/ts-lu/eventletter` with SBOM and provenance, built on release tags | Available |
 | EventLetter name and mark, source code link on every page, one page "Licence and notices" under "Account and info" with the copyright notices | Available |
 | Compose example with PostgreSQL, Mailpit override for test instances | Available |
+| Set up the first project, its responsible person and an SMTP sender from the command line | Available |
 | Guides: installation, configuration, Plesk, upgrading, backup, tips, troubleshooting | Available |
 | Theming: logo, colours, fonts and name per instance and per project | Available |
-| CI: compile, format and tests on every pull request; Docker build for pull requests that change the image and for every tag | Available |
+| CI: compile, format and tests on every pull request; Docker build for pull requests that change how the image is built, after merges that change what goes into it, and for every tag | Available |
 | Monthly check for new Keila releases | Available |
 | Nextcloud integration (files, calendar, contacts, login) | Later, frozen, see [roadmap](roadmap.md#nextcloud-integration-later) |
 | Upgrade path from an existing Keila installation | Planned (1.0.0) |

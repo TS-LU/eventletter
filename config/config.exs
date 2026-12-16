@@ -79,12 +79,7 @@ config :keila, Keila.Accounts,
   # Disable sending quotas by default
   credits_enabled: false
 
-# Staging configuration for hCaptcha or FriendlyCaptcha
-config :keila, KeilaWeb.Captcha,
-  secret_key: "0x0000000000000000000000000000000000000000",
-  site_key: "10000000-ffff-ffff-ffff-000000000001",
-  url: "https://hcaptcha.com/siteverify",
-  provider: :hcaptcha
+# Eventletter: no captcha unless keys are configured, see config/runtime.exs
 
 # Configures Elixir's Logger
 config :logger, :console,

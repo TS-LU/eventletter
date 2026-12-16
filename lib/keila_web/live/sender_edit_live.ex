@@ -22,7 +22,7 @@ defmodule KeilaWeb.SenderEditLive do
      |> maybe_put_sender(sender)
      |> assign(:current_project, session["current_project"])
      |> assign(:shared_senders, Mailings.get_shared_senders())
-     |> assign(:current_user, session["current_user"])
+     |> assign(:current_user, Keila.Auth.get_user(session["current_user_id"]))
      # Eventletter: result of the SMTP connection check
      |> assign(:connection_check, nil)}
   end

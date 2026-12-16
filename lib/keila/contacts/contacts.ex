@@ -483,13 +483,15 @@ defmodule Keila.Contacts do
   end
 
   def downgrade_contact_status(contact_id, :unreachable) do
-    with %Contact{} = contact <- get_contact(contact_id) do
-      if contact.status not in [:unsubscribed, :unreachable] do
-        contact |> change(%{status: :unreachable}) |> Repo.update!()
-      else
-        contact
-      end
-    end
+    # Eventletter: one conditional update, so that an unsubscribe that happens
+    # at the same time is not overwritten
+    from(c in Contact,
+      where: c.id == ^contact_id and c.status == :active,
+      update: [set: [status: :unreachable, updated_at: fragment("NOW()")]]
+    )
+    |> Repo.update_all([])
+
+    get_contact(contact_id)
   end
 
   @doc """

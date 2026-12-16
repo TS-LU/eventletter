@@ -17,7 +17,12 @@ defmodule KeilaWeb.ApiKeyController do
 
   def create(conn, params) do
     name = params["api_key"]["name"]
-    {:ok, token} = Auth.create_api_key(current_user(conn).id, current_project(conn).id, name)
+    # Eventletter: rights chosen on the form (ADR 0034)
+    rights = List.wrap(params["api_key"]["rights"])
+
+    {:ok, token} =
+      Auth.create_api_key(current_user(conn).id, current_project(conn).id, name, rights)
+
     tokens = Auth.get_user_project_api_keys(current_user(conn).id, current_project(conn).id)
 
     conn

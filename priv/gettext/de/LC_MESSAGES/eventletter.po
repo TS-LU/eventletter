@@ -3237,3 +3237,35 @@ msgstr "Bitte lesen Sie die Nutzungsbedingungen und setzen Sie das Häkchen, um 
 #, elixir-autogen, elixir-format
 msgid "I have read the terms of use and accept them."
 msgstr "Ich habe die Nutzungsbedingungen gelesen und akzeptiere sie."
+
+#, elixir-autogen, elixir-format
+msgid "What the key may do"
+msgstr "Was der Schlüssel darf"
+
+#, elixir-autogen, elixir-format
+msgid "Read"
+msgstr "Lesen"
+
+#, elixir-autogen, elixir-format
+msgid "Create, change and delete"
+msgstr "Anlegen, ändern und löschen"
+
+#, elixir-autogen, elixir-format
+msgid "Send emails"
+msgstr "E-Mails versenden"
+
+#, elixir-autogen, elixir-format
+msgid "A key with “Send emails” can send in the name of the project. Only give it to scripts you trust."
+msgstr "Ein Schlüssel mit „E-Mails versenden“ kann im Namen des Projekts versenden. Nur für Skripte, denen du vertraust."
+
+#, elixir-autogen, elixir-format
+msgid "The key expires after 90 days."
+msgstr "Der Schlüssel läuft nach 90 Tagen ab."
+
+#, elixir-autogen, elixir-format
+msgid "Never expires"
+msgstr "Läuft nie ab"
+
+#, elixir-autogen, elixir-format
+msgid "Expires on %{date}"
+msgstr "Läuft ab am %{date}"

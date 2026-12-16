@@ -249,15 +249,18 @@ cd "$compose_dir"
 install -d -o root -g root -m 700 "$local_dir"
 
 # 1. Dump and archive into the directory that only root can write.
+# Written under another name first, so that a failed run keeps the earlier file.
 docker compose exec -T db pg_dump -U eventletter -Fc eventletter \
-  > "$local_dir/eventletter-$day.dump"
+  > "$local_dir/.database.part"
+mv "$local_dir/.database.part" "$local_dir/eventletter-$day.dump"
 
 # tar exits with 1 when a file changes while it is read. That is not an
 # error here, so exit codes 0 and 1 pass and everything above 1 stops the script.
 rc=0
 docker compose run --rm -T -v "$local_dir":/backup --entrypoint tar eventletter \
-  --warning=no-file-changed -czf "/backup/uploads-$day.tar.gz" -C /data uploads || rc=$?
+  --warning=no-file-changed -czf /backup/.uploads.part -C /data uploads || rc=$?
 [ "$rc" -le 1 ] || exit "$rc"
+mv "$local_dir/.uploads.part" "$local_dir/uploads-$day.tar.gz"
 
 # 2. Copy into the subscription as the subscription user, never as root.
 [ ! -L "$private" ] || { echo "$private is a symbolic link" >&2; exit 1; }

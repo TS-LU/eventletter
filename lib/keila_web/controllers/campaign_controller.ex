@@ -36,7 +36,7 @@ defmodule KeilaWeb.CampaignController do
   end
 
   @default_settings %Mailings.Campaign.Settings{type: :block}
-  @inherited_settings_fields [:type, :enable_wysiwyg, :do_not_track]
+  @inherited_settings_fields [:type, :enable_wysiwyg, :do_not_track, :tracking]
   @inherited_campaign_fields [:template_id, :segment_id, :sender_id, :public_link_enabled]
   defp new_campaign_changeset(project) do
     previous_campaign = Mailings.get_latest_project_campaign(project.id)
@@ -207,21 +207,13 @@ defmodule KeilaWeb.CampaignController do
     may_send? = Keila.Roles.allows?(conn.assigns.project_role, :manage)
 
     if is_nil(campaign.sent_at) and (may_send? or is_nil(campaign.scheduled_for)) do
-      senders = Mailings.get_project_senders(project.id)
-      templates = Templates.get_project_templates(project.id)
-      segments = Contacts.get_project_segments(project.id)
-      account = Keila.Accounts.get_user_account(conn.assigns.current_user.id)
-
       live_render(conn, KeilaWeb.CampaignEditLive,
         session: %{
           # Eventletter: checked again on the live connection (ADR 0028)
           "auth" => KeilaWeb.LiveAuth.session(conn),
-          "current_project" => project,
-          "campaign" => campaign,
-          "senders" => senders,
-          "templates" => templates,
-          "segments" => segments,
-          "account" => account,
+          # Eventletter: IDs only, whoever has the page can read the session
+          "current_project_id" => project.id,
+          "campaign_id" => campaign.id,
           "locale" => Gettext.get_locale(),
           # Eventletter: link back to the assistant (ADR 0022)
           "assistant" => conn.query_params["assistant"] == "1",

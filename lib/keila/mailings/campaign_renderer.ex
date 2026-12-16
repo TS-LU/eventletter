@@ -88,9 +88,14 @@ defmodule Keila.Mailings.CampaignRenderer do
   defp maybe_put_tracking(%Output{html_body: nil} = output, _campaign, _message),
     do: output
 
-  defp maybe_put_tracking(output, %{settings: %{do_not_track: true}}, _message), do: output
-
+  # Eventletter: only what the level of the message allows (privacy by default)
   defp maybe_put_tracking(%Output{} = output, campaign, message) do
+    if Keila.Tracking.Level.for_message(campaign, message) == :off,
+      do: output,
+      else: put_tracking(output, campaign, message)
+  end
+
+  defp put_tracking(%Output{} = output, campaign, message) do
     html =
       output.html_body
       |> Floki.parse_document!()

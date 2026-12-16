@@ -92,7 +92,9 @@ defmodule KeilaWeb.Api.Schemas.MailingsCampaign do
           example: "markdown"
         },
         do_not_track: %{
-          type: :boolean
+          type: :boolean,
+          description:
+            "Kept for older scripts. Opens and clicks are not measured, whatever the value is."
         }
       }
     },

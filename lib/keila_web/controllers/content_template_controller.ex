@@ -50,7 +50,8 @@ defmodule KeilaWeb.ContentTemplateController do
   def convert_drafts(conn, params) do
     ids = Map.get(params, "campaign_ids", [])
     prefix = params["prefix"]
-    delete? = params["delete"] == "true"
+    # Eventletter: deleting a draft needs the right to delete (ADR 0028)
+    delete? = params["delete"] == "true" and KeilaWeb.EventletterPermissions.may?(conn, :manage)
 
     case FromDrafts.convert(project_id(conn), ids, prefix: prefix, delete: delete?) do
       {:ok, templates} ->
@@ -89,11 +90,9 @@ defmodule KeilaWeb.ContentTemplateController do
       session: %{
         # Eventletter: checked again on the live connection (ADR 0028)
         "auth" => KeilaWeb.LiveAuth.session(conn),
-        "current_project" => project,
-        "content_template" => conn.assigns.content_template,
-        "senders" => Keila.Mailings.get_project_senders(project.id),
-        "templates" => Keila.Templates.get_project_templates(project.id),
-        "segments" => Keila.Contacts.get_project_segments(project.id),
+        # Eventletter: IDs only, whoever has the page can read the session
+        "current_project_id" => project.id,
+        "content_template_id" => conn.assigns.content_template.id,
         "locale" => Gettext.get_locale(),
         # Eventletter: the file library checks the role of this user (ADR 0028)
         "user_id" => conn.assigns.current_user.id

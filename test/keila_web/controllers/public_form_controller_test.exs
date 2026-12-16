@@ -136,7 +136,40 @@ defmodule KeilaWeb.PublicFormControllerTest do
 
   describe "GET /unsubscribe/:project_id/:message_id/:hmac" do
     @describetag :public_form_controller
-    test "shows confirmation page when message sent_at is recent", %{conn: conn} do
+    # Mail software opens links by itself, so opening one changes nothing
+    # (Eventletter).
+    for {age, seconds} <- [{"just sent", 0}, {"sent long ago", -86_400}, {"undated", nil}] do
+      test "asks for a click and changes nothing when the message is #{age}", %{conn: conn} do
+        {conn, project} = with_login_and_project(conn)
+        contact = insert!(:contact, project_id: project.id)
+        campaign = insert!(:mailings_campaign, project_id: project.id)
+        seconds = unquote(seconds)
+        sent_at = seconds && DateTime.add(now(), seconds, :second)
+
+        message =
+          insert!(:message,
+            project: project,
+            campaign: campaign,
+            contact: contact,
+            sent_at: sent_at
+          )
+
+        unsubscribe_link = Mailings.get_unsubscribe_link(project.id, message.id)
+        html = html_response(get(conn, unsubscribe_link), 200)
+
+        assert html =~ "Please confirm that you want to unsubscribe."
+        assert html =~ ~r/<form[^>]*method="post"/
+        assert html =~ ~r/<button[^>]*type="submit"/
+        refute html =~ "<noscript"
+        refute html =~ "submit()"
+        assert %{status: :active} = Contacts.get_contact(contact.id)
+      end
+    end
+  end
+
+  describe "GET /unsubscribe with a link that is not valid" do
+    @describetag :public_form_controller
+    test "returns 404 for a wrong HMAC and for an unknown message", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       contact = insert!(:contact, project_id: project.id)
       campaign = insert!(:mailings_campaign, project_id: project.id)
@@ -144,31 +177,12 @@ defmodule KeilaWeb.PublicFormControllerTest do
       message =
         insert!(:message, project: project, campaign: campaign, contact: contact, sent_at: now())
 
-      unsubscribe_link = Mailings.get_unsubscribe_link(project.id, message.id)
-      conn = get(conn, unsubscribe_link)
+      link = Mailings.get_unsubscribe_link(project.id, message.id)
+      wrong = Routes.public_form_path(conn, :unsubscribe, project.id, message.id, "x")
 
-      assert html_response(conn, 200) =~ "Unsubscribing ..."
-      assert %{status: :active} = Contacts.get_contact(contact.id)
-    end
-
-    test "unsubscribes immediately when sent_at is not recent", %{conn: conn} do
-      {conn, project} = with_login_and_project(conn)
-      contact = insert!(:contact, project_id: project.id)
-      campaign = insert!(:mailings_campaign, project_id: project.id)
-
-      message =
-        insert!(:message,
-          project: project,
-          campaign: campaign,
-          contact: contact,
-          sent_at: ten_minutes_ago()
-        )
-
-      unsubscribe_link = Mailings.get_unsubscribe_link(project.id, message.id)
-      conn = get(conn, unsubscribe_link)
-
-      assert html_response(conn, 200) =~ "You have been unsubscribed"
-      assert %{status: :unsubscribed} = Contacts.get_contact(contact.id)
+      assert_error_sent 404, fn -> get(conn, wrong) end
+      Keila.Repo.delete!(message)
+      assert_error_sent 404, fn -> get(conn, link) end
     end
   end
 
@@ -221,9 +235,5 @@ defmodule KeilaWeb.PublicFormControllerTest do
 
   defp now() do
     DateTime.utc_now(:second)
-  end
-
-  defp ten_minutes_ago() do
-    DateTime.utc_now(:second) |> DateTime.add(-600, :second)
   end
 end

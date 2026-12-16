@@ -12,8 +12,20 @@ instance at `/api/v1/openapi`. The page `/api` shows it in a browser.
 
 ## API key
 
-Create a key under **API Keys** in the project menu. A key gives full access
-to one project. Send it with every request:
+Create a key under **API Keys** in the project menu. A key belongs to one
+project and has these rights:
+
+| Right | Allows |
+| --- | --- |
+| Read | `GET` requests and rendering a message without sending it. Every key has it |
+| Create, change and delete | All other requests, except the ones that send |
+| Send emails | Sending and scheduling campaigns, `POST /messages`, submitting a form, changing a campaign that is scheduled or being sent, or the segment or layout it uses, and changing a published event while people are on its waiting list |
+
+A new key only reads unless you choose more, and expires after 90 days. Keys
+created with an earlier version have all rights and do not expire. A request
+that needs a right the key does not have gets `403` with the name of the right.
+
+Send the key with every request:
 
 ```sh
 curl https://news.example.org/api/v1/events \

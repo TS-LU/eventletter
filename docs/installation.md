@@ -106,6 +106,48 @@ Then, in this order:
 
 If something does not work, see [Troubleshooting](troubleshooting.md).
 
+### Set up a project from the command line
+
+When you set up an instance for someone else, you can create the first project
+and its responsible person without open registration and without email. Start
+EventLetter once, then run:
+
+```sh
+echo '{"email":"owner@example.org","project_name":"Sample Club"}' \
+  | docker compose exec -T eventletter /opt/app/bin/keila eval "Keila.Setup.run()"
+```
+
+The last line of the output is JSON with `password_link`. The link sets the
+password and is valid for one day. Running the command again with the same input
+changes nothing and prints a new link. The command refuses once the instance has
+another project.
+
+Campaigns are sent through a sender of the project, not through the mail server
+of the `MAILER_SMTP_` variables. Add `sender` to the input to create the first
+one:
+
+```json
+{
+  "email": "owner@example.org",
+  "project_name": "Sample Club",
+  "sender": {
+    "from_email": "news@example.org",
+    "smtp_relay": "smtp.example.org",
+    "smtp_port": 587,
+    "smtp_tls_mode": "starttls",
+    "smtp_username": "…",
+    "smtp_password": "…"
+  }
+}
+```
+
+`smtp_tls_mode` is `tls`, `starttls` or `none`. `from_name` and
+`reply_to_email` are optional; without `from_name` the sender carries the name
+of the project. A sender with this address that exists already keeps its
+settings, and the command refuses a second address. Put the input in a file that
+only you can read and pipe it in, so that the password does not end up in the
+history of your shell.
+
 ## Test instance without real email
 
 For a test instance, `deploy/compose.mailpit.yaml` adds a

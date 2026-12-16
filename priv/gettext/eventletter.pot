@@ -3078,3 +3078,35 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Polls"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "What the key may do"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Read"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Create, change and delete"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Send emails"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "A key with “Send emails” can send in the name of the project. Only give it to scripts you trust."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "The key expires after 90 days."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Never expires"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Expires on %{date}"
+msgstr ""

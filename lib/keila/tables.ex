@@ -22,6 +22,20 @@ defmodule Keila.Tables do
       end)
   end
 
+  @doc """
+  Text for a cell of a CSV file that a spreadsheet program never reads as a
+  formula: a leading `=`, `+`, `-`, `@`, tab or carriage return gets a `'` in
+  front.
+  """
+  @spec safe_text(String.t() | nil) :: String.t() | nil
+  def safe_text(value) when is_binary(value) do
+    if String.starts_with?(value, ["=", "+", "-", "@", "\t", "\r"]),
+      do: "'" <> value,
+      else: value
+  end
+
+  def safe_text(nil), do: nil
+
   @doc "An XLSX workbook with one worksheet per sheet."
   @spec xlsx([sheet()]) :: binary()
   def xlsx(sheets) do

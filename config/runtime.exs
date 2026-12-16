@@ -246,17 +246,11 @@ if config_env() == :prod do
 
     config :keila, KeilaWeb.Captcha, config
   else
-    Logger.warning("""
-    Captcha not configured.
-    Keila will fall back to using hCaptcha’s staging configuration.
-
-    To configure a captcha, use the following environment variables:
-
-    - CAPTCHA_SITE_KEY
-    - CAPTCHA_SECRET_KEY
-    - CAPTCHA_VERIFY_URL (defaults to https://hcaptcha.com/siteverify or https://api.friendlycaptcha.com/api/v1/siteverify)
-    - CAPTCHA_SCRIPT_URL (defaults to https://hcaptcha.com/1/api.js for hCaptcha or https://unpkg.com/friendly-challenge@0.9.11/widget.module.min.js for Friendly Captcha)
-    - CAPTCHA_PROVIDER (defaults to hCaptcha, unless set to 'friendly_captcha')
+    # Eventletter: without both keys there is no captcha
+    Logger.info("""
+    No captcha is configured, so none is shown and none is checked.
+    To use one, set CAPTCHA_SITE_KEY and CAPTCHA_SECRET_KEY, see
+    docs/configuration.md.
     """)
   end
 

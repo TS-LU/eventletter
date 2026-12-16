@@ -12,6 +12,15 @@ defmodule Keila.TablesTest do
     assert Tables.csv([{"One", [["a", "b"], [1, nil]]}]) == "\uFEFFa,b\r\n1,\r\n"
   end
 
+  test "safe_text puts a quote before what a spreadsheet would read as a formula" do
+    for value <- ["=1+1", "+1", "-1", "@a", "\tx", "\rx"] do
+      assert Tables.safe_text(value) == "'" <> value
+    end
+
+    assert Tables.safe_text("Anna =") == "Anna ="
+    assert Tables.safe_text(nil) == nil
+  end
+
   test "a CSV file of several sheets names them" do
     csv = Tables.csv([{"One", [["a"]]}, {"Two", [["b"]]}])
     assert csv == "\uFEFFOne\r\na\r\n\r\nTwo\r\nb\r\n"

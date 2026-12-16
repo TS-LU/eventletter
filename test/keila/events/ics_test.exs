@@ -42,4 +42,53 @@ defmodule Keila.Events.IcsTest do
 
     assert ics =~ "DESCRIPTION:Line one\\nC:\\\\path\r\n"
   end
+
+  # Builds in a separate process, so that a loop cannot block the test run.
+  defp build_within(event, timeout) do
+    task = Task.async(fn -> Ics.build(event) end)
+
+    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+      {:ok, ics} -> {:ok, ics}
+      _ -> :timeout
+    end
+  end
+
+  defp physical_lines(ics), do: ics |> String.split("\r\n", trim: true)
+
+  test "a grapheme that is longer than a line does not stop the build" do
+    title = "a" <> String.duplicate(<<0x0301::utf8>>, 50)
+
+    assert {:ok, ics} = build_within(event(%{title: title}), 2_000)
+    assert unfold(ics) =~ "SUMMARY:" <> title <> "\r\n"
+    assert Enum.all?(physical_lines(ics), &(byte_size(&1) <= 75))
+  end
+
+  test "no physical line is longer than 75 octets" do
+    descriptions = [
+      String.duplicate("x", 200),
+      String.duplicate("Ä", 150),
+      "é " <> String.duplicate("日本", 60)
+    ]
+
+    for description <- descriptions do
+      assert {:ok, ics} = build_within(event(%{description: description}), 2_000)
+
+      assert Enum.all?(physical_lines(ics), &(byte_size(&1) <= 75))
+      assert unfold(ics) =~ "DESCRIPTION:" <> description <> "\r\n"
+    end
+  end
+
+  test "folded lines stay valid UTF-8" do
+    assert {:ok, ics} =
+             build_within(event(%{description: String.duplicate("Ä", 150)}), 2_000)
+
+    assert Enum.all?(physical_lines(ics), &String.valid?/1)
+  end
+
+  test "a short line is not folded" do
+    ics = event(%{title: "Short"}) |> Ics.build()
+
+    assert ics =~ "SUMMARY:Short\r\n"
+    refute ics =~ "\r\n "
+  end
 end

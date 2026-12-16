@@ -37,7 +37,8 @@ defmodule Keila.DossierStatsTest do
 
   test "clicks per link count the emails once", %{project: project} do
     campaign = insert!(:mailings_campaign, project_id: project.id, sent_at: @sent_at)
-    first = message(campaign, project, [])
+    # A click also sets the time of the click on the message
+    first = message(campaign, project, clicked_at: DateTime.add(@sent_at, 3600, :second))
     message(campaign, project, [])
 
     link =

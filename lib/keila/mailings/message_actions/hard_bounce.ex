@@ -28,7 +28,8 @@ defmodule Keila.Mailings.MessageActions.HardBounce do
   defp update_contact(%Message{contact_id: nil}), do: :ok
 
   defp update_contact(%Message{contact_id: contact_id}) do
-    Keila.Contacts.update_contact_status(contact_id, :unreachable)
+    # Eventletter: an unsubscribed contact stays unsubscribed
+    Keila.Contacts.downgrade_contact_status(contact_id, :unreachable)
   end
 
   defp log_event(%Message{contact_id: nil}, _data), do: :ok

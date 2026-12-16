@@ -29,13 +29,14 @@ defmodule KeilaWeb.ContactsCsvExport do
         data = if is_nil(contact.data), do: nil, else: Jason.encode!(contact.data)
 
         [
+          # Eventletter: text typed by a person never becomes a formula
           [
-            contact.email,
-            contact.first_name,
-            contact.last_name,
+            Keila.Tables.safe_text(contact.email),
+            Keila.Tables.safe_text(contact.first_name),
+            Keila.Tables.safe_text(contact.last_name),
             data,
             contact.status,
-            contact.external_id
+            Keila.Tables.safe_text(contact.external_id)
           ]
         ]
         |> NimbleCSV.RFC4180.dump_to_iodata()

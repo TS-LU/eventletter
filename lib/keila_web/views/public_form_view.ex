@@ -117,6 +117,10 @@ defmodule KeilaWeb.PublicFormView do
 
   defp render_captcha(form, mode, f) do
     cond do
+      # Eventletter: no captcha without keys
+      not KeilaWeb.Captcha.enabled?() ->
+        []
+
       form.settings.captcha_required and mode == :preview ->
         content_tag(:div, class: "p-5 h-15 shadow bg-gray-50 text-sm rounded w-1/3") do
           content_tag(:label) do

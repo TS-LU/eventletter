@@ -225,6 +225,25 @@ defmodule KeilaWeb.ContactControllerTest do
   end
 
   @tag :contact_controller
+  test "GET /projects/:p_id/export CSV export never writes a formula", %{conn: conn} do
+    {conn, project} = with_login_and_project(conn)
+
+    contact =
+      insert!(:contact,
+        project_id: project.id,
+        first_name: "=SUM(1+1)",
+        last_name: "+1",
+        external_id: "@x",
+        data: nil
+      )
+
+    conn = get(conn, Routes.contact_path(conn, :export, project.id))
+    [_header, row, ""] = String.split(response(conn, 200), "\r\n")
+
+    assert row == "#{contact.email},'=SUM(1+1),'+1,,active,'@x"
+  end
+
+  @tag :contact_controller
   test "GET /projects/:p_id/export CSV export contacts in multiple chunks", %{conn: conn} do
     {conn, project} = with_login_and_project(conn)
     insert!(:contact, project_id: project.id)

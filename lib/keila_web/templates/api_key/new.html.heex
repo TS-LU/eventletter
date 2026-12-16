@@ -25,10 +25,33 @@
       <%= with_validation(f, :name) do %>
         {text_input(f, :name,
           placeholder: gettext("My API Key"),
-          class: "text-black",
+          class: "text-black min-h-[44px]",
           autofocus: true
         )}
       <% end %>
     </div>
+
+    <fieldset class="form-row flex flex-col">
+      <legend>{dgettext("eventletter", "What the key may do")}</legend>
+      <label class="flex gap-3 items-center min-h-[44px]">
+        <input type="checkbox" checked disabled />
+        {dgettext("eventletter", "Read")}
+      </label>
+      <label class="flex gap-3 items-center min-h-[44px]">
+        <input type="checkbox" name="api_key[rights][]" value="write" />
+        {dgettext("eventletter", "Create, change and delete")}
+      </label>
+      <label class="flex gap-3 items-center min-h-[44px]">
+        <input type="checkbox" name="api_key[rights][]" value="send" />
+        {dgettext("eventletter", "Send emails")}
+      </label>
+      <p class="text-sm my-2">
+        {dgettext(
+          "eventletter",
+          "A key with “Send emails” can send in the name of the project. Only give it to scripts you trust."
+        )}
+      </p>
+      <p class="text-sm">{dgettext("eventletter", "The key expires after 90 days.")}</p>
+    </fieldset>
   </.form>
 </div>

@@ -40,7 +40,8 @@ defmodule Keila.Mailings.MessageActions.SoftBounce do
       |> Enum.count()
 
     if recent_soft_bounces >= 3 do
-      Keila.Contacts.update_contact_status(contact_id, :unreachable)
+      # Eventletter: an unsubscribed contact stays unsubscribed
+      Keila.Contacts.downgrade_contact_status(contact_id, :unreachable)
     end
   end
 

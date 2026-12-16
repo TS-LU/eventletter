@@ -327,3 +327,35 @@ msgid "%{count} poll"
 msgid_plural "%{count} polls"
 msgstr[0] "%{count} Ëmfro"
 msgstr[1] "%{count} Ëmfroen"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "What the key may do"
+msgstr "Wat de Schlëssel däerf"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Read"
+msgstr "Liesen"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Create, change and delete"
+msgstr "Uleeën, änneren a läschen"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Send emails"
+msgstr "E-Maile verschécken"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "A key with “Send emails” can send in the name of the project. Only give it to scripts you trust."
+msgstr "E Schlëssel mat „E-Maile verschécken“ kann am Numm vum Projet verschécken. Gitt en nëmme Skripter, deenen Dir vertraut."
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "The key expires after 90 days."
+msgstr "De Schlëssel leeft no 90 Deeg of."
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Never expires"
+msgstr "Leeft ni of"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "Expires on %{date}"
+msgstr "Leeft of den %{date}"

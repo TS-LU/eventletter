@@ -115,6 +115,11 @@ Set a reply-to address in the sender so that replies reach a real mailbox.
 The older names `HCAPTCHA_SITE_KEY`, `HCAPTCHA_SECRET_KEY`, `HCAPTCHA_URL` and
 `CAPTCHA_URL` still work.
 
+Without both keys, no page shows a captcha, none is checked and nothing is
+loaded from a captcha provider. Public forms keep their hidden trap field, and
+repeated password reset requests are still slowed down. If anyone may register
+on your instance, configure a captcha.
+
 ## Database
 
 | Variable | Default | Description |

@@ -21,7 +21,7 @@ defmodule KeilaWeb.FileManagerLiveComponent do
      socket
      |> assign(assigns)
      # Eventletter: only responsible members delete files (ADR 0028)
-     |> then(&assign(&1, :may_delete?, may?(&1, :manage)))
+     |> then(&assign(&1, :may_delete?, role_allows?(&1, :manage)))
      |> put_files()}
   end
 
@@ -37,18 +37,22 @@ defmodule KeilaWeb.FileManagerLiveComponent do
 
   def handle_event("upload", _, socket) do
     # Eventletter: checked at the moment of the upload (ADR 0028)
-    if may?(socket, :edit), do: upload(socket), else: {:noreply, socket}
+    guarded(socket, :edit, &upload/1)
   end
 
   # The library belongs to the whole project and a file can be part of emails,
   # templates and layouts, so only responsible members delete it (ADR 0028).
   def handle_event("delete_upload", params, socket) do
-    if may?(socket, :manage), do: delete_upload(params, socket), else: {:noreply, socket}
+    guarded(socket, :manage, &delete_upload(params, &1))
   end
 
   def handle_event("change-page", %{"page" => page}, socket) do
-    page = String.to_integer(page)
+    if signed_in?(socket),
+      do: change_page(String.to_integer(page), socket),
+      else: sign_in_again(socket)
+  end
 
+  defp change_page(page, socket) do
     socket =
       socket
       |> assign(:page, page)
@@ -111,8 +115,23 @@ defmodule KeilaWeb.FileManagerLiveComponent do
     end
   end
 
+  # Events of a component do not pass the hooks of the page (`KeilaWeb.LiveAuth`),
+  # so the browser session is checked here.
+  defp guarded(socket, permission, action) do
+    cond do
+      not signed_in?(socket) -> sign_in_again(socket)
+      role_allows?(socket, permission) -> action.(socket)
+      true -> {:noreply, socket}
+    end
+  end
+
+  defp signed_in?(socket), do: KeilaWeb.LiveAuth.allowed?(socket)
+
+  defp sign_in_again(socket),
+    do: {:noreply, Phoenix.LiveView.redirect(socket, to: "/auth/login")}
+
   # From the role as it is now. Nobody who is no member any more.
-  defp may?(socket, permission) do
+  defp role_allows?(socket, permission) do
     user_id = socket.assigns[:current_user_id]
     project_id = socket.assigns.current_project_id
 

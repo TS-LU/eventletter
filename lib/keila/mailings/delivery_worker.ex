@@ -21,12 +21,14 @@ defmodule Keila.Mailings.DeliveryWorker do
     message =
       from(m in Message,
         where: m.id == ^id and m.status == :queued,
-        preload: [sender: :shared_sender]
+        preload: [:contact, sender: :shared_sender]
       )
       |> Keila.Repo.one()
 
     with :ok <- ensure_message(message),
          :ok <- ensure_sender(message.sender),
+         # Eventletter: the contact may have changed since the message was queued
+         :ok <- ensure_recipient(message),
          {:ok, email} <- email_from_message(message) do
       Keila.Mailer.deliver_with_sender(email, message.sender)
     end
@@ -47,6 +49,18 @@ defmodule Keila.Mailings.DeliveryWorker do
 
   defp ensure_sender(%Keila.Mailings.Sender{}), do: :ok
   defp ensure_sender(_), do: {:error, :no_sender}
+
+  # Eventletter: a message of a campaign needs its contact, still active and
+  # with the address it was rendered for. Other messages are not checked here.
+  defp ensure_recipient(%{campaign_id: nil}), do: :ok
+
+  defp ensure_recipient(%{contact: %{status: :active} = contact} = message) do
+    if String.downcase(contact.email) == String.downcase(message.recipient_email || ""),
+      do: :ok,
+      else: {:error, :recipient_changed}
+  end
+
+  defp ensure_recipient(_message), do: {:error, :recipient_changed}
 
   defp email_from_message(message) do
     Swoosh.Email.new()
@@ -172,6 +186,13 @@ defmodule Keila.Mailings.DeliveryWorker do
     :ok
   end
 
+  # Eventletter: not sent, the contact is left as it is
+  defp handle_result({:error, :recipient_changed}, message) do
+    set_message_failed(message)
+
+    {:cancel, :recipient_changed}
+  end
+
   # Invalid contact (e.g. unsubscribed or deleted)
   defp handle_result({:error, :invalid_contact}, message) do
     Repo.transaction(fn ->
@@ -242,7 +263,8 @@ defmodule Keila.Mailings.DeliveryWorker do
 
   defp maybe_set_contact_unreachable(%{contact_id: contact_id}) when not is_nil(contact_id) do
     from(c in Contact,
-      where: c.id == ^contact_id,
+      # Eventletter: an unsubscribed contact stays unsubscribed
+      where: c.id == ^contact_id and c.status == :active,
       update: [
         set: [
           status: :unreachable,

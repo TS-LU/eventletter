@@ -99,6 +99,7 @@
               current_project_id={@current_project.id}
               current_user_id={assigns[:user_id]}
               current_campaign_id={assigns[:campaign] && @campaign.id}
+              live_auth={assigns[:live_auth]}
             />
           </div>
           <div class="tab-content" data-tab="url" x-show="imageTab === 'url'">

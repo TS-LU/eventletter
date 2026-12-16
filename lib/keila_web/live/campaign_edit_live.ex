@@ -9,13 +9,18 @@ defmodule KeilaWeb.CampaignEditLive do
   def mount(_params, session, socket) do
     Gettext.put_locale(session["locale"])
 
-    project = session["current_project"]
-    senders = session["senders"]
-    segments = session["segments"]
-    templates = session["templates"] || []
-    campaign = session["campaign"]
+    # Eventletter: the session holds IDs only, the records are loaded here
+    project = Keila.Projects.get_project(session["current_project_id"])
+    senders = Mailings.get_project_senders(project.id)
+    segments = Keila.Contacts.get_project_segments(project.id)
+    templates = Keila.Templates.get_project_templates(project.id)
+    # Deleted while the page was open: the page is loaded again and says so
+    campaign =
+      Mailings.get_project_campaign(project.id, session["campaign_id"]) ||
+        raise KeilaWeb.NotFoundError
+
     changeset = Ecto.Changeset.change(campaign, %{})
-    account = session["account"]
+    account = Keila.Accounts.get_user_account(session["user_id"])
 
     socket =
       socket

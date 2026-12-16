@@ -48,24 +48,34 @@ defmodule Keila.Mailings.CampaignRendererTest do
     assert output.text_body =~ "hi"
   end
 
-  test "render/2 rewrites external links and injects a tracking pixel" do
-    user = insert!(:user)
-    {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
-    contact = insert!(:contact, project_id: project.id)
+  # Eventletter: nothing is measured unless the level says so, and until counting
+  # and consent are built, no message gets a level above "off".
+  for level <- [:off, :counted, :personal] do
+    test "render/2 leaves links and images alone at the level #{level}" do
+      user = insert!(:user)
+      {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
+      contact = insert!(:contact, project_id: project.id)
 
-    campaign =
-      insert!(:mailings_campaign,
-        project_id: project.id,
-        settings: %{type: :html},
-        html_body: ~s(<html><body><a href="https://example.com/x">link</a></body></html>)
-      )
+      campaign =
+        insert!(:mailings_campaign,
+          project_id: project.id,
+          settings: %{type: :html, tracking: unquote(level)},
+          html_body: ~s(<html><body><a href="https://example.com/x">link</a></body></html>)
+        )
 
-    message =
-      insert!(:message, campaign_id: campaign.id, project_id: project.id, contact: contact)
+      message =
+        insert!(:message, campaign_id: campaign.id, project_id: project.id, contact: contact)
 
-    output = CampaignRenderer.render(campaign, message)
-    refute output.html_body =~ ~s(href="https://example.com/x")
-    assert output.html_body =~ "<img"
+      output = CampaignRenderer.render(campaign, message)
+      assert output.html_body =~ ~s(href="https://example.com/x")
+      refute output.html_body =~ "<img"
+    end
+  end
+
+  test "a new campaign does not measure anything" do
+    assert %Keila.Mailings.Campaign.Settings{tracking: :off} =
+             Keila.Mailings.Campaign.Settings.changeset(%{type: :text})
+             |> Ecto.Changeset.apply_changes()
   end
 
   test "render/2 skips tracking when do_not_track is set" do

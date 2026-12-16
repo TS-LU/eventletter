@@ -58,9 +58,8 @@ defmodule Keila.CampaignStats do
     campaigns
     |> Enum.sort_by(& &1.sent_at, {:desc, DateTime})
     |> Enum.map(fn campaign ->
-      campaign
-      |> then(&Map.get(counts, &1.id, empty_counts()))
-      |> Map.merge(%{campaign: campaign, tracked?: tracked?(campaign)})
+      counts = Map.get(counts, campaign.id, empty_counts())
+      Map.merge(counts, %{campaign: campaign, tracked?: tracked?(campaign, counts)})
     end)
   end
 
@@ -89,8 +88,10 @@ defmodule Keila.CampaignStats do
 
   defp empty_counts, do: Map.new(@counters, &{&1, 0})
 
-  defp tracked?(%Campaign{settings: %{do_not_track: true}}), do: false
-  defp tracked?(_campaign), do: true
+  # Eventletter: nothing is measured by default, so opens and clicks are only
+  # shown for a campaign that has some (sent before measuring was switched off)
+  defp tracked?(%Campaign{settings: %{do_not_track: true}}, _counts), do: false
+  defp tracked?(_campaign, counts), do: counts.opened > 0 or counts.clicked > 0
 
   @doc """
   Adds up rows. Returns the sums, the rates in percent (or nil without sent

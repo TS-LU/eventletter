@@ -20,8 +20,21 @@ backups off the server. Store the dumps in a directory that only root can read
 ### Script and page "Backups"
 
 The script `ops/backup.sh` does the two commands above, deletes files older
-than `BACKUP_KEEP_DAYS` (default 7) and writes the file
-`backup-status/backup-status.json` after every run, also after a failure. Copy it
+than `BACKUP_KEEP_DAYS` (full days, default 7) and writes the file
+`backup-status/backup-status.json` after every run, also after a failure.
+
+- A run adds a complete set, `database-DATE-TIME.dump` and
+  `uploads-DATE-TIME.tar.gz`, or nothing. It never overwrites an earlier set.
+- Only one run works at a time. A second one stops with exit code 75.
+- The uploads are copied before and after the database dump, so the archive
+  also has a file that was deleted during the run. The copy is made in the
+  application container (`/tmp`, variable `SNAPSHOT_DIR`), which needs free
+  space for it.
+- Exit code 0: done. 1: no backup was made. 2: the backup was made, but old
+  files could not be deleted. 3: the status file could not be written. Let
+  cron or your monitoring report every other code than 0.
+
+The host needs `bash`, `flock` and `tar`. Copy it
 next to your `compose.yaml` and run it from cron in that folder:
 
 ```sh

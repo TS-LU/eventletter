@@ -10,6 +10,71 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-16
+
+Based on Keila 0.40.2.
+
+### Added
+
+- A command sets up the first project, its responsible person and, if wanted,
+  an SMTP sender, and prints a link that sets the password, without open
+  registration and without email
+
+### Security
+
+- The editor pages carry less data about the project
+- The file library checks the sign-in again before it stores or deletes a file
+- A link to reset a password works once, also when it is sent twice at the
+  same moment
+- Postgrex 0.23.1, which fixes a published security advisory
+
+### Changed
+
+- New API keys only read unless you choose more, and expire after 90 days.
+  Keys that exist are not changed
+- Opens and clicks are no longer measured: new emails get no tracking pixel and
+  no rewritten links, for new and for existing projects. The tracking levels
+  that follow need a legal basis first. Statistics of campaigns that were sent
+  before keep their numbers
+- Opening an unsubscribe link no longer unsubscribes by itself. The page asks
+  for a click; the one-click button of mail programs works as before
+- Phoenix LiveView updated to 1.1.36
+- The checks for each pull request wait less for a free runner: the image is
+  built in pull requests only when its build changes and otherwise once after
+  the merge, the checks share a job with the image build, the test cache is
+  reused after a dependency update, and fewer tests run at the same time
+
+### Fixed
+
+- The pages for API keys can be used on phones: the list no longer squeezes the
+  text, the box with a new key is readable in the light appearance, and the
+  choices are large enough to tap
+- The calendar export no longer stops on a character with many combining
+  marks, and its lines are never longer than 75 octets
+- The export of contacts as CSV no longer writes text that a spreadsheet
+  program could read as a formula (a leading `=`, `+`, `-` or `@` gets a `'`)
+- A campaign email that is waiting to be sent is no longer sent once the
+  contact has unsubscribed, was deleted or has a new address
+- A bounce no longer replaces the status of an unsubscribed contact
+- Members who help can no longer enter the replies or answers of other people.
+  They still record attendance
+- Turning drafts into templates deletes the drafts only for responsible
+  members
+- Deleting a user stops when the project of another account would be deleted
+  with it, and deletes nobody
+- A backup run that fails or is interrupted no longer removes or damages an
+  earlier backup, and only one run works at a time
+- The backup script ends with an error when old files cannot be deleted or the
+  status file cannot be written, and keeps backups for the full number of days
+- The archive of the uploads also has files that were deleted while the backup
+  ran
+- Without captcha keys, sign-up, password reset and public forms no longer show
+  the test widget of hCaptcha or ask hCaptcha to check it
+- Opening many different personal links in one browser no longer ends in an
+  error
+
+Copy the new `ops/backup.sh` to your server.
+
 ## [0.4.2] - 2026-12-13
 
 Based on Keila 0.40.2.
@@ -1060,7 +1125,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.2...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.3...main
+[0.4.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.3
 [0.4.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.2
 [0.4.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.1
 [0.4.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.0

@@ -280,7 +280,7 @@
           </div>
         </div>
       <% end %>
-      <%= if !@campaign.settings.do_not_track do %>
+      <%= if !@campaign.settings.do_not_track and @stats.open_count + @stats.click_count > 0 do %>
         <div class="flex flex-row gap-4 xl:p-4">
           <div class="flex h-14 w-14 p-4 bg-cyan-800 rounded-full text-white">
             {render_icon(:mail_open)}
@@ -379,7 +379,7 @@
       </div>
     </div>
 
-    <%= if !@campaign.settings.do_not_track do %>
+    <%= if !@campaign.settings.do_not_track and @stats.open_count + @stats.click_count > 0 do %>
       <h3 class="font-light text-2xl mt-8 mb-4">{gettext("24-Hour Performance")}</h3>
       <div class="h-64 w-full mt-8 overflow-hidden">
         <canvas

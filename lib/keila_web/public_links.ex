@@ -17,6 +17,8 @@ defmodule KeilaWeb.PublicLinks do
   import Plug.Conn
 
   @session_ttl 2 * 60 * 60
+  # The sessions live in a cookie of 4096 bytes, so a browser keeps this many.
+  @max_link_sessions 6
   @default_window 60_000
   @default_participant_limit 30
   @default_global_limit 1_000
@@ -35,15 +37,33 @@ defmodule KeilaWeb.PublicLinks do
 
   @doc """
   Stores the participant of a verified link in the session under `key` for
-  two hours.
+  two hours. Expired entries of other links are removed, and only the latest
+  links are kept.
   """
   @spec put_link_session(Plug.Conn.t(), String.t(), struct()) :: Plug.Conn.t()
   def put_link_session(conn, key, participant) do
-    put_session(conn, key, %{
+    conn
+    |> make_room(key)
+    |> put_session(key, %{
       "participant_id" => participant.id,
       "link_version" => participant.link_version,
       "expires_at" => System.system_time(:second) + @session_ttl
     })
+  end
+
+  # Leaves room for the entry under `key`.
+  defp make_room(conn, key) do
+    now = System.system_time(:second)
+
+    others =
+      for {other, %{"participant_id" => _, "expires_at" => expires_at}} <- get_session(conn),
+          other != key,
+          do: {other, expires_at}
+
+    {valid, expired} = Enum.split_with(others, fn {_, expires_at} -> expires_at > now end)
+    surplus = valid |> Enum.sort_by(&elem(&1, 1), :desc) |> Enum.drop(@max_link_sessions - 1)
+
+    Enum.reduce(expired ++ surplus, conn, fn {other, _}, conn -> delete_session(conn, other) end)
   end
 
   @doc """

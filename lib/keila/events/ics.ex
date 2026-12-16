@@ -85,24 +85,35 @@ defmodule Keila.Events.Ics do
     |> String.replace(~r/\r\n|\n|\r/, "\\n")
   end
 
-  # Lines longer than 75 octets are folded (RFC 5545, section 3.1).
-  defp fold(line) when byte_size(line) <= 75, do: line
+  # Lines longer than 75 octets are folded (RFC 5545, section 3.1). A
+  # continuation line starts with a space that counts toward the 75 octets.
+  defp fold(line), do: fold(line, 75)
 
-  defp fold(line) do
-    {head, rest} = split_at_bytes(line, 75)
-    head <> "\r\n " <> fold(rest)
+  defp fold(line, max) when byte_size(line) <= max, do: line
+
+  defp fold(line, max) do
+    {head, rest} = split_at_bytes(line, max)
+    head <> "\r\n " <> fold(rest, 74)
   end
 
+  # Splits after as many whole characters (graphemes) as fit into `max` octets.
+  # A character that is longer than a line is split between its code points, so
+  # every part holds at least one code point and the folding always advances.
   defp split_at_bytes(line, max) do
-    line
-    |> String.graphemes()
-    |> Enum.reduce_while({"", ""}, fn g, {head, _} ->
-      if byte_size(head) + byte_size(g) > max,
-        do: {:halt, {head, nil}},
-        else: {:cont, {head <> g, nil}}
-    end)
-    |> then(fn {head, _} ->
-      {head, binary_part(line, byte_size(head), byte_size(line) - byte_size(head))}
-    end)
+    head =
+      case take(String.graphemes(line), max, "") do
+        "" -> take(String.codepoints(line), max, "")
+        head -> head
+      end
+
+    {head, binary_part(line, byte_size(head), byte_size(line) - byte_size(head))}
   end
+
+  defp take([part | rest], max, acc) do
+    if byte_size(acc) + byte_size(part) <= max,
+      do: take(rest, max, acc <> part),
+      else: acc
+  end
+
+  defp take([], _max, acc), do: acc
 end

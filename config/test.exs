@@ -27,6 +27,12 @@ config :keila, KeilaWeb.Endpoint,
 # Print only warnings and errors during test
 config :logger, level: :warning
 
+# Eventletter: the test keys of hCaptcha, so that the captcha stays covered
+config :keila, KeilaWeb.Captcha,
+  secret_key: "0x0000000000000000000000000000000000000000",
+  site_key: "10000000-ffff-ffff-ffff-000000000001",
+  provider: :hcaptcha
+
 # Configure Swoosh
 config :keila, Keila.Mailer, adapter: Swoosh.Adapters.Test
 

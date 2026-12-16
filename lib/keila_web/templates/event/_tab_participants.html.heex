@@ -146,7 +146,7 @@
                       {dgettext("eventletter", "More")}
                     </summary>
                     <div class="flex flex-col items-start gap-1 mt-1">
-                      <%= if @event.reply_mode != :info and @event.state == :published do %>
+                      <%= if @event.reply_mode != :info and @event.state == :published and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
                         <%= for {action, label} <- [{"accept", dgettext("eventletter", "Accept")}, {"decline", dgettext("eventletter", "Decline")}] ++ if(@event.reply_mode == :explicit and @event.allow_maybe, do: [{"maybe", dgettext("eventletter", "Maybe")}], else: []) do %>
                           <.form
                             for={%{}}

@@ -256,6 +256,90 @@ defmodule KeilaWeb.ProjectRolesTest do
     end
   end
 
+  describe "replies and answers of other people" do
+    setup %{project: project, event: event} do
+      contact = insert!(:contact, project_id: project.id)
+      {:ok, _} = Events.add_participants(event, [contact.id], :system)
+      [participant] = Events.get_event_participants(event)
+
+      {:ok, poll} =
+        Keila.Polls.create_poll(project.id, %{
+          "kind" => "helpers",
+          "title" => "Summer party",
+          "options" => [
+            %{"label" => "Cake stall", "starts_at" => "2030-06-01T14:00:00Z", "capacity" => "3"}
+          ]
+        })
+
+      {:ok, _} = Keila.Polls.add_participants(poll, [contact.id])
+      {:ok, poll} = Keila.Polls.open_poll(poll)
+      [poll_participant] = Keila.Polls.get_poll_participants(poll)
+      [option] = poll.options
+
+      {:ok,
+       participant: participant, poll: poll, poll_participant: poll_participant, option: option}
+    end
+
+    test "a member who helps may not enter them", context do
+      as(:helper, context)
+      %{conn: conn, project: project, event: event, participant: participant} = context
+      %{poll: poll, poll_participant: poll_participant, option: option} = context
+      before_state = Events.get_event_participant(event, participant.id).state
+      before_answers = Keila.Polls.answers_of(poll_participant)
+
+      base = "/projects/#{project.id}"
+      reply = "#{base}/events/#{event.id}/participants/#{participant.id}/reply"
+      answers = "#{base}/polls/#{poll.id}/participants/#{poll_participant.id}/answers"
+
+      assert status(conn, :post, reply, %{"reply" => "decline"}) == 403
+      assert status(conn, :get, answers) == 403
+      yes = %{"answers" => %{to_string(option.id) => "yes"}}
+      assert status(conn, :post, answers, yes) == 403
+
+      assert Events.get_event_participant(event, participant.id).state == before_state
+      assert Keila.Polls.answers_of(poll_participant) == before_answers
+    end
+
+    test "a member who helps still records attendance", context do
+      as(:helper, context)
+      %{conn: conn, project: project, event: event, participant: participant} = context
+      path = "/projects/#{project.id}/events/#{event.id}/attendance/#{participant.id}"
+
+      assert status(conn, :post, path, %{"attendance" => "present"}) == 302
+    end
+
+    test "a member who edits may enter them", context do
+      as(:editor, context)
+      %{conn: conn, project: project, event: event, participant: participant} = context
+      %{poll: poll, poll_participant: poll_participant} = context
+
+      base = "/projects/#{project.id}"
+      reply = "#{base}/events/#{event.id}/participants/#{participant.id}/reply"
+      answers = "#{base}/polls/#{poll.id}/participants/#{poll_participant.id}/answers"
+
+      assert status(conn, :post, reply, %{"reply" => "decline"}) != 403
+      assert status(conn, :get, answers) != 403
+    end
+  end
+
+  describe "drafts that become templates" do
+    @from_drafts "/content-templates/from-drafts"
+
+    test "are deleted afterwards only by a responsible member", context do
+      %{conn: conn, project: project, draft: draft} = context
+      path = "/projects/#{project.id}#{@from_drafts}"
+      params = %{"campaign_ids" => [to_string(draft.id)], "delete" => "true"}
+
+      as(:editor, context)
+      assert status(conn, :post, path, params) == 302
+      assert Keila.Mailings.get_campaign(draft.id)
+
+      :ok = Roles.set_role(project, context.user.id, :responsible)
+      assert status(conn, :post, path, params) == 302
+      refute Keila.Mailings.get_campaign(draft.id)
+    end
+  end
+
   describe "the file library" do
     setup %{project: project} do
       {:ok, file} =
@@ -268,11 +352,19 @@ defmodule KeilaWeb.ProjectRolesTest do
     end
 
     defp delete_file(%{project: project, user: user, stored: file}) do
+      {:ok, session} = Keila.Auth.create_token(%{user_id: user.id, scope: "web.session"})
+
       socket = %Phoenix.LiveView.Socket{
         assigns: %{
           __changed__: %{},
           current_user_id: user.id,
           current_project_id: project.id,
+          live_auth: %{
+            token: session.key,
+            user_id: user.id,
+            project_id: project.id,
+            permission: :edit
+          },
           page: 0
         }
       }

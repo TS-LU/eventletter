@@ -16,6 +16,17 @@ defmodule KeilaWeb.Api.Errors do
     |> render("errors.json", %{errors: [[status: 403, title: "Not authorized"]]})
   end
 
+  # Eventletter: the key may not do this (ADR 0034)
+  @spec send_missing_right(Conn.t(), String.t()) :: Conn.t()
+  def send_missing_right(conn, right) do
+    conn
+    |> put_status(403)
+    |> put_view(KeilaWeb.ApiErrorView)
+    |> render("errors.json", %{
+      errors: [[status: 403, title: "This API key does not have the right \"#{right}\""]]
+    })
+  end
+
   @spec send_404(Conn.t()) :: Conn.t()
   def send_404(conn) do
     conn

@@ -19,6 +19,28 @@ Database migrations run automatically on start.
 Each release lists what an operator has to do. Migrations run on start and
 only add tables and columns, so they do not change existing data.
 
+### 0.4.3
+
+- New API keys only read unless more is chosen and expire after 90 days
+  ([api.md](api.md)). Keys that exist are not changed. Choose the rights your
+  script needs when you create a key.
+- Security release, please update soon.
+- Recommended: after the update, change the password of your SMTP senders and
+  enter the new one under **Senders**, above all if other people have access to
+  your projects.
+- Emails sent after the update carry no tracking pixel and no rewritten links,
+  also in existing projects. Opens and clicks of earlier campaigns stay in the
+  statistics. The setting "Enable click/open tracking" is gone, and the API
+  field `do_not_track` has no effect any more.
+- Wait until no email is waiting to be sent before you update. Entries from
+  before the update that have no recipient address yet are otherwise marked as
+  failed.
+- If you use the backup script, copy the new `ops/backup.sh` to your server.
+- Without `CAPTCHA_SITE_KEY` and `CAPTCHA_SECRET_KEY` there is now no captcha
+  check at all, also on forms that require one. If anyone can register an
+  account on your instance (`DISABLE_REGISTRATION` is not `true`), set real
+  keys or close the registration.
+
 ### 0.4.2
 
 - Security release, please update soon. No new settings and no migration.

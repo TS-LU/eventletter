@@ -36,7 +36,9 @@ defmodule KeilaWeb.PublicFormController do
 
     case Contacts.perform_form_action(form, contact_params, opts) do
       {:ok, contact = %Contact{}} ->
-        data = if form.settings.captcha_required, do: %{"captcha" => true}, else: %{}
+        # Eventletter: only note a captcha that was really shown
+        captcha? = form.settings.captcha_required and KeilaWeb.Captcha.enabled?()
+        data = if captcha?, do: %{"captcha" => true}, else: %{}
         Tracking.log_event("subscribe", contact.id, data)
 
         conn
@@ -196,20 +198,20 @@ defmodule KeilaWeb.PublicFormController do
         "hmac" => hmac
       }) do
     message = Mailings.get_message(message_id)
-    sent_at = if message, do: message.sent_at
     form = Contacts.get_project_forms(project_id) |> List.first() || @default_unsubscribe_form
 
-    if requires_confirmation?(conn, sent_at) do
+    # Eventletter: opening the link never unsubscribes, because mail software
+    # opens links by itself. A click on the button does, and the one-click POST
+    # of mail programs (RFC 8058).
+    if conn.method == "GET" do
+      unless message && Mailings.valid_unsubscribe_hmac?(project_id, message.id, hmac),
+        do: raise(KeilaWeb.NotFoundError)
+
       conn
       |> assign(:form, form)
-      |> assign(:confirmation_message, gettext("Unsubscribing ..."))
-      |> assign(
-        :confirmation_action_message,
-        gettext("Please confirm that you want to unsubscribe.")
-      )
-      |> assign(:confirmation_action_cta, gettext("Unsubscribe"))
-      |> put_meta(:title, gettext("Unsubscribing ..."))
-      |> render_confirmation()
+      |> assign(:mode, :full)
+      |> put_meta(:title, gettext("Unsubscribe"))
+      |> render("confirm_unsubscribe.html")
     else
       unsubscribe_from_message(conn, form, project_id, message, hmac)
     end

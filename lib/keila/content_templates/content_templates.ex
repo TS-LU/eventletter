@@ -22,7 +22,7 @@ defmodule Keila.ContentTemplates do
   @campaign_fields ~w(subject preview_text text_body text_content html_body html_content
                       json_body mjml_body mjml_content data public_link_enabled
                       sender_id template_id segment_id)a
-  @settings_fields ~w(type enable_wysiwyg do_not_track archive_attachments)a
+  @settings_fields ~w(type enable_wysiwyg do_not_track tracking archive_attachments)a
 
   @doc "Maximum number of templates of a project."
   def max_per_project, do: @max_per_project

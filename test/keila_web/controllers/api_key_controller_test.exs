@@ -42,6 +42,19 @@ defmodule KeilaWeb.ApiKeyControllerTest do
     end
   end
 
+  describe "rights of a new key" do
+    test "are read only unless more is chosen", %{conn: conn} do
+      {conn, project} = with_login_and_project(conn)
+      path = Routes.api_key_path(conn, :create, project.id)
+
+      conn = post(conn, path, %{"api_key" => %{"name" => "Sends", "rights" => ["send"]}})
+      assert html_response(conn, 200) =~ "Read, Send emails"
+
+      [token] = Auth.get_user_project_api_keys(conn.assigns.current_user.id, project.id)
+      assert token.data["rights"] == ["read", "send"]
+    end
+  end
+
   describe "DELETE /projects/:p_id/api_keys/:id" do
     @tag :api_controller_test
     test "deletes API key", %{conn: conn} do

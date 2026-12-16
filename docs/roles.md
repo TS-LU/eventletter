@@ -7,7 +7,7 @@ Each member of a project has one of four roles. They are set under
 |---|---|
 | Responsible | Everything: send and schedule, delete, settings, senders, forms, contacts, API keys, members |
 | Editing | Prepare emails, events, date polls, templates, layouts and dossiers, preview them and send test emails. Look at contacts |
-| Helping | Open events and date polls, see replies and participant lists, record attendance |
+| Helping | Open events and date polls, see replies and participant lists, record attendance. Entering the reply or the answers of another person is for those who edit |
 | Reading | See the lists of emails, events and date polls, numbers, sent emails and the archive |
 
 A member without a chosen role is responsible. After an update nothing

@@ -433,14 +433,55 @@ defmodule Keila.Auth do
   def update_user_password(id, params) do
     changeset = Repo.get(User, id) |> User.update_password_changeset(params)
 
-    Repo.transact(fn ->
-      with {:ok, user} <- Repo.update(changeset) do
-        Token.by_user_and_scopes_query(user.id, Token.scopes() -- ["api"])
-        |> Repo.delete_all()
+    Repo.transact(fn -> save_password(changeset) end)
+  end
 
-        {:ok, user}
+  # Eventletter: one password change for one reset link
+  @doc """
+  Sets a new password with the `auth.reset` token `key` and uses the token up,
+  both in one transaction, so a link works once even when it is sent twice at
+  the same time. A refused password leaves the token as it is.
+
+  Returns `:error` if there is no such token.
+  """
+  @spec reset_password(String.t(), map()) ::
+          {:ok, User.t()} | {:error, Ecto.Changeset.t(User.t())} | :error
+  def reset_password(key, params) do
+    with %Token{user_id: user_id} <- find_token(key, "auth.reset") do
+      changeset = Repo.get(User, user_id) |> User.update_password_changeset(params)
+
+      fn -> use_reset_token(key, user_id, changeset) end
+      |> Repo.transact()
+      |> case do
+        {:error, :used} -> :error
+        result -> result
       end
-    end)
+    else
+      nil -> :error
+    end
+  end
+
+  # The user is locked before the token, in the order of the other password
+  # changes.
+  defp use_reset_token(key, user_id, changeset) do
+    User
+    |> where([u], u.id == ^user_id)
+    |> lock("FOR NO KEY UPDATE")
+    |> Repo.one()
+
+    case find_and_delete_token(key, "auth.reset") do
+      nil -> {:error, :used}
+      _token -> save_password(changeset)
+    end
+  end
+
+  defp save_password(changeset) do
+    with {:ok, user} <- Repo.update(changeset) do
+      Token.by_user_and_scopes_query(user.id, Token.scopes() -- ["api"])
+      |> Repo.delete_all()
+
+      {:ok, user}
+    end
   end
 
   @doc """
@@ -602,14 +643,25 @@ defmodule Keila.Auth do
 
   API Keys are Auth Tokens with the scope `"api"`.
   """
-  @spec create_api_key(Keila.Auth.User.id(), Keila.Projects.Project.id(), String.t()) ::
+  @spec create_api_key(
+          Keila.Auth.User.id(),
+          Keila.Projects.Project.id(),
+          String.t() | nil,
+          [String.t()]
+        ) ::
           {:ok, Token.t()}
-  def create_api_key(user_id, project_id, name \\ nil) do
+  def create_api_key(user_id, project_id, name \\ nil, rights \\ []) do
+    # Eventletter: a new key only reads unless more is chosen, and expires
+    # (ADR 0034)
     create_token(%{
       scope: "api",
       user_id: user_id,
-      data: %{"project_id" => project_id, "name" => name},
-      expires_at: ~U[9999-12-31 23:59:00Z]
+      data: %{
+        "project_id" => project_id,
+        "name" => name,
+        "rights" => Keila.Auth.ApiKeyRights.for_new_key(rights)
+      },
+      expires_at: Keila.Auth.ApiKeyRights.expires_at()
     })
   end
 

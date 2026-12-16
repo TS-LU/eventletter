@@ -1,0 +1,17 @@
+<div
+  class="contact-form container bg-white rounded py-4 md:py-8 flex flex-col gap-4"
+  style={build_form_styles(@form)}
+>
+  {render_h1(@form)}
+
+  <form method="post" class="flex flex-col gap-4">
+    <p class="text-lg">{gettext("Please confirm that you want to unsubscribe.")}</p>
+    <div class="flex justify-start">
+      <button type="submit" class="button button--cta button--large">
+        {gettext("Unsubscribe")}
+      </button>
+    </div>
+  </form>
+
+  {render_fine_print(@form)}
+</div>

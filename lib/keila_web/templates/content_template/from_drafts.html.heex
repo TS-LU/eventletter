@@ -64,10 +64,12 @@
           </li>
         <% end %>
       </ul>
-      <label class="flex items-center gap-2">
-        <input type="checkbox" name="delete" value="true" />
-        {dgettext("eventletter", "Delete the drafts afterwards")}
-      </label>
+      <%= if KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="delete" value="true" />
+          {dgettext("eventletter", "Delete the drafts afterwards")}
+        </label>
+      <% end %>
       <div class="flex justify-end gap-4">
         <a
           href={Routes.content_template_path(@conn, :index, @current_project.id)}

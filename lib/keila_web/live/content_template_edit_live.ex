@@ -14,7 +14,10 @@ defmodule KeilaWeb.ContentTemplateEditLive do
   def mount(_params, session, socket) do
     Gettext.put_locale(session["locale"])
 
-    content_template = session["content_template"]
+    # Eventletter: the session holds IDs only, the records are loaded here
+    project = Keila.Projects.get_project(session["current_project_id"])
+    template_id = session["content_template_id"]
+    content_template = ContentTemplates.get_project_template(project.id, template_id)
     campaign = ContentTemplates.to_campaign(content_template)
     changeset = Ecto.Changeset.change(campaign, %{})
 
@@ -22,13 +25,13 @@ defmodule KeilaWeb.ContentTemplateEditLive do
       socket
       # Eventletter: for the file library (ADR 0028)
       |> assign(:user_id, session["user_id"])
-      |> assign(:current_project, session["current_project"])
+      |> assign(:current_project, project)
       |> assign(:content_template, content_template)
       |> assign(:template_changeset, Ecto.Changeset.change(content_template))
       |> assign(:campaign, campaign)
-      |> assign(:senders, session["senders"] || [])
-      |> assign(:segments, session["segments"] || [])
-      |> assign(:templates, session["templates"] || [])
+      |> assign(:senders, Keila.Mailings.get_project_senders(project.id))
+      |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
+      |> assign(:templates, Keila.Templates.get_project_templates(project.id))
       |> assign(:changeset, changeset)
       |> assign(:settings_changeset, changeset)
       |> assign(:files, Files.list(content_template))

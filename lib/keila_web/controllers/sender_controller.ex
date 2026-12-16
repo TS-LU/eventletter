@@ -54,7 +54,8 @@ defmodule KeilaWeb.SenderController do
         # Eventletter: checked again on the live connection (ADR 0028)
         "auth" => KeilaWeb.LiveAuth.session(conn),
         "current_project" => conn.assigns.current_project,
-        "current_user" => conn.assigns.current_user,
+        # Eventletter: IDs only, whoever has the page can read the session
+        "current_user_id" => conn.assigns.current_user.id,
         "sender_id" => conn.assigns[:sender] && conn.assigns.sender.id,
         "locale" => Gettext.get_locale()
       }

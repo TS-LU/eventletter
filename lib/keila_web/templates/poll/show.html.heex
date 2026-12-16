@@ -388,7 +388,7 @@
                 <% end %>
                 <td class="p-2 whitespace-nowrap">
                   <div class="flex gap-1">
-                    <%= if can_enter_answers?(poll) do %>
+                    <%= if can_enter_answers?(poll) and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
                       <a
                         href={
                           Routes.poll_path(

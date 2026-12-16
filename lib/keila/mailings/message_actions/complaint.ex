@@ -8,10 +8,15 @@ defmodule Keila.Mailings.MessageActions.Complaint do
   """
   @spec handle(Message.id(), map()) :: :ok
   def handle(message_id, data) do
-    message_id
-    |> maybe_update_message()
-    |> tap_if_not_nil(&update_contact(&1))
-    |> tap_if_not_nil(&log_event(&1, data))
+    # Eventletter: the mark on the message and the status of the contact are
+    # stored together, so that a repeated request still has both to do
+    {:ok, _} =
+      Repo.transaction(fn ->
+        message_id
+        |> maybe_update_message()
+        |> tap_if_not_nil(&update_contact(&1))
+        |> tap_if_not_nil(&log_event(&1, data))
+      end)
 
     :ok
   end

@@ -14,6 +14,29 @@ defmodule Keila.ProjectSettings do
   end
 
   @doc """
+  Runs `fun` in a transaction that holds the row of the project, so that a
+  change and its log entry are written together and parallel changes read the
+  latest values. An error returned by `fun` rolls back.
+  """
+  @spec locked(Keila.Projects.Project.id(), (-> {:ok, term()} | {:error, term()})) ::
+          {:ok, term()} | {:error, term()}
+  def locked(project_id, fun) do
+    Repo.transaction(fn ->
+      from(p in Keila.Projects.Project,
+        where: p.id == ^project_id,
+        lock: "FOR NO KEY UPDATE",
+        select: p.id
+      )
+      |> Repo.one!()
+
+      case fun.() do
+        {:ok, result} -> result
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  @doc """
   Validates and saves the settings of a project. A default sender or layout
   must belong to the project.
   """

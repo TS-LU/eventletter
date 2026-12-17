@@ -32,7 +32,7 @@
         {campaign.subject}
       </h2>
       <%!-- Eventletter: segment and recipients (internal only), groups (ADR 0016) --%>
-      <KeilaWeb.CampaignAudience.line campaign={campaign} />
+      <KeilaWeb.CampaignAudience.line campaign={campaign} audience={@audiences[campaign.id]} />
       <KeilaWeb.CampaignGroupFilter.badges
         project={@current_project}
         groups={Map.get(@campaign_group_map, campaign.id, [])}

@@ -83,6 +83,15 @@ defmodule KeilaWeb.TrashControllerTest do
     assert Trash.counts(project.id) == %{contact: 1}
   end
 
+  test "a page beyond the end shows the last page", %{conn: conn, project: project} do
+    {[contact], _} = deleted_contacts!(project, 1)
+
+    html =
+      conn |> get(Routes.trash_path(conn, :index, project.id, page: 2)) |> html_response(200)
+
+    assert html =~ contact.email
+  end
+
   test "entries of another project cannot be touched", %{conn: conn, project: project} do
     {:ok, other} = Keila.Projects.create_project(insert!(:user).id, params(:project))
     contact = insert!(:contact, project_id: other.id)

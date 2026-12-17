@@ -3326,3 +3326,13 @@ msgstr ""
 
 msgid "Visitors see a maintenance page and nothing is sent."
 msgstr ""
+
+#: lib/keila_web/views/campaign_group_view.ex
+msgid "Personalised link targets"
+msgstr ""
+
+#: lib/keila_web/templates/event/index.html.heex
+msgid "plus 1 guest"
+msgid_plural "plus %{count} guests"
+msgstr[0] ""
+msgstr[1] ""

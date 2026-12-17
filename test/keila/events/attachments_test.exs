@@ -142,8 +142,14 @@ defmodule Keila.Events.AttachmentsTest do
     |> Ecto.Changeset.change(status: :queued, sender_id: sender.id)
     |> Repo.update!()
 
-    assert {:cancel, :attachment_missing} =
-             perform_job(Keila.Mailings.DeliveryWorker, %{"message_id" => message.id})
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert {:cancel, :attachment_missing} =
+                 perform_job(Keila.Mailings.DeliveryWorker, %{"message_id" => message.id})
+      end)
+
+    assert log =~ message.id
+    refute log =~ Repo.get!(Message, message.id).recipient_email
 
     refute_receive {:email, _}
     assert Repo.get!(Message, message.id).status == :failed

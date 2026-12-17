@@ -16,7 +16,7 @@
               <%= if campaign.sent_at do %>
                 {gettext("Sent at:")} {local_datetime_tag(campaign.sent_at)}
               <% else %>
-                {dgettext("eventletter", "Draft")}
+                {campaign_note(campaign)}
               <% end %>
             </span>
             <%= if campaign.sent_at do %>

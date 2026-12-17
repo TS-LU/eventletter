@@ -17,10 +17,22 @@ defmodule KeilaWeb.TrashController do
 
     conn
     |> assign(:kind, kind)
-    |> assign(:entries, Trash.list(project.id, kind: kind, page: page))
+    |> assign(:entries, list_page(project.id, kind, page))
     |> assign(:counts, Trash.counts(project.id))
     |> put_meta(:title, dgettext("eventletter", "Trash"))
     |> render("index.html")
+  end
+
+  # A page beyond the end, e.g. after its last entry was removed, shows the
+  # last page that has entries.
+  defp list_page(project_id, kind, page) do
+    case Trash.list(project_id, kind: kind, page: page) do
+      %{data: [], page_count: pages} when pages > 0 ->
+        Trash.list(project_id, kind: kind, page: pages - 1)
+
+      entries ->
+        entries
+    end
   end
 
   def apply(conn, params) do

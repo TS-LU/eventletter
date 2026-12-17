@@ -307,17 +307,19 @@ defmodule Keila.Polls.Mailer do
   # to A sends A again, while sending twice for the same choice sends nothing
   # new. Keys without a round (before rounds existed) count as round 0.
   defp date_fixed_prefix(%Poll{id: poll_id, chosen_option_id: option_id}) do
+    # Rounds are created one after another under the lock of the poll, so the
+    # newest email belongs to the latest round.
     latest =
       from(n in Notification,
         where: n.poll_id == ^poll_id and n.kind in [:date_fixed, :date_changed],
+        order_by: [desc: n.id],
+        limit: 1,
         select: n.dedupe_key
       )
-      |> Repo.all()
-      |> Enum.map(&parse_date_key/1)
-      |> Enum.max_by(&elem(&1, 0), fn -> nil end)
+      |> Repo.one()
 
     round =
-      case latest do
+      case latest && parse_date_key(latest) do
         nil -> 1
         {round, option} -> if option == to_string(option_id), do: round, else: round + 1
       end
@@ -345,6 +347,7 @@ defmodule Keila.Polls.Mailer do
       distinct: true
     )
     |> Repo.all()
+    |> MapSet.new()
   end
 
   defp sendable_query(%Poll{id: poll_id}) do

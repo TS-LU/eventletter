@@ -1,7 +1,6 @@
 defmodule KeilaWeb.SegmentEditLive do
   use KeilaWeb, :live_view
   alias Keila.Contacts
-  alias Keila.Mailings
 
   defp fields do
     %{
@@ -81,7 +80,8 @@ defmodule KeilaWeb.SegmentEditLive do
   def mount(_params, session, socket) do
     Gettext.put_locale(session["locale"])
 
-    campaigns = Mailings.get_project_campaigns(session["current_project"].id)
+    # Eventletter: only what the editor shows, not the contents of the emails
+    campaigns = campaign_choices(session["current_project"].id)
 
     socket =
       socket
@@ -101,6 +101,17 @@ defmodule KeilaWeb.SegmentEditLive do
   @impl true
   def render(assigns) do
     Phoenix.View.render(KeilaWeb.SegmentView, "edit_live.html", assigns)
+  end
+
+  defp campaign_choices(project_id) do
+    import Ecto.Query, only: [from: 2]
+
+    from(c in Keila.Mailings.Campaign,
+      where: c.project_id == ^project_id,
+      order_by: [desc: c.updated_at],
+      select: struct(c, [:id, :subject])
+    )
+    |> Keila.Repo.all()
   end
 
   @impl true

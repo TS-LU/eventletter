@@ -328,55 +328,50 @@ msgid_plural "%{count} polls"
 msgstr[0] "%{count} Ëmfro"
 msgstr[1] "%{count} Ëmfroen"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "What the key may do"
 msgstr "Wat de Schlëssel däerf"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "Read"
 msgstr "Liesen"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "Create, change and delete"
 msgstr "Uleeën, änneren a läschen"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "Send emails"
 msgstr "E-Maile verschécken"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "A key with “Send emails” can send in the name of the project. Only give it to scripts you trust."
 msgstr "E Schlëssel mat „E-Maile verschécken“ kann am Numm vum Projet verschécken. Gitt en nëmme Skripter, deenen Dir vertraut."
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "The key expires after 90 days."
 msgstr "De Schlëssel leeft no 90 Deeg of."
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "Never expires"
 msgstr "Leeft ni of"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "Expires on %{date}"
 msgstr "Leeft den %{date} of"
 
-#, fuzzy
 msgid "What is measured in newsletters"
 msgstr "Wat an den Newslettere gemooss gëtt"
 
-#, fuzzy
 msgid "Nothing"
 msgstr "Näischt"
 
-#, fuzzy
 msgid "Clicks per link, without knowing who"
 msgstr "Klicke pro Link, ouni ze wëssen, vu wiem"
 
-#, fuzzy
 msgid "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
 msgstr "Fir ze zielen, lafen d'Linken iwwer dëse Server a gi pro Link an Dag gezielt, ouni Pixel an ouni eppes, dat eng Persoun erkennbar mécht. Gezielt gëtt nëmme bei Newslettere mat op d'mannst 5 Empfänger."
 
-#, fuzzy
 msgid "clicks, counted without knowing who"
 msgstr "Klicken, gezielt ouni ze wëssen, vu wiem"
 
@@ -588,3 +583,13 @@ msgstr "Ënnerhalt ophiewen"
 
 msgid "Visitors see a maintenance page and nothing is sent."
 msgstr "Visiteure gesinn eng Ënnerhaltssäit an et gëtt näischt geschéckt."
+
+#: lib/keila_web/views/campaign_group_view.ex
+msgid "Personalised link targets"
+msgstr "Personaliséiert Linkziler"
+
+#: lib/keila_web/templates/event/index.html.heex
+msgid "plus 1 guest"
+msgid_plural "plus %{count} guests"
+msgstr[0] "plus 1 Gaascht"
+msgstr[1] "plus %{count} Gäscht"

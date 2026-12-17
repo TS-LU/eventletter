@@ -9,4 +9,4 @@ In a plain-text template, you can:
 </keila-content>
 
 --
-Unsubscribe: {{ unsubscribe_url }}
+Unsubscribe: {{ unsubscribe_link }}

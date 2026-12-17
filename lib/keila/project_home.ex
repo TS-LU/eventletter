@@ -60,7 +60,7 @@ defmodule Keila.ProjectHome do
           can_remind?:
             not is_nil(event.invitations_sent_at) and
               DateTime.compare(event.starts_at, now) == :gt and
-              Reminders.manual_recipients(event, now) != []
+              Reminders.manual_recipients?(event, now)
         }
     end
   end

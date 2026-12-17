@@ -7,12 +7,17 @@ defmodule Keila.ProjectExport do
   with one list of results per poll. It is meant to take the data along, not
   to restore an instance; for that use a backup ([docs/backup.md](backup.md)).
 
-  The file is built in memory. That is fine for the clubs and teams
-  EventLetter is made for. Callers must check that the user is an
+  The files are written one after another into a private folder and packed
+  there, so their size does not add up in memory. Callers must check that the user is an
   administrator, because the file holds personal data.
   """
 
   alias Keila.{Contacts, Events, Mailings, Polls, Repo}
+
+  require Logger
+
+  @folder_prefix "eventletter-export-"
+  @stale_seconds 3600
 
   @doc """
   Builds the ZIP file for the project and returns its name and content.
@@ -22,26 +27,103 @@ defmodule Keila.ProjectExport do
   @spec build(Keila.Projects.Project.t(), DateTime.t()) ::
           {:ok, {String.t(), binary()}} | {:error, term()}
   def build(%Keila.Projects.Project{} = project, now \\ DateTime.utc_now()) do
+    with_file(project, now, fn name, path -> {:ok, {name, File.read!(path)}} end)
+  end
+
+  @doc """
+  Builds the ZIP file on disk and passes its name and path to `fun`. The file
+  and the CSV files are removed when `fun` returns or fails.
+  """
+  @spec with_file(Keila.Projects.Project.t(), DateTime.t(), (String.t(), Path.t() -> result)) ::
+          result | {:error, term()}
+        when result: term()
+  def with_file(%Keila.Projects.Project{} = project, now, fun) do
+    random = 16 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+    folder = Path.join(System.tmp_dir!(), @folder_prefix <> random)
+    content = Path.join(folder, "content")
+    zip = Path.join(folder, "export.zip")
+
+    File.mkdir!(folder)
+
+    try do
+      # The folder is closed to others before any data is written into it.
+      File.chmod!(folder, 0o700)
+      names = write_files(project, now, content)
+
+      case :zip.create(String.to_charlist(zip), names, cwd: String.to_charlist(content)) do
+        {:ok, _} -> fun.(file_name(project, now), zip)
+        {:error, reason} -> {:error, reason}
+      end
+    after
+      File.rm_rf(folder)
+    end
+  end
+
+  @doc """
+  Removes export folders older than one hour, which only exist if the
+  application stopped while an export was built.
+  """
+  @spec remove_stale_folders(Path.t() | nil, integer()) :: :ok
+  def remove_stale_folders(tmp \\ nil, now \\ System.os_time(:second)) do
+    tmp = tmp || System.tmp_dir!()
+
+    for name <- list(tmp), String.starts_with?(name, @folder_prefix) do
+      path = Path.join(tmp, name)
+
+      # `lstat` does not follow a link someone else may have put there.
+      case File.lstat(path, time: :posix) do
+        {:ok, %{type: :directory, mtime: mtime}} when now - mtime > @stale_seconds ->
+          File.rm_rf(path)
+
+        _ ->
+          :ok
+      end
+    end
+
+    :ok
+  rescue
+    # The start of the application does not depend on a temporary folder.
+    error ->
+      Logger.warning("ProjectExport: old export folders not removed: #{Exception.message(error)}")
+      :ok
+  end
+
+  defp list(folder) do
+    case File.ls(folder) do
+      {:ok, names} -> names
+      {:error, _} -> []
+    end
+  end
+
+  defp write_files(project, now, folder) do
     events = Events.get_project_events(project.id, period: :all, include_archived: true)
     polls = all_polls(project.id)
 
     files =
       [
-        {"README.txt", readme(project, now)},
-        {"contacts.csv", contacts_csv(project.id)},
-        {"emails.csv", campaigns_csv(project.id)},
-        {"events.csv", events_csv(events)},
-        {"polls.csv", polls_csv(polls)}
+        {"README.txt", fn -> readme(project, now) end},
+        {"contacts.csv", &contacts_csv(project.id, &1)},
+        {"emails.csv", fn -> campaigns_csv(project.id) end},
+        {"events.csv", fn -> events_csv(events) end},
+        {"polls.csv", fn -> polls_csv(polls) end}
       ] ++
-        Enum.map(events, &{"events/participants-#{&1.id}.csv", Events.participants_csv(&1)}) ++
-        Enum.map(polls, &{"polls/results-#{&1.id}.csv", Polls.results_csv(&1)})
+        Enum.map(events, fn event ->
+          {"events/participants-#{event.id}.csv", fn -> Events.participants_csv(event) end}
+        end) ++
+        Enum.map(polls, fn poll ->
+          {"polls/results-#{poll.id}.csv", fn -> Polls.results_csv(poll) end}
+        end)
 
-    entries = Enum.map(files, fn {name, content} -> {String.to_charlist(name), content} end)
+    Enum.map(files, fn {name, content} ->
+      path = Path.join(folder, name)
+      File.mkdir_p!(Path.dirname(path))
 
-    case :zip.create(~c"export.zip", entries, [:memory]) do
-      {:ok, {_name, binary}} -> {:ok, {file_name(project, now), binary}}
-      {:error, reason} -> {:error, reason}
-    end
+      if is_function(content, 1),
+        do: File.open!(path, [:write, :binary], content),
+        else: File.write!(path, content.())
+
+      String.to_charlist(name)
+    end)
   end
 
   @doc "File name of the export, without a path."
@@ -79,16 +161,18 @@ defmodule Keila.ProjectExport do
     """
   end
 
-  defp contacts_csv(project_id) do
+  # Contacts are written row by row, as a project can have very many.
+  defp contacts_csv(project_id, file) do
     header = ["email", "first_name", "last_name", "data", "status", "external_id"]
+    IO.binwrite(file, Events.to_csv([header]))
 
-    {:ok, rows} =
+    {:ok, :ok} =
       Repo.transaction(
         fn ->
           project_id
           |> Contacts.stream_project_contacts(max_rows: 500)
-          |> Enum.map(fn contact ->
-            [
+          |> Enum.each(fn contact ->
+            row = [
               contact.email,
               contact.first_name,
               contact.last_name,
@@ -96,12 +180,12 @@ defmodule Keila.ProjectExport do
               contact.status,
               contact.external_id
             ]
+
+            IO.binwrite(file, Events.to_csv([row]))
           end)
         end,
         timeout: :infinity
       )
-
-    Events.to_csv([header | rows])
   end
 
   defp campaigns_csv(project_id) do

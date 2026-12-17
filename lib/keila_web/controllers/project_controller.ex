@@ -1,7 +1,8 @@
 defmodule KeilaWeb.ProjectController do
   use KeilaWeb, :controller
-  alias Keila.{Projects, Contacts, Mailings, Templates}
+  alias Keila.{Projects, Contacts}
   import Ecto.Changeset
+  require Ecto.Query
 
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
@@ -28,15 +29,19 @@ defmodule KeilaWeb.ProjectController do
 
   defp put_project_counts(conn, project) do
     conn
-    |> assign(:senders_count, Mailings.get_project_senders(project.id) |> Enum.count())
+    # Eventletter: counted in the database, without reading the contents
+    |> assign(:senders_count, count(Keila.Mailings.Sender, project))
     |> assign(:contacts_count, Contacts.get_project_contacts_count(project.id))
-    |> assign(:forms_count, Contacts.get_project_forms(project.id) |> Enum.count())
-    |> assign(:templates_count, Templates.get_project_templates(project.id) |> Enum.count())
-    |> assign(:campaigns_count, Mailings.get_project_campaigns(project.id) |> Enum.count())
+    |> assign(:forms_count, count(Keila.Contacts.Form, project))
+    |> assign(:templates_count, count(Keila.Templates.Template, project))
+    |> assign(:campaigns_count, count(Keila.Mailings.Campaign, project))
     # Eventletter: numbers for the cards of events and date polls
     |> assign(:upcoming_events_count, Keila.Events.count_upcoming_events(project.id))
     |> assign(:open_polls_count, Keila.Polls.count_open_polls(project.id))
   end
+
+  defp count(schema, project),
+    do: schema |> Ecto.Query.where(project_id: ^project.id) |> Keila.Repo.aggregate(:count)
 
   @spec new(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def new(conn, _params) do

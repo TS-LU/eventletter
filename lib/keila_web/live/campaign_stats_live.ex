@@ -10,7 +10,8 @@ defmodule KeilaWeb.CampaignStatsLive do
     project = session["current_project"]
     campaign = session["campaign"]
     stats = Mailings.get_campaign_stats(campaign.id)
-    link_stats = Tracking.get_link_stats(campaign.id)
+    link_sources = Keila.Tracking.PublicLinks.sources([campaign.id])
+    link_stats = link_stats(campaign.id, link_sources)
     click_total = Tracking.get_click_total(campaign.id)
     waiting = Keila.Mailings.DeliveryRetry.waiting_count(campaign.id)
     account = session["account"]
@@ -28,6 +29,7 @@ defmodule KeilaWeb.CampaignStatsLive do
       |> assign(:stats, stats)
       |> assign(:chart_datasets, chart_datasets(stats))
       |> assign(:chart_labels, chart_labels(stats))
+      |> assign(:link_sources, link_sources)
       |> assign(:link_stats, link_stats)
       |> assign(:click_total, click_total)
       |> assign(:waiting_count, waiting)
@@ -37,6 +39,14 @@ defmodule KeilaWeb.CampaignStatsLive do
       |> schedule_update()
 
     {:ok, socket}
+  end
+
+  # Eventletter: targets filled in per recipient are counted together
+  defp link_stats(campaign_id, sources) do
+    static = Keila.Tracking.PublicLinks.static([campaign_id], sources)
+
+    for {url, clicks} <- Tracking.get_link_stats(campaign_id, static),
+        do: {url || dgettext("eventletter", "Personalised link targets"), clicks}
   end
 
   defp put_default_assigns(socket) do
@@ -51,7 +61,7 @@ defmodule KeilaWeb.CampaignStatsLive do
   @impl true
   def handle_info(:update, socket) do
     stats = Mailings.get_campaign_stats(socket.assigns.campaign.id)
-    link_stats = Tracking.get_link_stats(socket.assigns.campaign.id)
+    link_stats = link_stats(socket.assigns.campaign.id, socket.assigns.link_sources)
 
     if stats.status != :sent, do: schedule_update(socket)
 

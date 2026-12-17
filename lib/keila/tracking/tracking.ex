@@ -178,8 +178,11 @@ defmodule Keila.Tracking do
 
   @doc """
   Retrieves statistics about links for a `Campaign` specified by `campaign_id`.
+
+  With `static`, links whose address is not in that list are added up into one
+  entry without address, before the list is cut off (Eventletter).
   """
-  def get_link_stats(campaign_id) do
+  def get_link_stats(campaign_id, static \\ nil) do
     # Eventletter: clicks of counting links are numbers per day
     clicks =
       from(c in Click, group_by: c.link_id, select: %{link_id: c.link_id, n: count()})
@@ -193,10 +196,24 @@ defmodule Keila.Tracking do
     from(l in Link, where: l.campaign_id == ^campaign_id)
     |> join(:left, [l], c in subquery(clicks), on: c.link_id == l.id)
     |> join(:left, [l, _c], k in subquery(counted), on: k.link_id == l.id)
-    |> order_by([l, c, k], desc: coalesce(c.n, 0) + coalesce(k.n, 0), asc: l.url)
-    |> select([l, c, k], {l.url, type(coalesce(c.n, 0) + coalesce(k.n, 0), :integer)})
+    |> select_link_clicks(static)
+    |> subquery()
+    |> group_by([s], s.url)
+    |> order_by([s], desc: sum(s.n), asc: s.url)
+    |> select([s], {s.url, type(sum(s.n), :integer)})
     |> limit(20)
     |> Repo.all()
+  end
+
+  defp select_link_clicks(query, nil),
+    do: select(query, [l, c, k], %{url: l.url, n: coalesce(c.n, 0) + coalesce(k.n, 0)})
+
+  # Eventletter: one address for all targets filled in per recipient
+  defp select_link_clicks(query, static) do
+    select(query, [l, c, k], %{
+      url: fragment("CASE WHEN ? THEN ? END", l.url in ^static, l.url),
+      n: coalesce(c.n, 0) + coalesce(k.n, 0)
+    })
   end
 
   @doc "All clicks on the links of a campaign, also beyond the listed ones (Eventletter)."

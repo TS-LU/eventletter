@@ -3485,3 +3485,13 @@ msgstr "Terminer la maintenance"
 
 msgid "Visitors see a maintenance page and nothing is sent."
 msgstr "Les visiteurs voient une page de maintenance et rien n’est envoyé."
+
+#: lib/keila_web/views/campaign_group_view.ex
+msgid "Personalised link targets"
+msgstr "Cibles de liens personnalisées"
+
+#: lib/keila_web/templates/event/index.html.heex
+msgid "plus 1 guest"
+msgid_plural "plus %{count} guests"
+msgstr[0] "plus 1 invité"
+msgstr[1] "plus %{count} invités"

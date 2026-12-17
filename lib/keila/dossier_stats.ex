@@ -71,21 +71,37 @@ defmodule Keila.DossierStats do
   @doc """
   The most clicked links of the tracked campaigns of the rows, with the number
   of clicks, of emails in which the link was clicked and their share of the
-  sent emails.
+  sent emails. Targets filled in per recipient are counted together and have
+  no address (`Keila.Tracking.PublicLinks`).
   """
   @spec links([CampaignStats.row()]) :: [
-          %{url: String.t(), clicks: pos_integer(), emails: pos_integer(), rate: float() | nil}
+          %{
+            url: String.t() | nil,
+            clicks: pos_integer(),
+            emails: pos_integer(),
+            rate: float() | nil
+          }
         ]
   def links(rows) do
     {ids, sent} = tracked(rows)
 
-    from(l in Link,
-      join: c in assoc(l, :clicks),
-      where: l.campaign_id in ^ids,
-      group_by: l.url,
-      order_by: [desc: count(c.message_id, :distinct), desc: count(), asc: l.url],
+    static = Keila.Tracking.PublicLinks.static(ids)
+
+    clicks =
+      from(l in Link,
+        join: c in assoc(l, :clicks),
+        where: l.campaign_id in ^ids,
+        select: %{
+          url: fragment("CASE WHEN ? THEN ? END", l.url in ^static, l.url),
+          message_id: c.message_id
+        }
+      )
+
+    from(c in subquery(clicks),
+      group_by: c.url,
+      order_by: [desc: count(c.message_id, :distinct), desc: count(), asc: c.url],
       limit: @link_limit,
-      select: %{url: l.url, clicks: count(), emails: count(c.message_id, :distinct)}
+      select: %{url: c.url, clicks: count(), emails: count(c.message_id, :distinct)}
     )
     |> Repo.all()
     |> Enum.map(&Map.put(&1, :rate, rate(&1.emails, sent)))
@@ -119,7 +135,11 @@ defmodule Keila.DossierStats do
   end
 
   defp event_entry(event, counts) do
-    invited = sum(counts, fn {_, state, _, _} -> state not in @not_invited end)
+    # With opt-out, invited people are planned until they decline.
+    not_invited =
+      if event.reply_mode == :opt_out, do: @not_invited -- [:planned], else: @not_invited
+
+    invited = sum(counts, fn {_, state, _, _} -> state not in not_invited end)
 
     replied =
       if event.reply_mode == :info,

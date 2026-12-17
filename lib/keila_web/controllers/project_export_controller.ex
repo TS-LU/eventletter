@@ -19,8 +19,8 @@ defmodule KeilaWeb.ProjectExportController do
   end
 
   defp send_zip(conn, project, back) do
-    case Keila.ProjectExport.build(project) do
-      {:ok, {filename, binary}} ->
+    sent =
+      Keila.ProjectExport.with_file(project, DateTime.utc_now(), fn filename, path ->
         # Only the project id is logged, never any content.
         Logger.info("Project export created for #{project.id}")
 
@@ -28,7 +28,12 @@ defmodule KeilaWeb.ProjectExportController do
         |> put_resp_content_type("application/zip")
         |> put_resp_header("content-disposition", ~s(attachment; filename="#{filename}"))
         |> put_resp_header("cache-control", "no-store")
-        |> send_resp(200, binary)
+        |> send_file(200, path)
+      end)
+
+    case sent do
+      %Plug.Conn{} ->
+        sent
 
       {:error, _reason} ->
         conn

@@ -117,17 +117,16 @@ defmodule Keila.Privacy do
   @spec save(Keila.Projects.Project.id(), map(), map()) ::
           {:ok, Settings.t()} | {:error, Ecto.Changeset.t()}
   def save(project_id, params, user) do
-    old = ProjectSettings.get_or_new(project_id)
     params = normalize_purposes(params)
 
-    case ProjectSettings.update(project_id, stamp(params, old, user)) do
-      {:ok, new} ->
+    ProjectSettings.locked(project_id, fn ->
+      old = ProjectSettings.get_or_new(project_id)
+
+      with {:ok, new} <- ProjectSettings.update(project_id, stamp(params, old, user)) do
         log_changes(project_id, user, old, new)
         {:ok, new}
-
-      error ->
-        error
-    end
+      end
+    end)
   end
 
   defp normalize_purposes(%{"organisation_purposes" => list} = params) when is_list(list) do

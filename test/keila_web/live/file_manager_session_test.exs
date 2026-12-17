@@ -63,6 +63,22 @@ defmodule KeilaWeb.FileManagerSessionTest do
     refute Files.get_file(context.stored.uuid)
   end
 
+  test "deleting the only file of the last page shows the page before",
+       %{conn: conn, path: path} = context do
+    for i <- 1..4 do
+      {:ok, _} =
+        Files.store_file(context.project.id, @picture, filename: "#{i}.gif", type: "image/gif")
+    end
+
+    {:ok, view, _html} = live(conn, path)
+    html = view |> element("a.button[phx-value-page='1']", "2") |> render_click()
+    [last] = Files.get_project_files(context.project.id, paginate: [page_size: 4, page: 1]).data
+    assert html =~ last.uuid
+
+    html = delete_in(view, last)
+    assert html =~ "phx-value-id"
+  end
+
   for revocation <- [:signed_out, :expired, :new_password] do
     test "after #{revocation} an open editor neither deletes nor stores a file",
          %{conn: conn, path: path} = context do

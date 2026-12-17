@@ -3485,3 +3485,13 @@ msgstr "Wartung beenden"
 
 msgid "Visitors see a maintenance page and nothing is sent."
 msgstr "Besucher sehen eine Wartungsseite, und es wird nichts gesendet."
+
+#: lib/keila_web/views/campaign_group_view.ex
+msgid "Personalised link targets"
+msgstr "Personalisierte Linkziele"
+
+#: lib/keila_web/templates/event/index.html.heex
+msgid "plus 1 guest"
+msgid_plural "plus %{count} guests"
+msgstr[0] "plus 1 Gast"
+msgstr[1] "plus %{count} Gäste"

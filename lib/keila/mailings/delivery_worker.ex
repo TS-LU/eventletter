@@ -245,14 +245,23 @@ defmodule Keila.Mailings.DeliveryWorker do
   end
 
   defp give_up(reason, message) do
+    # Eventletter: no address and no answer of the server in the log
     Logger.warning(
-      "DeliveryWorker: Failed sending email to #{message.recipient_email} for campaign #{message.campaign_id}: #{inspect(reason)}"
+      "DeliveryWorker: Failed sending message #{message.id} of campaign #{message.campaign_id}: #{reason_kind(reason)}"
     )
 
     set_message_failed(message)
 
     {:cancel, reason}
   end
+
+  # Eventletter: the kind of an error without its details
+  defp reason_kind(reason) when is_atom(reason), do: Atom.to_string(reason)
+
+  defp reason_kind(reason) when is_tuple(reason) and tuple_size(reason) > 0,
+    do: reason_kind(elem(reason, 0))
+
+  defp reason_kind(_reason), do: "error"
 
   defp set_message_sent(message, receipt) do
     from(m in Message,

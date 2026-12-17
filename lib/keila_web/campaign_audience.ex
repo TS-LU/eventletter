@@ -7,13 +7,10 @@ defmodule KeilaWeb.CampaignAudience do
   use Phoenix.Component
   use Gettext, backend: KeilaWeb.Gettext.Backend
 
-  alias Keila.Mailings.CampaignAudience
-
   attr :campaign, :map, required: true
+  attr :audience, :map, required: true
 
   def line(assigns) do
-    assigns = assign(assigns, :audience, CampaignAudience.get(assigns.campaign))
-
     ~H"""
     <p class="text-sm text-gray-300 mb-1" data-campaign-audience>
       {@audience.segment_name || dgettext("eventletter", "All contacts")} · {if @campaign.sent_at,

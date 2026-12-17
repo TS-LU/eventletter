@@ -10,6 +10,41 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-17
+
+Based on Keila 0.40.2.
+
+### Changed
+
+- Summaries and reports name only link targets that are written in the email
+  or its layout. Targets filled in per recipient are counted together.
+
+### Fixed
+
+- The application log no longer contains the address of a recipient when an
+  email cannot be sent.
+- A changed export or retention setting is stored together with its log entry,
+  or not at all.
+- The shipped text layout shows the unsubscribe link. Layouts copied from it
+  before work without changes.
+- Dossiers count people planned by an opt-out invitation as invited.
+- Event reports list the number of deleted contacts.
+- Event times in the archive PDF name their time zone.
+- The list of events shows guests next to the expected contacts.
+- A scheduled email in a dossier is no longer shown as a draft.
+- The delivery filter of a poll counts and names only the shown people.
+- The list of polls names votes and choices as such, not as dates.
+- The trash and the image library no longer look empty after the last entry of
+  a page was removed.
+- The list of campaigns and the list of contacts need fewer database queries.
+- The list of events, the start page of a project and the date emails of polls
+  need much less data from the database. Two new indexes on the participant
+  lists are created during the update.
+- The project export is built on disk, and the segment editor and the history
+  of an event read only what they show.
+- Folders of a project export that a stopped application left behind are
+  removed at the next start.
+
 ## [0.4.5] - 2026-12-16
 
 Based on Keila 0.40.2.
@@ -1178,7 +1213,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.5...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.6...main
+[0.4.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.6
 [0.4.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.5
 [0.4.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.4
 [0.4.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.3

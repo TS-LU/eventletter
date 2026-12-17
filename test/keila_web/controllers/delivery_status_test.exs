@@ -99,6 +99,8 @@ defmodule KeilaWeb.DeliveryStatusTest do
     html = conn |> get(path, delivery: "failed") |> html_response(200)
     assert html =~ "poll-person-#{a.id}"
     refute html =~ "poll-person-#{b.id}"
+    # The count of missing answers covers the shown people only
+    assert html =~ "1 of 1 invited people has not answered yet."
 
     conn1 =
       post(conn, Routes.poll_path(conn, :mark_delivery, project.id, poll.id, b.id), %{

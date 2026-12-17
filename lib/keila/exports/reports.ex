@@ -19,7 +19,10 @@ defmodule Keila.Exports.Reports do
     rows = CampaignStats.rows([campaign])
 
     links =
-      Enum.map(DossierStats.links(rows), &[&1.url, &1.clicks, &1.emails, &1.rate])
+      Enum.map(DossierStats.links(rows), fn link ->
+        url = link.url || dgettext("eventletter", "Personalised link targets")
+        [url, link.clicks, link.emails, link.rate]
+      end)
 
     [
       campaigns_sheet(dgettext("eventletter", "Email"), rows),
@@ -39,13 +42,18 @@ defmodule Keila.Exports.Reports do
   @doc "An event: replies by kind and attendance."
   @spec event(Keila.Events.Event.t()) :: [Keila.Tables.sheet()]
   def event(event) do
-    participants = event |> Events.get_event_participants() |> Enum.filter(& &1.contact_id)
+    {participants, removed} =
+      event |> Events.get_event_participants() |> Enum.split_with(& &1.contact_id)
 
     states =
       participants
       |> Enum.frequencies_by(& &1.state)
       |> Enum.sort()
-      |> Enum.map(fn {state, count} -> [state_name(state), count] end)
+      |> Enum.map(fn {state, count} -> [state_name(state, event.reply_mode), count] end)
+
+    # Deleted contacts are a number only; their replies are not listed.
+    removed_row =
+      if removed == [], do: [], else: [[dgettext("eventletter", "Removed"), length(removed)]]
 
     attendance =
       participants
@@ -56,7 +64,8 @@ defmodule Keila.Exports.Reports do
 
     [
       {dgettext("eventletter", "Replies"),
-       [[dgettext("eventletter", "Reply"), dgettext("eventletter", "People")] | states]},
+       [[dgettext("eventletter", "Reply"), dgettext("eventletter", "People")] | states] ++
+         removed_row},
       {dgettext("eventletter", "Attendance"),
        [[dgettext("eventletter", "Attendance"), dgettext("eventletter", "People")] | attendance]}
     ]
@@ -174,8 +183,11 @@ defmodule Keila.Exports.Reports do
     {name, [header | body]}
   end
 
+  defp state_name(:planned, :opt_out), do: dgettext("eventletter", "Planned")
+  defp state_name(state, _reply_mode), do: state_name(state)
+
   defp state_name(:planned), do: dgettext("eventletter", "Not invited yet")
-  defp state_name(:invited), do: dgettext("eventletter", "No reply yet")
+  defp state_name(:pending), do: dgettext("eventletter", "No reply yet")
   defp state_name(:accepted), do: dgettext("eventletter", "Accepted")
   defp state_name(:declined), do: dgettext("eventletter", "Declined")
   defp state_name(:maybe), do: dgettext("eventletter", "Maybe")

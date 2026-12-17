@@ -25,8 +25,12 @@ defmodule KeilaWeb.CampaignGroupView do
   def event_option(event), do: %{id: event.id, title: event.title, note: event_note(event)}
   def poll_option(poll), do: %{id: poll.id, title: poll.title, note: poll_note(poll)}
 
-  defp campaign_note(%{sent_at: nil}), do: dgettext("eventletter", "Draft")
-  defp campaign_note(campaign), do: local_datetime_tag(campaign.sent_at)
+  def campaign_note(%{sent_at: nil, scheduled_for: nil}), do: dgettext("eventletter", "Draft")
+
+  def campaign_note(%{sent_at: nil} = campaign),
+    do: [gettext("Scheduled for:"), " ", local_datetime_tag(campaign.scheduled_for)]
+
+  def campaign_note(campaign), do: local_datetime_tag(campaign.sent_at)
 
   def event_note(event),
     do: "#{EventView.format_when(event)} · #{EventView.state_label(event.state)}"
@@ -65,10 +69,12 @@ defmodule KeilaWeb.CampaignGroupView do
   def entry_path(conn, project_id, %{item: %Keila.Polls.Poll{id: id}}),
     do: Routes.poll_path(conn, :show, project_id, id)
 
+  def personalised_links, do: dgettext("eventletter", "Personalised link targets")
+
   def link_entries(links) do
     Enum.map(links, fn link ->
       %{
-        title: link.url,
+        title: link.url || personalised_links(),
         href: nil,
         figures: [
           {dgettext("eventletter", "Clicks"), link.clicks},

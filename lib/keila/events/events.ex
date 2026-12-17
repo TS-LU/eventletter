@@ -624,41 +624,45 @@ defmodule Keila.Events do
   Rows whose contact was deleted are counted separately as `:removed`.
   """
   @spec counts(Event.t()) :: %{atom() => non_neg_integer()}
-  def counts(%Event{} = event) do
-    by_state =
-      event
-      |> participants_query()
-      |> where([p], not is_nil(p.contact_id))
-      |> group_by([p], p.state)
-      |> select([p], {p.state, count(p.id)})
+  def counts(%Event{id: id} = event), do: counts_by_event([event])[id]
+
+  @doc "The counts of `counts/1` for several events, read at once."
+  @spec counts_by_event([Event.t()]) :: %{Event.id() => %{atom() => non_neg_integer()}}
+  def counts_by_event(events) do
+    ids = Enum.map(events, & &1.id)
+
+    rows =
+      from(p in Participant,
+        where: p.event_id in ^ids,
+        group_by: [p.event_id, p.state, is_nil(p.contact_id)],
+        select:
+          {p.event_id, p.state, is_nil(p.contact_id), count(p.id),
+           coalesce(sum(p.guest_count), 0)}
+      )
       |> Repo.all()
-      |> Map.new()
+      |> Enum.group_by(&elem(&1, 0))
 
-    removed =
-      event
-      |> participants_query()
-      |> where([p], is_nil(p.contact_id))
-      |> Repo.aggregate(:count)
+    Map.new(events, &{&1.id, summarize(&1, Map.get(rows, &1.id, []))})
+  end
 
-    base = Map.new(Participant.states(), &{&1, 0})
-    counts = Map.merge(base, by_state)
+  defp summarize(event, rows) do
+    {removed, present} = Enum.split_with(rows, &elem(&1, 2))
+    by_state = Map.new(present, fn {_, state, _, count, _} -> {state, count} end)
+    counts = Map.merge(Map.new(Participant.states(), &{&1, 0}), by_state)
+    expected_states = expected_states(event.reply_mode)
 
     guests =
-      event
-      |> participants_query()
-      |> where([p], not is_nil(p.contact_id))
-      |> where([p], p.state in ^expected_states(event.reply_mode))
-      |> select([p], coalesce(sum(p.guest_count), 0))
-      |> Repo.one()
+      for {_, state, _, _, guests} <- present, state in expected_states, reduce: 0 do
+        sum -> sum + guests
+      end
 
-    expected =
-      @expected_states |> Map.fetch!(event.reply_mode) |> Enum.map(&counts[&1]) |> Enum.sum()
+    expected = expected_states |> Enum.map(&counts[&1]) |> Enum.sum()
 
     counts
     |> Map.put(:expected, expected + guests)
     |> Map.put(:guests, guests)
-    |> Map.put(:removed, removed)
-    |> Map.put(:total, Enum.sum(Map.values(by_state)))
+    |> Map.put(:removed, removed |> Enum.map(&elem(&1, 3)) |> Enum.sum())
+    |> Map.put(:total, by_state |> Map.values() |> Enum.sum())
   end
 
   @doc "States that count as expected attendance for a reply mode."
@@ -1495,13 +1499,16 @@ defmodule Keila.Events do
 
   defp check_pdf(data), do: if(Attachment.pdf?(data), do: :ok, else: {:error, :not_a_pdf})
 
-  @spec get_audit_entries(Event.t()) :: [AuditEntry.t()]
-  def get_audit_entries(%Event{id: event_id}) do
-    from(a in AuditEntry,
-      where: a.event_id == ^event_id,
-      order_by: [desc: a.inserted_at, desc: a.id]
-    )
-    |> Repo.all()
+  @spec get_audit_entries(Event.t(), pos_integer() | nil) :: [AuditEntry.t()]
+  def get_audit_entries(%Event{id: event_id}, limit \\ nil) do
+    query =
+      from(a in AuditEntry,
+        where: a.event_id == ^event_id,
+        order_by: [desc: a.inserted_at, desc: a.id]
+      )
+
+    query = if limit, do: from(a in query, limit: ^limit), else: query
+    Repo.all(query)
   end
 
   @doc false

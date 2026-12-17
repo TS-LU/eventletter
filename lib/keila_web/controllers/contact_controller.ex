@@ -58,14 +58,21 @@ defmodule KeilaWeb.ContactController do
 
     sort_order = get_sort_order(params)
 
+    contacts_stats = Contacts.get_project_contacts_stats(project_id)
+
+    # Eventletter: without a search the statistics already hold the number
+    known =
+      if search_filter == %{},
+        do: [count: Map.fetch!(contacts_stats, conn.assigns.contacts_status)],
+        else: []
+
     query_opts = [
       filter: filter,
-      paginate: [page: page, page_size: 50],
+      paginate: [page: page, page_size: 50] ++ known,
       sort: %{sort_by => sort_order}
     ]
 
     contacts = Contacts.get_project_contacts(project_id, query_opts)
-    contacts_stats = Contacts.get_project_contacts_stats(project_id)
 
     conn
     |> assign(:contacts, contacts)

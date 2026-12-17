@@ -81,6 +81,7 @@ defmodule KeilaWeb.ProjectSettingsController do
   def update(conn, %{"tab" => "data", "settings" => params}) do
     project = current_project(conn)
     old = Exports.level(project.id)
+    user = conn.assigns.current_user
 
     # Only administrators change the level of exports.
     fields = ["trash_days", "tracking_level", "tracking_retention_days"]
@@ -107,10 +108,8 @@ defmodule KeilaWeb.ProjectSettingsController do
       )
       |> render_tab("data", changeset)
     else
-      case ProjectSettings.update(project.id, Map.delete(params, "confirm_loosen")) do
+      case update_data(project.id, Map.delete(params, "confirm_loosen"), user) do
         {:ok, _settings} ->
-          if new != old, do: Exports.log_level(project.id, conn.assigns.current_user, old, new)
-
           conn
           |> put_flash(:info, dgettext("eventletter", "Settings saved."))
           |> redirect(to: Routes.project_settings_path(conn, :show, project.id, "data"))
@@ -153,6 +152,24 @@ defmodule KeilaWeb.ProjectSettingsController do
   end
 
   def update(conn, _params), do: index(conn, %{})
+
+  # The level and its log entry are written together, with the level read
+  # under the lock of the project.
+  defp update_data(project_id, params, user) do
+    ProjectSettings.locked(project_id, fn ->
+      old = Exports.level(project_id)
+
+      new =
+        if Map.has_key?(params, "export_level"),
+          do: Exports.effective(params["export_level"]),
+          else: old
+
+      with {:ok, settings} <- ProjectSettings.update(project_id, params) do
+        if new != old, do: Exports.log_level(project_id, user, old, new)
+        {:ok, settings}
+      end
+    end)
+  end
 
   # An unknown role is the one with the fewest rights.
   defp role_param(%{"role" => role}),

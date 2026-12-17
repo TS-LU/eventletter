@@ -25,6 +25,7 @@ defmodule Keila.Mailings.Renderer do
   """
   @spec render(Input.t()) :: Output.t()
   def render(%Input{} = input) do
+    input = with_unsubscribe_alias(input)
     assigns = build_assigns(input)
 
     %Output{}
@@ -109,6 +110,13 @@ defmodule Keila.Mailings.Renderer do
       body -> body
     end
   end
+
+  # Eventletter: the text layout shipped before used `unsubscribe_url`; copies
+  # of it keep working.
+  defp with_unsubscribe_alias(%Input{assigns: %{"unsubscribe_link" => link} = assigns} = input),
+    do: %{input | assigns: Map.put_new(assigns, "unsubscribe_url", link)}
+
+  defp with_unsubscribe_alias(input), do: input
 
   @doc """
   Renders an `Input` as a preview: injects a placeholder unsubscribe link and no

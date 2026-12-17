@@ -49,7 +49,11 @@
         </p>
         <h2 class="el-card-title mb-2">{poll.title}</h2>
         <p>
-          {dngettext("polls", "%{count} date", "%{count} dates", length(poll.options))}
+          <%= if poll.kind == :date do %>
+            {dngettext("polls", "%{count} date", "%{count} dates", length(poll.options))}
+          <% else %>
+            {poll_kind_label(poll.kind)} · {length(poll.options)}
+          <% end %>
         </p>
         <%= if counts.total > 0 do %>
           <p>

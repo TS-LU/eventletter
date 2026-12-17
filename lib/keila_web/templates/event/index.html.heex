@@ -130,9 +130,17 @@
               <span class="text-sm text-gray-300">
                 <%= if counts.total > 0 and event.reply_mode != :info do %>
                   {dgettext("eventletter", "%{expected} of %{total} expected",
-                    expected: counts.expected,
+                    expected: counts.expected - counts.guests,
                     total: counts.total
                   )}
+                  <%= if counts.guests > 0 do %>
+                    · {dngettext(
+                      "eventletter",
+                      "plus 1 guest",
+                      "plus %{count} guests",
+                      counts.guests
+                    )}
+                  <% end %>
                 <% end %>
               </span>
             </a>

@@ -19,13 +19,18 @@ defmodule Keila.Pagination do
   ## Options:
   - `:page` - the page that should be retrieved. Defaults to `0`.
   - `:page_size` - the number of records per page. Defaults to `10`.
+  - `:count` - the number of records, if the caller knows it already
+    (Eventletter).
   """
-  @spec paginate(Ecto.Query.t(), page: non_neg_integer(), page_size: pos_integer()) :: t()
+  @spec paginate(Ecto.Query.t(),
+          page: non_neg_integer(),
+          page_size: pos_integer(),
+          count: non_neg_integer()
+        ) :: t()
   def paginate(query, opts \\ []) do
     page = opts |> Keyword.get(:page, 0) |> max(0) |> min(@max_page)
     page_size = opts |> Keyword.get(:page_size, 10) |> max(1) |> min(@max_page_size)
-    id_field = get_id_field(query)
-    count = query |> exclude(:order_by) |> Keila.Repo.aggregate(:count, id_field)
+    count = Keyword.get_lazy(opts, :count, fn -> count(query) end)
     page_count = ceil(count / page_size)
 
     data =
@@ -41,6 +46,9 @@ defmodule Keila.Pagination do
       page_count: page_count
     }
   end
+
+  defp count(query),
+    do: query |> exclude(:order_by) |> Keila.Repo.aggregate(:count, get_id_field(query))
 
   defp get_id_field(%{from: %Ecto.Query.FromExpr{source: {_, module}}}) do
     module.__schema__(:primary_key)

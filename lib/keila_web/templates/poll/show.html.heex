@@ -210,7 +210,7 @@
           "polls",
           "%{count} of %{total} invited people has not answered yet.",
           "%{count} of %{total} invited people have not answered yet.",
-          unanswered_count(@participants),
+          unanswered_count(people),
           total: length(people)
         )}
         <%= if poll.anonymous do %>
@@ -521,7 +521,7 @@
               <details class="text-sm">
                 <summary class="cursor-pointer">{dgettext("polls", "Show names")}</summary>
                 <%= for answer <- [:yes, :maybe, :no] do %>
-                  <% names = names_with(@participants, @answers, option, answer) %>
+                  <% names = names_with(people, @answers, option, answer) %>
                   <%= if names != [] do %>
                     <p>{answer_label(answer)}: {Enum.join(names, ", ")}</p>
                   <% end %>

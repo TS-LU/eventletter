@@ -393,7 +393,12 @@ defmodule Keila.Archive.Documents do
             dgettext("eventletter", "Emails with a click")
           ]
 
-          rows = Enum.map(links, &[&1.url, &1.clicks, &1.emails])
+          rows =
+            Enum.map(links, fn link ->
+              url = link.url || dgettext("eventletter", "Personalised link targets")
+              [url, link.clicks, link.emails]
+            end)
+
           [section(dgettext("eventletter", "Links"), [table([header | rows])])]
       end
 
@@ -578,10 +583,16 @@ defmodule Keila.Archive.Documents do
     # An event keeps its own time zone.
     context = %{context | time_zone: event.time_zone || context.time_zone}
 
+    # The zone is named, as it may differ from the one on the cover page.
     cond do
-      event.all_day -> date(starts_at, context)
-      ends_at -> datetime(starts_at, context) <> " – " <> datetime(ends_at, context)
-      true -> datetime(starts_at, context)
+      event.all_day ->
+        date(starts_at, context)
+
+      ends_at ->
+        "#{datetime(starts_at, context)} – #{datetime(ends_at, context)} (#{context.time_zone})"
+
+      true ->
+        "#{datetime(starts_at, context)} (#{context.time_zone})"
     end
   end
 

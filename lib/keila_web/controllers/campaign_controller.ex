@@ -23,6 +23,8 @@ defmodule KeilaWeb.CampaignController do
 
     conn
     |> assign(:campaigns, campaigns)
+    # Eventletter: read for all cards at once
+    |> assign(:audiences, Keila.Mailings.CampaignAudience.get_all(campaigns))
     # Eventletter: newsletters that were due while sending was held (ADR 0036)
     |> assign(:sending_state, Keila.Operations.Sending.state())
     |> put_meta(:title, gettext("Campaigns"))

@@ -17,8 +17,14 @@ Database migrations run automatically on start.
 ## Notes per version
 
 Each release lists what an operator has to do. Migrations run on start and
-only add tables and columns, so they do not change existing data, unless the
-notes of a version say otherwise.
+only add tables, columns and indexes, so they do not change existing data,
+unless the notes of a version say otherwise.
+
+### 0.4.6
+
+- The update creates two indexes on the participant lists of events and polls.
+  With large lists this can take a while. They are built without blocking
+  writes.
 
 ### 0.4.5
 

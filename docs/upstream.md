@@ -192,6 +192,13 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/views/layout_view.ex` | `show_project_submenu?/2` removed; the project menu shows all entries on every page |
 | `lib/keila/mailings/delivery_worker.ex`, `message_actions/`, `lib/keila/contacts/contacts.ex` | The contact is checked again when a campaign email is sent; a bounce never replaces an unsubscribe; unsubscribes and complaints are stored in one transaction, marked |
 | `test/keila/mailings/delivery_worker_test.exs` | Campaign messages carry the address of their contact, marked |
+| `lib/keila/mailings/delivery_worker.ex` | The warning for a failed email names the message and the kind of the error, not the address |
+| `lib/keila/mailings/renderer.ex`, `priv/email_templates/default-text-template.txt` | The text layout uses `unsubscribe_link`; `unsubscribe_url` stays as an alias for copies of the former layout |
+| `lib/keila_web/live/campaign_stats_live.ex` | Link targets filled in per recipient are counted together (`Keila.Tracking.PublicLinks`) |
+| `lib/keila/pagination.ex`, `lib/keila_web/controllers/contact_controller.ex` | A known total is not counted again |
+| `lib/keila_web/controllers/project_controller.ex` | Numbers of the start page are counted in the database |
+| `lib/keila_web/live/segment_edit_live.ex` | The campaign choices hold id and subject only |
+| `lib/keila/application.ex` | Old project export folders are removed at start |
 | `lib/keila_web/live/sender_edit_live.ex` | "Check connection" submits the form to `Keila.Mailings.ConnectionCheck` without saving |
 | `lib/keila_web/controllers/campaign_controller.ex`, `content_template_controller.ex`, `sender_controller.ex`, `lib/keila_web/live/campaign_edit_live.ex`, `content_template_edit_live.ex`, `sender_edit_live.ex` | The session of a live page holds record IDs only; the editors load the records when they mount, marked |
 | `lib/keila_web/templates/sender/_smtp_config.html.heex` | Button "Check connection" (`KeilaWeb.ConnectionCheck`) |

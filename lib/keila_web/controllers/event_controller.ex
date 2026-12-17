@@ -25,7 +25,7 @@ defmodule KeilaWeb.EventController do
 
     conn
     |> assign(:events, events)
-    |> assign(:counts, Map.new(events, &{&1.id, Events.counts(&1)}))
+    |> assign(:counts, Events.counts_by_event(events))
     |> assign(:period, filters.period)
     |> assign(:filters, filters)
     |> assign(:types, types)
@@ -96,7 +96,7 @@ defmodule KeilaWeb.EventController do
     |> assign(:filter, filter)
     |> assign(:query, query)
     |> assign(:counts, Events.counts(event))
-    |> assign(:audit_entries, Events.get_audit_entries(event) |> Enum.take(50))
+    |> assign(:audit_entries, Events.get_audit_entries(event, 50))
     |> assign(:attachments, Events.get_event_attachments(event))
     |> assign(:pending_update?, pending_update?(event))
     |> assign(:reminders, Events.Reminders.planned(event))

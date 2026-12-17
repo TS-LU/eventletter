@@ -139,13 +139,21 @@ defmodule KeilaWeb.FileManagerLiveComponent do
       Keila.Roles.allows?(Keila.Roles.role(project_id, user_id), permission)
   end
 
+  # After the last file of a page is deleted, the last page with files is shown.
+  defp files_page(project_id, page) do
+    case Keila.Files.get_project_files(project_id, paginate: [page_size: 4, page: page]) do
+      %{data: [], page_count: pages} when pages > 0 and page > 0 ->
+        files_page(project_id, pages - 1)
+
+      files ->
+        files
+    end
+  end
+
   defp put_files(socket) do
     project_id = socket.assigns.current_project_id
 
-    files =
-      Keila.Files.get_project_files(project_id,
-        paginate: [page_size: 4, page: socket.assigns.page]
-      )
+    files = files_page(project_id, socket.assigns.page)
 
     file_urls =
       files.data
@@ -154,6 +162,7 @@ defmodule KeilaWeb.FileManagerLiveComponent do
       end)
 
     socket
+    |> assign(:page, files.page)
     |> assign(:files, files)
     |> assign(:file_urls, file_urls)
   end

@@ -259,6 +259,18 @@ defmodule Keila.Events.Reminders do
     end
   end
 
+  @doc "Whether `manual_recipients/2` has anybody, without reading them."
+  @spec manual_recipients?(Event.t(), DateTime.t()) :: boolean()
+  def manual_recipients?(%Event{state: :published} = event, now) do
+    event
+    |> manual_recipients_query(now)
+    |> exclude(:preload)
+    |> exclude(:order_by)
+    |> Repo.exists?()
+  end
+
+  def manual_recipients?(_event, _now), do: false
+
   @doc """
   Writes a manual reminder for every participant from
   `manual_recipients/2` and queues them. Returns the number of reminders.

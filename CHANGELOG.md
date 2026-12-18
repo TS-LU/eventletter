@@ -10,6 +10,14 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-19
+
+A fix release. Based on Keila 0.40.2.
+
+### Fixed
+
+- In dark mode, a logo with dark parts sits on a panel in the colour of the page instead of a white box
+
 ## [0.5.0] - 2026-12-18
 
 The checked state after several rounds of fixes: no new features. Based on
@@ -1443,7 +1451,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.0...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.1...main
+[0.5.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.1
 [0.5.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.0
 [0.4.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.6
 [0.4.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.5

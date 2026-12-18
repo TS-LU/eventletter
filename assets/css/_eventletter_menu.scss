@@ -741,13 +741,15 @@ body.grid > aside:has(.evm) {
     min-height: 2.75rem;
 }
 
-// A logo with dark lettering gets a light surface behind it in dark mode.
+// A logo with dark parts gets a panel in the colour of the surfaces behind it in
+// dark mode, so that its dark shapes stay visible without a white box.
 html[data-theme="dark"] img[data-logo-tone="dark"] {
     box-sizing: content-box;
     max-width: calc(100% - 1.25rem);
     padding: 0.375rem 0.625rem;
     border-radius: 0.625rem;
-    background: #fff;
+    background: var(--el-surface-2);
+    border: 1px solid rgb(255 255 255 / 0.18);
 }
 
 // On phones the button of the menu sits to the right of the logo.

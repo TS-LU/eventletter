@@ -16,7 +16,7 @@ RUN mix local.hex --force && \
     mix deps.compile
 
 COPY assets/package.json assets/package-lock.json ./assets/
-RUN npm ci --prefix ./assets
+RUN npm ci --allow-git=all --prefix ./assets
 
 COPY . .
 RUN mix deps.clean mime --build && \

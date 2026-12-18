@@ -329,7 +329,7 @@ defmodule Keila.Mailings.Scheduler do
     too_many_queued =
       from(m in Message,
         where: m.sender_id == parent_as(:sc).sender_id and m.status == :queued,
-        offset: parent_as(:sc).capacity - 1,
+        offset: fragment("GREATEST(? - 1, 0)", parent_as(:sc).capacity),
         limit: 1
       )
 
@@ -355,5 +355,7 @@ defmodule Keila.Mailings.Scheduler do
     ]
     |> Enum.reject(&(&1 == :infinity))
     |> Enum.min()
+    # Eventletter: a limit of zero or less from older data must not break the query
+    |> max(0)
   end
 end

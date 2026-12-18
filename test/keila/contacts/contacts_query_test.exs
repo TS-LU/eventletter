@@ -287,6 +287,26 @@ defmodule Keila.ContactsQueryTest do
              })
   end
 
+  test "complaint filters accept old and current field names", %{project: project} do
+    campaign = insert!(:mailings_campaign, project_id: project.id)
+    plain = insert!(:contact, project_id: project.id)
+    complaint = insert!(:contact, project_id: project.id)
+    insert!(:message, project: project, contact_id: plain.id, campaign_id: campaign.id)
+
+    insert!(:message,
+      project: project,
+      contact_id: complaint.id,
+      campaign_id: campaign.id,
+      complaint_received_at: now()
+    )
+
+    for field <- ["complained_at", "complaint_received_at"] do
+      filter = %{"messages" => %{"campaign_id" => campaign.id, field => %{"$empty" => false}}}
+      assert [^complaint] = filter_contacts(filter)
+      assert [^plain] = filter_contacts(%{"$not" => filter})
+    end
+  end
+
   test "filter for contact with the messages.bounced_at alias", %{project: project} do
     c = insert!(:contact, %{project_id: project.id})
     campaign = insert!(:mailings_campaign, %{project_id: project.id})

@@ -81,7 +81,11 @@ defmodule KeilaWeb.UserAdminControllerTest do
       {root, user} = with_seed()
       conn = with_login(conn, user: root)
 
-      conn = post(conn, Routes.user_admin_path(conn, :impersonate, user.id))
+      path = Routes.user_admin_path(conn, :impersonate, user.id)
+      assert conn |> get(path) |> html_response(200) =~ user.email
+      assert conn |> post(path) |> html_response(400)
+
+      conn = post(conn, path, %{"step_up" => %{"current_password" => "BatteryHorseStaple"}})
       assert redirected_to(conn, 302) == "/"
 
       conn = recycle(conn) |> get("/")

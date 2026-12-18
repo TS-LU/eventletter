@@ -123,8 +123,8 @@ msgid "Email address for privacy requests"
 msgstr "E-Mail-Adress fir Dateschutzufroen"
 
 #, elixir-autogen, elixir-format
-msgid "Empty means %{months} months. Name and email address are deleted after this time. A longer time needs a reason below."
-msgstr "Eidel heescht %{months} Méint. Numm an E-Mail-Adress ginn no dëser Zäit geläscht. Eng méi laang Zäit brauch ënnen eng Begrënnung."
+msgid "Empty means %{months} months. This period applies only to contacts kept solely for registrations and starts after their last event. A longer time needs a reason below."
+msgstr "Eidel heescht %{months} Méint. D’Frist gëllt nëmme fir Kontakter, déi just fir Umeldunge bestinn, a fänkt no hirem leschten Evenement un. Eng méi laang Zäit brauch ënnen eng Begrënnung."
 
 #, elixir-autogen, elixir-format
 msgid "Ideological or philosophical"
@@ -593,3 +593,46 @@ msgid "plus 1 guest"
 msgid_plural "plus %{count} guests"
 msgstr[0] "plus 1 Gaascht"
 msgstr[1] "plus %{count} Gäscht"
+
+msgid "Campaigns that are not sent yet, also in the trash, still use this segment: %{campaigns}"
+msgstr "Nach net verschéckte Kampagnen, och an der Poubelle, benotzen dëst Segment: %{campaigns}"
+
+msgid "This sender still has messages waiting for delivery."
+msgstr "Fir dësen Ofsender waarden nach Noriichten op de Versand."
+
+msgid "The sender could not be deleted."
+msgstr "Den Ofsender konnt net geläscht ginn."
+
+msgid "The project could not be saved."
+msgstr "De Projet konnt net gespäichert ginn."
+
+msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored. Campaigns come back as drafts."
+msgstr "D'Auswiel bleift bis zu %{days} Deeg an der Poubelle. De Verlaf an d'Unhäng kënnen net zréckgeholl ginn. Campagnen kommen als Brouillon zréck."
+
+msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored."
+msgstr "D'Auswiel bleift bis zu %{days} Deeg an der Poubelle. De Verlaf an d'Unhäng kënnen net zréckgeholl ginn."
+
+msgid "Move up"
+msgstr "Erop réckelen"
+
+msgid "Move down"
+msgstr "Erof réckelen"
+
+msgid "Please copy the selected text manually."
+msgstr "Kopéiert de markéierten Text w.e.g. vun Hand."
+
+#, elixir-autogen, elixir-format
+msgid "If you switch to opt-out, people already added who have not replied count as registered."
+msgstr "Wann Dir op Opt-out wiesselt, gëllen déi scho bäigesate Persounen ouni Äntwert als ugemellt."
+
+#, fuzzy, elixir-autogen, elixir-format
+msgid "Sort"
+msgstr "Sortéieren"
+
+#, fuzzy, elixir-autogen, elixir-format
+msgid "Search contacts"
+msgstr "Kontakter sichen"
+
+#, fuzzy, elixir-autogen, elixir-format
+msgid "Select contact"
+msgstr "Kontakt auswielen"

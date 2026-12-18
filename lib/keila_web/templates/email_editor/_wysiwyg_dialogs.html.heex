@@ -22,7 +22,7 @@
         x-on:x-show="activeDialog = 'link'; link = $event.detail; $nextTick(() => $event.target.querySelector('input').focus())"
         x-on:x-confirm="$dispatch('update-link', link)"
         x-on:x-cancel="$dispatch('update-link', { cancel: true} )"
-        @keydown.enter.prevent="$dispatch('x-confirm')"
+        @keydown.enter="if ($event.target.matches('input[type=text], input[type=number]')) { $event.preventDefault(); $dispatch('x-confirm') }"
         @keydown.esc.prevent.stop="$dispatch('x-cancel')"
         @click.away="$dispatch('x-cancel')"
       >
@@ -69,7 +69,7 @@
         x-on:x-cancel="$dispatch('update-image', { cancel: true} )"
         x-on:x-file-selected.stop="image.src = $event.detail.url; imageTab = 'url'"
         x-on:x-file-removed.stop="if (image.src == $event.detail.src) image = {}"
-        @keydown.enter.prevent="$dispatch('x-confirm')"
+        @keydown.enter="if ($event.target.matches('input[type=text], input[type=number]')) { $event.preventDefault(); $dispatch('x-confirm') }"
         @keydown.esc.prevent.stop="$dispatch('x-cancel')"
         @click.away="$dispatch('x-cancel')"
       >
@@ -163,7 +163,7 @@
         x-on:x-show="activeDialog = 'button'; button = $event.detail; $nextTick(() => $event.target.querySelector('input').focus())"
         x-on:x-confirm="$dispatch('update-button', button)"
         x-on:x-cancel="$dispatch('update-button', { cancel: true} )"
-        @keydown.enter.prevent="$dispatch('x-confirm')"
+        @keydown.enter="if ($event.target.matches('input[type=text], input[type=number]')) { $event.preventDefault(); $dispatch('x-confirm') }"
         @keydown.esc.prevent.stop="$dispatch('x-cancel')"
         @click.away="$dispatch('x-cancel')"
       >
@@ -205,7 +205,7 @@
         x-on:x-show="activeDialog = 'liquid'; liquid = $event.detail; $nextTick(() => $event.target.querySelector('input').focus())"
         x-on:x-confirm="$dispatch('update-liquid', liquid)"
         x-on:x-cancel="$dispatch('update-liquid', { cancel: true} )"
-        @keydown.enter.prevent="$dispatch('x-confirm')"
+        @keydown.enter="if ($event.target.matches('input[type=text], input[type=number]')) { $event.preventDefault(); $dispatch('x-confirm') }"
         @keydown.esc.prevent.stop="$dispatch('x-cancel')"
         @click.away="$dispatch('x-cancel')"
       >

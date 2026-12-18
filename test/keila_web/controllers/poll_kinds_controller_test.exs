@@ -27,6 +27,37 @@ defmodule KeilaWeb.PollKindsControllerTest do
     build_conn() |> get(path) |> recycle()
   end
 
+  test "clearing a saved shift removes it while new tasks still need a day" do
+    row = %{"id" => "saved", "label" => "Setup", "date" => "", "capacity" => "1"}
+
+    parse = fn entry ->
+      KeilaWeb.PollView.parse_params(%{"options" => %{"0" => entry}}, :helpers)
+    end
+
+    assert {:ok, %{"options" => []}} = parse.(row)
+    assert {:ok, %{"options" => [%{"starts_at" => nil}]}} = parse.(Map.delete(row, "id"))
+  end
+
+  test "an invalid shift stays in the helper form", %{conn: conn, project: project} do
+    shift = %{"label" => "Setup", "date" => "2030-10-01", "capacity" => ""}
+
+    params = %{
+      "kind" => "helpers",
+      "title" => "Meeting",
+      "time_zone" => "Europe/Luxembourg",
+      "options" => %{"0" => shift}
+    }
+
+    html =
+      conn
+      |> post(Routes.poll_path(conn, :create, project.id), %{"poll" => params})
+      |> html_response(200)
+
+    assert html =~ ~s(name="poll[kind]" value="helpers")
+    assert html =~ ~s(value="Setup")
+    assert html =~ ~s(name="poll[event_id]")
+  end
+
   test "the new form offers the four kinds", %{conn: conn, project: project} do
     html =
       conn |> get(Routes.poll_path(conn, :new, project.id, kind: :choice)) |> html_response(200)

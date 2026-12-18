@@ -12,7 +12,7 @@ defmodule Keila.InstanceKeys.Cidr do
 
     with {:ok, ip} <- :inet.parse_strict_address(String.to_charlist(address)),
          {:ok, length} <- prefix_length(prefix, bit_size(bits(ip))) do
-      {:ok, {ip, length}}
+      {:ok, normalize_range(ip, length)}
     else
       _ -> :error
     end
@@ -41,6 +41,11 @@ defmodule Keila.InstanceKeys.Cidr do
     <<prefix::bitstring-size(^length), _::bitstring>> = bits
     prefix
   end
+
+  defp normalize_range({0, 0, 0, 0, 0, 0xFFFF, _, _} = ip, length) when length >= 96,
+    do: {unmap(ip), length - 96}
+
+  defp normalize_range(ip, length), do: {ip, length}
 
   # An IPv4 address that arrives on an IPv6 socket.
   defp unmap({0, 0, 0, 0, 0, 0xFFFF, high, low}),

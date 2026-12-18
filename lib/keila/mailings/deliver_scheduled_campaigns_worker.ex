@@ -9,9 +9,8 @@ defmodule Keila.Mailings.DeliverScheduledCampaignsWorker do
   def perform(%Oban.Job{}) do
     # Eventletter: nothing while sending is held, and newsletters that were due
     # during a hold wait for a person (ADR 0036)
-    state = Keila.Operations.Sending.state()
-
-    unless Keila.Operations.Sending.held?() do
+    with false <- Keila.Operations.Maintenance.enabled?(),
+         %{held: false} = state <- Keila.Operations.Sending.state() do
       Mailings.get_campaigns_to_be_delivered(DateTime.utc_now())
       |> Enum.reject(&Keila.Operations.Sending.missed?(&1, state))
       |> Enum.each(fn c ->

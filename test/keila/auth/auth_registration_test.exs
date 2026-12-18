@@ -194,6 +194,17 @@ defmodule Keila.AuthTest.Registration do
   end
 
   @tag :auth
+  test "a second activation link does not activate the same user again" do
+    user = insert!(:user, activated_at: nil)
+    {:ok, first} = Auth.create_token(%{user_id: user.id, scope: "auth.activate"})
+    {:ok, second} = Auth.create_token(%{user_id: user.id, scope: "auth.activate"})
+
+    assert {:ok, activated} = Auth.activate_user_from_token(first.key)
+    assert :error = Auth.activate_user_from_token(second.key)
+    assert Auth.get_user(user.id).activated_at == activated.activated_at
+  end
+
+  @tag :auth
   test "Send activation link" do
     user = insert!(:user, activated_at: nil)
 

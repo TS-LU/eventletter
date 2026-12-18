@@ -9,7 +9,7 @@ defmodule Keila.Application do
   def start(_type, _args) do
     maybe_run_migrations()
     # Eventletter: export files a crash left behind hold personal data
-    Keila.ProjectExport.remove_stale_folders()
+    Keila.ProjectExport.cleanup_on_start()
 
     children =
       [

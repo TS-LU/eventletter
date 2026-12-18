@@ -18,11 +18,25 @@ defmodule Keila.Events.NotificationWorker do
   alias Keila.Mailings.TransactionalMessage
 
   @impl true
-  def perform(%Oban.Job{args: %{"notification_id" => id}}) do
+  def perform(%Oban.Job{args: %{"notification_id" => id}} = job) do
+    # Eventletter: during maintenance no mail goes out, the job waits
+    if Keila.Operations.Maintenance.enabled?(), do: {:snooze, 300}, else: do_perform(id, job)
+  end
+
+  defp do_perform(id, job) do
     Repo.transaction(fn ->
       case lock_notification(id) do
-        %Notification{state: :pending} = notification -> process(notification)
-        _ -> :ok
+        %Notification{state: :pending} = notification ->
+          result = process(notification)
+
+          if match?({:error, _}, result) and job.attempt >= job.max_attempts do
+            mark(notification, :failed)
+          end
+
+          result
+
+        _ ->
+          :ok
       end
     end)
     |> case do
@@ -52,11 +66,21 @@ defmodule Keila.Events.NotificationWorker do
 
     event_ok? =
       case kind do
-        :cancellation -> event.state == :cancelled
-        :update -> event.state == :published and event.version == notification.event_version
-        :reminder -> event.state == :published and not Event.ended?(event)
-        :message -> event.state == :published
-        _ -> event.state == :published
+        :cancellation ->
+          event.state == :cancelled or
+            (event.state == :archived and not is_nil(event.cancelled_at))
+
+        :update ->
+          event.state == :published and event.version == notification.event_version
+
+        :reminder ->
+          event.state == :published and not Event.ended?(event)
+
+        :message ->
+          event.state == :published
+
+        _ ->
+          event.state == :published
       end
 
     participant_ok? =
@@ -83,7 +107,7 @@ defmodule Keila.Events.NotificationWorker do
       end
 
     !!(contact_ok? && event_ok? && participant_ok? &&
-         Keila.Events.Reminders.still_applies?(notification, participant))
+         Keila.Events.Reminders.still_applies?(notification, participant, event))
   end
 
   defp deliver(notification, event, participant) do
@@ -92,6 +116,9 @@ defmodule Keila.Events.NotificationWorker do
         :message ->
           message = event_message(notification)
           {{:message, message}, EventMessages.files(message)}
+
+        kind when kind in [:confirmation, :cancellation] ->
+          {kind, []}
 
         kind ->
           {kind, Events.get_event_attachments(event)}

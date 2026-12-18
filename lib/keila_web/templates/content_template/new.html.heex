@@ -75,7 +75,9 @@
           >
             <option value="">{none_label}</option>
             <%= for layout <- layouts do %>
-              <option value={layout.id}>{layout.name}</option>
+              <option value={layout.id} selected={to_string(layout.id) == @selected_layout}>
+                {layout.name}
+              </option>
             <% end %>
           </select>
         </div>

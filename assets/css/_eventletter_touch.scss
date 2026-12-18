@@ -2,6 +2,9 @@
    Applies only to coarse pointers, so the desktop layout stays as it is. */
 @media (pointer: coarse) {
     /* "html" raises the specificity above the sizes in styles.scss */
+    html button.w-10.h-10,
+    html .wysiwyg--menu button.h-10,
+    html #preview-container button,
     html .button,
     html .button.button--small {
         min-height: 2.75rem;
@@ -13,6 +16,12 @@
     input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
     select {
         min-height: 2.75rem;
+    }
+
+    input[type="checkbox"]:not(.sr-only),
+    input[type="radio"]:not(.sr-only) {
+        width: 1.5rem;
+        height: 1.5rem;
     }
 
     summary {

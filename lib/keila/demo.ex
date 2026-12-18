@@ -98,7 +98,8 @@ defmodule Keila.Demo do
   def next_reset(now \\ DateTime.utc_now()) do
     midnight = DateTime.new!(DateTime.to_date(now), ~T[00:00:00], "Etc/UTC")
     passed = div(DateTime.diff(now, midnight), 3600)
-    DateTime.add(midnight, (div(passed, reset_hours()) + 1) * reset_hours() * 3600)
+    hours = reset_hours()
+    DateTime.add(midnight, min((div(passed, hours) + 1) * hours, 24) * 3600)
   end
 
   @doc "The public demo login as `{email, password}` or `nil`."
@@ -145,7 +146,7 @@ defmodule Keila.Demo do
   # Pages that may be read but not changed.
   @locked_changes [
     ~r{^/account(/|$)},
-    ~r{^/projects/[^/]+/(edit|theme|senders)(/|$)},
+    ~r{^/projects/[^/]+/(edit|theme|senders|settings/members)(/|$)},
     # Uploads of files
     ~r{^/projects/.*/(attachments|files)(/|$)},
     # Everything that sends: invitations, updates, reminders, messages, test
@@ -153,6 +154,9 @@ defmodule Keila.Demo do
     ~r{^/projects/[^/]+/(events|polls|campaigns)/[^/]+/(send|updates|remind|resend)$},
     ~r{^/projects/[^/]+/events/[^/]+/messages/[^/]+/(send|test)$},
     ~r{^/projects/[^/]+/events/[^/]+/email-preview/test$},
+    # A cancelled event and a fixed date are announced by email
+    ~r{^/projects/[^/]+/events/[^/]+/cancel$},
+    ~r{^/projects/[^/]+/polls/[^/]+/fix$},
     ~r{^/projects/[^/]+/polls/[^/]+/preview/test$}
   ]
 

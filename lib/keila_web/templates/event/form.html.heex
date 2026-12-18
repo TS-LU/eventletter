@@ -95,7 +95,7 @@
       <div class="form-row">
         {label(f, :time_zone, dgettext("eventletter", "Time zone"))}
         <%= with_validation(f, :time_zone) do %>
-          {select(f, :time_zone, time_zone_options(), class: "text-black")}
+          {select(f, :time_zone, time_zone_options(@changeset), class: "text-black")}
         <% end %>
       </div>
       <div class="form-row flex items-center gap-2 sm:pt-6">
@@ -181,6 +181,15 @@
         <%= with_validation(f, :reply_mode) do %>
           {select(f, :reply_mode, reply_mode_options(), class: "text-black")}
         <% end %>
+        <p
+          :if={@changeset.data.id && @changeset.data.reply_mode != :opt_out}
+          class="text-sm text-gray-400"
+        >
+          {dgettext(
+            "eventletter",
+            "If you switch to opt-out, people already added who have not replied count as registered."
+          )}
+        </p>
       <% end %>
     </div>
 

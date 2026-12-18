@@ -119,6 +119,7 @@ defmodule KeilaWeb.Operations.MaintenanceTest do
   end
 
   test "links in emails lead on without being counted", %{conn: conn, project: project} do
+    {:ok, _} = Keila.ProjectSettings.update(project.id, %{"tracking_level" => "counted"})
     campaign = insert!(:mailings_campaign, project_id: project.id)
     url = "https://example.org/page"
     link = Keila.Tracking.get_or_register_link(url, campaign.id)

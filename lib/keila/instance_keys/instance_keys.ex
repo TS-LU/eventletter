@@ -103,6 +103,18 @@ defmodule Keila.InstanceKeys do
     :ok
   end
 
+  # Called inside the transaction that changes a password or removes a user.
+  def revoke_owned(user_id) do
+    {_, tokens} =
+      from(t in Token,
+        where: t.user_id == ^user_id and t.scope == @scope,
+        select: %{id: t.id, data: t.data}
+      )
+      |> Repo.delete_all()
+
+    Enum.each(tokens || [], &log(&1, "revoked"))
+  end
+
   def expired?(%Token{expires_at: expires_at}),
     do: DateTime.compare(expires_at, DateTime.utc_now()) == :lt
 

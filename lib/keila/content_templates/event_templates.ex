@@ -43,10 +43,12 @@ defmodule Keila.ContentTemplates.EventTemplates do
   @spec update(ContentTemplate.t(), map()) ::
           {:ok, ContentTemplate.t()} | {:error, Ecto.Changeset.t()}
   def update(%ContentTemplate{kind: :event} = template, params) do
+    retained = Map.take(template.payload || %{}, ~w(change_deadline_days access_code_in_emails))
+
     ContentTemplates.update_template(template, %{
       "name" => params["name"],
       "description" => params["template_description"],
-      "payload" => clean_payload(params["payload"] || %{})
+      "payload" => Map.merge(retained, clean_payload(params["payload"] || %{}))
     })
   end
 
@@ -54,15 +56,17 @@ defmodule Keila.ContentTemplates.EventTemplates do
   @spec create_from_event(Event.t(), String.t()) ::
           {:ok, ContentTemplate.t()} | {:error, Ecto.Changeset.t() | :limit_reached}
   def create_from_event(%Event{} = event, name) do
-    with {:ok, template} <-
-           ContentTemplates.create_template(event.project_id, %{
-             "kind" => "event",
-             "name" => name,
-             "payload" => event_payload(event)
-           }) do
-      :ok = Files.copy_from_event(event, template)
-      {:ok, template}
-    end
+    params = %{
+      "kind" => "event",
+      "name" => name,
+      "payload" => event_payload(event)
+    }
+
+    ContentTemplates.create_with_files(
+      event.project_id,
+      params,
+      &Files.copy_from_event(event, &1)
+    )
   end
 
   @doc """

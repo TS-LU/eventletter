@@ -68,6 +68,29 @@ defmodule KeilaWeb.CampaignResendControllerTest do
     assert Repo.aggregate(from(m in Message, where: m.campaign_id == ^campaign.id), :count) == 2
   end
 
+  test "recipient preview uses a separate POST and errors do not redirect", %{
+    conn: conn,
+    project: project,
+    campaign: campaign
+  } do
+    path = Routes.campaign_resend_path(conn, :show, project.id, campaign.id)
+    preview_path = Routes.campaign_resend_path(conn, :preview, project.id, campaign.id)
+    send_path = Routes.campaign_resend_path(conn, :create, project.id, campaign.id)
+    contact = insert!(:contact, project_id: project.id)
+    page = html_response(get(conn, path), 200) |> Floki.parse_document!()
+    selector = ~s|form[data-test="resend-preview"][method="post"][action="#{preview_path}"]|
+    assert [_] = Floki.find(page, selector)
+    assert preview_path != send_path
+
+    preview = post(recycle(conn), preview_path, emails: contact.email)
+    assert html_response(preview, 200) =~ "1 new recipient"
+    assert Repo.aggregate(from(m in Message, where: m.campaign_id == ^campaign.id), :count) == 1
+
+    failed = post(recycle(conn), send_path, emails: "")
+    assert html_response(failed, 422)
+    assert get_resp_header(failed, "location") == []
+  end
+
   test "drafts have no resend page", %{conn: conn, project: project} do
     {:ok, draft} =
       Mailings.create_campaign(project.id, %{subject: "Draft", settings: %{type: :text}})

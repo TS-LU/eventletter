@@ -24,6 +24,7 @@
             {KeilaWeb.CampaignView.format_file_size(file.byte_size)}
           </span>
           <button
+            :if={@may_manage}
             type="button"
             class="button button--text button--small"
             phx-click="remove-file"

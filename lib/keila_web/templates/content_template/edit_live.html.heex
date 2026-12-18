@@ -65,6 +65,7 @@
         config={%Keila.Mailings.Email.EditorConfig{enable_wysiwyg: settings.enable_wysiwyg}}
         project_id={@current_project.id}
         on_update={&send(self(), {:email_editor, &1})}
+        visual_editor={KeilaWeb.VisualEditor.mode(@campaign)}
       />
     </.form>
   </div>

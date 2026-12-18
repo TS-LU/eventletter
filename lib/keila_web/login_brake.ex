@@ -82,17 +82,32 @@ defmodule KeilaWeb.LoginBrake do
   @doc "The IP address of the visitor, or `nil` when it is not known."
   @spec client_ip(Plug.Conn.t()) :: String.t() | nil
   def client_ip(conn) do
-    remote = conn.remote_ip |> :inet.ntoa() |> to_string()
-
-    with true <- remote in trusted_proxies(),
-         [header | _] <- Plug.Conn.get_req_header(conn, "x-forwarded-for"),
-         last when last != "" <- header |> String.split(",") |> List.last() |> String.trim(),
-         {:ok, ip} <- :inet.parse_address(String.to_charlist(last)) do
-      ip |> :inet.ntoa() |> to_string()
+    # A proxy may add its own header line instead of appending to the one the
+    # visitor sent, so the last entry of the last line counts.
+    with true <- trusted_proxy?(remote_address(conn)),
+         [_ | _] = headers <- Plug.Conn.get_req_header(conn, "x-forwarded-for"),
+         last when last != "" <-
+           headers |> Enum.join(",") |> String.split(",") |> List.last() |> String.trim(),
+         {:ok, ip} <- :inet.parse_strict_address(String.to_charlist(last)) do
+      format_address(ip)
     else
       _ -> nil
     end
   end
+
+  @doc "Whether the address is one of `TRUSTED_PROXIES`, single or in a range."
+  @spec trusted_proxy?(String.t()) :: boolean()
+  def trusted_proxy?(address), do: Keila.InstanceKeys.Cidr.member?(address, trusted_proxies())
+
+  @doc "The address of the other end of the connection."
+  @spec remote_address(Plug.Conn.t()) :: String.t()
+  def remote_address(conn), do: format_address(conn.remote_ip)
+
+  # An IPv4 address that arrives in IPv6 form is the same address.
+  defp format_address({0, 0, 0, 0, 0, 0xFFFF, high, low}),
+    do: format_address({div(high, 256), rem(high, 256), div(low, 256), rem(low, 256)})
+
+  defp format_address(ip), do: ip |> :inet.ntoa() |> to_string()
 
   defp subjects(conn, email) do
     account = if Keila.Demo.public_login?(email), do: [], else: [{:account, email}]

@@ -62,6 +62,19 @@ defmodule Keila.Events do
   # Events
   # ---------------------------------------------------------------------------
 
+  # Match Event.ended?/2. Both stored timestamps are UTC without a zone.
+  defmacrop effective_end(event) do
+    quote do
+      fragment(
+        "COALESCE(?, (((? AT TIME ZONE 'UTC' AT TIME ZONE ?)::date + TIME '23:59:59') AT TIME ZONE ?) AT TIME ZONE 'UTC')",
+        unquote(event).ends_at,
+        unquote(event).starts_at,
+        unquote(event).time_zone,
+        unquote(event).time_zone
+      )
+    end
+  end
+
   @doc """
   Lists the events of a project. Options:
 
@@ -88,12 +101,12 @@ defmodule Keila.Events do
     case period do
       :upcoming ->
         query
-        |> where([e], coalesce(e.ends_at, e.starts_at) >= ^now)
+        |> where([e], effective_end(e) >= type(^now, :utc_datetime_usec))
         |> order_by([e], asc: e.starts_at)
 
       :past ->
         query
-        |> where([e], coalesce(e.ends_at, e.starts_at) < ^now)
+        |> where([e], effective_end(e) < type(^now, :utc_datetime_usec))
         |> order_by([e], desc: e.starts_at)
 
       :all ->
@@ -158,7 +171,7 @@ defmodule Keila.Events do
     from(e in Event,
       where: e.project_id == ^project_id,
       where: e.state not in [:cancelled, :archived],
-      where: coalesce(e.ends_at, e.starts_at) >= ^now
+      where: effective_end(e) >= type(^now, :utc_datetime_usec)
     )
     |> Repo.aggregate(:count)
   end
@@ -169,14 +182,27 @@ defmodule Keila.Events do
   """
   @spec get_next_event(Keila.Projects.Project.id(), DateTime.t()) :: Event.t() | nil
   def get_next_event(project_id, now \\ DateTime.utc_now()) do
-    from(e in Event,
-      where: e.project_id == ^project_id,
-      where: e.state not in [:cancelled, :archived],
-      where: coalesce(e.ends_at, e.starts_at) >= ^now,
-      order_by: [asc: e.starts_at, asc: e.id],
-      limit: 1
-    )
+    from(e in next_event_candidates(now), where: e.project_id == ^project_id, limit: 1)
     |> Repo.one()
+  end
+
+  @doc "Next or current event per project for the overview."
+  def next_events_by_project(project_ids, now) do
+    from(e in next_event_candidates(now),
+      where: e.project_id in ^project_ids,
+      distinct: e.project_id,
+      select: {e.project_id, e}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  defp next_event_candidates(now) do
+    from(e in Event,
+      where: e.state not in [:cancelled, :archived],
+      where: effective_end(e) >= type(^now, :utc_datetime_usec),
+      order_by: [asc: e.starts_at, asc: e.id]
+    )
   end
 
   @spec get_project_event(Keila.Projects.Project.id(), Event.id()) :: Event.t() | nil
@@ -290,21 +316,48 @@ defmodule Keila.Events do
 
       if event.state in [:cancelled, :archived], do: Repo.rollback(:event_closed)
 
-      with {:ok, updated} <- Repo.update(Event.update_changeset(event, params)) do
-        if updated.version != event.version do
-          audit!(updated, nil, actor, "event_updated", event.version, updated.version)
+      changeset = Event.update_changeset(event, params)
+
+      with {:ok, updated} <- Repo.update(changeset) do
+        sync_initial_states(event, updated)
+
+        cond do
+          updated.version != event.version ->
+            audit!(updated, nil, actor, "event_updated", event.version, updated.version)
+
+          map_size(changeset.changes) > 0 ->
+            audit!(updated, nil, actor, "event_updated", nil, nil)
+
+          true ->
+            :ok
         end
 
         promote_waiting(updated)
+        enqueue_pending_notifications(updated)
         updated
       else
         {:error, changeset} -> Repo.rollback(changeset)
       end
     end)
-    |> tap(fn
-      {:ok, updated} -> enqueue_pending_notifications(updated)
-      _ -> :ok
-    end)
+  end
+
+  # Eventletter: people without a reply follow a changed reply mode
+  defp sync_initial_states(previous, event) do
+    old = initial_state(previous.reply_mode)
+    new = initial_state(event.reply_mode)
+
+    if old != new do
+      event
+      |> participants_query()
+      |> where([p], p.state == ^old and is_nil(p.replied_at))
+      |> Repo.update_all(set: [state: new, updated_at: now()])
+    end
+
+    if event.reply_mode == :opt_out and not is_nil(event.capacity) and
+         (old != new or previous.capacity != event.capacity) and
+         places_taken(event) > event.capacity do
+      Repo.rollback(:capacity_exceeded)
+    end
   end
 
   @doc """
@@ -365,37 +418,46 @@ defmodule Keila.Events do
   def cancel_event(%Event{} = event, actor, opts \\ []) do
     now = now()
 
-    Repo.transaction(fn ->
-      event = lock_event!(event)
+    Repo.transaction(
+      fn ->
+        event = lock_event!(event)
 
-      if event.state in [:cancelled, :archived], do: Repo.rollback(:event_closed)
+        if event.state in [:cancelled, :archived], do: Repo.rollback(:event_closed)
 
-      event =
+        event =
+          event
+          |> Ecto.Changeset.change(
+            state: :cancelled,
+            cancelled_at: now,
+            version: event.version + 1
+          )
+          |> Repo.update!()
+
+        audit!(event, nil, actor, "event_cancelled", nil, "cancelled")
+
+        if Keyword.get(opts, :notify, true) do
+          confirmed =
+            from(n in Notification,
+              where: n.event_id == ^event.id and n.kind == :confirmation,
+              select: n.participant_id
+            )
+
+          invited? = not is_nil(event.invitations_sent_at)
+
+          event
+          |> participants_query()
+          |> where([p], ^invited? or p.id in subquery(confirmed))
+          |> where([p], p.state not in [:declined, :cancelled_by_organiser])
+          |> where([p], not is_nil(p.contact_id))
+          |> Repo.all()
+          |> Enum.each(&insert_notification!(event, &1, :cancellation))
+        end
+
+        enqueue_pending_notifications(event)
         event
-        |> Ecto.Changeset.change(
-          state: :cancelled,
-          cancelled_at: now,
-          version: event.version + 1
-        )
-        |> Repo.update!()
-
-      audit!(event, nil, actor, "event_cancelled", nil, "cancelled")
-
-      if Keyword.get(opts, :notify, true) and event.invitations_sent_at do
-        event
-        |> participants_query()
-        |> where([p], p.state not in [:declined, :cancelled_by_organiser])
-        |> where([p], not is_nil(p.contact_id))
-        |> Repo.all()
-        |> Enum.each(&insert_notification!(event, &1, :cancellation))
-      end
-
-      event
-    end)
-    |> tap(fn
-      {:ok, event} -> enqueue_pending_notifications(event)
-      _ -> :ok
-    end)
+      end,
+      timeout: :timer.minutes(5)
+    )
   end
 
   @spec archive_event(Event.t(), actor()) :: {:ok, Event.t()} | {:error, Ecto.Changeset.t()}
@@ -410,6 +472,14 @@ defmodule Keila.Events do
   @spec delete_event(Event.t()) :: {:ok, Event.t()} | {:error, term()}
   def delete_event(%Event{state: :draft, invitations_sent_at: nil} = event) do
     Repo.transaction(fn ->
+      event = lock_event!(event)
+
+      if event.state != :draft or not is_nil(event.invitations_sent_at),
+        do: Repo.rollback(:invitations_sent)
+
+      if Repo.exists?(from(s in Keila.Events.Series, where: s.source_event_id == ^event.id)),
+        do: Repo.rollback(:series_source)
+
       # The draft can be restored from the trash for 30 days (ADR 0015).
       :ok = Keila.Trash.put_event(event)
 
@@ -510,24 +580,19 @@ defmodule Keila.Events do
         {:error, :not_supported}
 
       true ->
-        initial_state = initial_state(event.reply_mode)
-
         Repo.transaction(fn ->
           event = lock_event!(event)
+          if event.state in [:cancelled, :archived], do: Repo.rollback(:event_closed)
+          if event.reply_mode == :open, do: Repo.rollback(:not_supported)
+          initial_state = initial_state(event.reply_mode)
 
           contact_ids =
             from(c in Contact,
               where: c.project_id == ^event.project_id and c.id in ^contact_ids,
+              where: c.id in subquery(invitation_contact_ids(event)),
               select: c.id
             )
             |> Repo.all()
-
-          if event.reply_mode == :opt_out and event.capacity do
-            planned = event |> participants_query() |> Repo.aggregate(:count)
-
-            if planned + length(contact_ids) > event.capacity,
-              do: Repo.rollback(:capacity_exceeded)
-          end
 
           now = now()
 
@@ -546,11 +611,16 @@ defmodule Keila.Events do
             end)
 
           {count, _} =
-            Repo.insert_all(Participant, rows,
+            insert_participants(rows,
               on_conflict: :nothing,
               conflict_target:
                 {:unsafe_fragment, "(event_id, contact_id) WHERE contact_id IS NOT NULL"}
             )
+
+          if event.reply_mode == :opt_out and not is_nil(event.capacity) and
+               places_taken(event) > event.capacity do
+            Repo.rollback(:capacity_exceeded)
+          end
 
           # The source (for example the segment names) is kept for the send
           # check (ADR 0009).
@@ -563,8 +633,8 @@ defmodule Keila.Events do
   end
 
   @doc """
-  Removes a participant. Before invitations were sent the row is deleted;
-  afterwards the participant is marked `cancelled_by_organiser`.
+  Deletes the row for drafts only. Published registrations retain their event
+  for the retention period and are marked `cancelled_by_organiser`.
   """
   @spec remove_participant(Participant.t(), actor()) :: {:ok, Participant.t()} | {:error, term()}
   def remove_participant(%Participant{} = participant, actor) do
@@ -574,22 +644,28 @@ defmodule Keila.Events do
       event = lock_event!(event)
 
       result =
-        if is_nil(event.invitations_sent_at),
+        if event.state == :draft and is_nil(event.invitations_sent_at),
           do: Repo.delete(participant),
           else: set_state(participant, event, :cancelled_by_organiser, actor)
 
       case result do
         {:ok, removed} ->
           promote_waiting(event)
+          enqueue_pending_notifications(event)
           removed
 
         {:error, reason} ->
           Repo.rollback(reason)
       end
     end)
-    |> tap(fn
-      {:ok, _} -> enqueue_pending_notifications(event)
-      _ -> :ok
+  end
+
+  defp insert_participants(rows, opts) do
+    rows
+    |> Enum.chunk_every(1_000)
+    |> Enum.reduce({0, nil}, fn batch, {total, _} ->
+      {n, _} = Repo.insert_all(Participant, batch, opts)
+      {total + n, nil}
     end)
   end
 
@@ -612,6 +688,15 @@ defmodule Keila.Events do
   @spec get_event_participant(Event.t(), Participant.id()) :: Participant.t() | nil
   def get_event_participant(%Event{id: event_id}, id) do
     Repo.get_by(Participant, event_id: event_id, id: id)
+  end
+
+  @doc false
+  def invitation_contact_ids(event) do
+    from(c in Contact, where: c.project_id == ^event.project_id, select: c.id)
+    |> Keila.Contacts.Query.apply(
+      filter: Keila.Events.Registrations.audience_filter(nil),
+      sort: false
+    )
   end
 
   defp participants_query(%Event{id: event_id}) do
@@ -679,7 +764,7 @@ defmodule Keila.Events do
   the number stays.
 
   Checks reply mode, event state, deadlines and places in one transaction.
-  The event row is locked when a capacity is set. Organisers (`{:user, id}`)
+  The event row is locked before reading the reply. Organisers (`{:user, id}`)
   are not bound by deadlines.
 
   With a waiting list, a reply that finds no place puts the person on it
@@ -697,8 +782,7 @@ defmodule Keila.Events do
     actor = Keyword.get(opts, :actor, :participant)
 
     Repo.transaction(fn ->
-      event = Repo.get!(Event, participant.event_id)
-      event = if event.capacity, do: lock_event!(event), else: event
+      event = lock_event!(%Event{id: participant.event_id})
       participant = Repo.get!(Participant, participant.id)
 
       with :ok <- check_event_open(event),
@@ -707,20 +791,21 @@ defmodule Keila.Events do
            :ok <- check_deadlines(event, participant, actor),
            guests = guests_for(event, participant, action, opts),
            {:ok, new_state} <- check_capacity(event, participant, wanted_state, guests) do
-        if new_state == participant.state and guests == participant.guest_count do
-          participant
-        else
-          updated = do_set_state(participant, event, new_state, actor, guests)
-          promote_waiting(event)
-          Repo.get!(Participant, updated.id)
-        end
+        result =
+          if new_state == participant.state and guests == participant.guest_count do
+            participant
+          else
+            updated = do_set_state(participant, event, new_state, actor, guests)
+
+            # Eventletter: only the notifications of this change are enqueued
+            event |> promote_waiting() |> enqueue_notifications()
+            Repo.get!(Participant, updated.id)
+          end
+
+        result
       else
         {:error, reason} -> Repo.rollback(reason)
       end
-    end)
-    |> tap(fn
-      {:ok, updated} -> enqueue_pending_notifications(%Event{id: updated.event_id})
-      _ -> :ok
     end)
   end
 
@@ -741,6 +826,26 @@ defmodule Keila.Events do
   end
 
   defp guests_for(_event, _participant, _action, _opts), do: 0
+
+  @doc """
+  Signs a participant out, also after deadlines and for a closed event, and
+  lets the waiting list move up.
+  """
+  @spec sign_out(Participant.t()) :: :ok
+  def sign_out(%Participant{id: id, event_id: event_id}) do
+    {:ok, _} =
+      Repo.transaction(fn ->
+        event = lock_event!(%Event{id: event_id})
+        participant = Repo.get!(Participant, id)
+
+        if participant.state not in [:declined, :cancelled_by_organiser] do
+          do_set_state(participant, event, :declined, :participant, 0)
+          event |> promote_waiting() |> enqueue_notifications()
+        end
+      end)
+
+    :ok
+  end
 
   @doc """
   Returns why the participant cannot reply on the public page right now, or
@@ -839,12 +944,26 @@ defmodule Keila.Events do
     |> Repo.one()
   end
 
+  @doc """
+  Whether a change to the event can give a place to someone on the waiting
+  list, who then gets an email.
+  """
+  @spec someone_may_move_up?(Event.t()) :: boolean()
+  def someone_may_move_up?(%Event{state: :published} = event) do
+    Participant
+    |> where([p], p.event_id == ^event.id)
+    |> where([p], p.state == :waitlisted and not is_nil(p.contact_id))
+    |> Repo.exists?()
+  end
+
+  def someone_may_move_up?(%Event{}), do: false
+
   # Gives free places to the waiting list, in the order in which people joined
   # it. Who does not fit with their guests waits on; a smaller group behind
   # them can move up. The caller holds the lock on the event.
   defp promote_waiting(%Event{waitlist_enabled: true, state: :published} = event) do
     if passed?(event.starts_at, DateTime.utc_now()) do
-      :ok
+      []
     else
       free = if event.capacity, do: event.capacity - places_taken(event)
 
@@ -853,23 +972,22 @@ defmodule Keila.Events do
       |> where([p], p.state == :waitlisted and not is_nil(p.contact_id))
       |> order_by([p], asc: p.waitlisted_at, asc: p.id)
       |> Repo.all()
-      |> Enum.reduce(free, &promote(event, &1, &2))
-
-      :ok
+      |> Enum.flat_map_reduce(free, &promote(event, &1, &2))
+      |> elem(0)
     end
   end
 
-  defp promote_waiting(%Event{}), do: :ok
+  defp promote_waiting(%Event{}), do: []
 
   defp promote(event, participant, free) do
     needed = 1 + participant.guest_count
 
     if is_nil(free) or needed <= free do
       do_set_state(participant, event, :accepted, :system, participant.guest_count)
-      insert_promotion!(event, participant)
-      free && free - needed
+      {:ok, notification} = insert_promotion!(event, participant)
+      {List.wrap(notification.id), free && free - needed}
     else
-      free
+      {[], free}
     end
   end
 
@@ -1064,38 +1182,42 @@ defmodule Keila.Events do
         {:error, :no_sender}
 
       true ->
-        Repo.transaction(fn ->
-          event = lock_event!(event)
+        Repo.transaction(
+          fn ->
+            event = lock_event!(event)
 
-          invited =
-            from(n in Notification,
-              where: n.event_id == ^event.id and n.kind in [:invitation, :confirmation],
-              select: n.participant_id
-            )
+            if event.state in [:cancelled, :archived], do: Repo.rollback(:event_closed)
+            if is_nil(event.sender_id), do: Repo.rollback(:no_sender)
 
-          participants =
+            invited =
+              from(n in Notification,
+                where: n.event_id == ^event.id and n.kind in [:invitation, :confirmation],
+                select: n.participant_id
+              )
+
+            participants =
+              event
+              |> participants_query()
+              |> where([p], not is_nil(p.contact_id) and p.state != :cancelled_by_organiser)
+              |> where([p], p.id not in subquery(invited))
+              |> where([p], p.contact_id in subquery(invitation_contact_ids(event)))
+              |> Repo.all()
+
+            Enum.each(participants, &insert_notification!(event, &1, :invitation))
+
             event
-            |> participants_query()
-            |> where([p], not is_nil(p.contact_id) and p.state != :cancelled_by_organiser)
-            |> where([p], p.id not in subquery(invited))
-            |> Repo.all()
+            |> Ecto.Changeset.change(
+              state: :published,
+              invitations_sent_at: event.invitations_sent_at || now()
+            )
+            |> Repo.update!()
 
-          Enum.each(participants, &insert_notification!(event, &1, :invitation))
-
-          event
-          |> Ecto.Changeset.change(
-            state: :published,
-            invitations_sent_at: event.invitations_sent_at || now()
-          )
-          |> Repo.update!()
-
-          audit!(event, nil, actor, "invitations_sent", nil, to_string(length(participants)))
-          length(participants)
-        end)
-        |> tap(fn
-          {:ok, _} -> enqueue_pending_notifications(event)
-          _ -> :ok
-        end)
+            audit!(event, nil, actor, "invitations_sent", nil, to_string(length(participants)))
+            enqueue_pending_notifications(event)
+            length(participants)
+          end,
+          timeout: :timer.minutes(5)
+        )
     end
   end
 
@@ -1133,8 +1255,20 @@ defmodule Keila.Events do
   @doc "Sends the email that confirms a registration, with the personal link."
   @spec send_confirmation(Event.t(), Participant.t()) :: :ok
   def send_confirmation(%Event{} = event, %Participant{} = participant) do
+    {:ok, :ok} =
+      Repo.transaction(fn ->
+        :ok = record_confirmation(event, participant)
+        enqueue_pending_notifications(event)
+      end)
+
+    :ok
+  end
+
+  @doc "Records the confirmation while the registration still holds the event lock."
+  @spec record_confirmation(Event.t(), Participant.t()) :: :ok
+  def record_confirmation(%Event{} = event, %Participant{} = participant) do
     insert_notification!(event, participant, :confirmation)
-    enqueue_pending_notifications(event)
+    :ok
   end
 
   @doc """
@@ -1143,33 +1277,33 @@ defmodule Keila.Events do
   """
   @spec send_updates(Event.t(), actor()) :: {:ok, non_neg_integer()} | {:error, term()}
   def send_updates(%Event{} = event, actor) do
-    Repo.transaction(fn ->
-      event = lock_event!(event)
+    Repo.transaction(
+      fn ->
+        event = lock_event!(event)
 
-      if event.state != :published, do: Repo.rollback(:event_closed)
+        if event.state != :published, do: Repo.rollback(:event_closed)
 
-      participants =
-        event
-        |> participants_query()
-        |> where([p], not is_nil(p.contact_id))
-        |> where([p], p.state not in [:declined, :cancelled_by_organiser])
-        |> Repo.all()
+        participants =
+          event
+          |> participants_query()
+          |> where([p], not is_nil(p.contact_id))
+          |> where([p], p.state not in [:declined, :cancelled_by_organiser])
+          |> Repo.all()
 
-      count =
-        Enum.count(participants, fn participant ->
-          match?(
-            {:ok, %Notification{id: id}} when not is_nil(id),
-            insert_notification(event, participant, :update)
-          )
-        end)
+        count =
+          Enum.count(participants, fn participant ->
+            match?(
+              {:ok, %Notification{id: id}} when not is_nil(id),
+              insert_notification(event, participant, :update)
+            )
+          end)
 
-      audit!(event, nil, actor, "updates_sent", nil, to_string(count))
-      count
-    end)
-    |> tap(fn
-      {:ok, _} -> enqueue_pending_notifications(event)
-      _ -> :ok
-    end)
+        audit!(event, nil, actor, "updates_sent", nil, to_string(count))
+        enqueue_pending_notifications(event)
+        count
+      end,
+      timeout: :timer.minutes(5)
+    )
   end
 
   @doc """
@@ -1206,8 +1340,17 @@ defmodule Keila.Events do
   def enqueue_pending_notifications(%Event{id: event_id}) do
     from(n in Notification, where: n.event_id == ^event_id and n.state == :pending, select: n.id)
     |> Repo.all()
-    |> Enum.map(&Keila.Events.NotificationWorker.new(%{"notification_id" => &1}))
-    |> Oban.insert_all()
+    |> enqueue_notifications()
+  end
+
+  defp enqueue_notifications(ids) do
+    ids
+    |> Enum.chunk_every(500)
+    |> Enum.each(fn batch ->
+      batch
+      |> Enum.map(&Keila.Events.NotificationWorker.new(%{"notification_id" => &1}))
+      |> Oban.insert_all()
+    end)
 
     :ok
   end
@@ -1271,7 +1414,16 @@ defmodule Keila.Events do
   """
   @spec attendance_counts(Event.t()) :: %{atom() => non_neg_integer()}
   def attendance_counts(%Event{} = event) do
-    counts = event |> attendance_list() |> Enum.frequencies_by(& &1.attendance)
+    counts =
+      event
+      |> participants_query()
+      |> where([p], not is_nil(p.contact_id) and p.state != :cancelled_by_organiser)
+      |> where([p], not is_nil(p.attendance))
+      |> group_by([p], p.attendance)
+      |> select([p], {p.attendance, count(p.id)})
+      |> Repo.all()
+      |> Map.new()
+
     Map.new(Participant.attendance_values(), &{&1, Map.get(counts, &1, 0)})
   end
 
@@ -1335,12 +1487,8 @@ defmodule Keila.Events do
   defp csv_field(nil), do: ""
 
   defp csv_field(value) do
-    value = to_string(value)
     # Prevent formula injection in spreadsheet applications.
-    value =
-      if String.starts_with?(value, ["=", "+", "-", "@", "\t", "\r"]),
-        do: "'" <> value,
-        else: value
+    value = value |> to_string() |> Keila.Tables.safe_text()
 
     if String.contains?(value, [",", "\"", "\n", "\r"]),
       do: "\"" <> String.replace(value, "\"", "\"\"") <> "\"",
@@ -1392,7 +1540,7 @@ defmodule Keila.Events do
          {:ok, data} <- File.read(path),
          :ok <- check_pdf(data) do
       Repo.transaction(fn ->
-        event = lock_event!(event)
+        event = lock_editable_event!(event)
         existing = get_event_attachments(event)
         size = byte_size(data)
 
@@ -1434,6 +1582,7 @@ defmodule Keila.Events do
       when event_id == event.id do
     with :ok <- check_editable(event) do
       Repo.transaction(fn ->
+        event = lock_editable_event!(event)
         deleted = Repo.delete!(attachment)
         audit!(event, nil, actor, "attachment_removed", attachment.filename, nil)
         deleted
@@ -1491,6 +1640,15 @@ defmodule Keila.Events do
        Enum.map(rows, fn {filename, content_type, data} ->
          Swoosh.Attachment.new({:data, data}, filename: filename, content_type: content_type)
        end)}
+    end
+  end
+
+  defp lock_editable_event!(event) do
+    event = lock_event!(event)
+
+    case check_editable(event) do
+      :ok -> event
+      {:error, reason} -> Repo.rollback(reason)
     end
   end
 

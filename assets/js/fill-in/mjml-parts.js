@@ -4,7 +4,7 @@
 // because MJML with Liquid is not valid XML; the parts are located by tag.
 
 const PART =
-  /<mj-(text|button)\b([^>]*)>([\s\S]*?)<\/mj-\1>|<mj-image\b([^>]*?)(\/>|>\s*<\/mj-image>)/g
+  /<mj-(text|button)\b((?:"[^"]*"|'[^']*'|[^"'>])*)>([\s\S]*?)<\/mj-\1>|<mj-image\b((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/>|>\s*<\/mj-image>)/g
 const FOOTER_SECTION = /<mj-section\b[^>]*eventletter-footer[^>]*>[\s\S]*?<\/mj-section>/
 const BODY_OPEN = /<mj-body\b[^>]*>/
 // Content that the fill-in mode does not edit
@@ -67,6 +67,9 @@ export const setAttr = (attrs, name, value) => {
   return `${attrs} ${name}="${encode(value)}"`
 }
 
+// Keep all source offsets stable, including those after non-BMP characters.
+const maskComments = mjml => mjml.replace(/<!--[\s\S]*?-->/g, comment => " ".repeat(comment.length))
+
 const bodyStart = (mjml) => {
   const match = BODY_OPEN.exec(mjml)
   return match ? match.index + match[0].length : 0
@@ -79,24 +82,26 @@ const footerSpan = (mjml) => {
 
 /** The parts in document order, without the locked footer. */
 export function findParts(mjml) {
-  const from = bodyStart(mjml)
-  const footer = footerSpan(mjml)
+  const searchable = maskComments(mjml)
+  const from = bodyStart(searchable)
+  const footer = footerSpan(searchable)
   const parts = []
   PART.lastIndex = from
   let match
-  while ((match = PART.exec(mjml))) {
+  while ((match = PART.exec(searchable))) {
     const start = match.index
     const end = start + match[0].length
     if (footer && start >= footer[0] && end <= footer[1]) continue
     if (match[1]) {
       const kind = match[1]
       const attrs = match[2]
+      const contentEnd = end - ("</mj-" + kind + ">").length
       parts.push({
         kind,
         start,
         end,
         attrs,
-        content: match[3],
+        content: mjml.slice(contentEnd - match[3].length, contentEnd),
         href: kind === "button" ? getAttr(attrs, "href") : ""
       })
     } else {
@@ -119,6 +124,7 @@ export function findParts(mjml) {
 
 /** Number of parts that only the code view can edit. */
 export function countOther(mjml) {
+  mjml = maskComments(mjml)
   const from = bodyStart(mjml)
   const footer = footerSpan(mjml)
   let count = 0
@@ -177,7 +183,7 @@ export function addPart(mjml, kind, after = null, label = "") {
   const element = newPart(kind, label)
   if (after) return splice(mjml, after.end, after.end, `\n${element}`)
 
-  const footer = footerSpan(mjml)
+  const footer = footerSpan(maskComments(mjml))
   const at = footer ? footer[0] : mjml.lastIndexOf("</mj-body>")
   const section = `<mj-section>\n<mj-column>\n${element}\n</mj-column>\n</mj-section>\n`
   if (at < 0) return mjml

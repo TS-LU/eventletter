@@ -192,6 +192,13 @@ defmodule Keila.Contacts.Query do
     do: raise(~s{Unsupported filter "#{field}": "#{inspect(value)}"})
 
   defp build_message_conditions(input) do
+    # Eventletter: saved segments may still use the old name of the field
+    input =
+      case Map.fetch(input, "complained_at") do
+        :error -> input
+        {:ok, value} -> Map.put_new(input, "complaint_received_at", value)
+      end
+
     base_condition = dynamic([m], m.contact_id == parent_as(:contact).id)
 
     @message_fields
@@ -208,7 +215,11 @@ defmodule Keila.Contacts.Query do
     hard_bounce_condition = build_message_condition(:hard_bounce_received_at, value)
     soft_bounce_condition = build_message_condition(:soft_bounce_received_at, value)
 
-    dynamic([], ^hard_bounce_condition or ^soft_bounce_condition)
+    case value do
+      nil -> dynamic([], ^hard_bounce_condition and ^soft_bounce_condition)
+      %{"$empty" => true} -> dynamic([], ^hard_bounce_condition and ^soft_bounce_condition)
+      _ -> dynamic([], ^hard_bounce_condition or ^soft_bounce_condition)
+    end
   end
 
   defp build_message_condition(field, %{"$gt" => value}),

@@ -62,9 +62,9 @@ defmodule KeilaWeb.Api.Schema do
         description: "Current page of items (zero-indexed)",
         example: 0
       },
-      page_size: %OpenApiSpex.Schema{
+      count: %OpenApiSpex.Schema{
         type: :integer,
-        description: "Number of items per page",
+        description: "Total number of matching items",
         example: 50
       },
       page_count: %OpenApiSpex.Schema{
@@ -108,6 +108,10 @@ defmodule KeilaWeb.Api.Schema do
       },
       type: :object
     }
+    # Eventletter: a request without `data` gets an error, not a crash
+    |> then(
+      &if Keyword.get(opts, :optional_data, false), do: &1, else: Map.put(&1, :required, [:data])
+    )
     |> maybe_add_meta(meta)
     |> maybe_put_pagination(with_pagination?)
     |> maybe_put_required(required)

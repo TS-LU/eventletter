@@ -35,6 +35,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.4.4 | Clicks per link can be counted without knowing who clicked, off unless chosen; remarks in polls are removed with the contact; the timed jobs of an instance can be shifted |
 | 0.4.5 | Who opened or clicked is removed after a set time; refused emails are tried again; for those who run their own instance: keys of the instance, health checks, state and numbers, stop sending and a maintenance mode |
 | 0.4.6 | Fixes from the code check: no recipient data in summaries and logs, correct numbers in reports and lists, and much less data read for long lists and exports |
+| 0.5.0 | The checked state after several rounds of fixes in sending, events, polls, campaigns, forms and the interface on phone, tablet and computer; no new features |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -52,8 +53,6 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| 0.4.7 | Further fixes from the code check: usability and accessibility on computer, phone and tablet |
-| 0.5.0 | The checked, stable state: no new features |
 | 0.5.1 | Writing without code: simple placeholders for emails, names without code and adapted to the language, for example `%Vorname%`, `%Name%`, `%E-Mail%` in German and `%Prénom%`, `%Nom%`, `%E-mail%` in French (English and Luxembourgish in the same way). All variants point to the same Liquid fields (`{{ contact.first_name }}` and so on) and can have a fallback value. Buttons "Insert placeholder" in the visual editor, in the fill-in mode and in the subject line, labelled in the language of the interface. With it: event block in newsletters and a calendar attachment (ICS) in emails |
 | 0.5.2 | Luxembourgish for the whole interface, step by step: sign-in and account first, then events, polls and settings; the dates in the French interface follow the interface language instead of the browser language; `lb` added to the languages of the interface, so that Luxembourgish texts that exist already, such as the notes before the start, are shown |
 | 0.5.3 | Delivery, sign-in and backup: download of the full backup from the page "Backups" (ADR 0024, draft): the backup script prepares an encrypted copy in a folder that the application can only read; for administrators only, after confirming again with the password and the second factor or passkey, with the passphrase entered at the download, a warning that the file holds all personal data of the members, a log entry, an email to the owner and a limit per hour. Without that folder nothing is offered. Reading returned emails (bounces) from a mailbox through IMAP and matching them to the participant, with a hint where the mail server reports a delivery; device groups of opens and clicks (phone, computer, privacy proxy) as sums, without storing the user agent; sign-in with a passkey alone, without a password |
@@ -78,6 +77,21 @@ Not planned for a date. Frozen on purpose until the versions above are done.
   `mix hex.outdated` and `npm audit`, rebuild the image on the current Elixir
   and Erlang base, patch release when something relevant to security changed
   (ADR 0018).
+- After 0.5.0: the CSV import writes contacts in batches instead of row by
+  row, with the same conflict rules and line numbers in error messages.
+- After 0.5.0: update Alpine.js from version 2 to 3, with browser tests for the
+  affected pages first, and replace `ex_rated` for the rate limits.
+- After 0.5.0: the comparison of dossiers asks the database once for all
+  dossiers, and the tests run the same HTML parser as production.
+- After 0.5.0: retry a message after a short database error without sending
+  it twice (the delivery job is not repeated on purpose today).
+- After 0.5.0: the delivery job renders mails with counting links per batch
+  instead of per recipient, and the PDF archive stops early at the page limit.
+- After 0.5.0: exports are requested with POST and a token instead of a link
+  (sign-out by link stays because of links in emails).
+- After 0.5.0: a basic content security policy and referrer policy for the
+  whole application, once the scripts of the interface run without
+  `unsafe-eval`.
 - **idna** stays at 7.1.0 (EEF-CVE-2026-117678) until hackney (`~> 7.1.0`) and
   swoosh (`< 8.0.0`) allow 8.0.
 

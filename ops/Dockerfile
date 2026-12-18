@@ -25,14 +25,21 @@ RUN mix deps.clean mime --build && \
 
 FROM elixir:1.20-otp-29-alpine
 ENV HOME=/opt/app
+# Eventletter: the release cookie is part of the public image, so the Erlang
+# node only listens inside its own container.
+ENV RELEASE_DISTRIBUTION=name
+ENV RELEASE_NODE=keila@127.0.0.1
+ENV ERL_AFLAGS="-kernel inet_dist_use_interface {127,0,0,1}"
+ENV ERL_EPMD_ADDRESS=127.0.0.1
 
 WORKDIR ${HOME}
 COPY --from=build _build/prod/rel/keila ${HOME}
-RUN apk add openssl
+RUN apk add openssl su-exec
 RUN mkdir -p ${HOME} && \
     adduser -s /bin/sh -u 1001 -G root -h ${HOME} -S -D default && \
     chown -R 1001:0 ${HOME}
-ENTRYPOINT ["/opt/app/bin/keila"]
+COPY --chmod=0755 ops/entrypoint.sh /usr/local/bin/entrypoint
+ENTRYPOINT ["/usr/local/bin/entrypoint"]
 CMD ["start"]
 
 # Eventletter: the state of the sources the image was built from (ADR 0036)

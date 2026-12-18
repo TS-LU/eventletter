@@ -132,8 +132,29 @@ defmodule Keila.Mailings.DoubleOptInMessage do
 
     assigns
     |> Map.put_new_lazy("double_opt_in_link", fn -> get_double_opt_in_link(form, form_params) end)
-    |> Map.put("contact", form_params.params)
+    |> Map.put("contact", plain_values(form_params.params))
   end
+
+  # Eventletter: what a visitor typed is shown as text. The Markdown of the email
+  # keeps raw HTML, so characters that would start a tag, a link or an image are
+  # left out; a stranger could put an address of someone else into the form.
+  @doc false
+  def plain_values(value) when is_binary(value) do
+    cleaned =
+      value
+      |> String.replace(~r/[\r\n]+/, " ")
+      |> String.replace(~w(< > [ ] `), "")
+      |> String.replace(~r{://|www\.}i, "")
+
+    # Removing can join the parts around it into a new match
+    if cleaned == value, do: cleaned, else: plain_values(cleaned)
+  end
+
+  def plain_values(value) when is_map(value),
+    do: Map.new(value, fn {k, v} -> {k, plain_values(v)} end)
+
+  def plain_values(value) when is_list(value), do: Enum.map(value, &plain_values/1)
+  def plain_values(value), do: value
 
   defp maybe_put_default_subject(%Email{subject: empty} = email) when empty in [nil, ""],
     do: %{email | subject: default_subject()}

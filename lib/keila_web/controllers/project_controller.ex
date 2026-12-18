@@ -56,19 +56,29 @@ defmodule KeilaWeb.ProjectController do
     # Eventletter: the purpose of the organisation must be answered (ADR 0032).
     case parse_purposes(params["purposes"]) do
       {:ok, purposes} ->
-        case Projects.create_project(user.id, params["project"] || %{}) do
+        case create_with_purposes(user, params["project"] || %{}, purposes) do
           {:ok, project} ->
-            Keila.Privacy.save(project.id, %{"organisation_purposes" => purposes}, user)
             redirect(conn, to: Routes.project_path(conn, :show, project.id))
+
+          {:error, :privacy} ->
+            conn
+            |> put_flash(:error, dgettext("eventletter", "The project could not be saved."))
+            |> render_new(
+              400,
+              cast(%Projects.Project{}, params["project"] || %{}, [:name]),
+              selected_purposes(params["purposes"])
+            )
 
           {:error, changeset} ->
             render_new(conn, 400, changeset, selected_purposes(params["purposes"]))
         end
 
       :error ->
+        changeset = cast(%Projects.Project{}, params["project"] || %{}, [:name])
+
         conn
         |> assign(:purpose_error, true)
-        |> render_new(400, change(%Projects.Project{}), selected_purposes(params["purposes"]))
+        |> render_new(400, changeset, selected_purposes(params["purposes"]))
     end
   end
 
@@ -83,6 +93,20 @@ defmodule KeilaWeb.ProjectController do
 
   defp selected_purposes(list) when is_list(list), do: Enum.filter(list, &is_binary/1)
   defp selected_purposes(_), do: []
+
+  # Eventletter: project and purpose are saved together (ADR 0032)
+  defp create_with_purposes(user, attrs, purposes) do
+    Keila.Repo.transaction(fn ->
+      with {:ok, project} <- Projects.create_project(user.id, attrs) do
+        case Keila.Privacy.save(project.id, %{"organisation_purposes" => purposes}, user) do
+          {:ok, _settings} -> project
+          {:error, _reason} -> Keila.Repo.rollback(:privacy)
+        end
+      else
+        {:error, changeset} -> Keila.Repo.rollback(changeset)
+      end
+    end)
+  end
 
   defp render_new(conn, status \\ 200, changeset, purposes \\ []) do
     conn

@@ -8,11 +8,34 @@
  */
 export const Sortable = {
   mounted() {
+    this.el.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-sort-step]")
+      if (!button) return
+      const item = this.getItem(button)
+      if (!item || button.closest("[data-role=sortable-item]") !== item) return
+      const step = Number(button.dataset.sortStep)
+      const neighbor = this.getItems()[this.getItemIndex(item) + step]
+      if (!neighbor) return
+      this.el.insertBefore(item, step === 1 ? neighbor.nextSibling : neighbor)
+      button.focus()
+      // The server renders the list again in the new order, which drops focus
+      this.refocus = { index: this.getItemIndex(item), step }
+      item.querySelector("input").dispatchEvent(new Event("change", { bubbles: true }))
+    })
     this.el.addEventListener("pointerdown", (e) => this.handlePointerDown(e))
     this.el.addEventListener("dragstart", (e) => this.handleDragStart(e))
     this.el.addEventListener("dragover", (e) => this.handleDragOver(e))
     this.el.addEventListener("drop", (e) => this.handleDrop(e))
     this.el.addEventListener("dragend", () => this.handleDragEnd())
+  },
+
+  updated() {
+    if (!this.refocus) return
+    const { index, step } = this.refocus
+    this.refocus = null
+    if (document.activeElement && document.activeElement !== document.body)
+      return
+    this.getItems()[index]?.querySelector(`button[data-sort-step="${step}"]`)?.focus()
   },
 
   // Items are only draggable while the pointer is on their own handle, so that

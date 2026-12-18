@@ -47,6 +47,19 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
         "registration" => params
       })
 
+  # The statement the migration runs once on the data that exists already.
+  defp backfill_sql do
+    module = Keila.Repo.Migrations.EventsRegistrationMessageBackfill
+
+    unless Code.ensure_loaded?(module) do
+      "priv/repo/migrations/*_events_registration_message_backfill.exs"
+      |> Path.wildcard()
+      |> Enum.each(&Code.require_file/1)
+    end
+
+    module.backfill_sql()
+  end
+
   defp message do
     Repo.one!(from(m in Keila.Mailings.Message, order_by: [desc: m.inserted_at], limit: 1))
   end
@@ -159,6 +172,16 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
     end
   end
 
+  test "confirmation checks consent again after the purpose changes", context do
+    %{conn: conn, project: project, event: event, user: user} = context
+    event = open!(project, event)
+    register(conn, event, @ada)
+    {:ok, _} = Privacy.save(project.id, %{"organisation_purposes" => ["political"]}, user)
+    assert confirm!(conn) |> html_response(404)
+    assert contacts(project) == []
+    assert Repo.all(Participant) == []
+  end
+
   describe "withdrawing the consent (B3)" do
     setup %{project: project, event: event} do
       event = open!(project, event, %{"organisation_purposes" => ["religious"]})
@@ -239,6 +262,42 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
       assert contacts(project) == []
     end
 
+    test "withdrawal only removes the registration group for that event", context do
+      %{conn: conn, project: project, event: event} = context
+      participant = registered!(conn, event)
+
+      {:ok, other} =
+        Events.create_event(project.id, %{
+          "title" => "Other day",
+          "starts_at" => "2031-06-01T10:00:00Z",
+          "sender_id" => event.sender_id,
+          "visibility" => "public"
+        })
+
+      {:ok, other} = Events.open_registration(other, :system)
+      old_ids = Repo.all(from m in Keila.Mailings.Message, select: m.id)
+      register(conn, other, Map.put(@ada, "art9_consent", "true"))
+      request = Repo.one!(from m in Keila.Mailings.Message, where: m.id not in ^old_ids)
+      [_, value] = Regex.run(~r{/e/confirm/([\w-]+)}, request.text_body)
+      {:ok, second} = Registrations.confirm(value)
+      assert second.contact_id == participant.contact_id
+
+      assert :ok = Registrations.withdraw(participant)
+
+      [contact] = contacts(project)
+      assert contact.data["registrations"] == [to_string(other.id)]
+
+      for group <- Keila.Contacts.get_project_segments(project.id) do
+        filter = Registrations.audience_filter(group, ~U[2030-05-31 00:00:00Z])
+        reached = Keila.Contacts.get_project_contacts(project.id, filter: filter)
+
+        expected =
+          if group.filter["data.registrations"] == to_string(other.id), do: [contact.id], else: []
+
+        assert Enum.map(reached, & &1.id) == expected
+      end
+    end
+
     test "a person who is registered for another event stays", context do
       %{conn: conn, event: event, project: project} = context
 
@@ -255,7 +314,16 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
         })
 
       [contact] = contacts(project)
-      {:ok, _} = Events.add_participants(other, [contact.id], :system)
+      assert {:ok, 0} = Events.add_participants(other, [contact.id], :system)
+
+      # A separate registration already exists. The invitation picker cannot add it.
+      Participant.creation_changeset(%{
+        event_id: other.id,
+        contact_id: contact.id,
+        project_id: project.id,
+        state: :accepted
+      })
+      |> Repo.insert!()
 
       Registrations.withdraw(participant)
 
@@ -267,6 +335,44 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
     setup %{project: project, event: event} do
       event = open!(project, event)
       %{event: event}
+    end
+
+    test "retention rechecks the registration flag after selecting candidates", context do
+      %{conn: conn, project: project, event: event} = context
+      register(conn, event, @ada)
+      confirm!(conn)
+      [contact] = contacts(project)
+
+      owner = self()
+      handler = make_ref()
+
+      # Simulate the change after the candidate query has read the old flag.
+      :ok =
+        :telemetry.attach(
+          handler,
+          [:keila, :repo, :query],
+          fn _, _, meta, _ ->
+            if self() == owner and is_binary(meta[:query]) and
+                 String.contains?(meta.query, "registration_only") and
+                 not Process.get(handler, false) do
+              Process.put(handler, true)
+
+              Repo.update_all(from(c in Keila.Contacts.Contact, where: c.id == ^contact.id),
+                set: [data: %{}]
+              )
+            end
+          end,
+          nil
+        )
+
+      try do
+        assert Registrations.erase_expired(~U[2030-09-02 00:00:00Z]) == 0
+        assert Process.get(handler)
+        assert [%{data: %{}}] = contacts(project)
+      after
+        :telemetry.detach(handler)
+        Process.delete(handler)
+      end
     end
 
     test "deletes name, email and the send log after the period, not before", context do
@@ -305,6 +411,15 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
       assert Repo.all(from(t in "trash_entries", select: t.id)) == []
     end
 
+    test "removing a registration preserves its retention deadline", context do
+      %{conn: conn, project: project, event: event} = context
+      register(conn, event, @ada)
+      confirm!(conn)
+      assert {:ok, _} = Events.remove_participant(Repo.one!(Participant), :system)
+      assert Registrations.erase_expired(~U[2030-09-02 00:00:00Z]) == 1
+      assert contacts(project) == []
+    end
+
     test "a longer period needs a reason", %{project: project} do
       assert {:error, changeset} =
                ProjectSettings.update(project.id, %{"retention_months" => "12"})
@@ -316,6 +431,69 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
                  "retention_months" => "12",
                  "retention_reason" => "Yearly event with a list for the next year"
                })
+    end
+
+    test "purge deletes just the expired request and its message", context do
+      %{conn: conn, event: event} = context
+      register(conn, event, @ada)
+      original = message()
+      other = %{original | id: nil} |> Ecto.put_meta(state: :built) |> Repo.insert!()
+      Registrations.purge(DateTime.add(DateTime.utc_now(), 49 * 3600, :second))
+      assert Repo.all(Registration) == []
+      refute Repo.get(Keila.Mailings.Message, original.id)
+      assert Repo.get(Keila.Mailings.Message, other.id)
+    end
+
+    test "confirming removes the confirmation email", %{conn: conn} = context do
+      register(conn, context.event, @ada)
+      original = message()
+      confirm!(conn)
+      refute Repo.get(Keila.Mailings.Message, original.id)
+    end
+
+    test "the upgrade links waiting sign-ups to their email", %{conn: conn} = context do
+      register(conn, context.event, @ada)
+      original = message()
+      Repo.update_all(Registration, set: [message_id: nil])
+      Repo.query!(backfill_sql())
+      assert Repo.one!(Registration).message_id == original.id
+    end
+
+    test "the upgrade also links an email that belongs to a contact", context do
+      %{conn: conn, project: project} = context
+      contact = insert!(:contact, project_id: project.id, email: "ada@example.org")
+      register(conn, context.event, @ada)
+      original = message()
+      assert original.contact_id == contact.id
+      Repo.update_all(Registration, set: [message_id: nil])
+      Repo.query!(backfill_sql())
+      assert Repo.one!(Registration).message_id == original.id
+    end
+
+    test "the upgrade never gives a sign-up the email of another one", context do
+      register(context.conn, context.event, @ada)
+      original = message()
+      sent = Repo.one!(Registration)
+
+      without_email =
+        %{sent | id: nil, message_id: nil, token_hash: :crypto.strong_rand_bytes(32)}
+        |> Ecto.put_meta(state: :built)
+        |> Repo.insert!()
+
+      Repo.update_all(Registration, set: [message_id: nil])
+      Repo.query!(backfill_sql())
+
+      assert Repo.reload!(sent).message_id == original.id
+      assert Repo.reload!(without_email).message_id == nil
+    end
+
+    test "the upgrade links nothing when two emails fit", %{conn: conn} = context do
+      register(conn, context.event, @ada)
+      original = message()
+      %{original | id: nil} |> Ecto.put_meta(state: :built) |> Repo.insert!()
+      Repo.update_all(Registration, set: [message_id: nil])
+      Repo.query!(backfill_sql())
+      assert Repo.one!(Registration).message_id == nil
     end
 
     test "the worker runs the erasure", %{conn: conn, event: event, project: project} do

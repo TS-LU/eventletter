@@ -247,14 +247,17 @@ defmodule Keila.Layouts do
     end
   end
 
-  @slot_regex ~r{(<keila-content\s+name\s*=\s*["']?([^"'\s>/]+)["']?[^>]*>)(.*?)(</keila-content>)}s
+  @slot_regex ~r{(<keila-content\s+name\s*=\s*["']?([^"'\s>/]+)["']?[^>]*?)(?:\s*/>|>.*?</keila-content>)}s
 
   @doc false
   def replace_slot_defaults(body, defaults) do
-    Regex.replace(@slot_regex, body, fn full, open, name, _content, close ->
+    Regex.replace(@slot_regex, body, fn full, open, name ->
       case Map.fetch(defaults, name) do
-        {:ok, text} when is_binary(text) -> open <> "\n" <> String.trim(text) <> "\n" <> close
-        _other -> full
+        {:ok, text} when is_binary(text) ->
+          open <> ">\n" <> String.trim(text) <> "\n</keila-content>"
+
+        _other ->
+          full
       end
     end)
   end

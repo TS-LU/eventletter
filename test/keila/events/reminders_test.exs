@@ -126,6 +126,17 @@ defmodule Keila.Events.RemindersTest do
     assert rule.id != rule2.id
   end
 
+  test "a delayed reminder respects the current deadline", %{project: project} do
+    {event, _} = published_event!(project, 1, %{"reply_deadline" => in_hours(24)})
+    send_pending(event.id)
+    {:ok, _} = Reminders.add_rule(event, %{"kind" => "before_deadline", "offset_hours" => "2"})
+    assert 1 == Reminders.run(in_hours(23))
+
+    event |> Ecto.Changeset.change(reply_deadline: in_hours(-1)) |> Repo.update!()
+    send_pending(event.id)
+    assert [%Notification{state: :skipped, message_id: nil}] = reminders(event.id)
+  end
+
   test "moving the event moves its reminders", %{project: project} do
     {event, _} = published_event!(project)
     send_pending(event.id)

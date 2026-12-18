@@ -105,6 +105,11 @@ h1 {
     outline-offset: 2px;
 }
 
+input.editor-choice:focus-visible + label {
+    outline: 3px dashed currentColor;
+    outline-offset: 3px;
+}
+
 .card {
     border-radius: 0.875rem;
 }

@@ -22,6 +22,7 @@ services:
       mailpit:
         condition: service_started
     environment:
+      EVENTLETTER_MAILPIT: "true"
       MAILER_SMTP_HOST: mailpit
       MAILER_SMTP_PORT: "1025"
       MAILER_SMTP_TLS_MODE: none

@@ -30,6 +30,8 @@ defmodule KeilaWeb.CampaignControllerTest do
       {conn, project} = with_login_and_project(conn)
       conn = get(conn, Routes.campaign_path(conn, :new, project.id))
       assert html_response(conn, 200) =~ ~r{New Campaign\s*</h1>}
+      assert html_response(conn, 200) =~ "For counting, links go through this server"
+      refute html_response(conn, 200) =~ "Opens and clicks are not measured."
     end
   end
 
@@ -60,6 +62,8 @@ defmodule KeilaWeb.CampaignControllerTest do
       conn = get(conn, Routes.campaign_path(conn, :edit, project.id, campaign.id))
 
       assert html_response(conn, 200) =~ ~r{Edit Campaign\s*</h1>}
+      assert html_response(conn, 200) =~ "For counting, links go through this server"
+      refute html_response(conn, 200) =~ "Opens and clicks are not measured."
     end
 
     @tag :campaign_controller
@@ -87,6 +91,21 @@ defmodule KeilaWeb.CampaignControllerTest do
     end
 
     @tag :campaign_controller
+    test "plain text preview preserves literal angle brackets and ampersands" do
+      text = "Meeting <location> & agenda"
+
+      shown =
+        text
+        |> KeilaWeb.CampaignView.plain_text_preview()
+        |> Floki.parse_document!()
+        |> Floki.find("body div")
+        |> Floki.text()
+        |> String.trim()
+
+      assert shown == text
+    end
+
+    @tag :campaign_controller
     test "updates campaign and redirects to index", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       sender = build(:mailings_sender, project_id: project.id)
@@ -101,6 +120,23 @@ defmodule KeilaWeb.CampaignControllerTest do
 
       assert_redirect(lv, Routes.campaign_path(conn, :index, project.id), 5)
       assert %{subject: "Foo Bar"} = Mailings.get_campaign(campaign.id)
+    end
+
+    @tag :campaign_controller
+    test "saving from the assistant continues to the review", %{conn: conn} do
+      {conn, project} = with_login_and_project(conn)
+      campaign = insert!(:mailings_campaign, project_id: project.id)
+      path = Routes.campaign_path(conn, :edit, project.id, campaign.id, assistant: 1)
+      {:ok, lv, _html} = live(conn, path)
+
+      lv |> element("#campaign") |> render_submit(%{campaign: %{subject: "Updated"}})
+
+      assert_redirect(
+        lv,
+        Routes.campaign_assistant_path(conn, :show, project.id, campaign.id, "review")
+      )
+
+      assert Mailings.get_campaign(campaign.id).subject == "Updated"
     end
 
     @tag :campaign_controller
@@ -152,6 +188,30 @@ defmodule KeilaWeb.CampaignControllerTest do
 
       updated_campaign = Mailings.get_campaign(campaign.id)
       assert updated_campaign.scheduled_for
+    end
+
+    @tag :campaign_controller
+    test "an empty time leaves the existing schedule intact", %{conn: conn} do
+      {conn, project} = with_login_and_project(conn)
+      sender = build(:mailings_sender, project_id: project.id)
+      _contacts = insert_n!(:contact, 10, fn _ -> %{project_id: project.id} end)
+
+      {:ok, scheduled_for, _} = DateTime.from_iso8601("9999-12-31 12:00:00Z")
+
+      campaign =
+        insert!(:mailings_campaign,
+          project_id: project.id,
+          sender: sender,
+          scheduled_for: scheduled_for
+        )
+
+      conn = get(conn, Routes.campaign_path(conn, :edit, project.id, campaign.id))
+      {:ok, lv, _html} = live(conn)
+
+      params = %{"schedule" => %{"date" => "9999-12-30", "time" => "", "timezone" => "Etc/UTC"}}
+      html = lv |> element("[data-dialog-for=schedule] form") |> render_submit(params)
+      assert html =~ "There was an error scheduling your campaign"
+      assert Mailings.get_campaign(campaign.id).scheduled_for == scheduled_for
     end
 
     @tag :campaign_controller
@@ -375,6 +435,7 @@ defmodule KeilaWeb.CampaignControllerTest do
 
       refute nil == Mailings.get_campaign(campaign.id)
       assert html_response(conn, 200) =~ ~r{Delete Campaigns\?\s*</h1>}
+      assert html_response(conn, 200) =~ "stays in the trash for up to"
     end
   end
 

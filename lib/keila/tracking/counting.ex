@@ -37,7 +37,7 @@ defmodule Keila.Tracking.Counting do
   def count(link_id, hmac, opts \\ []) do
     with true <- Plug.Crypto.secure_compare(hmac(link_id), hmac),
          %Link{} = link <- Repo.get(Link, link_id) do
-      if Keyword.get(opts, :count?, true) do
+      if Keyword.get(opts, :count?, true) and counting_enabled?(link.campaign_id) do
         Repo.insert_all(
           LinkCount,
           [%{link_id: link.id, campaign_id: link.campaign_id, day: Date.utc_today(), count: 1}],
@@ -50,6 +50,15 @@ defmodule Keila.Tracking.Counting do
     else
       _ -> :error
     end
+  end
+
+  defp counting_enabled?(campaign_id) do
+    from(c in Campaign,
+      join: s in Keila.ProjectSettings.Settings,
+      on: s.project_id == c.project_id,
+      where: c.id == ^campaign_id and s.tracking_level == "counted"
+    )
+    |> Repo.exists?()
   end
 
   defp url(href, campaign_id) do

@@ -52,6 +52,17 @@ defmodule KeilaWeb.CampaignPreviewLiveTest do
     assert Process.alive?(lv.pid)
   end
 
+  test "render failures keep the preview dialog open", %{conn: conn, project: project} do
+    lv = open_editor(conn, project, nil)
+    contact = insert!(:contact, project_id: project.id)
+    render_hook(lv, "update", %{"campaign" => %{"subject" => "Hello {{ world"}})
+
+    html = render_hook(lv, "send-preview", %{"emails" => contact.email})
+    assert html =~ "There was an error sending the preview campaign."
+    assert html =~ "Invalid campaign settings."
+    refute_received {:email, _}
+  end
+
   test "readable messages for delivery errors" do
     assert KeilaWeb.CampaignView.preview_error(
              {:retries_exceeded, {:temporary_failure, ~c"192.0.2.1", :auth_failed}}

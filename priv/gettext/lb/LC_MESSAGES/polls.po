@@ -423,6 +423,10 @@ msgid "Add at least one option first."
 msgstr "Setzt fir d’éischt mindestens eng Optioun derbäi."
 
 #, elixir-autogen, elixir-format
+msgid "Answers cannot be shared with other participants after someone has answered."
+msgstr "No der éischter Äntwert kanns du d’Äntwerten net méi mat deenen anere Participanten deelen."
+
+#, elixir-autogen, elixir-format
 msgid "Please choose an option."
 msgstr "Wielt wgl. eng Optioun."
 
@@ -575,3 +579,8 @@ msgstr "Deeg untippen oder mat der Maus driwwer zéien."
 #, elixir-autogen, elixir-format
 msgid "Time for all chosen days"
 msgstr "Zäit fir all gewielt Deeg"
+
+#: lib/keila_web/controllers/poll_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The options have changed. Please open the form again."
+msgstr "D’Méiglechkeeten hu sech geännert. Maacht wgl. de Formulaire nei op."

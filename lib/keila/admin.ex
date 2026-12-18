@@ -28,7 +28,7 @@ defmodule Keila.Admin do
   end
 
   defp do_purge_user(id) do
-    user = Repo.get!(User, id)
+    user = Repo.one!(from(u in User, where: u.id == ^id, lock: "FOR UPDATE"))
 
     account = Accounts.get_user_account(id)
     Repo.one!(from(g in Group, where: g.id == ^account.group_id, lock: "FOR UPDATE"))
@@ -38,8 +38,12 @@ defmodule Keila.Admin do
 
     user_groups = Auth.list_user_groups(user.id)
     user_group_ids = Enum.map(user_groups, & &1.id)
+    ensure_successors!(user_group_ids, user.id)
     root_group = Auth.root_group()
 
+    files = project_files(user_group_ids, account.group_id)
+
+    Keila.InstanceKeys.revoke_owned(user.id)
     :ok = Auth.delete_user(id)
 
     if account_empty?, do: Repo.delete(account)
@@ -58,7 +62,49 @@ defmodule Keila.Admin do
     )
     |> Repo.delete_all()
 
+    delete_orphaned_files(files)
+
     :ok
+  end
+
+  # Eventletter: projects removed with their group skip `Projects.delete_project/1`,
+  # so their uploaded files are removed here.
+  defp project_files(group_ids, account_group_id) do
+    from(f in Keila.Files.File,
+      join: p in Keila.Projects.Project,
+      on: p.id == f.project_id,
+      join: g in Group,
+      on: g.id == p.group_id,
+      where: g.id in ^group_ids or g.parent_id == ^account_group_id,
+      select: f.uuid
+    )
+    |> Repo.all()
+  end
+
+  defp delete_orphaned_files(uuids) do
+    from(f in Keila.Files.File,
+      where: f.uuid in ^uuids and is_nil(f.project_id),
+      select: f.uuid
+    )
+    |> Repo.all()
+    |> Enum.map(&Keila.Files.DeleteOrphanWorker.new(%{"uuid" => &1}))
+    |> Oban.insert_all()
+  end
+
+  defp ensure_successors!(group_ids, user_id) do
+    from(p in Keila.Projects.Project,
+      where: p.group_id in ^group_ids,
+      order_by: p.id,
+      lock: "FOR UPDATE"
+    )
+    |> Repo.all()
+    |> Enum.each(fn project ->
+      remaining = Enum.reject(Keila.Roles.members(project), &(&1.user.id == user_id))
+
+      if remaining != [] and not Enum.any?(remaining, &(&1.role == :responsible)) do
+        Repo.rollback(:shared_project)
+      end
+    end)
   end
 
   # Removing the account group also removes the project groups below it. A

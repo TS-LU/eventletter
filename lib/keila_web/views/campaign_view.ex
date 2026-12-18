@@ -34,7 +34,7 @@ defmodule KeilaWeb.CampaignView do
       <head><meta charset="utf-8"/></head>
       <body style="margin: 0; padding: 20px; background: #eee; font-family: mono;;">
         <div style="max-width: 80ch; margin: 0 auto; padding: 20px;background: white; white-space: pre-line">
-    #{text}
+    #{Plug.HTML.html_escape(text || "")}
         </div>
       </body>
     </html>

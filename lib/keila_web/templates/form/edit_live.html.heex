@@ -150,7 +150,7 @@
             <% end %>
           </div>
           <div class="flex flex-col">
-            {label(fs, :success_text, gettext("Thank you redirect URL"))}
+            {label(fs, :success_url, gettext("Thank you redirect URL"))}
             <%= with_validation(fs, :success_url) do %>
               {url_input(fs, :success_url, class: "text-black")}
             <% end %>
@@ -184,6 +184,22 @@
                 >
                   {render_icon(:grip_vertical)}
                 </span>
+                <button
+                  type="button"
+                  data-sort-step="-1"
+                  class="button button--text min-w-[2.75rem] min-h-[2.75rem]"
+                  aria-label={dgettext("eventletter", "Move up")}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  data-sort-step="1"
+                  class="button button--text min-w-[2.75rem] min-h-[2.75rem]"
+                  aria-label={dgettext("eventletter", "Move down")}
+                >
+                  ↓
+                </button>
                 <%= case field do %>
                   <% :email -> %>
                     <h3 class="font-bold flex-1 min-w-0">
@@ -323,6 +339,22 @@
                               >
                                 {render_icon(:grip_vertical)}
                               </span>
+                              <button
+                                type="button"
+                                data-sort-step="-1"
+                                class="button button--text min-w-[2.75rem] min-h-[2.75rem]"
+                                aria-label={dgettext("eventletter", "Move up")}
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                data-sort-step="1"
+                                class="button button--text min-w-[2.75rem] min-h-[2.75rem]"
+                                aria-label={dgettext("eventletter", "Move down")}
+                              >
+                                ↓
+                              </button>
                             </td>
                             <td>
                               <input
@@ -421,7 +453,9 @@
 
               <template x-if="enable">
                 <div class="form-row">
-                  {label(f, :sender_id, gettext("Sender"))}
+                  {label(f, :sender_id, gettext("Sender"),
+                    for: "form_settings_double_opt_in_sender_id"
+                  )}
                   <%= if Enum.any?(@senders) do %>
                     <%= with_validation(f, :sender_id) do %>
                       {select(
@@ -510,7 +544,7 @@
 
               <template x-if="enable">
                 <div class="form-row">
-                  {label(fs, :success_text, gettext("Double Opt-in Info Redirect URL"))}
+                  {label(fs, :double_opt_in_url, gettext("Double Opt-in Info Redirect URL"))}
                   <%= with_validation(fs, :double_opt_in_url) do %>
                     <div class="text-xs">
                       {gettext_md("""
@@ -602,7 +636,7 @@
 
               <template x-if="enable">
                 <div class="form-row">
-                  {label(f, :sender_id, gettext("Sender"))}
+                  {label(f, :sender_id, gettext("Sender"), for: "form_settings_welcome_sender_id")}
                   <%= if Enum.any?(@senders) do %>
                     <%= with_validation(f, :sender_id) do %>
                       {select(

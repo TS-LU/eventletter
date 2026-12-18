@@ -80,11 +80,11 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
       conn =
         get(conn, Routes.public_form_path(conn, :double_opt_in, form.id, form_params.id, hmac))
 
-      assert html_response(conn, 200) =~ "Confirming ..."
+      assert html_response(conn, 200) =~ "Confirm Subscription"
       assert [] = Contacts.get_project_contacts(project.id)
     end
 
-    test "immediately creates contact when form_params is not recent", %{conn: conn} do
+    test "requires explicit confirmation even for older links", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       form = insert_doi_form(project.id)
 
@@ -101,9 +101,9 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
       conn =
         get(conn, Routes.public_form_path(conn, :double_opt_in, form.id, form_params.id, hmac))
 
-      assert html_response(conn, 200)
-      assert [contact = %Contact{email: ^email}] = Contacts.get_project_contacts(project.id)
-      assert contact.double_opt_in_at
+      assert html_response(conn, 200) =~ "Confirm Subscription"
+      assert [] = Contacts.get_project_contacts(project.id)
+      assert Repo.reload(form_params)
     end
   end
 
@@ -283,7 +283,7 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
           Routes.public_form_path(conn, :cancel_double_opt_in, form.id, form_params.id, hmac)
         )
 
-      assert html_response(conn, 200) =~ "Unsubscribing ..."
+      assert html_response(conn, 200) =~ "Cancel Subscription"
       assert Repo.reload(form_params)
     end
   end
@@ -297,6 +297,8 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
       email = "test@example.com"
       {:ok, form_params} = Contacts.create_form_params(form.id, %{email: email})
       hmac = Contacts.double_opt_in_hmac(form.id, form_params.id)
+      message = insert!(:message, project_id: project.id, form_params_id: form_params.id)
+      other = insert!(:message, project_id: project.id)
 
       conn =
         post(
@@ -309,6 +311,8 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
 
       assert [] = Contacts.get_project_contacts(project.id)
       assert nil == Repo.reload(form_params)
+      refute Repo.reload(message)
+      assert Repo.reload(other)
     end
   end
 

@@ -56,7 +56,23 @@ defmodule KeilaWeb.SegmentController do
         render_delete_confirmation(conn, ids)
 
       _ ->
-        :ok = Contacts.delete_project_segments(current_project(conn).id, ids)
+        # Eventletter: a segment of an unsent campaign stays
+        conn =
+          case Contacts.delete_project_segments(current_project(conn).id, ids) do
+            :ok ->
+              conn
+
+            {:error, {:segment_in_use, campaigns}} ->
+              put_flash(
+                conn,
+                :error,
+                dgettext(
+                  "eventletter",
+                  "Campaigns that are not sent yet, also in the trash, still use this segment: %{campaigns}",
+                  campaigns: Enum.join(campaigns, ", ")
+                )
+              )
+          end
 
         redirect(conn, to: Routes.segment_path(conn, :index, current_project(conn).id))
     end

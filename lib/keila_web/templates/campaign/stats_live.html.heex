@@ -298,7 +298,7 @@
             <div class="flex flex-row gap-2 items-end">
               <span class="text-3xl">{@stats.open_count}</span>
               <%= if @stats.sent_count > 0 do %>
-                <span class="text-xl opacity-75">
+                <span class="text-xl opacity-90">
                   {(@stats.open_count / @stats.sent_count * 100) |> Float.round(1)}&thinsp;%
                 </span>
               <% end %>
@@ -314,7 +314,7 @@
             <div class="flex flex-row gap-2 items-end">
               <span class="text-3xl">{@stats.click_count}</span>
               <%= if @stats.sent_count > 0 do %>
-                <span class="text-xl opacity-75">
+                <span class="text-xl opacity-90">
                   {(@stats.click_count / @stats.sent_count * 100) |> Float.round(1)}&thinsp;%
                 </span>
               <% end %>
@@ -361,7 +361,7 @@
           <div class="flex flex-row gap-2 items-end">
             <span class="text-3xl">{@stats.unsubscribe_count}</span>
             <%= if @stats.sent_count > 0 do %>
-              <span class="text-xl opacity-75">
+              <span class="text-xl opacity-90">
                 {(@stats.unsubscribe_count / @stats.sent_count * 100) |> Float.round(1)}&thinsp;%
               </span>
             <% end %>
@@ -377,7 +377,7 @@
           <div class="flex flex-row gap-2 items-end">
             <span class="text-3xl">{@stats.hard_bounce_count}</span>
             <%= if @stats.sent_count > 0 do %>
-              <span class="text-xl opacity-75">
+              <span class="text-xl opacity-90">
                 {(@stats.hard_bounce_count / @stats.sent_count * 100) |> Float.round(1)}&thinsp;%
               </span>
             <% end %>
@@ -393,7 +393,7 @@
           <div class="flex flex-row gap-2 items-end">
             <span class="text-3xl">{@stats.complaint_count}</span>
             <%= if @stats.sent_count > 0 do %>
-              <span class="text-xl opacity-75">
+              <span class="text-xl opacity-90">
                 {(@stats.complaint_count / @stats.sent_count * 100) |> Float.round(1)}&thinsp;%
               </span>
             <% end %>

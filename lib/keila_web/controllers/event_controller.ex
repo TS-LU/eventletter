@@ -606,14 +606,23 @@ defmodule KeilaWeb.EventController do
     |> render("form.html")
   end
 
-  defp pending_update?(%Event{invitations_sent_at: nil}), do: false
-
   defp pending_update?(%Event{state: :published} = event) do
     import Ecto.Query
 
-    not Keila.Repo.exists?(
+    updated =
       from(n in Keila.Events.Notification,
-        where: n.event_id == ^event.id and n.event_version == ^event.version
+        where: n.event_id == ^event.id and n.event_version == ^event.version,
+        where: n.kind == :update,
+        select: n.participant_id
+      )
+
+    Keila.Repo.exists?(
+      from(n in Keila.Events.Notification,
+        join: p in assoc(n, :participant),
+        where: n.event_id == ^event.id and n.event_version < ^event.version,
+        where: n.kind in [:invitation, :confirmation] and not is_nil(p.contact_id),
+        where: p.state not in [:declined, :cancelled_by_organiser],
+        where: p.id not in subquery(updated)
       )
     )
   end

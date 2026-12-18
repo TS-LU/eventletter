@@ -11,9 +11,13 @@ defmodule KeilaWeb.LoginSignupLinkTest do
     Application.put_env(:keila, :registration_disabled, false)
     html = conn |> get(Routes.auth_path(conn, :login)) |> html_response(200)
     assert html =~ ~s|href="#{Routes.auth_path(conn, :register)}"|
+    reset = build_conn() |> get(Routes.auth_path(conn, :reset)) |> html_response(200)
+    assert reset =~ ~s|href="#{Routes.auth_path(conn, :register)}"|
 
     Application.put_env(:keila, :registration_disabled, true)
     html = build_conn() |> get(Routes.auth_path(conn, :login)) |> html_response(200)
     refute html =~ ~s|href="#{Routes.auth_path(conn, :register)}"|
+    reset = build_conn() |> get(Routes.auth_path(conn, :reset)) |> html_response(200)
+    refute reset =~ ~s|href="#{Routes.auth_path(conn, :register)}"|
   end
 end

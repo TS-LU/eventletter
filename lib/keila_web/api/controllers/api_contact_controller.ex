@@ -137,9 +137,9 @@ defmodule KeilaWeb.ApiContactController do
   @spec update_data(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def update_data(conn, _opts) do
     contact = conn.assigns.contact
-    params = %{data: Map.merge(contact.data || %{}, conn.body_params.data)}
 
-    case Contacts.update_contact(contact.id, params) do
+    case Contacts.merge_contact_data(project_id(conn), contact.id, conn.body_params.data) do
+      {:error, :not_found} -> Errors.send_404(conn)
       {:ok, contact} -> render(conn, "contact.json", %{contact: contact})
       {:error, changeset} -> Errors.send_changeset_error(conn, changeset)
     end

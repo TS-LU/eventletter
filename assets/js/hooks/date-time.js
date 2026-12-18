@@ -55,14 +55,16 @@ const putLocalDateTime = el => {
   const resolution = el.dataset.resolution
   if (resolution === "short" || resolution === "day") {
     const time = resolution === "short" ? "2-digit" : undefined
+    const timeZone = el.dataset.timeZone || undefined
+    const year = new Intl.DateTimeFormat("en", { timeZone, year: "numeric" })
     el.innerText = date.toLocaleString(pageLocale(), {
       weekday: "short",
       day: "2-digit",
       month: "2-digit",
-      year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+      year: year.format(date) === year.format(new Date()) ? undefined : "numeric",
       hour: time,
       minute: time,
-      timeZone: el.dataset.timeZone || undefined
+      timeZone
     })
     return
   }
@@ -96,6 +98,8 @@ const putLocalDate = el => {
 
   const date = new Date(rawDate + "T00:00:00Z")
   el.innerText = date.toLocaleDateString(pageLocale(), {
+    // Eventletter: a date without a time stays the same day in every zone
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric"

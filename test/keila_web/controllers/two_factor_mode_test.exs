@@ -138,6 +138,14 @@ defmodule KeilaWeb.TwoFactorModeTest do
 
       assert html_response(conn, 200) =~ "<svg"
       assert TwoFactor.pending_secret(user.id, get_session(conn, :two_factor_setup))
+
+      assert_enqueued(worker: Keila.TwoFactor.NoticeWorker, args: %{"kind" => "disabled"})
+
+      Gettext.with_locale("en", fn ->
+        notice = Keila.TwoFactor.NoticeWorker.build(user, :disabled)
+        assert notice.text_body =~ "turned off"
+        refute notice.text_body =~ "password only"
+      end)
     end
 
     test "the turn-off form is hidden and refused", %{conn: conn} do

@@ -62,8 +62,10 @@ defmodule KeilaWeb.TemplateEditLive do
   end
 
   defp put_template_preview(socket) do
-    {:ok, template} = Ecto.Changeset.apply_action(socket.assigns.changeset, :update)
-    assign(socket, :preview, render_preview(template, socket.assigns))
+    case Ecto.Changeset.apply_action(socket.assigns.changeset, :update) do
+      {:ok, template} -> assign(socket, :preview, render_preview(template, socket.assigns))
+      {:error, changeset} -> assign(socket, :changeset, changeset)
+    end
   end
 
   defp render_preview(%Template{type: :hybrid} = template, assigns) do

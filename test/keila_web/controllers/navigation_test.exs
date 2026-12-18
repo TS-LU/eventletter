@@ -96,6 +96,28 @@ defmodule KeilaWeb.NavigationTest do
     end
   end
 
+  test "only one entry is current in the account menu", %{conn: conn, root: root} do
+    {conn, _project} = with_login_and_project(conn, user: root)
+    notes = Routes.whats_new_path(conn, :index)
+    licence = Routes.licence_path(conn, :index)
+    keys = Routes.instance_key_path(conn, :index)
+
+    for {path, current} <- [
+          {notes, notes},
+          {licence, licence},
+          {"/account/two-factor", Routes.account_path(conn, :edit)},
+          {keys, keys}
+        ] do
+      sections = KeilaWeb.EventletterMenu.account_sections(conn, true)
+      items = Enum.flat_map(sections, & &1.items)
+
+      active =
+        Enum.filter(items, &KeilaWeb.EventletterMenu.active?(%{conn | request_path: path}, &1))
+
+      assert [%{path: ^current}] = active
+    end
+  end
+
   test "the version page links the notes of newer releases", %{conn: conn, root: root} do
     previous = Application.fetch_env(:keila, :update_checks_enabled)
     Application.put_env(:keila, :update_checks_enabled, true)

@@ -28,6 +28,18 @@ defmodule Keila.Mailings.SenderTest do
 
   describe "Deleting senders" do
     @describetag :mailings
+    test "keeps the sender of a message waiting for another attempt" do
+      project = insert!(:project, group: insert!(:group))
+      sender = insert!(:mailings_sender, project: project)
+      message = insert!(:message, project: project, sender_id: sender.id, status: :queued)
+      assert :ok = Mailings.DeliveryRetry.retry_later(message)
+      assert {:error, :pending_messages} = Mailings.delete_sender(sender.id)
+      assert Repo.reload!(message).sender_id == sender.id
+
+      Repo.update!(Ecto.Changeset.change(message, status: :failed))
+      assert :ok = Mailings.delete_sender(sender.id)
+    end
+
     test "is idempotent" do
       group = insert!(:group)
       project = insert!(:project, group: group)

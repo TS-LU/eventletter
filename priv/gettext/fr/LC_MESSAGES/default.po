@@ -3880,3 +3880,8 @@ msgstr "La page que tu essaies d’ouvrir n’existe pas."
 
 msgid "Source code (AGPL-3.0)"
 msgstr "Code source (AGPL-3.0)"
+
+#: lib/keila_web/live/campaign_edit_live.ex
+#, elixir-autogen, elixir-format
+msgid "Check campaign settings and recipients."
+msgstr "Vérifiez les réglages de la campagne et les destinataires."

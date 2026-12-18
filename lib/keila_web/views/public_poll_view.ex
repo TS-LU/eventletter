@@ -39,7 +39,7 @@ defmodule KeilaWeb.PublicPollView do
     colour =
       case value do
         :yes ->
-          "border-green-600 text-green-800 peer-checked:bg-green-600 peer-checked:text-white"
+          "border-green-600 text-green-800 peer-checked:bg-green-700 peer-checked:text-white"
 
         :maybe ->
           "border-amber-500 text-amber-800 peer-checked:bg-amber-400 peer-checked:text-gray-900"

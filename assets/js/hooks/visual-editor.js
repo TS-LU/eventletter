@@ -71,7 +71,7 @@ export const VisualMjmlEditor = {
         })
       })
       .catch(() => {
-        this.el.dataset.failed = "true"
+        this.fallback("visual")
       })
       .finally(() => {
         this.mountingVisual = false
@@ -94,11 +94,17 @@ export const VisualMjmlEditor = {
         })
       })
       .catch(() => {
-        this.el.dataset.failed = "true"
+        this.fallback("fill")
       })
       .finally(() => {
         this.mountingFill = false
       })
+  },
+
+  fallback(view) {
+    if (!this.el.isConnected || this.view !== view) return
+    this.el.dataset.failed = "true"
+    if (this.el.dataset.code === "true") this.show("code")
   },
 
   // LiveView resets attributes of this element when the page is rendered
@@ -127,7 +133,8 @@ export const VisualMjmlEditor = {
   },
 
   show(view) {
-    if (view === this.view) return
+    if (view === this.view && this.el.dataset.failed !== "true") return
+    delete this.el.dataset.failed
     this.setView(view)
     this.mountView(view)
   },

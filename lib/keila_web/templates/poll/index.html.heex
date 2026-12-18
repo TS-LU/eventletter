@@ -2,7 +2,11 @@
   <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
     <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("polls", "Polls")}</h1>
     <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
-      <a href={Routes.poll_path(@conn, :new, @current_project.id)} class="button button--cta">
+      <a
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+        href={Routes.poll_path(@conn, :new, @current_project.id)}
+        class="button button--cta"
+      >
         {render_icon(:document_add)}
         {dgettext("polls", "Create poll")}
       </a>
@@ -98,7 +102,11 @@
             </p>
           <% nil -> %>
         <% end %>
-        <a href={Routes.poll_path(@conn, :show, @current_project.id, poll.id)} class="button mt-4">
+        <a
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :participants)}
+          href={Routes.poll_path(@conn, :show, @current_project.id, poll.id)}
+          class="button mt-4"
+        >
           {render_icon(:eye)}
           {dgettext("polls", "View")}
         </a>

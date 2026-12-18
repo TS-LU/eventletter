@@ -37,6 +37,9 @@ services:
       db:
         condition: service_healthy
     environment:
+      # Only the web server of the demo reaches the application, over the internal
+      # network, so its X-Forwarded-For header counts.
+      TRUSTED_PROXIES: "172.16.0.0/12,192.168.0.0/16,10.0.0.0/8"
       PORT: "4000"
       URL_HOST: "${URL_HOST:?set URL_HOST in .env}"
       URL_SCHEMA: https

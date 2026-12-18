@@ -4,13 +4,14 @@ defmodule Keila.TwoFactor.PasskeysTest do
   alias Keila.TwoFactor
   alias Keila.TwoFactor.{Passkey, Passkeys, SecondFactor}
 
-  @now DateTime.utc_now() |> DateTime.truncate(:second)
+  # Read at run time: a compile time value expires in a slow run.
+  defp now, do: DateTime.utc_now(:second)
 
   setup do
     user = insert!(:user)
     {:ok, %{id: setup_id, secret: secret}} = TwoFactor.start_setup(user.id)
-    code = NimbleTOTP.verification_code(secret, time: @now)
-    {:ok, _codes} = TwoFactor.confirm_setup(user.id, setup_id, code, @now)
+    code = NimbleTOTP.verification_code(secret, time: now())
+    {:ok, _codes} = TwoFactor.confirm_setup(user.id, setup_id, code, now())
     %{user: user, device: Helper.authenticator()}
   end
 
@@ -30,7 +31,7 @@ defmodule Keila.TwoFactor.PasskeysTest do
     {key, options}
   end
 
-  defp sign_in(user, device, answer_opts \\ [], now \\ @now) do
+  defp sign_in(user, device, answer_opts \\ [], now \\ now()) do
     {key, options} = challenge(user)
     Passkeys.verify(user.id, key, Helper.assertion(device, options, answer_opts), now)
   end
@@ -191,15 +192,15 @@ defmodule Keila.TwoFactor.PasskeysTest do
     test "a challenge works once, also after a failure", %{user: user, device: device} do
       {key, options} = challenge(user)
       answer = Helper.assertion(device, options)
-      assert {:ok, _} = Passkeys.verify(user.id, key, answer, @now)
-      assert {:error, :expired} = Passkeys.verify(user.id, key, answer, @now)
+      assert {:ok, _} = Passkeys.verify(user.id, key, answer, now())
+      assert {:error, :expired} = Passkeys.verify(user.id, key, answer, now())
 
       {key, options} = challenge(user)
       bad = Helper.assertion(device, options, bad_signature: true)
-      assert {:error, :invalid_passkey} = Passkeys.verify(user.id, key, bad, @now)
+      assert {:error, :invalid_passkey} = Passkeys.verify(user.id, key, bad, now())
 
       assert {:error, :expired} =
-               Passkeys.verify(user.id, key, Helper.assertion(device, options), @now)
+               Passkeys.verify(user.id, key, Helper.assertion(device, options), now())
     end
 
     test "a wrong origin is refused", %{user: user, device: device} do
@@ -242,7 +243,7 @@ defmodule Keila.TwoFactor.PasskeysTest do
         {key, options} = challenge(user)
         assert options.userVerification == "required"
         answer = Helper.assertion(device, options, uv: false)
-        assert {:error, :invalid_passkey} = Passkeys.verify(user.id, key, answer, @now)
+        assert {:error, :invalid_passkey} = Passkeys.verify(user.id, key, answer, now())
 
         assert {:ok, _} = sign_in(user, device, uv: true)
       end)
@@ -257,7 +258,7 @@ defmodule Keila.TwoFactor.PasskeysTest do
       end
 
       assert {:error, :locked} = sign_in(user, device)
-      later = DateTime.add(@now, (TwoFactor.lock_minutes() + 1) * 60, :second)
+      later = DateTime.add(now(), (TwoFactor.lock_minutes() + 1) * 60, :second)
       assert {:ok, _} = sign_in(user, device, [], later)
     end
 
@@ -269,7 +270,7 @@ defmodule Keila.TwoFactor.PasskeysTest do
 
     test "garbage input is refused", %{user: user} do
       {key, _options} = challenge(user)
-      assert {:error, :invalid_passkey} = Passkeys.verify(user.id, key, %{"id" => 1}, @now)
+      assert {:error, :invalid_passkey} = Passkeys.verify(user.id, key, %{"id" => 1}, now())
     end
   end
 
@@ -281,7 +282,7 @@ defmodule Keila.TwoFactor.PasskeysTest do
         Keila.Auth.create_token(%{
           scope: "auth.two_factor",
           user_id: user.id,
-          expires_at: DateTime.add(@now, 300, :second)
+          expires_at: DateTime.add(now(), 300, :second)
         })
 
       %{token: token}
@@ -291,21 +292,21 @@ defmodule Keila.TwoFactor.PasskeysTest do
       {key, options} = challenge(user)
       answer = Helper.assertion(device, options)
       user_id = user.id
-      assert {:ok, ^user_id, :passkey} = Passkeys.complete_sign_in(token.key, key, answer, @now)
+      assert {:ok, ^user_id, :passkey} = Passkeys.complete_sign_in(token.key, key, answer, now())
       assert nil == Keila.Auth.find_token(token.key, "auth.two_factor")
     end
 
     test "keeps the token after a wrong passkey", %{user: user, device: device, token: token} do
       {key, options} = challenge(user)
       answer = Helper.assertion(device, options, bad_signature: true)
-      assert {:error, :invalid_passkey} = Passkeys.complete_sign_in(token.key, key, answer, @now)
+      assert {:error, :invalid_passkey} = Passkeys.complete_sign_in(token.key, key, answer, now())
       assert Keila.Auth.find_token(token.key, "auth.two_factor")
     end
 
     test "an unknown token ends the step", %{user: user, device: device} do
       {key, options} = challenge(user)
       answer = Helper.assertion(device, options)
-      assert {:error, :expired} = Passkeys.complete_sign_in("nope", key, answer, @now)
+      assert {:error, :expired} = Passkeys.complete_sign_in("nope", key, answer, now())
     end
   end
 

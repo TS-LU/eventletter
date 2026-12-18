@@ -58,7 +58,7 @@ defmodule KeilaWeb.LoginBrakeTest do
   end
 
   test "the notice email names the time of the end of the lock", %{user: user} do
-    until = ~U[2026-12-11 10:05:00Z]
+    until = ~U[2026-12-11 10:05:37Z]
 
     :ok =
       perform_job(Keila.TwoFactor.NoticeWorker, %{
@@ -68,7 +68,7 @@ defmodule KeilaWeb.LoginBrakeTest do
       })
 
     assert_email_sent(fn email ->
-      assert email.text_body =~ "11:05"
+      assert email.text_body =~ "11:05:37 (+0100)"
       assert email.text_body =~ "set up two-factor sign-in"
       refute email.text_body =~ "203.0.113"
       true
@@ -91,6 +91,19 @@ defmodule KeilaWeb.LoginBrakeTest do
 
     garbage = put_req_header(conn, "x-forwarded-for", "not an ip")
     assert KeilaWeb.LoginBrake.client_ip(garbage) == nil
+  end
+
+  test "the last header line counts, and IPv4 in IPv6 form is the same address" do
+    conn = %{
+      Phoenix.ConnTest.build_conn()
+      | remote_ip: {0, 0, 0, 0, 0, 0xFFFF, 0x7F00, 1},
+        req_headers: [
+          {"x-forwarded-for", "198.51.100.1"},
+          {"x-forwarded-for", "203.0.113.9"}
+        ]
+    }
+
+    assert KeilaWeb.LoginBrake.client_ip(conn) == "203.0.113.9"
   end
 
   test "repeated password reset requests are slowed down without a hint", %{user: user} do

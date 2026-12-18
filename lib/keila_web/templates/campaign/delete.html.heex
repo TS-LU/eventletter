@@ -24,8 +24,13 @@
           </li>
         <% end %>
       </ul>
+      <%!-- Eventletter: the trash keeps a copy for a while --%>
       <p class="text-lg text-gray-200 font-bold">
-        {gettext("Deleting a campaign cannot be undone.")}
+        {dgettext(
+          "eventletter",
+          "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored. Campaigns come back as drafts.",
+          days: Keila.Trash.retention_days(@current_project.id)
+        )}
       </p>
       <div class="flex gap-4 mt-4">
         <a

@@ -110,30 +110,34 @@ defmodule Keila.Events.EmailPreview do
       params =
         params
         |> Map.put("recipient_email", email)
-        |> update_in(["assigns", "subject"], &("[Test] " <> &1))
+        |> update_in(["assigns", "subject"], &Keila.Events.Emails.short_label("[Test] " <> &1))
 
-      case TransactionalMessage.deliver(event.project_id, params) do
-        {:ok, message} ->
-          message
-          |> Ecto.Changeset.change(
-            text_body: content.text_body,
-            html_body:
-              String.replace(message.html_body, EmailMessage.unsubscribe_placeholder(), "#")
-          )
-          |> Repo.update!()
+      result =
+        Repo.transact(fn ->
+          with {:ok, message} <- TransactionalMessage.deliver(event.project_id, params) do
+            message
+            |> Ecto.Changeset.change(
+              text_body: content.text_body,
+              html_body:
+                String.replace(message.html_body, EmailMessage.unsubscribe_placeholder(), "#")
+            )
+            |> Repo.update!()
 
-          case kind do
-            {:message, event_message} ->
-              Keila.Events.EventMessages.attach_files(message, event_message)
+            case kind do
+              {:message, event_message} ->
+                Keila.Events.EventMessages.attach_files(message, event_message)
 
-            _kind ->
-              Events.attach_event_files(message, event)
+              _kind ->
+                Events.attach_event_files(message, event)
+            end
+
+            {:ok, :ok}
           end
+        end)
 
-          :ok
-
-        error ->
-          error
+      case result do
+        {:ok, :ok} -> :ok
+        error -> error
       end
     end
   end
@@ -145,9 +149,15 @@ defmodule Keila.Events.EmailPreview do
   @spec sample_participant(Event.t()) :: Participant.t()
   def sample_participant(%Event{} = event) do
     contact =
-      event
-      |> Events.get_event_participants()
-      |> Enum.find_value(& &1.contact) ||
+      Repo.one(
+        from(p in Participant,
+          join: c in assoc(p, :contact),
+          where: p.event_id == ^event.id,
+          order_by: [asc: c.last_name, asc: c.first_name, asc: c.email],
+          limit: 1,
+          select: c
+        )
+      ) ||
         %Contact{first_name: "Alex", last_name: "Example", email: "alex@example.org"}
 
     %Participant{sample_participant_of(event) | contact: contact}

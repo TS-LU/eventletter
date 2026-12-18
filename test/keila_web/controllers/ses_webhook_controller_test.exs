@@ -64,4 +64,19 @@ defmodule KeilaWeb.SESWebhookControllerTest do
 
     assert 200 == conn.status
   end
+
+  # Eventletter: only the configured SNS topics are accepted
+  test "refuses a topic that is not configured", %{conn: conn} do
+    Application.put_env(:keila, :ses_sns_topic_arns, ["arn:aws:sns:eu-central-1:1:own"])
+    on_exit(fn -> Application.delete_env(:keila, :ses_sns_topic_arns) end)
+
+    data = File.read!("test/keila/mailings/ses/subscription.signed.json")
+
+    conn =
+      conn
+      |> put_req_header("content-type", "text/plain; charset=UTF-8")
+      |> post(Routes.ses_webhook_path(conn, :webhook), data)
+
+    assert 403 == conn.status
+  end
 end

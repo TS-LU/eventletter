@@ -72,6 +72,7 @@
   <%= unless sent? do %>
     <div class="flex flex-wrap gap-4 items-center">
       <.form
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
         for={%{}}
         action={Routes.event_message_path(@conn, :test, project_id, @event.id, @message.id)}
       >
@@ -81,6 +82,7 @@
         </button>
       </.form>
       <a
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
         href={Routes.event_message_path(@conn, :edit, project_id, @event.id, @message.id)}
         class="button"
       >
@@ -88,6 +90,7 @@
         {dgettext("eventletter", "Edit")}
       </a>
       <.form
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
         for={%{}}
         method="delete"
         action={Routes.event_message_path(@conn, :delete, project_id, @event.id, @message.id)}

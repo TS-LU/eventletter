@@ -4,14 +4,14 @@
     <p role="status">
       {dgettext(
         "events",
-        "Your consent is withdrawn. You are signed out of this event, and your name and email address are deleted."
+        "Your consent is withdrawn. You are signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
       )}
     </p>
   <% else %>
     <p>
       {dgettext(
         "events",
-        "If you withdraw your consent, you are signed out of this event and your name and email address are deleted."
+        "If you withdraw your consent, you are signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
       )}
     </p>
     <form method="post" action={@action}>

@@ -149,6 +149,7 @@ defmodule KeilaWeb.PublicEventController do
   @spec ics(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def ics(conn, %{"event_id" => event_id}) do
     with {:ok, participant} <- session_participant(conn, event_id),
+         true <- participant.state != :cancelled_by_organiser,
          %{} = event <- Events.get_event(participant.event_id) do
       conn
       |> put_resp_content_type("text/calendar")

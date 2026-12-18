@@ -29,6 +29,36 @@ defmodule Keila.ContentTemplates.FromDraftsTest do
              project.id |> FromDrafts.drafts("Template") |> Enum.map(& &1.subject)
   end
 
+  test "a campaign scheduled after the list query is skipped", %{
+    project: project,
+    drafts: [draft | _]
+  } do
+    owner = self()
+    handler = make_ref()
+    scheduled = DateTime.add(DateTime.utc_now(:second), 3600, :second)
+
+    # Move the row to scheduled immediately after reading the draft list.
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:keila, :repo, :query],
+        fn _, _, _, _ ->
+          if self() == owner do
+            :telemetry.detach(handler)
+            draft |> Ecto.Changeset.change(scheduled_for: scheduled) |> Repo.update!()
+            send(owner, :scheduled)
+          end
+        end,
+        nil
+      )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+    assert {:ok, []} = FromDrafts.convert(project.id, [draft.id], delete: true)
+    assert_received :scheduled
+    assert Mailings.get_campaign(draft.id).scheduled_for == scheduled
+    assert ContentTemplates.list_project_templates(project.id) == []
+  end
+
   test "strips the prefix and separators" do
     assert FromDrafts.strip_prefix("TEMPLATE: General meeting", "template") == "General meeting"
     assert FromDrafts.strip_prefix("TEMPLATE - Board", "TEMPLATE") == "Board"
@@ -55,6 +85,14 @@ defmodule Keila.ContentTemplates.FromDraftsTest do
     refute Mailings.get_campaign(committee.id)
     assert Mailings.get_campaign(newsletter.id)
     assert length(ContentTemplates.list_project_templates(project.id)) == 2
+  end
+
+  test "an unknown option stops before changing drafts", %{project: project} do
+    args = ["--project", project.id, "--prefx", "TEMPLATE", "--apply", "--delete"]
+    capture_io(fn -> assert {:error, :usage} = FromDrafts.cli(args) end)
+
+    assert length(FromDrafts.drafts(project.id)) == 3
+    assert ContentTemplates.list_project_templates(project.id) == []
   end
 
   test "the command line lists by default and changes only with --apply", %{project: project} do

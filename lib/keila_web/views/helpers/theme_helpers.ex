@@ -22,6 +22,7 @@ defmodule KeilaWeb.ThemeHelpers do
       match?(%{id: _}, assigns[:current_project]) -> assigns.current_project.id
       match?(%{project_id: id} when is_binary(id), assigns[:form]) -> assigns.form.project_id
       match?(%{project_id: id} when is_binary(id), assigns[:event]) -> assigns.event.project_id
+      match?(%{project_id: id} when is_binary(id), assigns[:poll]) -> assigns.poll.project_id
       match?(%Plug.Conn{}, assigns[:conn]) -> assigns.conn.path_params["project_id"]
       true -> nil
     end

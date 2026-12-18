@@ -26,8 +26,8 @@
 
 1. Update `CHANGELOG.md`: move `[Unreleased]` to `[x.y.z] - YYYY-MM-DD`,
    name the Keila base version.
-2. Update the version in `mix.exs`, and add upgrade notes to
-   `docs/upgrading.md`.
+2. Update the version in `mix.exs`, `deploy/.env.example` and
+   `deploy/demo/.env.example`, and add upgrade notes to `docs/upgrading.md`.
 3. Merge. Releases reach this repository as one commit per version, made from
    the maintainers' development repository, together with the tag `vx.y.z`.
 4. The release workflow checks the tag, builds and publishes

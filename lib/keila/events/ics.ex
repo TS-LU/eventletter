@@ -28,7 +28,7 @@ defmodule Keila.Events.Ics do
         "SUMMARY:#{escape(event.title)}",
         event.location && "LOCATION:#{escape(event.location)}",
         description(event),
-        event.external_url && "URL:#{escape(event.external_url)}",
+        url_line(event.external_url),
         "STATUS:#{if event.state == :cancelled, do: "CANCELLED", else: "CONFIRMED"}",
         "END:VEVENT",
         "END:VCALENDAR"
@@ -75,6 +75,12 @@ defmodule Keila.Events.Ics do
 
   defp format_utc(datetime) do
     datetime |> DateTime.shift_zone!("Etc/UTC") |> Calendar.strftime("%Y%m%dT%H%M%SZ")
+  end
+
+  defp url_line(nil), do: nil
+
+  defp url_line(url) do
+    unless String.contains?(url, ["\r", "\n"]), do: "URL:" <> url
   end
 
   defp escape(text) do

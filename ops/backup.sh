@@ -3,8 +3,8 @@
 # that the page "Backups" of EventLetter shows (ADR 0020, docs/backup.md).
 #
 # A run either adds a complete set of two files or nothing. Only one run at a
-# time. Exit code: 0 done, 1 no backup was made, 2 the backup was made but old
-# files could not be deleted, 3 the status file could not be written, 75
+# time. Exit code: 0 done, 1 no backup was made, 2 the backup was made but
+# cleanup failed, 3 the status file could not be written, 75
 # another run is in progress. Needs bash, flock and tar on the host.
 #
 # Run it from cron on the host, in the folder of the compose file, for example:
@@ -40,14 +40,6 @@ UPLOADS_PATH="${UPLOADS_PATH:-/data/uploads}"
 SNAPSHOT_DIR="${SNAPSHOT_DIR:-/tmp/eventletter-backup}"
 
 umask 077
-mkdir -p "$BACKUP_DIR" || exit 1
-
-exec 9> "$BACKUP_DIR/.lock" || exit 1
-if ! flock -n 9; then
-  echo "Another backup is running" >&2
-  exit 75
-fi
-
 # The application reads the status folder as another user.
 status_dir="$(dirname "$BACKUP_STATUS_FILE")"
 if [ ! -d "$status_dir" ]; then
@@ -83,14 +75,23 @@ fail() {
   exit 1
 }
 
+mkdir -p "$BACKUP_DIR" || fail "Creating the backup folder failed"
+
+exec 9> "$BACKUP_DIR/.lock" || fail "Opening the backup lock failed"
+if ! flock -n 9; then
+  echo "Another backup is running" >&2
+  exit 75
+fi
+
 in_app() {
   docker compose exec -T "$APP_SERVICE" "$@"
 }
 
+snapshot_removed=false
 cleanup() {
   if [ -n "$staging" ]; then
     rm -rf "$staging"
-    in_app rm -rf "$SNAPSHOT_DIR"
+    [ "$snapshot_removed" = true ] || in_app rm -rf "$SNAPSHOT_DIR"
   fi
 }
 trap cleanup EXIT
@@ -104,6 +105,11 @@ esac
 # path that neither is, contains nor lies inside the uploads folder.
 snapshot="${SNAPSHOT_DIR%/}"
 uploads_dir="${UPLOADS_PATH%/}"
+case "$uploads_dir/" in
+  / | *//* | */./* | */../*) fail "UPLOADS_PATH has to be a plain path below /" ;;
+  /*) ;;
+  *) fail "UPLOADS_PATH has to be an absolute path" ;;
+esac
 case "$snapshot/" in
   / | *//* | */./* | */../*) fail "SNAPSHOT_DIR has to be a plain path below /" ;;
   /*) ;;
@@ -142,6 +148,10 @@ in_app tar czf - -C "$SNAPSHOT_DIR" "$uploads_name" > "$staging/uploads.tar.gz" 
   fail "Packing the uploads failed"
 tar tzf "$staging/uploads.tar.gz" > /dev/null || fail "The archive of the uploads is damaged"
 
+# Retention uses mtime. Age both parts from the end of the snapshot.
+touch -r "$staging/uploads.tar.gz" "$staging/database.dump" ||
+  fail "Setting the backup time failed"
+
 stamp="$(date +%F-%H%M%S)"
 if [ -e "$BACKUP_DIR/database-$stamp.dump" ] || [ -e "$BACKUP_DIR/uploads-$stamp.tar.gz" ]; then
   stamp="$stamp-$$"
@@ -162,6 +172,13 @@ if ! find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'database-*.dump' -o -name 
   echo "Backup done, but deleting old files failed: $dump, $uploads" >&2
   exit 2
 fi
+
+if ! in_app rm -rf "$SNAPSHOT_DIR"; then
+  write_status failed "The backup was made, but removing the temporary uploads failed"
+  echo "Backup done, but removing the temporary uploads failed" >&2
+  exit 2
+fi
+snapshot_removed=true
 
 write_status ok "" || {
   echo "Backup done, but the status file could not be written: $dump, $uploads" >&2

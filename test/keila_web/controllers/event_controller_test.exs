@@ -38,11 +38,49 @@ defmodule KeilaWeb.EventControllerTest do
     %{conn: conn, project: project, sender: sender, admin: admin, regular: regular}
   end
 
+  @tag timeout: 300_000
+  @tag ownership_timeout: 300_000
+  test "large event lists are inserted completely and only once", context do
+    %{conn: conn, project: project, sender: sender} = context
+    event = create_event(conn, project, sender)
+    now = DateTime.utc_now(:second)
+
+    ids =
+      build_n(:contact, 9_000, fn _ -> %{project_id: project.id} end)
+      |> Enum.map(&Map.take(&1, [:project_id, :email, :first_name, :last_name, :status]))
+      |> Enum.map(&Map.merge(&1, %{updated_at: now, inserted_at: now}))
+      |> Enum.chunk_every(1_000)
+      |> Enum.flat_map(fn rows ->
+        {_, records} = Keila.Repo.insert_all(Keila.Contacts.Contact, rows, returning: [:id])
+        Enum.map(records, & &1.id)
+      end)
+
+    assert {:ok, 9_000} = Events.add_participants(event, ids, :system)
+    assert {:ok, 0} = Events.add_participants(event, ids, :system)
+  end
+
   test "index and menu entry", %{conn: conn, project: project} do
     conn = get(conn, Routes.event_path(conn, :index, project.id))
     body = html_response(conn, 200)
     assert body =~ "Events"
     assert body =~ "Create event"
+  end
+
+  test "event links and combined segment labels survive storage", context do
+    %{conn: conn, project: project, sender: sender} = context
+    url = "https://example.org/" <> String.duplicate("x", 280)
+    event = create_event(conn, project, sender, %{"external_url" => url})
+    assert event.external_url == url
+
+    source = String.duplicate("a", 130) <> ", " <> String.duplicate("b", 130)
+    contact = insert!(:contact, project_id: project.id)
+    assert {:ok, 1} = Events.add_participants(event, [contact.id], :system, source: source)
+
+    assert %{old_state: ^source} =
+             Keila.Repo.get_by!(Keila.Events.AuditEntry,
+               event_id: event.id,
+               action: "participants_added"
+             )
   end
 
   test "creating an event converts local times to UTC", %{
@@ -58,6 +96,34 @@ defmodule KeilaWeb.EventControllerTest do
     body = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
     assert body =~ "Comité meeting"
     assert body =~ "02.03.2099, 19:30 – 21:00"
+  end
+
+  test "editing preserves a time zone outside the short list", context do
+    %{conn: conn, project: project, sender: sender} = context
+    event = create_event(conn, project, sender, %{"time_zone" => "Asia/Tokyo"})
+
+    page =
+      conn
+      |> get(Routes.event_path(conn, :edit, project.id, event.id))
+      |> html_response(200)
+      |> Floki.parse_document!()
+
+    value = fn selector -> page |> Floki.find(selector) |> Floki.attribute("value") |> hd() end
+    zone = value.("#event-form_time_zone option[selected]")
+    assert zone == "Asia/Tokyo"
+
+    params = %{
+      "time_zone" => zone,
+      "starts_at_local" => value.(~s([name="event[starts_at_local]"])),
+      "ends_at_local" => value.(~s([name="event[ends_at_local]"]))
+    }
+
+    path = Routes.event_path(conn, :update, project.id, event.id)
+    assert redirected_to(put(conn, path, %{"event" => params}))
+    updated = Events.get_event(event.id)
+    assert updated.time_zone == event.time_zone
+    assert updated.starts_at == event.starts_at
+    assert updated.ends_at == event.ends_at
   end
 
   test "invalid input renders the form with errors", %{conn: conn, project: project} do

@@ -94,7 +94,7 @@
         {label(fs, :type, gettext("Choose Your Editor"))}
         <%!-- Eventletter: the editor choices wrap on narrow screens --%>
         <div class="flex flex-wrap gap-4">
-          {radio_button(fs, :type, "text", class: "hidden", x_model: "type")}
+          {radio_button(fs, :type, "text", class: "sr-only editor-choice", x_model: "type")}
           <label
             for={input_id(fs, :type, "text")}
             class="bg-gray-800 p-4 600"
@@ -110,7 +110,7 @@
               )}
             </p>
           </label>
-          {radio_button(fs, :type, "markdown", class: "hidden", x_model: "type")}
+          {radio_button(fs, :type, "markdown", class: "sr-only editor-choice", x_model: "type")}
           <label
             for={input_id(fs, :type, "markdown")}
             class="bg-gray-800 p-4"
@@ -124,7 +124,7 @@
               {gettext("Use the Markdown editor to create beautiful single-column hybrid emails.")}
             </p>
           </label>
-          {radio_button(fs, :type, "block", class: "hidden", x_model: "type")}
+          {radio_button(fs, :type, "block", class: "sr-only editor-choice", x_model: "type")}
           <label
             for={input_id(fs, :type, "block")}
             class="bg-gray-800 p-4 600 relative"
@@ -137,13 +137,13 @@
             <p class="text-sm">
               {gettext("Create stunning emails with multi-column layouts with the Block editor.")}
             </p>
-            <span class="absolute bg-green-600 text-white right-0 top-5 px-4 rotate-45 text-md rounded-md">
+            <span class="absolute bg-green-700 text-white right-0 top-5 px-4 rotate-45 text-md rounded-md">
               beta
             </span>
           </label>
 
           <%!-- Eventletter: visual editor (ADR 0017), saved as MJML --%>
-          {radio_button(fs, :type, "visual", class: "hidden", x_model: "type")}
+          {radio_button(fs, :type, "visual", class: "sr-only editor-choice", x_model: "type")}
           <label
             for={input_id(fs, :type, "visual")}
             class="bg-gray-800 p-4"
@@ -160,7 +160,7 @@
               )}
             </p>
           </label>
-          {radio_button(fs, :type, "mjml", class: "hidden", x_model: "type")}
+          {radio_button(fs, :type, "mjml", class: "sr-only editor-choice", x_model: "type")}
           <label
             for={input_id(fs, :type, "mjml")}
             class="bg-gray-800 p-4"
@@ -174,7 +174,7 @@
               {gettext("Build fully customized responsive email layouts with MJML.")}
             </p>
           </label>
-          {radio_button(fs, :type, "html", class: "hidden", x_model: "type")}
+          {radio_button(fs, :type, "html", class: "sr-only editor-choice", x_model: "type")}
           <label
             for={input_id(fs, :type, "html")}
             class="bg-gray-800 p-4"
@@ -288,8 +288,12 @@
 
     <br />
 
-    <%!-- Eventletter: nothing is measured by default, no switch yet --%>
-    <p class="text-sm">{gettext("Opens and clicks are not measured.")}</p>
+    <p class="text-sm">
+      {dgettext(
+        "eventletter",
+        "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+      )}
+    </p>
 
     <div class="form-row-checkbox">
       {checkbox(f, :public_link_enabled)}
@@ -304,7 +308,7 @@
     <br />
 
     <div class="form-row md:col-span-full">
-      {label(f, :segment_id, gettext("Campaign data"))}
+      {label(f, :data, gettext("Campaign data"))}
       <span class="block text-sm mb-2">
         {gettext("You can add any JSON object as custom data to your campaign.")}
       </span>

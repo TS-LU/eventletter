@@ -155,8 +155,10 @@ defmodule KeilaWeb.EventMessageController do
     |> render("form.html")
   end
 
-  defp upload(%{"file" => %Plug.Upload{} = upload}),
-    do: %{path: upload.path, filename: upload.filename}
+  # No uploads in the demo instance (ADR 0021)
+  defp upload(%{"file" => %Plug.Upload{} = upload}) do
+    if not Keila.Demo.enabled?(), do: %{path: upload.path, filename: upload.filename}
+  end
 
   defp upload(_params), do: nil
 

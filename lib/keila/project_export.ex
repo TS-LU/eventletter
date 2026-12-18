@@ -48,14 +48,38 @@ defmodule Keila.ProjectExport do
     try do
       # The folder is closed to others before any data is written into it.
       File.chmod!(folder, 0o700)
-      names = write_files(project, now, content)
 
-      case :zip.create(String.to_charlist(zip), names, cwd: String.to_charlist(content)) do
-        {:ok, _} -> fun.(file_name(project, now), zip)
-        {:error, reason} -> {:error, reason}
+      with {:ok, names} <- safe_write_files(project, now, content),
+           {:ok, _} <-
+             :zip.create(String.to_charlist(zip), names, cwd: String.to_charlist(content)) do
+        fun.(file_name(project, now), zip)
       end
     after
       File.rm_rf(folder)
+    end
+  end
+
+  @doc false
+  def cleanup_on_start do
+    tmp = System.tmp_dir!()
+    now = System.os_time(:second)
+    remove_stale_folders(tmp, now)
+
+    pending = Enum.filter(list(tmp), &String.starts_with?(&1, @folder_prefix))
+
+    if pending != [] do
+      :timer.apply_after((@stale_seconds + 1) * 1000, __MODULE__, :retry_cleanup, [tmp, pending])
+    end
+
+    :ok
+  rescue
+    _ -> Logger.warning("ProjectExport: could not schedule cleanup")
+  end
+
+  @doc false
+  def retry_cleanup(tmp, names) do
+    with {:ok, current} <- File.ls(tmp) do
+      sweep(tmp, Enum.filter(current, &(&1 in names)), System.os_time(:second))
     end
   end
 
@@ -67,7 +91,11 @@ defmodule Keila.ProjectExport do
   def remove_stale_folders(tmp \\ nil, now \\ System.os_time(:second)) do
     tmp = tmp || System.tmp_dir!()
 
-    for name <- list(tmp), String.starts_with?(name, @folder_prefix) do
+    sweep(tmp, list(tmp), now)
+  end
+
+  defp sweep(tmp, names, now) do
+    for name <- names, String.starts_with?(name, @folder_prefix) do
       path = Path.join(tmp, name)
 
       # `lstat` does not follow a link someone else may have put there.
@@ -93,6 +121,12 @@ defmodule Keila.ProjectExport do
       {:ok, names} -> names
       {:error, _} -> []
     end
+  end
+
+  defp safe_write_files(project, now, folder) do
+    {:ok, write_files(project, now, folder)}
+  rescue
+    error in File.Error -> {:error, error.reason}
   end
 
   defp write_files(project, now, folder) do
@@ -189,11 +223,17 @@ defmodule Keila.ProjectExport do
   end
 
   defp campaigns_csv(project_id) do
+    import Ecto.Query, only: [from: 2]
+
     header = ["id", "subject", "status", "created_at", "scheduled_for", "sent_at"]
 
     rows =
-      project_id
-      |> Mailings.get_project_campaigns()
+      from(c in Mailings.Campaign,
+        where: c.project_id == ^project_id,
+        order_by: [desc: c.updated_at],
+        select: map(c, [:id, :subject, :inserted_at, :scheduled_for, :sent_at])
+      )
+      |> Repo.all()
       |> Enum.map(fn c ->
         [
           c.id,

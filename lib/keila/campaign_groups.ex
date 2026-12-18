@@ -144,6 +144,7 @@ defmodule Keila.CampaignGroups do
     group_id = raw_group_id(group)
 
     Repo.transaction(fn ->
+      lock_group!(group)
       from(m in @members, where: m.group_id == ^group_id) |> Repo.delete_all()
 
       rows = Enum.map(campaign_ids, &%{group_id: group_id, campaign_id: &1})
@@ -229,6 +230,7 @@ defmodule Keila.CampaignGroups do
     rows = Enum.map(ids, &%{:group_id => group_id, column => &1})
 
     Repo.transaction(fn ->
+      lock_group!(group)
       from(m in table, where: m.group_id == ^group_id) |> Repo.delete_all()
       Repo.insert_all(table, rows)
       length(rows)
@@ -389,6 +391,15 @@ defmodule Keila.CampaignGroups do
       select: type(i.id, :integer)
     )
     |> Repo.all()
+  end
+
+  defp lock_group!(group) do
+    from(g in Group,
+      where: g.id == ^group.id and g.project_id == ^group.project_id,
+      select: g.id,
+      lock: "FOR NO KEY UPDATE"
+    )
+    |> Repo.one!()
   end
 
   defp raw_group_id(%Group{id: id}) do

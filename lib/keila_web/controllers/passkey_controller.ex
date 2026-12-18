@@ -114,6 +114,9 @@ defmodule KeilaWeb.PasskeyController do
       {:error, :wrong_password} ->
         put_flash(conn, :error, dgettext("passkeys", "The password is not correct."))
 
+      {:error, :locked} ->
+        put_flash(conn, :error, KeilaWeb.StepUp.locked_message())
+
       {:error, :not_found} ->
         put_flash(conn, :error, dgettext("passkeys", "This passkey does not exist any more."))
     end
@@ -131,13 +134,17 @@ defmodule KeilaWeb.PasskeyController do
   defp error_status(_), do: 400
 
   defp check_password(user, password) when is_binary(password) do
+    with :ok <- KeilaWeb.StepUp.attempt(user.id), do: verify_password(user, password)
+  end
+
+  defp check_password(_user, _password), do: {:error, :wrong_password}
+
+  defp verify_password(user, password) do
     case Auth.find_user_by_credentials(%{"email" => user.email, "password" => password}) do
       {:ok, %Auth.User{id: id}} when id == user.id -> :ok
       _ -> {:error, :wrong_password}
     end
   end
-
-  defp check_password(_user, _password), do: {:error, :wrong_password}
 
   defp code_step_token(conn) do
     case get_session(conn, @session_key) do

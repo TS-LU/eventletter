@@ -54,6 +54,10 @@ defmodule Keila.Events.EventMessagesTest do
     assert {:ok, 3} = EventMessages.send_message(event, message, {:user, "nmu_test"}, false)
     assert length(message_notifications(event)) == 3
 
+    assert {:error, :message_sent} = EventMessages.update_message(message, %{"body" => "Changed"})
+    assert {:error, :message_sent} = EventMessages.delete_message(message)
+    assert Repo.reload!(message).body == message.body
+
     # A sent message cannot be sent or changed again.
     message = EventMessages.get_message(event, message.id)
     assert message.state == :sent and message.sent_count == 3

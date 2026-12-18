@@ -36,6 +36,11 @@ defmodule KeilaWeb.ContentTemplateEditLive do
       |> assign(:settings_changeset, changeset)
       |> assign(:files, Files.list(content_template))
       |> assign(:file_error, nil)
+      # Deleting a file is for those who are responsible, as for event templates
+      |> assign(
+        :may_manage,
+        Keila.Roles.allows?(Keila.Roles.role(project.id, session["user_id"]), :manage)
+      )
       |> allow_upload(:file,
         accept: [".pdf"],
         max_entries: 1,
@@ -131,8 +136,28 @@ defmodule KeilaWeb.ContentTemplateEditLive do
 
   def handle_event("remove-file", %{"id" => id}, socket) do
     template = socket.assigns.content_template
-    _ = Files.delete(template, id)
-    {:noreply, socket |> assign(:file_error, nil) |> assign(:files, Files.list(template))}
+
+    # The role is looked up again: it can have changed since the page was opened.
+    if may_manage?(socket) do
+      _ = Files.delete(template, id)
+      {:noreply, socket |> assign(:file_error, nil) |> assign(:files, Files.list(template))}
+    else
+      {:noreply, assign(socket, :may_manage, false)}
+    end
+  end
+
+  defp may_manage?(socket) do
+    project_id = socket.assigns.content_template.project_id
+
+    case socket.assigns[:live_auth] do
+      %{user_id: user_id} when not is_nil(user_id) ->
+        # a person who is no longer a member has no role entry and would count as responsible
+        not is_nil(Keila.Projects.get_user_project(user_id, project_id)) and
+          Keila.Roles.allows?(Keila.Roles.role(project_id, user_id), :manage)
+
+      _other ->
+        false
+    end
   end
 
   @doc """

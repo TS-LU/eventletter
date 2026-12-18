@@ -50,6 +50,21 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
   defp contacts(project),
     do: Repo.all(from(c in Keila.Contacts.Contact, where: c.project_id == ^project.id))
 
+  test "a maximum length title fits both registration mail and group", context do
+    %{conn: conn, project: project, event: event} = context
+    title = String.duplicate("a", 255)
+    {:ok, event} = Events.update_event(event, %{"title" => title}, :system)
+    assert conn |> register(event, @ada) |> html_response(200)
+
+    result =
+      post(conn, Routes.public_registration_path(build_conn(), :confirm, token_from_email()))
+
+    assert redirected_to(result) == Routes.public_event_path(build_conn(), :show, event.id)
+    assert [_] = contacts(project)
+    assert [_] = Keila.Contacts.get_project_segments(project.id)
+    assert Events.get_event(event.id).title == title
+  end
+
   test "registers only after the click on the confirmation page", context do
     %{conn: conn, project: project, event: event} = context
 
@@ -95,6 +110,40 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     assert [%{first_name: "Countess"}] = contacts(project)
   end
 
+  test "a confirmed registration gets a cancellation without an invitation run", context do
+    %{conn: conn, project: project, event: event} = context
+    register(conn, event, @ada)
+    path = Routes.public_registration_path(build_conn(), :confirm, token_from_email())
+    assert conn |> post(path) |> redirected_to()
+    refute Events.get_event(event.id).invitations_sent_at
+    confirmation = Repo.get_by!(Notification, event_id: event.id, kind: :confirmation)
+
+    other = insert!(:contact, project_id: project.id)
+    {:ok, 1} = Events.add_participants(event, [other.id], :system)
+    assert {:ok, _} = Events.cancel_event(event, :system, notify: true)
+
+    assert [notice] =
+             Repo.all(
+               from n in Notification, where: n.event_id == ^event.id and n.kind == :cancellation
+             )
+
+    assert notice.participant_id == confirmation.participant_id
+  end
+
+  test "an unavailable sender does not count as a sent confirmation", %{event: event} do
+    sender = insert!(:mailings_sender, project_id: event.project_id)
+    Repo.delete!(sender)
+    stale = %{event | sender_id: sender.id}
+
+    assert :ok = Registrations.request(stale, @ada)
+    refute Repo.exists?(Registration)
+    refute Repo.exists?(Keila.Events.RegistrationSend)
+    refute Repo.exists?(Keila.Mailings.Message)
+
+    assert :ok = Registrations.request(event, @ada)
+    assert Repo.aggregate(Keila.Mailings.Message, :count) == 1
+  end
+
   test "sends one email per address and hour, without saying so", context do
     %{conn: conn, event: event} = context
 
@@ -117,6 +166,20 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     register(conn, event, @ada, %{"website" => "https://example.org"})
 
     assert Repo.all(Registration) == []
+  end
+
+  test "validate names against the contact limits before delivery", %{conn: conn, event: event} do
+    for field <- ["first_name", "last_name"] do
+      params = Map.put(@ada, field, String.duplicate("A", 51))
+      assert conn |> register(event, params) |> html_response(422)
+    end
+
+    assert Repo.aggregate(Keila.Mailings.Message, :count) == 0
+    assert Repo.all(Registration) == []
+    params = Map.put(@ada, "first_name", String.duplicate("A", 50))
+    assert conn |> register(event, params) |> html_response(200)
+    path = Routes.public_registration_path(build_conn(), :confirm, token_from_email())
+    assert conn |> post(path) |> redirected_to()
   end
 
   test "refuses names with links", %{conn: conn, event: event} do
@@ -144,6 +207,20 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     assert conn
            |> get(Routes.public_registration_path(build_conn(), :new, event.id))
            |> html_response(200) =~ "All places"
+  end
+
+  test "a validation error keeps the selected guest count", %{conn: conn, event: event} do
+    params = Map.merge(@ada, %{"first_name" => "", "guest_count" => "1"})
+
+    selected =
+      conn
+      |> register(event, params)
+      |> html_response(422)
+      |> Floki.parse_document!()
+      |> Floki.find("select[name='registration[guest_count]'] option[selected]")
+      |> Floki.attribute("value")
+
+    assert selected == ["1"]
   end
 
   test "is closed for events that are not public", %{conn: conn, event: event} do

@@ -17,7 +17,7 @@
                 attachment.id
               )
             }
-            class="underline"
+            class="underline min-w-0 [overflow-wrap:anywhere]"
           >
             {attachment.filename}
           </a>
@@ -55,7 +55,9 @@
         <.live_file_input upload={@uploads.attachment} class="hidden" />
       </label>
       <%= for entry <- @uploads.attachment.entries do %>
-        <span class="ml-2 text-sm text-gray-300">{entry.client_name} ({entry.progress} %)</span>
+        <span class="ml-2 text-sm text-gray-300 [overflow-wrap:anywhere]">
+          {entry.client_name} ({entry.progress} %)
+        </span>
         <%= for err <- upload_errors(@uploads.attachment, entry) do %>
           <span class="ml-2 text-sm text-red-400">{upload_error(err)}</span>
         <% end %>

@@ -110,6 +110,17 @@ defmodule KeilaWeb.ProjectRolesTest do
       assert status(conn, :get, "#{base}/contacts") == 200
     end
 
+    test "contact administration links require manage", %{conn: conn, project: project} do
+      base = "/projects/#{project.id}"
+      insert!(:contact, project_id: project.id)
+      page = conn |> get(base <> "/contacts") |> html_response(200)
+
+      for suffix <- ~w(export import new) do
+        refute page =~ ~s(href="#{base}/contacts/#{suffix}")
+        assert status(conn, :get, "#{base}/contacts/#{suffix}") == 403
+      end
+    end
+
     test "does not send, delete or change settings", context do
       %{conn: conn, project: project, event: event} = context
       base = "/projects/#{project.id}"
@@ -152,6 +163,8 @@ defmodule KeilaWeb.ProjectRolesTest do
       {:ok, view, html} = live(conn, "/projects/#{project.id}/campaigns/#{draft.id}")
 
       refute html =~ "dialog: 'send'"
+      refute has_element?(view, "button[form='delete-form-#{draft.id}']")
+      refute has_element?(view, "form[id='delete-form-#{draft.id}']")
 
       render_hook(view, "send", %{})
 
@@ -185,6 +198,14 @@ defmodule KeilaWeb.ProjectRolesTest do
 
   describe "a member who helps" do
     setup context, do: as(:helper, context)
+
+    test "offers attendance but no edit link", %{conn: conn, project: p, event: e} do
+      path = "/projects/#{p.id}/events/#{e.id}"
+      page = conn |> get(path) |> html_response(200)
+      refute page =~ ~s(href="#{path}/edit")
+      assert page =~ ~s(href="#{path}/attendance")
+      assert status(conn, :get, path <> "/edit") == 403
+    end
 
     test "sees participants, and no contacts or drafts", context do
       %{conn: conn, project: project, event: event, draft: draft} = context
@@ -332,6 +353,76 @@ defmodule KeilaWeb.ProjectRolesTest do
 
       assert status(conn, :post, reply, %{"reply" => "decline"}) != 403
       assert status(conn, :get, answers) != 403
+    end
+  end
+
+  describe "what a change sends at once" do
+    test "a reply that moves up the waiting list is not for an editor", context do
+      %{conn: conn, project: project, event: event} = context
+
+      {:ok, event} =
+        Events.update_event(event, %{"capacity" => 1, "waitlist_enabled" => true}, :system)
+
+      contacts = insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+      {:ok, _} = Events.add_participants(event, Enum.map(contacts, & &1.id), :system)
+      {:ok, _} = Events.send_invitations(event, :system)
+      event = Events.get_event(event.id)
+      [first, second] = Events.get_event_participants(event)
+      {:ok, _} = Events.reply(first, :accept)
+      {:ok, %{state: :waitlisted}} = Events.reply(second, :accept)
+      as(:editor, context)
+
+      path = "/projects/#{project.id}/events/#{event.id}/participants/#{first.id}/reply"
+      assert status(conn, :post, path, %{"reply" => "decline"}) == 403
+
+      :ok = Roles.set_role(project, context.user.id, :responsible)
+      assert status(conn, :post, path, %{"reply" => "decline"}) == 302
+    end
+
+    test "a layout of a form email counts as in use, however its ID is written", context do
+      %{project: project} = context
+      template = insert!(:template, project_id: project.id)
+      {:ok, number} = Keila.Templates.Template.Id.decode(to_string(template.id))
+
+      old =
+        "tpl_" <> Hashids.encode(Keila.Id.deprecated_hashid_config(), number)
+
+      {:ok, form} = Keila.Contacts.create_empty_form(project.id)
+
+      form
+      |> Ecto.Changeset.change()
+      |> Ecto.Changeset.put_embed(
+        :settings,
+        Ecto.Changeset.change(form.settings, welcome_enabled: true)
+      )
+      |> Ecto.Changeset.put_embed(:welcome_email, %Keila.Mailings.Email{
+        template_id: template.id
+      })
+      |> Keila.Repo.update!()
+
+      for id <- [to_string(template.id), old] do
+        assert KeilaWeb.EventletterPermissions.template_in_use?(project.id, id)
+      end
+    end
+
+    test "a layout of an open poll counts as in use", %{project: project} do
+      template = insert!(:template, project_id: project.id)
+      id = to_string(template.id)
+      refute KeilaWeb.EventletterPermissions.template_in_use?(project.id, id)
+
+      {:ok, poll} =
+        Keila.Polls.create_poll(project.id, %{
+          "kind" => "helpers",
+          "title" => "Summer party",
+          "options" => [
+            %{"label" => "Cake", "starts_at" => "2030-06-01T14:00:00Z", "capacity" => "3"}
+          ]
+        })
+
+      Ecto.Changeset.change(poll, template_id: template.id, state: :open) |> Keila.Repo.update!()
+
+      assert KeilaWeb.EventletterPermissions.template_in_use?(project.id, id)
+      refute KeilaWeb.EventletterPermissions.template_in_use?(project.id, "nothing")
     end
   end
 

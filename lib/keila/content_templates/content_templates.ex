@@ -84,16 +84,28 @@ defmodule Keila.ContentTemplates do
   @spec duplicate_template(ContentTemplate.t(), String.t()) ::
           {:ok, ContentTemplate.t()} | {:error, Ecto.Changeset.t() | :limit_reached}
   def duplicate_template(%ContentTemplate{} = template, name) do
-    with {:ok, copy} <-
-           create_template(template.project_id, %{
-             "kind" => template.kind,
-             "name" => name,
-             "description" => template.description,
-             "payload" => template.payload
-           }) do
-      :ok = Files.copy(template, copy)
-      {:ok, copy}
-    end
+    params = %{
+      "kind" => template.kind,
+      "name" => name,
+      "description" => template.description,
+      "payload" => template.payload
+    }
+
+    create_with_files(template.project_id, params, &Files.copy(template, &1))
+  end
+
+  @doc false
+  def create_with_files(project_id, params, copy_files) do
+    Repo.transaction(fn ->
+      case create_template(project_id, params) do
+        {:ok, template} ->
+          :ok = copy_files.(template)
+          template
+
+        {:error, reason} ->
+          Repo.rollback(reason)
+      end
+    end)
   end
 
   # ---------------------------------------------------------------------------
@@ -130,16 +142,14 @@ defmodule Keila.ContentTemplates do
   @spec create_template_from_campaign(Campaign.t(), String.t(), String.t() | nil) ::
           {:ok, ContentTemplate.t()} | {:error, Ecto.Changeset.t() | :limit_reached}
   def create_template_from_campaign(%Campaign{} = campaign, name, description \\ nil) do
-    with {:ok, template} <-
-           create_template(campaign.project_id, %{
-             "kind" => "campaign",
-             "name" => name,
-             "description" => description,
-             "payload" => campaign_payload(campaign)
-           }) do
-      :ok = Files.copy_from_campaign(campaign, template)
-      {:ok, template}
-    end
+    params = %{
+      "kind" => "campaign",
+      "name" => name,
+      "description" => description,
+      "payload" => campaign_payload(campaign)
+    }
+
+    create_with_files(campaign.project_id, params, &Files.copy_from_campaign(campaign, &1))
   end
 
   @doc "Stores the content of `campaign` as the payload of `template`."

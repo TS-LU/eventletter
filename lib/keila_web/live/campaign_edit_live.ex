@@ -26,6 +26,7 @@ defmodule KeilaWeb.CampaignEditLive do
       socket
       |> assign(:current_project, project)
       |> assign(:campaign, campaign)
+      |> attach_hook(:attachment_progress, :handle_event, &wait_for_attachment/3)
       |> attach_hook(:sending_held, :handle_event, &refuse_while_held/3)
       # Eventletter: due while sending was held (ADR 0036)
       |> assign(
@@ -62,6 +63,17 @@ defmodule KeilaWeb.CampaignEditLive do
 
     {:ok, socket}
   end
+
+  defp wait_for_attachment(event, _, socket) when event in ["send", "send-preview", "schedule"] do
+    if Enum.any?(socket.assigns.uploads.attachment.entries, &(&1.valid? and not &1.done?)) do
+      {:halt,
+       put_flash(socket, :error, dgettext("eventletter", "Wait for the upload to finish."))}
+    else
+      {:cont, socket}
+    end
+  end
+
+  defp wait_for_attachment(_, _, socket), do: {:cont, socket}
 
   # Eventletter: nothing is sent while sending is held (ADR 0036)
   defp refuse_while_held(event, _params, socket) when event in ["send", "send-preview"] do
@@ -147,6 +159,13 @@ defmodule KeilaWeb.CampaignEditLive do
     end
   end
 
+  # A template includes edits still waiting for the form debounce.
+  def handle_event("save", %{"save_as" => "template", "campaign" => params}, socket) do
+    socket
+    |> put_changesets(merged_changeset(socket, params))
+    |> KeilaWeb.ContentTemplateEditLive.save_campaign_as_template()
+  end
+
   def handle_event("save", params, socket) do
     changeset = merged_changeset(socket, params["campaign"])
     merged_params = changeset.params || %{}
@@ -154,8 +173,20 @@ defmodule KeilaWeb.CampaignEditLive do
     Mailings.update_campaign(socket.assigns.campaign.id, merged_params, false)
     |> case do
       {:ok, campaign} ->
-        {:noreply,
-         redirect(socket, to: Routes.campaign_path(socket, :index, campaign.project_id))}
+        target =
+          if socket.assigns.assistant do
+            Routes.campaign_assistant_path(
+              socket,
+              :show,
+              campaign.project_id,
+              campaign.id,
+              "review"
+            )
+          else
+            Routes.campaign_path(socket, :index, campaign.project_id)
+          end
+
+        {:noreply, redirect(socket, to: target)}
 
       {:error, changeset} ->
         {:noreply, put_changesets(socket, changeset)}
@@ -163,12 +194,13 @@ defmodule KeilaWeb.CampaignEditLive do
   end
 
   def handle_event("send", _, socket) do
-    params = socket.assigns.changeset.params || %{}
+    params =
+      Map.put(socket.assigns.changeset.params || %{}, "segment_id", socket.assigns.segment_id)
 
     Mailings.update_campaign(socket.assigns.campaign.id, params, true)
     |> case do
       {:ok, campaign} ->
-        Mailings.deliver_campaign_async(campaign.id)
+        Mailings.deliver_campaign_async(campaign.id, campaign.segment_id)
 
         {:noreply,
          redirect(socket,
@@ -176,43 +208,39 @@ defmodule KeilaWeb.CampaignEditLive do
          )}
 
       {:error, changeset} ->
-        {:noreply, put_changesets(socket, changeset)}
+        {:noreply,
+         socket
+         |> put_changesets(changeset)
+         |> put_flash(:error, gettext("Check campaign settings and recipients."))}
     end
   end
 
   def handle_event("schedule", params, socket) do
-    scheduled_for =
-      with schedule_params when is_map(schedule_params) <- params["schedule"],
-           {:ok, date} <- Date.from_iso8601(schedule_params["date"]),
-           {:ok, time} <- Time.from_iso8601(schedule_params["time"] <> ":00"),
-           {:ok, datetime} <- DateTime.new(date, time, schedule_params["timezone"]),
-           {:ok, scheduled_for} <- DateTime.shift_zone(datetime, "Etc/UTC") do
-        scheduled_for
-      else
-        _ -> nil
-      end
-
-    params = socket.assigns.changeset.params || %{}
-
-    with {:ok, campaign} <-
-           Mailings.update_campaign(socket.assigns.campaign.id, params, true),
-         {:ok, campaign} <-
-           Mailings.schedule_campaign(campaign.id, %{scheduled_for: scheduled_for}) do
-      {:noreply, redirect(socket, to: Routes.campaign_path(socket, :index, campaign.project_id))}
+    with %{"date" => d, "time" => t, "timezone" => zone}
+         when is_binary(d) and is_binary(t) and is_binary(zone) <- params["schedule"],
+         {:ok, date} <- Date.from_iso8601(d),
+         {:ok, time} <- Time.from_iso8601(t <> ":00"),
+         {:ok, datetime} <- DateTime.new(date, time, zone),
+         {:ok, scheduled_for} <- DateTime.shift_zone(datetime, "Etc/UTC") do
+      persist_schedule(socket, scheduled_for)
     else
-      {:error, changeset} ->
+      _ ->
+        changeset =
+          socket.assigns.changeset
+          |> Ecto.Changeset.add_error(:scheduled_for, "is invalid")
+          |> Map.put(:action, :update)
+
         {:noreply, put_changesets(socket, changeset)}
     end
   end
 
-  def handle_event("unschedule", _params, socket) do
-    handle_event("schedule", %{}, socket)
-  end
+  def handle_event("unschedule", _params, socket), do: persist_schedule(socket, nil)
 
   # TODO: This should be re-implemented at the context module level once
   # the campaign refactor is complete (see https://github.com/pentacent/keila/issues/355)
   def handle_event("send-preview", %{"emails" => raw_emails}, socket) do
-    with {:ok, contacts} <- get_preview_contacts(socket, raw_emails),
+    with :ok <- limit_previews(socket),
+         {:ok, contacts} <- get_preview_contacts(socket, raw_emails),
          {:ok, campaign} <- get_preview_campaign(socket),
          {:ok, sender} <- get_preview_sender(socket, campaign.sender_id),
          :ok <- ensure_account_has_subscription(socket.assigns.account),
@@ -251,10 +279,6 @@ defmodule KeilaWeb.CampaignEditLive do
      |> assign(:onboarding_required, false)}
   end
 
-  # Eventletter: save the campaign's content as a template (ADR 0010)
-  def handle_event("save-as-template", _params, socket),
-    do: KeilaWeb.ContentTemplateEditLive.save_campaign_as_template(socket)
-
   # Content changed by the email editor component (e.g. merged template slots).
   @impl true
   def handle_info({:email_editor, params}, socket) do
@@ -265,6 +289,50 @@ defmodule KeilaWeb.CampaignEditLive do
   # Late replies of preview tasks and other stray messages must not crash the
   # editor.
   def handle_info(_message, socket), do: {:noreply, socket}
+
+  defp persist_schedule(socket, scheduled_for) do
+    params =
+      Map.put(socket.assigns.changeset.params || %{}, "segment_id", socket.assigns.segment_id)
+
+    # Eventletter: a refused schedule keeps the campaign as it was
+    result =
+      Keila.Repo.transact(fn ->
+        with {:ok, campaign} <-
+               Mailings.update_campaign(socket.assigns.campaign.id, params, true) do
+          Mailings.schedule_campaign(
+            campaign.id,
+            %{scheduled_for: scheduled_for},
+            campaign.segment_id
+          )
+        end
+      end)
+
+    case result do
+      {:ok, campaign} ->
+        {:noreply,
+         redirect(socket, to: Routes.campaign_path(socket, :index, campaign.project_id))}
+
+      {:error, changeset} ->
+        form = socket.assigns.changeset
+        errors = Enum.uniq(changeset.errors ++ form.errors)
+
+        {:noreply,
+         put_changesets(socket, %{form | errors: errors, valid?: false, action: :update})}
+    end
+  end
+
+  # Eventletter: previews go to any address, so their number is limited
+  @preview_window_ms 60 * 60 * 1000
+  @preview_limit 30
+
+  defp limit_previews(socket) do
+    bucket = "preview:#{socket.assigns.current_project.id}"
+
+    case ExRated.check_rate(bucket, @preview_window_ms, @preview_limit) do
+      {:ok, _count} -> :ok
+      {:error, _limit} -> {:error, KeilaWeb.StepUp.locked_message()}
+    end
+  end
 
   defp get_preview_contacts(socket, raw_emails) do
     project = socket.assigns.current_project
@@ -373,6 +441,8 @@ defmodule KeilaWeb.CampaignEditLive do
     |> Task.yield_many(@preview_timeout)
     |> Enum.map(fn {task, result} -> result || Task.shutdown(task, :brutal_kill) || :timeout end)
     |> Enum.find_value(:ok, fn
+      # Eventletter: a preview that cannot be rendered is not reported as sent
+      {:ok, {:error, :rendering_failed}} -> {:error, gettext("Invalid campaign settings.")}
       {:ok, {:error, reason}} -> {:error, KeilaWeb.CampaignView.preview_error(reason)}
       {:ok, _} -> nil
       {:exit, reason} -> {:error, KeilaWeb.CampaignView.preview_error(reason)}
@@ -401,6 +471,8 @@ defmodule KeilaWeb.CampaignEditLive do
       |> Enum.reverse()
       |> Enum.reduce(email, &Swoosh.Email.attachment(&2, &1))
       |> Keila.Mailer.deliver_with_sender(sender)
+    else
+      {:error, :rendering_failed}
     end
   end
 

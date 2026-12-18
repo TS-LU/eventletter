@@ -13,7 +13,7 @@
       This allows you to send campaigns only to those contacts who
       fulfill certain criteria.
       """)}
-      <p class="flex flex-wrap gap-4">
+      <p :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)} class="flex flex-wrap gap-4">
         <a
           class="button button--cta button--large"
           href={Routes.segment_path(@conn, :new, @current_project.id)}

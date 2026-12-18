@@ -28,6 +28,7 @@
     action={Routes.poll_path(@conn, :save_answers, project_id, poll.id, @participant.id)}
     class="flex flex-col gap-4"
   >
+    <input type="hidden" name="shown" value={Jason.encode!(Keila.Polls.shown_options(poll))} />
     <%= if poll.kind == :date do %>
       <%= for option <- poll.options do %>
         <% id = to_string(option.id) %>

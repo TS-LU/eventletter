@@ -57,6 +57,9 @@ defmodule KeilaWeb.ConnectionCheck do
   defp text({:ok, :signed_in}),
     do: dgettext("eventletter", "Connection and sign-in work.")
 
+  defp text({:ok, :connected}),
+    do: dgettext("eventletter", "The encrypted connection works. Sign-in was not checked.")
+
   defp text({:ok, :unencrypted}),
     do:
       dgettext(

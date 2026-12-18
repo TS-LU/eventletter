@@ -22,6 +22,7 @@ defmodule Keila.Mailings.CampaignRenderer do
     campaign
     |> to_input(message.contact, %{"unsubscribe_link" => unsubscribe_link})
     |> Renderer.render()
+    |> put_visual_text_unsubscribe(campaign, unsubscribe_link)
     |> maybe_put_tracking(campaign, message)
   end
 
@@ -68,6 +69,19 @@ defmodule Keila.Mailings.CampaignRenderer do
       assigns: assigns
     }
   end
+
+  defp put_visual_text_unsubscribe(
+         %Output{valid?: true, text_body: text} = output,
+         campaign,
+         link
+       )
+       when is_binary(text) do
+    if KeilaWeb.VisualEditor.visual?(campaign) and not String.contains?(text, link),
+      do: %{output | text_body: text <> "\n" <> link},
+      else: output
+  end
+
+  defp put_visual_text_unsubscribe(output, _campaign, _link), do: output
 
   # Eventletter: a visual campaign always has an unsubscribe link (ADR 0017)
   defp render_mjml_body(campaign) do

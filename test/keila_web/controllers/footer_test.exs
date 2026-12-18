@@ -9,6 +9,7 @@ defmodule KeilaWeb.FooterTest do
     assert length(Regex.scan(~r/class="footer__link"/, footer)) == 3
     # The AGPL source link stays; Keila is named on the licence page only
     assert footer =~ "AGPL-3.0"
+    assert footer =~ ~s(href="#{Keila.Instance.source_code_url()}")
     refute footer =~ "Keila"
     refute html =~ "github.com/pentacent"
     refute footer =~ "<h2"

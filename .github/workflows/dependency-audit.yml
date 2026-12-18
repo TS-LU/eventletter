@@ -15,7 +15,7 @@ permissions:
 jobs:
   audit:
     name: Audit dependencies
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     container: elixir:1.20-otp-29-alpine
     outputs:
       found: ${{ steps.result.outputs.found }}
@@ -37,6 +37,16 @@ jobs:
           mix hex.audit > hex-audit.txt 2>&1
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat hex-audit.txt
+      - name: mix_audit
+        id: mixaudit
+        run: |
+          set +e
+          {
+            mix escript.install --force hex mix_audit 2.1.5 &&
+              "${MIX_HOME:-$HOME/.mix}/escripts/mix_audit"
+          } > mix-audit.txt 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat mix-audit.txt
       - name: npm audit
         id: npm
         working-directory: assets
@@ -70,10 +80,14 @@ jobs:
         id: result
         env:
           HEX_STATUS: ${{ steps.hex.outputs.status }}
+          MIXAUDIT_STATUS: ${{ steps.mixaudit.outputs.status }}
         run: |
           report=""
           if [ "$HEX_STATUS" != "0" ]; then
             report="$(printf '%s\n\n### mix hex.audit\n\n```\n%s\n```\n' "$report" "$(cat hex-audit.txt)")"
+          fi
+          if [ "$MIXAUDIT_STATUS" != "0" ]; then
+            report="$(printf '%s\n\n### mix_audit\n\n```\n%s\n```\n' "$report" "$(tail -c 8000 mix-audit.txt)")"
           fi
           if [ -s npm-audit.txt ]; then
             report="$(printf '%s\n\n### npm audit (assets)\n\n```\n%s\n```\n' "$report" "$(cat npm-audit.txt)")"
@@ -81,9 +95,12 @@ jobs:
           if [ -n "$report" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
             {
-              echo "report<<AUDIT_REPORT_END"
+              # The report holds text from outside; the end marker must
+              # not be guessable.
+              end="AUDIT_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+              echo "report<<$end"
               echo "$report"
-              echo "AUDIT_REPORT_END"
+              echo "$end"
             } >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -94,7 +111,7 @@ jobs:
     name: Report findings
     needs: audit
     if: needs.audit.outputs.found == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       issues: write
     steps:

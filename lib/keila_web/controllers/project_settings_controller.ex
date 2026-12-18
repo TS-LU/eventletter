@@ -32,7 +32,7 @@ defmodule KeilaWeb.ProjectSettingsController do
   def update(conn, %{"tab" => "texts", "settings" => params}) do
     project = current_project(conn)
 
-    case ProjectSettings.update(
+    case save_settings(
            project.id,
            Map.take(params, ["language", "signature", "footer_text"])
          ) do
@@ -80,7 +80,6 @@ defmodule KeilaWeb.ProjectSettingsController do
 
   def update(conn, %{"tab" => "data", "settings" => params}) do
     project = current_project(conn)
-    old = Exports.level(project.id)
     user = conn.assigns.current_user
 
     # Only administrators change the level of exports.
@@ -91,32 +90,23 @@ defmodule KeilaWeb.ProjectSettingsController do
         do: Map.take(params, fields ++ ["export_level", "confirm_loosen"]),
         else: Map.take(params, fields)
 
-    new =
-      if Map.has_key?(params, "export_level"),
-        do: Exports.effective(params["export_level"]),
-        else: old
+    case update_data(project.id, params, user) do
+      {:ok, _settings} ->
+        conn
+        |> put_flash(:info, dgettext("eventletter", "Settings saved."))
+        |> redirect(to: Routes.project_settings_path(conn, :show, project.id, "data"))
 
-    if Exports.looser?(new, old) and params["confirm_loosen"] != "true" do
-      settings = ProjectSettings.get_or_new(project.id)
-      changeset = ProjectSettings.change(settings, Map.delete(params, "confirm_loosen"))
+      {:error, {:confirmation_required, changeset}} ->
+        conn
+        |> put_status(400)
+        |> put_flash(
+          :error,
+          dgettext("eventletter", "Please confirm that exports may contain more data.")
+        )
+        |> render_tab("data", changeset)
 
-      conn
-      |> put_status(400)
-      |> put_flash(
-        :error,
-        dgettext("eventletter", "Please confirm that exports may contain more data.")
-      )
-      |> render_tab("data", changeset)
-    else
-      case update_data(project.id, Map.delete(params, "confirm_loosen"), user) do
-        {:ok, _settings} ->
-          conn
-          |> put_flash(:info, dgettext("eventletter", "Settings saved."))
-          |> redirect(to: Routes.project_settings_path(conn, :show, project.id, "data"))
-
-        {:error, changeset} ->
-          conn |> put_status(400) |> render_tab("data", changeset)
-      end
+      {:error, changeset} ->
+        conn |> put_status(400) |> render_tab("data", changeset)
     end
   end
 
@@ -157,16 +147,19 @@ defmodule KeilaWeb.ProjectSettingsController do
   # under the lock of the project.
   defp update_data(project_id, params, user) do
     ProjectSettings.locked(project_id, fn ->
-      old = Exports.level(project_id)
+      {confirmation, attrs} = Map.pop(params, "confirm_loosen")
+      current = ProjectSettings.get_or_new(project_id)
+      changeset = ProjectSettings.change(current, attrs)
+      old = Exports.effective(current.export_level)
+      new = Exports.effective(Ecto.Changeset.get_field(changeset, :export_level))
 
-      new =
-        if Map.has_key?(params, "export_level"),
-          do: Exports.effective(params["export_level"]),
-          else: old
-
-      with {:ok, settings} <- ProjectSettings.update(project_id, params) do
-        if new != old, do: Exports.log_level(project_id, user, old, new)
-        {:ok, settings}
+      if changeset.valid? and Exports.looser?(new, old) and confirmation != "true" do
+        {:error, {:confirmation_required, changeset}}
+      else
+        with {:ok, settings} <- ProjectSettings.update(project_id, attrs) do
+          if new != old, do: Exports.log_level(project_id, user, old, new)
+          {:ok, settings}
+        end
       end
     end)
   end
@@ -178,8 +171,9 @@ defmodule KeilaWeb.ProjectSettingsController do
   defp role_param(_params), do: :reader
 
   defp cast_user_id(user_id) do
-    case Keila.Auth.User.Id.cast(user_id) do
-      {:ok, id} -> {:ok, id}
+    # cast/1 takes any text, so the form of the ID is checked with decode/1
+    case Keila.Auth.User.Id.decode(to_string(user_id)) do
+      {:ok, _} -> {:ok, to_string(user_id)}
       _ -> {:error, :not_a_member}
     end
   end
@@ -228,10 +222,14 @@ defmodule KeilaWeb.ProjectSettingsController do
   defp members_error(:admin_only),
     do: dgettext("eventletter", "Only administrators add members.")
 
+  defp save_settings(project_id, params) do
+    ProjectSettings.locked(project_id, fn -> ProjectSettings.update(project_id, params) end)
+  end
+
   defp save(conn, tab, params) do
     project = current_project(conn)
 
-    case ProjectSettings.update(project.id, params) do
+    case save_settings(project.id, params) do
       {:ok, _settings} ->
         conn
         |> put_flash(:info, dgettext("eventletter", "Settings saved."))
@@ -246,8 +244,14 @@ defmodule KeilaWeb.ProjectSettingsController do
     project = current_project(conn)
 
     conn
-    |> assign(:senders, Keila.Mailings.get_project_senders(project.id))
-    |> assign(:templates, Keila.Templates.get_project_templates(project.id))
+    |> assign(
+      :senders,
+      if(tab == "sending", do: Keila.Mailings.get_project_senders(project.id), else: [])
+    )
+    |> assign(
+      :templates,
+      if(tab == "sending", do: Keila.Templates.get_project_templates(project.id), else: [])
+    )
     |> assign(:tab, tab)
     |> assign(:export_log, export_log(conn, tab, project))
     |> assign(

@@ -35,9 +35,15 @@ trouve des dates et envoie la newsletter des associations, des entreprises et de
 en français, les pages pour les membres aussi en luxembourgeois. Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.4. The data model can still
+> **Status:** in active use by a club, version 0.5. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
+
+## Trailer
+
+[![EventLetter trailer, 60 seconds](docs/images/trailer-poster.jpg)](https://eventletter.org/#video)
+
+People and voice are artificially generated.
 
 ## Live demo
 

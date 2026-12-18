@@ -264,11 +264,21 @@ defmodule KeilaWeb.PollControllerTest do
     assert body =~ "not invited yet"
     assert body =~ ~s(id="poll-result-cards")
 
+    [_, cards] = String.split(body, ~s(id="poll-result-cards"), parts: 2)
+    {card_a, _} = :binary.match(cards, format(first, poll))
+    {card_b, _} = :binary.match(cards, format(second, poll))
+    assert card_a < card_b
+
     {pos_a, _} = :binary.match(body, format(first, poll))
     {pos_b, _} = :binary.match(body, format(second, poll))
     assert pos_a < pos_b
 
     body = conn |> get(show <> "?sort=agreement") |> html_response(200)
+    [_, cards] = String.split(body, ~s(id="poll-result-cards"), parts: 2)
+    {card_a, _} = :binary.match(cards, format(first, poll))
+    {card_b, _} = :binary.match(cards, format(second, poll))
+    assert card_b < card_a
+
     [_, grid] = String.split(body, ~s(id="poll-results"), parts: 2)
     {pos_a, _} = :binary.match(grid, format(first, poll))
     {pos_b, _} = :binary.match(grid, format(second, poll))
@@ -291,6 +301,7 @@ defmodule KeilaWeb.PollControllerTest do
 
     conn2 =
       post(conn, Routes.poll_path(conn, :save_answers, project.id, poll.id, participant.id), %{
+        "shown" => Jason.encode!(Polls.shown_options(poll)),
         "answers" => %{to_string(first.id) => "yes"},
         "remark" => "called on Monday"
       })
@@ -309,6 +320,7 @@ defmodule KeilaWeb.PollControllerTest do
 
     conn3 =
       post(conn, Routes.poll_path(conn, :save_answers, project.id, poll.id, participant.id), %{
+        "shown" => Jason.encode!(Polls.shown_options(poll)),
         "answers" => %{to_string(first.id) => "perhaps"}
       })
 

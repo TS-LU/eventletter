@@ -73,6 +73,27 @@ defmodule Keila.ContentTemplates.EventTemplatesTest do
            )
   end
 
+  test "renaming keeps event settings absent from the form", %{project: project} do
+    {:ok, event} =
+      Events.create_event(project.id, %{
+        "title" => "Meeting",
+        "starts_at" => "2027-03-11T18:30:00Z",
+        "reply_deadline" => "2027-03-04T18:30:00Z",
+        "change_deadline" => "2027-03-10T18:30:00Z",
+        "time_zone" => "Etc/UTC",
+        "access_code_in_emails" => false
+      })
+
+    {:ok, base} = EventTemplates.create_from_event(event, "Meeting")
+    fields = Map.drop(base.payload, ~w(change_deadline_days access_code_in_emails))
+    {:ok, edited} = EventTemplates.update(base, %{"name" => "Renamed", "payload" => fields})
+    {:ok, next} = EventTemplates.create_event(edited, "2027-03-18")
+
+    assert next.reply_deadline == ~U[2027-03-11 18:30:00Z]
+    assert next.change_deadline == ~U[2027-03-17 18:30:00Z]
+    refute next.access_code_in_emails
+  end
+
   test "a template from the form, all day, with an invalid date", %{project: project} do
     {:ok, template} =
       EventTemplates.create(project.id, %{

@@ -59,7 +59,19 @@ defmodule Keila.Projects do
   @spec delete_project(Project.id()) :: :ok
   def delete_project(id) do
     with project = %Project{} <- get_project(id) do
-      Repo.delete_all(from(g in Group, where: g.id == ^project.group_id))
+      # Eventletter: the uploaded files go with the project
+      {:ok, _} =
+        Repo.transaction(fn ->
+          from(p in Project, where: p.id == ^id, lock: "FOR UPDATE") |> Repo.one()
+
+          from(f in Keila.Files.File, where: f.project_id == ^id, select: f.uuid)
+          |> Repo.all()
+          |> Enum.map(&Keila.Files.DeleteOrphanWorker.new(%{"uuid" => &1}))
+          |> Oban.insert_all()
+
+          Repo.delete_all(from(g in Group, where: g.id == ^project.group_id))
+        end)
+
       :ok
     end
   end

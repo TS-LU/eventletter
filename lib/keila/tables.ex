@@ -29,7 +29,7 @@ defmodule Keila.Tables do
   """
   @spec safe_text(String.t() | nil) :: String.t() | nil
   def safe_text(value) when is_binary(value) do
-    if String.starts_with?(value, ["=", "+", "-", "@", "\t", "\r"]),
+    if String.starts_with?(value, ["=", "+", "-", "@", "\t", "\r", "\n"]),
       do: "'" <> value,
       else: value
   end

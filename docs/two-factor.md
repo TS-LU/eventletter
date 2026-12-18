@@ -186,8 +186,9 @@ or in person.
   can only be restored with the same `SECRET_KEY_BASE` if the second factors
   are to keep working.
 - Keila's administrator function "sign in as this user" starts a session for
-  another user without asking for that user's code. It is only available to
-  administrators who are already signed in.
+  another user without asking for that user's code. The administrator enters
+  their own password again, with two-factor sign-in also a code, and the step is
+  written to the log.
 
 ### Logs
 

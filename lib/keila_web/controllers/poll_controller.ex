@@ -171,7 +171,10 @@ defmodule KeilaWeb.PollController do
 
     with %{} = participant <- poll_participant(poll, participant_id),
          {:ok, participant} <-
-           Polls.enter_answers(poll, participant, answers, remark: params["remark"]) do
+           Polls.enter_answers(poll, participant, answers,
+             remark: params["remark"],
+             shown: decode_shown(params["shown"])
+           ) do
       conn
       |> put_flash(
         :info,
@@ -195,6 +198,15 @@ defmodule KeilaWeb.PollController do
         error_redirect(conn, poll, reason)
     end
   end
+
+  defp decode_shown(value) when is_binary(value) do
+    case Jason.decode(value) do
+      {:ok, shown} when is_list(shown) -> shown
+      _ -> nil
+    end
+  end
+
+  defp decode_shown(_), do: nil
 
   defp poll_participant(poll, participant_id) do
     poll
@@ -545,7 +557,7 @@ defmodule KeilaWeb.PollController do
     |> assign(:segments, Keila.Contacts.get_project_segments(project.id))
     |> assign(
       :events,
-      if(changeset.data.kind == :helpers,
+      if(Ecto.Changeset.get_field(changeset, :kind) == :helpers,
         do: Keila.Events.get_project_events(project.id, period: :all),
         else: []
       )

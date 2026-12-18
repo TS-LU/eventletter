@@ -120,6 +120,7 @@ defmodule Keila.DemoTest do
       end
 
       refute Demo.locked?("POST", ~w(projects p1 events e1 invite preview))
+      refute Demo.locked?("POST", ~w(projects p1 campaigns c1 resend preview))
       refute Demo.locked?("GET", ~w(projects p1 events e1 send))
     end
 

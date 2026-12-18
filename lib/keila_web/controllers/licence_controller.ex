@@ -9,7 +9,7 @@ defmodule KeilaWeb.LicenceController do
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     conn
-    |> assign(:source_code_url, Application.get_env(:keila, :source_code_url))
+    |> assign(:source_code_url, Keila.Instance.source_code_url())
     |> put_meta(:title, dgettext("eventletter", "Licence and notices"))
     |> render("index.html")
   end

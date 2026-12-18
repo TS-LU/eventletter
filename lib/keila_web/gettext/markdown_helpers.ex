@@ -4,6 +4,19 @@ defmodule KeilaWeb.Gettext.MarkdownHelpers do
   """
 
   @doc """
+  Makes a value safe to put into a Markdown text: HTML and Markdown characters
+  are escaped so that it shows as it is typed.
+  """
+  @spec escape_markdown(String.t()) :: String.t()
+  def escape_markdown(value) do
+    value
+    |> to_string()
+    |> String.replace(~r/[\\`*_{}\[\]()#+\-.!|~:@]/, "\\\\\\0")
+    |> Phoenix.HTML.html_escape()
+    |> Phoenix.HTML.safe_to_string()
+  end
+
+  @doc """
   Convenience macro for translating Markdown strings. Returns `{:safe, html}`.
   """
   defmacro gettext_md(msgid, bindings \\ Macro.escape(%{})) do

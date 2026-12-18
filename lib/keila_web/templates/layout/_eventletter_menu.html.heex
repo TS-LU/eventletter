@@ -143,7 +143,7 @@
       >
         {gettext("Self-hosting")}
       </a>
-      <a class="evm-info__link" href={Application.get_env(:keila, :source_code_url)}>
+      <a class="evm-info__link" href={Keila.Instance.source_code_url()}>
         {gettext("Source code of this instance (AGPL-3.0)")}
       </a>
     </div>

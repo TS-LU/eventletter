@@ -34,6 +34,10 @@ Each event has one reply mode:
 "Planned" is not a personal acceptance. "Declined" does not unsubscribe anyone
 from newsletters.
 
+The mode can be changed until invitations are sent. People without a reply then
+get the start state of the new mode: after a switch to opt-out they count as
+registered.
+
 ## Open registration
 
 **Anyone can register through a public page** gives an event a page where
@@ -175,8 +179,9 @@ cancelled event cannot be downloaded any more.
   Following dates that already have invitations are only changed when
   chosen; their participants then get an update email.
 - **Skip this date** deletes a draft or cancels a date with invitations
-  (with a cancellation email). Skipped or deleted dates are not created
-  again.
+  (with a cancellation email). The draft that serves as the template of the
+  series is cancelled without email and cannot be deleted. Skipped or deleted
+  dates are not created again.
 - Changing the rule removes future drafts that no longer match and creates
   the missing dates. Dates with invitations are kept.
 

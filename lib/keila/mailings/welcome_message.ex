@@ -137,12 +137,16 @@ defmodule Keila.Mailings.WelcomeMessage do
 
   defp build_assigns(assigns, contact) do
     assigns
-    |> Map.put("contact", %{
-      "email" => contact.email,
-      "first_name" => contact.first_name,
-      "last_name" => contact.last_name,
-      "data" => contact.data || %{}
-    })
+    # Eventletter: what a visitor typed is shown as text, as in the double opt-in email
+    |> Map.put(
+      "contact",
+      Keila.Mailings.DoubleOptInMessage.plain_values(%{
+        "email" => contact.email,
+        "first_name" => contact.first_name,
+        "last_name" => contact.last_name,
+        "data" => contact.data || %{}
+      })
+    )
   end
 
   defp maybe_put_default_subject(%Email{subject: empty} = email) when empty in [nil, ""],

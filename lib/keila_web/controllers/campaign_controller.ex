@@ -272,10 +272,10 @@ defmodule KeilaWeb.CampaignController do
     })
   end
 
-  def post_share(conn, %{"enable" => raw_enable?}) do
+  def post_share(conn, %{"enable" => raw_enable?}) when raw_enable? in ["true", "false"] do
     project = current_project(conn)
 
-    enable? = String.to_existing_atom(raw_enable?)
+    enable? = raw_enable? == "true"
     campaign_id = conn.assigns.campaign.id
     campaign = Mailings.enable_public_link!(campaign_id, enable?)
 

@@ -34,6 +34,12 @@
 </div>
 
 <div class="container mb-8">
+  <% entered =
+    assigns[:key_form] ||
+      %{
+        "rights" => ["status"],
+        "days" => to_string(Keila.InstanceKeys.default_lifetime())
+      } %>
   <.form
     :let={_f}
     for={@conn}
@@ -49,6 +55,7 @@
       <input
         type="text"
         name="instance_key[name]"
+        value={entered["name"]}
         required
         minlength="3"
         maxlength="60"
@@ -66,7 +73,7 @@
           type="checkbox"
           name="instance_key[rights][]"
           value={right}
-          checked={right == "status"}
+          checked={right in List.wrap(entered["rights"])}
         />
         {right_label(right)}
       </label>
@@ -78,7 +85,7 @@
         <option
           :for={days <- Keila.InstanceKeys.lifetimes()}
           value={days}
-          selected={days == Keila.InstanceKeys.default_lifetime()}
+          selected={to_string(days) == entered["days"]}
         >
           {dgettext("eventletter", "%{number} days", number: days)}
         </option>
@@ -90,6 +97,7 @@
       <input
         type="text"
         name="instance_key[allowed_cidrs]"
+        value={entered["allowed_cidrs"]}
         placeholder="192.0.2.0/24, 2001:db8::/32"
         autocapitalize="none"
         autocorrect="off"
@@ -97,6 +105,8 @@
         class="text-black min-h-[44px]"
       />
     </label>
+
+    <KeilaWeb.StepUp.fields user={@current_user} error={assigns[:step_up_error]} />
 
     <div>
       <button class="button button--cta button--large min-h-[44px]">

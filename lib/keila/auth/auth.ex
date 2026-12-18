@@ -405,6 +405,10 @@ defmodule Keila.Auth do
           {:ok, user} -> {:ok, user}
           _ -> :error
         end
+
+      # Eventletter: a second activation link answers with 404, not a crash
+      _ ->
+        :error
     end
   end
 
@@ -475,9 +479,28 @@ defmodule Keila.Auth do
     end
   end
 
+  @doc """
+  Ends every browser session of the user and every sign-in that is under way.
+  """
+  @spec delete_sign_in_tokens(User.id()) :: :ok
+  def delete_sign_in_tokens(user_id) do
+    # Eventletter: after a change of the second factor
+    Token.by_user_and_scopes_query(user_id, [
+      "web.session",
+      "auth.two_factor",
+      "auth.passkey_challenge"
+    ])
+    |> Repo.delete_all()
+
+    :ok
+  end
+
   defp save_password(changeset) do
     with {:ok, user} <- Repo.update(changeset) do
-      Token.by_user_and_scopes_query(user.id, Token.scopes() -- ["api"])
+      # Eventletter: the instance keys of the person end with the password
+      Keila.InstanceKeys.revoke_owned(user.id)
+
+      Token.by_user_and_scopes_query(user.id, Token.scopes() -- ["api", "instance_api"])
       |> Repo.delete_all()
 
       {:ok, user}

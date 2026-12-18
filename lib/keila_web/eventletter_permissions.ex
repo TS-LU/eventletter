@@ -202,10 +202,15 @@ defmodule KeilaWeb.EventletterPermissions do
        when action in @event_changes,
        do: live_event?(project_id, conn.path_params["id"])
 
-  defp on_its_way?(KeilaWeb.EventAssistantController, :update, project_id, conn),
-    do: live_event?(project_id, conn.path_params["id"])
+  # A reply can free a place, and then people on the waiting list get an email.
+  defp on_its_way?(KeilaWeb.EventController, :reply, project_id, conn) do
+    case Keila.Events.get_project_event(project_id, conn.path_params["id"]) do
+      nil -> false
+      event -> Keila.Events.someone_may_move_up?(event)
+    end
+  end
 
-  defp on_its_way?(KeilaWeb.EventMessageController, :update, project_id, conn),
+  defp on_its_way?(KeilaWeb.EventAssistantController, :update, project_id, conn),
     do: live_event?(project_id, conn.path_params["id"])
 
   defp on_its_way?(KeilaWeb.PollController, action, project_id, conn)
@@ -228,28 +233,80 @@ defmodule KeilaWeb.EventletterPermissions do
     end
   end
 
-  # A template that a scheduled email or a published event uses changes what
-  # goes out later.
-  defp template_in_use?(project_id, id) do
-    case Keila.Templates.Template.Id.cast(id) do
-      {:ok, template_id} ->
-        Keila.Repo.exists?(
-          from(c in Keila.Mailings.Campaign,
-            where:
-              c.project_id == ^project_id and c.template_id == ^template_id and
-                is_nil(c.sent_at) and not is_nil(c.scheduled_for)
-          )
-        ) or
+  @doc """
+  Whether a template is used by something that still sends emails: a scheduled
+  newsletter or one whose emails are still being written, a published event, a
+  poll that is open or closed, or the emails of a form. Changing it changes what goes out later.
+  """
+  @spec template_in_use?(Keila.Projects.Project.id(), String.t()) :: boolean()
+  def template_in_use?(project_id, id) do
+    case Keila.Templates.Template.Id.decode(id) do
+      {:ok, _} ->
+        template_id = id
+
+        campaign_uses?(project_id, template_id) or
+          form_uses?(project_id, template_id) or
           Keila.Repo.exists?(
             from(e in Keila.Events.Event,
               where:
                 e.project_id == ^project_id and e.template_id == ^template_id and
                   e.state == :published
             )
+          ) or
+          Keila.Repo.exists?(
+            from(p in Keila.Polls.Poll,
+              where:
+                p.project_id == ^project_id and p.template_id == ^template_id and
+                  p.state in [:open, :closed]
+            )
           )
 
       _ ->
         false
     end
+  end
+
+  # An ID can be written in two ways, so the numbers are compared.
+  defp form_uses?(project_id, template_id) do
+    number = template_number(template_id)
+
+    project_id
+    |> Keila.Contacts.get_project_forms()
+    |> Enum.any?(fn form ->
+      Enum.any?(
+        [
+          {form.settings.welcome_enabled, form.welcome_email},
+          {form.settings.double_opt_in_required, form.double_opt_in_email}
+        ],
+        fn {on?, email} -> on? && email != nil && template_number(email.template_id) == number end
+      )
+    end)
+  end
+
+  defp template_number(id) when is_integer(id), do: id
+  defp template_number(nil), do: nil
+
+  defp template_number(id) do
+    case Keila.Templates.Template.Id.decode(id) do
+      {:ok, number} -> number
+      _ -> nil
+    end
+  end
+
+  defp campaign_uses?(project_id, template_id) do
+    being_rendered =
+      from(m in Keila.Mailings.Message,
+        where: m.status == :unrendered and not is_nil(m.campaign_id),
+        select: m.campaign_id
+      )
+
+    Keila.Repo.exists?(
+      from(c in Keila.Mailings.Campaign,
+        where: c.project_id == ^project_id and c.template_id == ^template_id,
+        where:
+          (is_nil(c.sent_at) and not is_nil(c.scheduled_for)) or
+            c.id in subquery(being_rendered)
+      )
+    )
   end
 end

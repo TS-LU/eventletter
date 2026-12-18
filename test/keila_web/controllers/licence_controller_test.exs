@@ -9,7 +9,7 @@ defmodule KeilaWeb.LicenceControllerTest do
     assert html =~ "TS-LU"
     assert html =~ "without any warranty"
     assert html =~ "LICENSE.md"
-    assert html =~ Application.get_env(:keila, :source_code_url)
+    assert html =~ ~s(href="#{Keila.Instance.source_code_url()}")
   end
 
   test "needs a sign-in", %{conn: conn} do

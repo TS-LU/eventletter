@@ -145,6 +145,7 @@ defmodule KeilaWeb.ContactControllerTest do
       )
 
     assert html_response(conn, 200) =~ ~r{Delete Contacts\?\s*</h1>}
+    assert html_response(conn, 200) =~ "stays in the trash for up to"
     assert contact == Keila.Contacts.get_contact(contact.id)
   end
 

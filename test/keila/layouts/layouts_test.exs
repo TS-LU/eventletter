@@ -175,6 +175,21 @@ defmodule Keila.LayoutsTest do
       assert base.html_body == Templates.get_template(base.id).html_body
     end
 
+    test "a self-closing MJML slot keeps the next slot intact" do
+      base = %Template{
+        type: :mjml,
+        mjml_body: """
+        <mjml><mj-body>
+        <keila-content name="first" />
+        <keila-content name="second">B</keila-content>
+        </mj-body></mjml>
+        """
+      }
+
+      updated = Layouts.put_slot_defaults(base, %{"first" => "A"})
+      assert Layouts.form_values(updated)["slots"] == %{"first" => "A", "second" => "B"}
+    end
+
     test "needs a name and a link as logo", %{project: project} do
       base = Layouts.base(project.id, "default")
       values = Layouts.form_values(base)

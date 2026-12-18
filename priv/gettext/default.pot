@@ -3813,3 +3813,8 @@ msgstr ""
 
 msgid "Source code (AGPL-3.0)"
 msgstr ""
+
+#: lib/keila_web/live/campaign_edit_live.ex
+#, elixir-autogen, elixir-format
+msgid "Check campaign settings and recipients."
+msgstr ""

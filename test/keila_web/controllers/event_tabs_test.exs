@@ -105,6 +105,17 @@ defmodule KeilaWeb.EventTabsTest do
     assert redirected_to(conn2) =~ "tab=messages"
   end
 
+  test "a reminder to others does not acknowledge the venue change", context do
+    %{conn: conn, project: project} = context
+    {event, [first, _]} = published_event!(project, 2)
+    {:ok, _} = Events.reply(first, :accept)
+    {:ok, event} = Events.update_event(event, %{"location" => "Room B"}, :system)
+    assert {:ok, 1} = Events.remind_now(event, :system)
+    assert page(conn, project, event) =~ ~s|data-main-action="send_update"|
+    assert {:ok, 2} = Events.send_updates(event, :system)
+    refute page(conn, project, event) =~ ~s|data-main-action="send_update"|
+  end
+
   test "the main action follows the state of the event" do
     now = ~U[2027-01-10 12:00:00Z]
     later = ~U[2027-01-20 18:00:00Z]

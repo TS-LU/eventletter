@@ -87,6 +87,13 @@ defmodule Keila.Events.SendCheckTest do
     refute SendCheck.mentions_attachment?(["Rendez-vous en ville, une pièce de théâtre."])
   end
 
+  test "confirmed registrations do not inflate the invitation count", %{event: event} do
+    [participant | _] = Events.get_event_participants(event)
+    Events.send_confirmation(event, participant)
+    assert SendCheck.build(event, :invitation).count == 3
+    assert {:ok, 3} = Events.send_invitations(event, :system)
+  end
+
   test "after sending, the check reports the previous sending and has nobody left", %{
     event: event
   } do

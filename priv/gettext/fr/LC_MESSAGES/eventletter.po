@@ -656,8 +656,8 @@ msgstr "Signature (facultatif)"
 msgid "Skip this date"
 msgstr "Sauter cette date"
 
-msgid "Skip this date? A draft is deleted, a date with invitations is cancelled with a cancellation email."
-msgstr "Sauter cette date ? Un brouillon est supprimé, une date avec invitations est annulée avec un e-mail d'annulation."
+msgid "Skip this date? A draft used as the series template is cancelled without sending email. Other drafts are deleted. Invited participants receive a cancellation."
+msgstr "Sauter cette date ? Un brouillon servant de modèle à la série est annulé sans envoi d’e-mail. Les autres brouillons sont supprimés. Les invités reçoivent une annulation."
 
 msgid "Skipped"
 msgstr "Sautées"
@@ -1531,6 +1531,9 @@ msgstr "Vérifier la connexion"
 msgid "Connects to the server and signs in with the values above. No email is sent and nothing is saved."
 msgstr "Se connecte au serveur avec les valeurs ci-dessus et s’identifie. Aucun e-mail n’est envoyé et rien n’est enregistré."
 
+msgid "The encrypted connection works. Sign-in was not checked."
+msgstr "La connexion chiffrée fonctionne. La connexion au compte n’a pas été vérifiée."
+
 msgid "Connection and sign-in work."
 msgstr "La connexion et l’identification fonctionnent."
 
@@ -1693,6 +1696,12 @@ msgstr "Restaurer la sélection"
 
 msgid "Delete the selected items for good? This cannot be undone."
 msgstr "Supprimer définitivement les éléments sélectionnés ? Cette action est irréversible."
+
+msgid "Move up"
+msgstr "Monter"
+
+msgid "Move down"
+msgstr "Descendre"
 
 msgid "Delete selected for good"
 msgstr "Supprimer définitivement la sélection"
@@ -3059,8 +3068,8 @@ msgid "Email address for privacy requests"
 msgstr "Adresse e-mail pour les demandes relatives aux données"
 
 #, elixir-autogen, elixir-format
-msgid "Empty means %{months} months. Name and email address are deleted after this time. A longer time needs a reason below."
-msgstr "Vide signifie %{months} mois. Le nom et l’adresse e-mail sont supprimés après ce délai. Un délai plus long demande une raison ci-dessous."
+msgid "Empty means %{months} months. This period applies only to contacts kept solely for registrations and starts after their last event. A longer time needs a reason below."
+msgstr "Vide signifie %{months} mois. Ce délai concerne uniquement les contacts créés pour les seules inscriptions et court à partir de leur dernier événement. Un délai plus long demande une raison ci-dessous."
 
 #, elixir-autogen, elixir-format
 msgid "Ideological or philosophical"
@@ -3303,6 +3312,9 @@ msgstr "Supprimé après le délai"
 msgid "Opens: %{opens}, clicks: %{clicks}"
 msgstr "Ouvertures : %{opens}, clics : %{clicks}"
 
+msgid "Please copy the selected text manually."
+msgstr "Copiez le texte sélectionné manuellement."
+
 msgid "Instance keys"
 msgstr "Clés d’instance"
 
@@ -3495,3 +3507,48 @@ msgid "plus 1 guest"
 msgid_plural "plus %{count} guests"
 msgstr[0] "plus 1 invité"
 msgstr[1] "plus %{count} invités"
+
+msgid "Campaigns that are not sent yet, also in the trash, still use this segment: %{campaigns}"
+msgstr "Des campagnes pas encore envoyées, y compris dans la corbeille, utilisent ce segment : %{campaigns}"
+
+msgid "This sender still has messages waiting for delivery."
+msgstr "Des messages de cet expéditeur attendent encore leur envoi."
+
+msgid "The sender could not be deleted."
+msgstr "L’expéditeur n’a pas pu être supprimé."
+
+msgid "The project could not be saved."
+msgstr "Le projet n’a pas pu être enregistré."
+
+msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored. Campaigns come back as drafts."
+msgstr "La sélection reste dans la corbeille pendant %{days} jours au maximum. L’historique et les pièces jointes ne peuvent pas être restaurés. Les campagnes reviennent sous forme de brouillons."
+
+msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored."
+msgstr "La sélection reste dans la corbeille pendant %{days} jours au maximum. L’historique et les pièces jointes ne peuvent pas être restaurés."
+
+#: lib/keila_web/views/event_view.ex
+#, elixir-autogen, elixir-format
+msgid "Skip this date or choose another series template before deleting it."
+msgstr "Sautez cette date ou choisissez un autre modèle de série avant de la supprimer."
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Wait for the upload to finish."
+msgstr "Attendez la fin du téléversement."
+
+#: lib/keila_web/templates/event/form.html.heex
+#, elixir-autogen, elixir-format
+msgid "If you switch to opt-out, people already added who have not replied count as registered."
+msgstr "Si vous passez à l’opt-out, les personnes déjà ajoutées qui n’ont pas répondu sont considérées comme inscrites."
+
+#, elixir-autogen, elixir-format
+msgid "Sort"
+msgstr "Trier"
+
+#, elixir-autogen, elixir-format
+msgid "Search contacts"
+msgstr "Rechercher des contacts"
+
+#, elixir-autogen, elixir-format
+msgid "Select contact"
+msgstr "Sélectionner le contact"

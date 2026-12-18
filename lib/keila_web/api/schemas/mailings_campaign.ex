@@ -94,7 +94,7 @@ defmodule KeilaWeb.Api.Schemas.MailingsCampaign do
         do_not_track: %{
           type: :boolean,
           description:
-            "Kept for older scripts. Opens and clicks are not measured, whatever the value is."
+            "When true, disables click counting. Otherwise the project settings and campaign size determine whether clicks are counted per link and day."
         }
       }
     },

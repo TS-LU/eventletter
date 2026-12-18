@@ -125,7 +125,7 @@
     </form>
   <% end %>
 
-  <%= if @event.state != :cancelled do %>
+  <%= if @event.state != :cancelled and @participant.state != :cancelled_by_organiser do %>
     <p>
       <a href={Routes.public_event_path(@conn, :ics, @event.id)} class="underline">
         {dgettext("events", "Add to calendar (.ics)")}
@@ -146,7 +146,7 @@
     <p class="text-sm text-gray-600">
       {dgettext(
         "events",
-        "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+        "You can withdraw your consent at any time. You will be signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
       )}
     </p>
     <button type="submit" class="button">

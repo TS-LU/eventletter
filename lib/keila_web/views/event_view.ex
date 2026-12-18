@@ -213,6 +213,12 @@ defmodule KeilaWeb.EventView do
     ]
   end
 
+  def time_zone_options(changeset) do
+    current = Ecto.Changeset.get_field(changeset, :time_zone)
+    zones = time_zone_options()
+    if is_binary(current) and current not in zones, do: zones ++ [current], else: zones
+  end
+
   def time_zone_options do
     [
       "Europe/Luxembourg",
@@ -282,6 +288,11 @@ defmodule KeilaWeb.EventView do
     |> String.downcase()
   end
 
+  def visible_states(%Event{waitlist_enabled: true, reply_mode: mode} = event)
+      when mode != :info do
+    visible_states(%{event | waitlist_enabled: false}) ++ [:waitlisted]
+  end
+
   def visible_states(%Event{reply_mode: :opt_out}), do: [:planned, :accepted, :declined]
 
   def visible_states(%Event{reply_mode: :explicit, allow_maybe: true}),
@@ -308,6 +319,13 @@ defmodule KeilaWeb.EventView do
       dgettext(
         "eventletter",
         "Opt-out events with a capacity cannot have more invitations than places."
+      )
+
+  def error_message(:series_source),
+    do:
+      dgettext(
+        "eventletter",
+        "Skip this date or choose another series template before deleting it."
       )
 
   def error_message(:invitations_sent),
@@ -518,10 +536,13 @@ defmodule KeilaWeb.EventView do
     %{
       items: items,
       event: event,
-      editable?: can_edit?(event),
+      editable?: can_edit?(event) and KeilaWeb.EventletterPermissions.may?(conn, :manage),
       add_path: Routes.event_path(conn, :add_reminder, project_id, event.id),
       delete_path: &Routes.event_path(conn, :delete_reminder, project_id, event.id, &1.id),
-      toggle_path: &Routes.event_path(conn, :toggle_reminder, project_id, event.id, &1.id)
+      toggle_path:
+        if(KeilaWeb.EventletterPermissions.may?(conn, :manage),
+          do: &Routes.event_path(conn, :toggle_reminder, project_id, event.id, &1.id)
+        )
     }
   end
 

@@ -110,6 +110,24 @@ defmodule Keila.ThemesTest do
     assert message =~ "accent colour"
   end
 
+  test "button text remains readable when hovering or pressing", %{project: project} do
+    {:ok, _} =
+      Themes.update_project_settings(project.id, %{
+        "accent_color" => "#ffffff",
+        "accent_dark_color" => "#000000",
+        "accent_text_color" => "#767676"
+      })
+
+    for theme <- [Themes.get_theme(nil), Themes.get_theme(project.id)],
+        shade <- ~w(400 500 600) do
+      css = Themes.css_variables(theme)
+      [_, r, g, b] = Regex.run(~r/--accent-on-#{shade}: (\d+) (\d+) (\d+)/, css)
+      text = {String.to_integer(r), String.to_integer(g), String.to_integer(b)}
+      {:ok, background} = Color.parse(Themes.palette(theme)[shade])
+      assert Color.contrast(text, background) >= Themes.min_text_contrast()
+    end
+  end
+
   test "colours must be #rrggbb and keep enough contrast", %{project: project} do
     assert {:error, changeset} =
              Themes.update_project_settings(project.id, %{"accent_color" => "blue"})

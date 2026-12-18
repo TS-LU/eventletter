@@ -20,8 +20,11 @@ defmodule KeilaWeb.WhatsNewPlug do
         |> assign(:whats_new, entry)
         |> register_before_send(fn
           %{status: 200} = conn ->
-            # Only an HTML page shows the window; a file download does not.
-            if html?(conn), do: WhatsNew.mark_seen(user_id, entry.version)
+            # Standalone print pages do not render the dialog.
+            if html?(conn) and Phoenix.Controller.root_layout(conn) != false do
+              WhatsNew.mark_seen(user_id, entry.version)
+            end
+
             conn
 
           conn ->

@@ -12,7 +12,7 @@ defmodule KeilaWeb.EventAssistantView do
       reply_mode_options: 0,
       sender_options: 1,
       template_options: 1,
-      time_zone_options: 0,
+      time_zone_options: 1,
       type_options: 1
     ]
 

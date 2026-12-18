@@ -176,14 +176,32 @@ defmodule Keila.Mailings do
   @doc """
   Deletes Sender with given ID. Associated Campaigns are *not* deleted.
 
-  This function is idempotent and always returns `:ok` unless there is a
-  callback error.
+  This function is idempotent. Deletion is blocked by pending messages
+  or a callback error.
   """
   @spec delete_sender(Sender.id()) :: :ok | {:error, term}
   def delete_sender(id) when is_id(id) do
-    case Repo.get(Sender, id) do
-      nil -> :ok
-      sender -> delete_sender_with_callback(sender)
+    # Eventletter: a sender with waiting messages stays
+    Repo.transaction(fn ->
+      sender = Repo.one(from(s in Sender, where: s.id == ^id, lock: "FOR UPDATE"))
+
+      if sender do
+        pending =
+          from(m in Message,
+            where: m.sender_id == ^id and m.status in [:unrendered, :ready, :queued]
+          )
+
+        if Repo.exists?(pending), do: Repo.rollback(:pending_messages)
+
+        case delete_sender_with_callback(sender) do
+          :ok -> :ok
+          {:error, reason} -> Repo.rollback(reason)
+        end
+      end
+    end)
+    |> case do
+      {:ok, _} -> :ok
+      error -> error
     end
   end
 
@@ -413,16 +431,25 @@ defmodule Keila.Mailings do
           {:ok, Campaign.t()} | {:error, Changeset.t(Campaign.t())}
   def update_campaign(id, params, use_send_changeset? \\ false)
 
-  def update_campaign(id, params, false) when is_id(id) do
-    get_campaign(id)
-    |> Campaign.update_changeset(params)
-    |> Repo.update()
-  end
+  def update_campaign(id, params, send?) when is_id(id) and is_boolean(send?) do
+    Repo.transact(fn ->
+      campaign = get_and_lock_campaign(id) |> Repo.preload(:template)
 
-  def update_campaign(id, params, true) when is_id(id) do
-    get_campaign(id)
-    |> Campaign.update_and_send_changeset(params)
-    |> Repo.update()
+      cond do
+        not is_nil(campaign.sent_at) ->
+          {:error,
+           campaign
+           |> change()
+           |> add_error(:subject, "has already been sent")
+           |> Map.put(:action, :update)}
+
+        send? ->
+          campaign |> Campaign.update_and_send_changeset(params) |> Repo.update()
+
+        true ->
+          campaign |> Campaign.update_changeset(params) |> Repo.update()
+      end
+    end)
   end
 
   @doc """
@@ -432,13 +459,7 @@ defmodule Keila.Mailings do
   """
   @spec delete_campaign(Campaign.id()) :: :ok
   def delete_campaign(id) when is_id(id) do
-    # Eventletter: copy into the trash (ADR 0015)
-    Keila.Trash.put_campaigns(nil, [id])
-
-    from(c in Campaign, where: c.id == ^id)
-    |> Repo.delete_all()
-
-    :ok
+    delete_campaigns(from(c in Campaign, where: c.id == ^id), nil)
   end
 
   @doc """
@@ -447,11 +468,20 @@ defmodule Keila.Mailings do
   This function is idempotent and always returns `:ok`
   """
   def delete_project_campaigns(project_id, ids) when is_id(project_id) do
-    # Eventletter: copy into the trash (ADR 0015)
-    Keila.Trash.put_campaigns(project_id, ids)
+    delete_campaigns(
+      from(c in Campaign, where: c.id in ^ids and c.project_id == ^project_id),
+      project_id
+    )
+  end
 
-    from(c in Campaign, where: c.id in ^ids and c.project_id == ^project_id)
-    |> Repo.delete_all()
+  # Eventletter: copy into the trash and delete in one step (ADR 0015)
+  defp delete_campaigns(query, project_id) do
+    {:ok, _} =
+      Repo.transaction(fn ->
+        ids = from(c in query, order_by: c.id, lock: "FOR UPDATE", select: c.id) |> Repo.all()
+        Keila.Trash.put_campaigns(project_id, ids)
+        from(c in query, where: c.id in ^ids) |> Repo.delete_all()
+      end)
 
     :ok
   end
@@ -477,16 +507,19 @@ defmodule Keila.Mailings do
       |> stringize_params()
       |> Map.merge(params["settings"] || %{})
 
-    campaign
-    |> Map.from_struct()
-    |> stringize_params()
-    |> Map.merge(params)
-    |> Map.put("settings", settings_params)
-    |> Campaign.creation_changeset()
-    |> Repo.insert()
-    |> tap(fn
-      {:ok, copy} -> Keila.Mailings.CampaignAttachments.copy(campaign, copy)
-      _error -> :ok
+    changeset =
+      campaign
+      |> Map.from_struct()
+      |> stringize_params()
+      |> Map.merge(params)
+      |> Map.put("settings", settings_params)
+      |> Campaign.creation_changeset()
+
+    Repo.transact(fn ->
+      with {:ok, copy} <- Repo.insert(changeset) do
+        :ok = Keila.Mailings.CampaignAttachments.copy(campaign, copy)
+        {:ok, copy}
+      end
     end)
   end
 
@@ -506,10 +539,15 @@ defmodule Keila.Mailings do
   """
   @spec schedule_campaign(Campaign.id(), map()) ::
           {:ok, Campaign.t()} | {:error, Changeset.t(Campaign.t())}
-  def schedule_campaign(id, params) when is_id(id) do
-    get_campaign(id)
-    |> Campaign.schedule_changeset(params)
-    |> Repo.update()
+  def schedule_campaign(id, params, expected \\ :any) when is_id(id) do
+    Repo.transact(fn ->
+      campaign = get_and_lock_campaign(id)
+      changeset = Campaign.schedule_changeset(campaign, params)
+
+      if expected == :any or campaign.segment_id == expected,
+        do: Repo.update(changeset),
+        else: {:error, add_error(changeset, :scheduled_for, "recipient segment changed")}
+    end)
   end
 
   @doc """
@@ -523,14 +561,22 @@ defmodule Keila.Mailings do
   scheduled for sending.
   """
   @spec deliver_campaign(Campaign.id()) :: {:error, :no_recipients} | {:error, term()} | :ok
-  def deliver_campaign(id) when is_id(id) do
+  def deliver_campaign(id, expected \\ :any) when is_id(id) do
     result =
       Repo.transaction(
         fn ->
           case get_and_lock_campaign(id) do
-            %Campaign{sent_at: sent_at} when not is_nil(sent_at) -> Repo.rollback(:already_sent)
-            %Campaign{sender_id: nil} -> Repo.rollback(:no_sender)
-            campaign = %Campaign{} -> check_attachments_and_deliver(campaign)
+            %Campaign{sent_at: sent_at} when not is_nil(sent_at) ->
+              Repo.rollback(:already_sent)
+
+            %Campaign{sender_id: nil} ->
+              Repo.rollback(:no_sender)
+
+            %Campaign{segment_id: actual} when expected != :any and actual != expected ->
+              Repo.rollback(:segment_changed)
+
+            campaign = %Campaign{} ->
+              check_attachments_and_deliver(campaign)
           end
         end,
         timeout: 60_000
@@ -539,6 +585,9 @@ defmodule Keila.Mailings do
     case result do
       {:ok, _n} ->
         :ok
+
+      {:error, :segment_changed} = error ->
+        error
 
       {:error, reason} ->
         maybe_unschedule_campaign_after_failed_delivery(id)
@@ -679,9 +728,11 @@ defmodule Keila.Mailings do
   Starts the delivery of a campaign as a Task supervised by `Keila.TaskSupervisor`.
   """
   @spec deliver_campaign_async(Campaign.id()) :: DynamicSupervisor.on_start_child()
-  def deliver_campaign_async(id) when is_id(id) do
-    # TODO: Check if campaign has sender and is valid
-    Task.Supervisor.start_child(Keila.TaskSupervisor, __MODULE__, :deliver_campaign, [id])
+  def deliver_campaign_async(id, expected \\ :any) when is_id(id) do
+    Task.Supervisor.start_child(Keila.TaskSupervisor, __MODULE__, :deliver_campaign, [
+      id,
+      expected
+    ])
   end
 
   @doc """
@@ -977,20 +1028,39 @@ defmodule Keila.Mailings do
 
     cutoff = DateTime.utc_now() |> DateTime.add(-retention_days, :day)
 
-    ids =
+    prunable =
       from(m in Message,
         where: m.status in [:sent, :failed],
         where: m.updated_at < ^cutoff,
-        where: not is_nil(m.html_body) or not is_nil(m.text_body),
         select: m.id
       )
-      |> then(fn query ->
-        case limit do
-          limit when is_integer(limit) -> limit(query, ^limit)
-          _ -> query
-        end
-      end)
+
+    prunable =
+      case limit do
+        limit when is_integer(limit) -> limit(prunable, ^limit)
+        _ -> prunable
+      end
+
+    # Eventletter: two queries, so that the one for the bodies can use the
+    # partial index on messages that still have one.
+    with_body =
+      from(m in prunable, where: not is_nil(m.html_body) or not is_nil(m.text_body))
       |> Repo.all()
+
+    with_attachment =
+      from(m in prunable,
+        as: :prunable_message,
+        where:
+          exists(
+            from(a in Keila.Mailings.MessageAttachment,
+              where: a.message_id == parent_as(:prunable_message).id
+            )
+          )
+      )
+      |> Repo.all()
+
+    ids = Enum.uniq(with_body ++ with_attachment)
+    ids = if is_integer(limit), do: Enum.take(ids, limit), else: ids
 
     # Attachment rows (ADR 0003) are removed together with the bodies.
     {:ok, result} =

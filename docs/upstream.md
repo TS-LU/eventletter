@@ -89,7 +89,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 
 | File | Why |
 |---|---|
-| `config/config.exs`, `config/runtime.exs`, `lib/keila/application.ex`, `lib/keila/auth/token.ex`, `lib/keila/release_tasks.ex`, `lib/keila_web/router.ex` | Keys of the whole instance (`Keila.InstanceKeys`, ADR 0036), health, state and numbers (`Keila.Operations`); also `ops/Dockerfile` for the revision |
+| `config/config.exs`, `config/runtime.exs`, `lib/keila/application.ex`, `lib/keila/auth/token.ex`, `lib/keila/release_tasks.ex`, `lib/keila_web/router.ex` | Keys of the whole instance (`Keila.InstanceKeys`, ADR 0036), health, state and numbers (`Keila.Operations`); a minimum length for `SECRET_KEY_BASE`, also `ops/Dockerfile` for the revision, `ops/entrypoint.sh` (Eventletter) and the unprivileged user |
 | `lib/keila/mailings/delivery_worker.ex`, `lib/keila/mailings/scheduler.ex`, `lib/keila/mailings/deliver_scheduled_campaigns_worker.ex` | **Red zone.** Held sending (ADR 0036): one check in each of the three, the rest is in `Keila.Operations.Sending` |
 | `lib/keila_web/endpoint.ex`, `lib/keila_web/api/`, `lib/keila_web/live/campaign_edit_live.ex`, `lib/keila_web/controllers/campaign_controller.ex`, `lib/keila_web/templates/` (layout, campaign) | Held sending (ADR 0036): 503 for requests that would send, band, note for newsletters that were due |
 | `lib/keila_web/endpoint.ex`, `lib/keila/application.ex`, `lib/keila_web/router.ex` | Maintenance mode (ADR 0036): one plug, queues that start paused |
@@ -135,9 +135,11 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/mailings/renderer/liquid_renderer.ex`, `lib/keila/mailings/renderer/body_renderer/block.ex`, `lib/keila_web/gettext/markdown_helpers.ex` | Markdown is rendered by `Keila.Markdown` (MDEx) instead of Earmark (ADR 0027) |
 | `lib/keila_web/router.ex` | Plug for the roles of a project on all routes inside a project (ADR 0028) |
 | `lib/keila_web/api/plugs/api_authorization_plug.ex`, `lib/keila_web/controllers/campaign_controller.ex`, `lib/keila_web/live/campaign_edit_live.ex`, `lib/keila_web/templates/campaign/edit_live.html.heex` | Roles of a project: API keys of responsible members only, no sending without the right (ADR 0028) |
-| `lib/keila/mailer.ex` | Newer Swoosh versions (1.31 for idna 8) return the parse error of an invalid address instead of raising it; it is mapped to `:invalid_email` as before; in the demo instance `deliver/2` drops the email (ADR 0021, one function) |
+| `lib/keila/mailer.ex` | Newer Swoosh versions (1.31 for idna 8) return the parse error of an invalid address instead of raising it; it is mapped to `:invalid_email` as before; in the demo instance `deliver/2` drops the email (ADR 0021, one function); with the Mailpit add-on it sends everything to Mailpit |
 | `lib/keila/mailings/campaign_renderer.ex` | MJML of a visual campaign goes through `KeilaWeb.VisualEditor.prepare_for_render/1` (unsubscribe footer, font without download; ADR 0017, one call) |
 | `lib/keila/mailings/delivery_worker.ex` | Attach files to messages (ADR 0003, 0005); header `X-Eventletter-Message` with the message id (one call of `Keila.Delivery.put_header/2`) |
+| `lib/keila/mailings/schemas/sender_config.ex`, `lib/keila/mailings/scheduler.ex`, `lib/keila/mailings/sender_adapters/ses.ex`, `lib/keila/contacts/contacts.ex`, `lib/keila/files/files.ex`, `lib/keila/contacts/schemas/form_settings.ex`, `lib/keila_web/controllers/public_form_controller.ex`, `lib/keila_web/views/public_form_layout_view.ex`, `lib/keila/mailings/double_opt_in_message.ex`, `lib/keila_web/helpers/contacts_csv_export.ex`, `lib/keila_web/live/contact_import_live.ex`, `lib/keila_web/controllers/campaign_controller.ex`, `lib/keila_web/templates/campaign/share.html.heex`, `lib/keila_web/templates/sender/_smtp_config.html.heex`, `lib/keila_web/templates/sender/edit_live.html.heex`, `assets/js/hooks/date-time.js` | Fixes of single defects: rate limits above zero, signature version 2 and HTTPS for SES notices, status `unsubscribed`, `get_project_file/2`, checked colors and addresses of forms, plain values in the double opt-in email, no-store and no time limit for the contact export, import file removed in all cases, copy button without submit, quoted values in `x-data`, dates without a time zone shift |
+| `lib/keila/mailings/mailings.ex` | `prune_messages/1` looks for bodies and attachments in two queries, so that the partial index is used |
 | `lib/keila/mailings/mailings.ex` | Campaign attachments on send and copy (ADR 0005); copy into the trash before a campaign is deleted (ADR 0015, one call in each delete function) |
 | `lib/keila/mailings/renderer/body_renderer/block.ex` | Layout header above block campaigns (ADR 0010, one call) |
 | `lib/keila/mailings/renderer/body_renderer/markdown.ex` | Layout header above Markdown campaigns (ADR 0010, one call) |
@@ -145,11 +147,14 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `priv/gettext/*/LC_MESSAGES/{default,admin,auth}.po` | The translations say "EventLetter" where the source text says "Keila"; the source texts stay |
 | `lib/keila_web.ex` | Import of theme helpers; `start_auth_session/3` with the option `remember`; every LiveView checks the live connection (`KeilaWeb.LiveAuth`, ADR 0028) |
 | `lib/keila/admin.ex`, `lib/keila_web/controllers/user_admin_controller.ex` | Deleting users runs in one transaction and stops with `{:error, :shared_project}` when a project of the account is shared with another account (red zone, small, with a test) |
+| `lib/keila/admin.ex` | Files of projects removed with a user are deleted |
+| `lib/keila_web/templates/shared_sender_admin/index.html.heex` | The create button fits the width of a phone |
+| `lib/keila/mailings/delivery_worker.ex` | Right before the email is handed to the mail server, a running deletion of the contact is awaited and the message checked once more |
 | `lib/keila_web/controllers/` (every `live_render`), `project_settings_controller.ex`, `lib/keila_web/helpers/auth_session/auth_session.ex` | Hands the sign-in check to the LiveView and rechecks open pages after signing out or a change of members (ADR 0028) |
 | `lib/keila_web/controllers/campaign_controller.ex` | Campaign list: filter and labels for campaign groups (ADR 0016, one call in `index/2`); new visual campaigns (ADR 0017); the first campaign starts with the sender and layout set for the project (ADR 0019, one marked line in `new_campaign_changeset/1`); passes on that the editor was opened from the assistant (ADR 0022) |
 | `lib/keila_web/controllers/template_controller.ex` | Page titles: Layouts instead of templates in the interface (ADR 0010) |
 | `lib/keila_web/controllers/account_controller.ex` | Changing the password needs the current password and, with two-factor sign-in, a code; the new session keeps the choice to stay signed in |
-| `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; the reset link is used up in the transaction that changes the password; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form; terms of use of the operator at the registration (ADR 0033); the demo login is filled in |
+| `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; the reset link is used up in the transaction that changes the password; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form; terms of use of the operator at the registration (ADR 0033); the demo login is filled in and not kept by default |
 | `lib/keila_web/endpoint.ex` | EventLetter endpoint settings; session cookie kept for 30 days (`max_age`) |
 | `lib/keila_web/helpers/auth_session/auth_session.ex` | The session token gets its lifetime from `KeilaWeb.AuthSession.Lifetime` |
 | `lib/keila_web/helpers/auth_session/auth_session_plug.ex` | Extends the session token while it is used; marks an expired session |
@@ -165,19 +170,24 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/live/content_template_edit_live.ex` | Upload size limit in the demo instance (ADR 0021, one line) |
 | `lib/keila_web/components/file_manager_live.ex` | Upload size limit in the demo instance (ADR 0021, one line); its events check the browser session and the role themselves, because events of a component do not pass the page hooks (ADR 0028) |
 | `lib/keila_web/templates/email_editor/_wysiwyg_dialogs.html.heex` | Hands the sign-in of the page to the file library (ADR 0028, one line) |
+| `lib/keila/contacts/form_action_handler.ex`, `lib/keila/contacts/schemas/segment.ex`, `lib/keila_web/controllers/public_form_controller.ex`, `lib/keila_web/api/schema.ex`, `api/schemas/`, `api/validators/api_contact_filter_validator.ex`, `api/controllers/api_form_controller.ex` | Error pages of forms show only what was sent; a confirmation link needs its signature and works once; the API refuses requests without `data` and filters that cannot be applied; no form submissions while sending is held |
+| `lib/keila/repo/id.ex`, `config/config.exs`, `lib/keila_web/controllers/ses_webhook_controller.ex`, `lib/keila/contacts/contacts.ex` | No old-form IDs for EventLetter types; mail provider keys and addresses stay out of the logs; a longer time limit for deleting many contacts |
+| `lib/keila/auth/auth.ex`, `lib/keila_web/controllers/auth_controller.ex`, `api_key_controller.ex`, `user_admin_controller.ex`, `lib/keila_web/templates/api_key/new.html.heex`, `templates/user_admin/`, `lib/keila_web/router.ex`, `lib/keila_web/live/campaign_edit_live.ex` | The password again before creating an API key and before signing in as another user; open pages stop after a password reset or a deleted account; a second factor that is turned off or replaced ends the other sessions; nobody deletes their own account in the user management; preview emails are limited per hour (ADR 0013) |
 | `lib/keila/auth/auth.ex` | `reset_password/2`: one password change for one reset link |
 | `lib/keila_web/templates/account/edit.html.heex` | Neutral email placeholder; entry for two-factor sign-in (ADR 0013); fields for the current password and a code when changing the password; the switch between light and dark |
 | `lib/keila_web/templates/auth/login.html.heex` | Neutral email placeholder, translatable field names, sign-up link only while registration is open; box "Stay signed in on this device", in the accent colour; the demo fills in its login |
 | `lib/keila_web/templates/auth/register.html.heex` | Neutral email placeholder; the terms of use of the operator with the scroll area and the box, if there is a file (ADR 0033) |
-| `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder |
-| `lib/keila_web/templates/campaign/_settings_dialog.html.heex` | "Layout" label (ADR 0010) |
+| `lib/keila_web/templates/auth/reset.html.heex` | Neutral email placeholder; sign-up link only while registration is open |
+| `lib/keila_web/templates/campaign/_settings_dialog.html.heex` | "Layout" label (ADR 0010); note about click counting |
 | `lib/keila_web/templates/campaign/edit_live.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; "Save as template" button (ADR 0010); visual editor mode and insert target on the subject (ADR 0017); link back to the assistant (ADR 0022) |
 | `lib/keila_web/templates/campaign/_send_dialogs.html.heex` | Placeholder warning in the send and schedule dialogs (ADR 0010) |
 | `lib/keila_web/templates/campaign/index.html.heex` | Segment and number of recipients under the subject (one component call); filter by campaign group above the list and the dossiers of each campaign as links (ADR 0016, two component calls, empty state only without a group filter); filled button for a new campaign, card title style |
 | `lib/keila_web/templates/campaign/stats_live.html.heex` | "Send to more recipients" button for sent campaigns; buttons to download the numbers as CSV and XLSX |
 | `lib/keila_web/templates/campaign/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; link to campaign templates; "Layout" labels (ADR 0010); editor choices stack on narrow screens; choice "Visual" (ADR 0017); link to the assistant (ADR 0022) |
+| `lib/keila_web/templates/campaign/delete.html.heex`, `contact/delete.html.heex` | The dialog says that a copy stays in the trash |
+| `lib/keila_web/templates/contact/`, `segment/`, `campaign/edit_live.html.heex` | Actions that the role does not allow are not offered |
 | `lib/keila_web/templates/contact/_tabs.html.heex` | White text on the active tab for enough contrast (marked) |
-| `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked) |
+| `lib/keila_web/templates/contact/_list.html.heex` | The contact form scrolls on its own on narrow screens (`overflow-x-auto` on the form, marked); names for the edit and delete buttons (marked) |
 | `lib/keila_web/templates/email_dialog/_settings.html.heex` | "Layout" label (ADR 0010) |
 | `lib/keila_web/templates/error/_page.html.heex` | Theme logo, name and colours (ADR 0004) |
 | `lib/keila_web/templates/layout/_footer.html.heex` | Theme logo, name and colours (ADR 0004); one small row with the name and three links (`_eventletter_footer.scss`) |
@@ -198,6 +208,13 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/pagination.ex`, `lib/keila_web/controllers/contact_controller.ex` | A known total is not counted again |
 | `lib/keila_web/controllers/project_controller.ex` | Numbers of the start page are counted in the database |
 | `lib/keila_web/live/segment_edit_live.ex` | The campaign choices hold id and subject only |
+| `config/prod.exs`, `priv/repo/seeds.exs`, `lib/keila_web/endpoint.ex`, `controllers/project_controller.ex`, `lib/keila/auth/auth.ex`, `.dockerignore` | The first password must be set; the session cookie is secure behind HTTPS; project and purpose are saved together; local .env files stay out of the image |
+| `lib/keila/contacts/contacts.ex`, `mailings/mailings.ex`, `mailings/message_pruner.ex`, `projects.ex`, `lib/keila_web/controllers/local_file_controller.ex`, `public_form_controller.ex`, `config/runtime.exs` | Deleting removes the personal data that hangs on the deleted thing; expired sign-ups and files of deleted projects are removed; a negative retention period is refused |
+| `lib/keila_web/controllers/public_form_controller.ex`, `templates/public_form/confirm.html.heex` | Confirming or withdrawing a sign-up needs a click on the page; opening the link changes nothing |
+| `lib/keila/contacts/form_action_handler.ex`, `lib/keila_web/controllers/public_form_controller.ex` | Without double opt-in, a public form only fills empty fields of an existing contact, does not reactivate one that unsubscribed and returns only the submitted values |
+| `lib/keila_web/controllers/ses_webhook_controller.ex`, `config/runtime.exs` | Optional list of accepted SNS topics (`SES_SNS_TOPIC_ARNS`) |
+| `lib/keila/mailings/mailings.ex`, `message_actions/`, `schemas/campaign.ex`, `delivery_worker.ex`, `lib/keila_web/controllers/sender_controller.ex`, `templates/campaign/` | A sender with waiting messages cannot be deleted; a bounce is stored in one transaction; invitations are checked again before sending; a newsletter missed during a hold can be planned or sent from the editor |
+| `lib/keila/contacts/contacts.ex`, `import.ex`, `query.ex`, `lib/keila_web/controllers/segment_controller.ex`, `api/controllers/api_segment_controller.ex`, `live/segment_edit_live.ex` | A segment of a campaign that is not sent yet cannot be deleted; the CSV import takes only "active" as active and keeps the limits of a registration; the complaint filter uses the right field |
 | `lib/keila/application.ex` | Old project export folders are removed at start |
 | `lib/keila_web/live/sender_edit_live.ex` | "Check connection" submits the form to `Keila.Mailings.ConnectionCheck` without saving |
 | `lib/keila_web/controllers/campaign_controller.ex`, `content_template_controller.ex`, `sender_controller.ex`, `lib/keila_web/live/campaign_edit_live.ex`, `content_template_edit_live.ex`, `sender_edit_live.ex` | The session of a live page holds record IDs only; the editors load the records when they mount, marked |
@@ -216,6 +233,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/templates/sender/index.html.heex` | Filled button for a new sender (one class) |
 | `lib/keila_web/templates/template/index.html.heex` | Layouts instead of templates in the interface (ADR 0010); links to the new layout form; the buttons wrap on narrow screens; filled button for a new layout |
 | `lib/keila_web/templates/template/new.html.heex` | Theme logo, name and colours (ADR 0004); attachments section; Layouts instead of templates in the interface (ADR 0010) |
+| `lib/keila_web/templates/contact/edit.html.heex`, `form/edit_live.html.heex`, `api_key/index.html.heex`, `assets/js/hooks/sortable.js` | Field labels, moving with the keyboard, honest copy feedback |
 | `lib/keila_web/templates/user_admin/index.html.heex` | Button per user to reset the second factor (ADR 0013, one link next to "Login as"); the table scrolls on its own on narrow screens |
 | `lib/keila_web/views/campaign_view.ex` | Helpers for attachments and test-mail errors |
 | `mix.exs` | Name, version and dependencies (TOTP and QR code for ADR 0013; `wax_` pinned to 0.7.2 for passkeys, ADR 0014; swoosh 1.31 and hackney 4.12 for idna 8; `typst` pinned to 0.4.5 for the archive PDF, ADR 0026) |
@@ -228,7 +246,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `test/keila/auth/system_mailer_worker_test.exs` | Tests adapted for hooks |
 | `test/keila_web/controllers/account_controller_test.exs` | Password change with the current password |
 | `test/keila_web/controllers/template_controller_test.exs` | Tests adapted for hooks ("layout" headings, ADR 0010) |
-| `test/keila/mailings/message_pruner_test.exs`, `test/support/data_case.ex` | Longer time limit for the batch test and its database connection, marked |
+| `test/keila/mailings/message_pruner_test.exs`, `test/support/data_case.ex`, `test/support/conn_case.ex` | Longer time limit for the batch test and its database connection, marked |
 | `lib/keila/mailings/campaign_render_worker.ex` | The time limit for rendering one message can be set; the tests allow more on a busy runner, marked |
 | `test/support/test_sender_adapter.ex` | Tests adapted for hooks |
 | `test/test_helper.exs` | Marked call of `Keila.SandboxIndexes` (`test/support/sandbox_indexes.ex`), so that tests do not wait for the root group of other tests |
@@ -252,7 +270,7 @@ in `NOTICE.md`. Once a month, and within a week for a security release:
 Elixir and Erlang base, update dependencies that have fixes, and publish a patch
 release when something relevant to security changed.
 
-**Weekly audit.** The workflow `dependency-audit.yml` runs `mix hex.audit` and
+**Weekly audit.** The workflow `dependency-audit.yml` runs `mix hex.audit`, `mix_audit` and
 `npm audit` (shipped packages in `assets`, without build tools) every Monday.
 A finding opens the issue "Dependency audit found issues", or adds a comment to
 it while it is open. Packages that `assets` links from `deps` are Hex packages

@@ -36,7 +36,7 @@
       {label(f, :type, gettext("Template type"))}
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 flex-wrap">
         {radio_button(f, :type, "hybrid",
-          class: "hidden",
+          class: "sr-only editor-choice",
           x_model: "type"
         )}
         <label
@@ -59,7 +59,7 @@
           </p>
         </label>
 
-        {radio_button(f, :type, "mjml", class: "hidden", x_model: "type")}
+        {radio_button(f, :type, "mjml", class: "sr-only editor-choice", x_model: "type")}
         <label
           for={input_id(f, :type, "mjml")}
           class="bg-gray-800 p-4"
@@ -74,7 +74,7 @@
           </p>
         </label>
 
-        {radio_button(f, :type, "html", class: "hidden", x_model: "type")}
+        {radio_button(f, :type, "html", class: "sr-only editor-choice", x_model: "type")}
         <label
           for={input_id(f, :type, "html")}
           class="bg-gray-800 p-4"
@@ -89,7 +89,7 @@
           </p>
         </label>
 
-        {radio_button(f, :type, "text", class: "hidden", x_model: "type")}
+        {radio_button(f, :type, "text", class: "sr-only editor-choice", x_model: "type")}
         <label
           for={input_id(f, :type, "text")}
           class="bg-gray-800 p-4"

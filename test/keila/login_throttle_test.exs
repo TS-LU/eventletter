@@ -82,6 +82,18 @@ defmodule Keila.LoginThrottleTest do
     assert LoginThrottle.check(:reset, [@account], @t0) == :ok
   end
 
+  test "a successful sign-in preserves the last lock notice" do
+    fail(5, @t0)
+    assert LoginThrottle.claim_notice(:login, @account, @t0)
+    later = DateTime.add(@t0, 6, :minute)
+    assert :ok = LoginThrottle.reserve(:login, [@account], later)
+    assert :ok = LoginThrottle.release(:login, [@account])
+    fail(5, later)
+    assert LoginThrottle.check(:login, [@account], later) == {:locked, 5}
+    refute LoginThrottle.claim_notice(:login, @account, later)
+    assert LoginThrottle.claim_notice(:login, @account, DateTime.add(@t0, 61, :minute))
+  end
+
   test "a notice is claimed at most once an hour" do
     fail(5, @t0)
     assert LoginThrottle.claim_notice(:login, @account, @t0)

@@ -125,11 +125,9 @@ function initDrawer() {
   const toggle = document.getElementById("main-menu-toggle")
   if (!toggle) return
 
-  const buttons = ["show-main-menu", "hide-main-menu"].map((id) => document.getElementById(id))
   const sync = () => {
     const state = toggle.checked ? "true" : "false"
     toggle.setAttribute("aria-expanded", state)
-    buttons.forEach((button) => button && button.setAttribute("aria-expanded", state))
   }
 
   toggle.addEventListener("change", sync)

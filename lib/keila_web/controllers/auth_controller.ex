@@ -44,10 +44,18 @@ defmodule KeilaWeb.AuthController do
     captcha_response = KeilaWeb.Captcha.get_captcha_response(params)
 
     if captcha_valid?(captcha_response) do
-      case Auth.create_user(user_params, url_fn: &Routes.auth_url(conn, :activate, &1)) do
+      result =
+        Keila.Repo.transact(fn ->
+          with {:ok, user} <-
+                 Auth.create_user(user_params, url_fn: &Routes.auth_url(conn, :activate, &1)) do
+            if terms, do: Keila.Notices.acknowledge(terms, user)
+            {:ok, user}
+          end
+        end)
+
+      case result do
         {:ok, user} ->
           maybe_set_cloud_data(user, params["account"])
-          if terms, do: Keila.Notices.acknowledge(terms, user)
 
           conn
           |> assign(:user, user)
@@ -192,7 +200,10 @@ defmodule KeilaWeb.AuthController do
   @spec post_reset_change_password(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def post_reset_change_password(conn, %{"token" => token_key, "user" => params}) do
     # Eventletter: one password change for one link
-    with {:ok, _user} <- Auth.reset_password(token_key, params) do
+    with {:ok, user} <- Auth.reset_password(token_key, params) do
+      # Eventletter: open pages of the old sessions stop at once
+      KeilaWeb.LiveAuth.recheck(user.id)
+
       conn
       |> put_meta(:title, dgettext("auth", "Password reset successful"))
       |> render("reset_change_password_success.html")
@@ -249,12 +260,16 @@ defmodule KeilaWeb.AuthController do
 
   def post_login(conn, _), do: post_login(conn, %{"user" => %{}})
 
-  # Eventletter: "Stay signed in on this device", checked by default
+  # Eventletter: "Stay signed in on this device", checked by default, except
+  # in the demo, which visitors often open on a device that is not theirs
   defp remember?(params), do: Map.get(params, "remember", "true") == "true"
 
   defp render_login(conn, status \\ 200, changeset) do
     conn
-    |> assign(:remember, Map.get(conn.assigns, :remember, true))
+    |> assign(
+      :remember,
+      Map.get_lazy(conn.assigns, :remember, fn -> not Keila.Demo.enabled?() end)
+    )
     |> put_status(status)
     |> assign(:changeset, changeset)
     |> assign(:prefill, demo_prefill())

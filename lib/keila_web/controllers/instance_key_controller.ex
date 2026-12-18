@@ -21,13 +21,27 @@ defmodule KeilaWeb.InstanceKeyController do
       user_id: conn.assigns.current_user.id
     }
 
+    case KeilaWeb.StepUp.confirm(conn.assigns.current_user, params["step_up"]) do
+      :ok ->
+        create_key(conn, attrs, form)
+
+      {:error, _field, message} ->
+        conn
+        |> put_status(400)
+        |> assign(:key_form, form)
+        |> assign(:step_up_error, message)
+        |> render_index(nil, nil)
+    end
+  end
+
+  defp create_key(conn, attrs, form) do
     case InstanceKeys.create(attrs) do
       # The page with the key must not stay in a cache of the browser.
       {:ok, token} ->
         conn |> put_resp_header("cache-control", "no-store") |> render_index(token, nil)
 
       {:error, field} ->
-        conn |> put_status(400) |> render_index(nil, field)
+        conn |> put_status(400) |> assign(:key_form, form) |> render_index(nil, field)
     end
   end
 

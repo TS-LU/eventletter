@@ -14,8 +14,15 @@ defmodule KeilaWeb.ThemeController do
   def update(conn, %{"theme" => params}) do
     project = current_project(conn)
 
-    with {:ok, _settings} <- Themes.update_project_settings(project.id, params),
-         :ok <- maybe_put_logo(project.id, params) do
+    result =
+      Keila.Repo.transact(fn ->
+        with {:ok, settings} <- Themes.update_project_settings(project.id, params),
+             :ok <- maybe_put_logo(project.id, params) do
+          {:ok, settings}
+        end
+      end)
+
+    with {:ok, _settings} <- result do
       conn
       |> put_flash(:info, dgettext("eventletter", "Theme saved."))
       |> redirect(to: Routes.theme_path(conn, :edit, project.id))

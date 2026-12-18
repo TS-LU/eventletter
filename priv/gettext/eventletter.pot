@@ -656,7 +656,7 @@ msgstr ""
 msgid "Skip this date"
 msgstr ""
 
-msgid "Skip this date? A draft is deleted, a date with invitations is cancelled with a cancellation email."
+msgid "Skip this date? A draft used as the series template is cancelled without sending email. Other drafts are deleted. Invited participants receive a cancellation."
 msgstr ""
 
 msgid "Skipped"
@@ -1532,6 +1532,9 @@ msgstr ""
 msgid "Connects to the server and signs in with the values above. No email is sent and nothing is saved."
 msgstr ""
 
+msgid "The encrypted connection works. Sign-in was not checked."
+msgstr ""
+
 msgid "Connection and sign-in work."
 msgstr ""
 
@@ -1693,6 +1696,12 @@ msgid "Restore selected"
 msgstr ""
 
 msgid "Delete the selected items for good? This cannot be undone."
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
 msgstr ""
 
 msgid "Delete selected for good"
@@ -2892,7 +2901,7 @@ msgid "Email address for privacy requests"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Empty means %{months} months. Name and email address are deleted after this time. A longer time needs a reason below."
+msgid "Empty means %{months} months. This period applies only to contacts kept solely for registrations and starts after their last event. A longer time needs a reason below."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -3144,6 +3153,9 @@ msgstr ""
 msgid "Opens: %{opens}, clicks: %{clicks}"
 msgstr ""
 
+msgid "Please copy the selected text manually."
+msgstr ""
+
 msgid "Instance keys"
 msgstr ""
 
@@ -3336,3 +3348,47 @@ msgid "plus 1 guest"
 msgid_plural "plus %{count} guests"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Campaigns that are not sent yet, also in the trash, still use this segment: %{campaigns}"
+msgstr ""
+
+msgid "This sender still has messages waiting for delivery."
+msgstr ""
+
+msgid "The sender could not be deleted."
+msgstr ""
+
+msgid "The project could not be saved."
+msgstr ""
+
+msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored. Campaigns come back as drafts."
+msgstr ""
+
+msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored."
+msgstr ""
+
+#: lib/keila_web/views/event_view.ex
+#, elixir-autogen, elixir-format
+msgid "Skip this date or choose another series template before deleting it."
+msgstr ""
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Wait for the upload to finish."
+
+#: lib/keila_web/templates/event/form.html.heex
+#, elixir-autogen, elixir-format
+msgid "If you switch to opt-out, people already added who have not replied count as registered."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Sort"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Search contacts"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Select contact"
+msgstr ""

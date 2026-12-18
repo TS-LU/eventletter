@@ -34,6 +34,13 @@ defmodule Keila.Delivery do
 
   def put_header(email, _message), do: email
 
+  @doc "Checks whether the message belongs to an event or poll notification."
+  @spec participant_message?(Message.id()) :: boolean()
+  def participant_message?(message_id) do
+    Repo.exists?(from(n in Keila.Events.Notification, where: n.message_id == ^message_id)) or
+      Repo.exists?(from(n in Keila.Polls.Notification, where: n.message_id == ^message_id))
+  end
+
   @doc """
   Returns the status per participant id for the given notification schema
   (`Keila.Events.Notification` or `Keila.Polls.Notification`) and the field
@@ -46,8 +53,11 @@ defmodule Keila.Delivery do
         left_join: m in Message,
         on: m.id == n.message_id,
         where: field(n, ^field) == ^value and n.state != :skipped,
-        order_by: [asc: n.inserted_at, asc: n.id],
-        select: {n.participant_id, n.state, m.status, m.hard_bounce_received_at}
+        distinct: n.participant_id,
+        order_by: [desc: n.inserted_at, desc: n.id],
+        select:
+          {n.participant_id, n.state, m.status,
+           coalesce(m.hard_bounce_received_at, m.soft_bounce_received_at)}
       )
       |> Repo.all()
       |> Map.new(fn {participant_id, state, message_status, bounce} ->

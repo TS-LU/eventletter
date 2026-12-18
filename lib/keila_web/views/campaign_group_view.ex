@@ -33,7 +33,7 @@ defmodule KeilaWeb.CampaignGroupView do
   def campaign_note(campaign), do: local_datetime_tag(campaign.sent_at)
 
   def event_note(event),
-    do: "#{EventView.format_when(event)} · #{EventView.state_label(event.state)}"
+    do: "#{EventView.format_when(event)} · #{EventView.state_label(event)}"
 
   def poll_note(poll), do: PollView.state_label(poll.state)
 

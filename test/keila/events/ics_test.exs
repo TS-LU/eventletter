@@ -22,6 +22,13 @@ defmodule Keila.Events.IcsTest do
   # Unfolds lines folded after 75 octets (RFC 5545, section 3.1).
   defp unfold(ics), do: String.replace(ics, "\r\n ", "")
 
+  test "a URI keeps its punctuation while the title uses TEXT escaping" do
+    url = "https://example.org/a,b;c"
+    ics = event(%{external_url: url, title: "A,B;C"}) |> Ics.build() |> unfold()
+    assert ics =~ "URL:#{url}\r\n"
+    assert ics =~ "SUMMARY:A\\,B\\;C\r\n"
+  end
+
   test "semicolons in title, location and description are escaped" do
     ics =
       event(%{

@@ -41,7 +41,9 @@ defmodule Keila.Mailings.DeliveryWorker do
          :ok <- ensure_sender(message.sender),
          # Eventletter: the contact may have changed since the message was queued
          :ok <- ensure_recipient(message),
-         {:ok, email} <- email_from_message(message) do
+         {:ok, email} <- email_from_message(message),
+         # Eventletter: the contact may have been deleted while the email was built
+         :ok <- ensure_still_queued(message) do
       Keila.Mailer.deliver_with_sender(email, message.sender)
     end
     |> then(fn result -> handle_result(result, message) end)
@@ -62,17 +64,37 @@ defmodule Keila.Mailings.DeliveryWorker do
   defp ensure_sender(%Keila.Mailings.Sender{}), do: :ok
   defp ensure_sender(_), do: {:error, :no_sender}
 
-  # Eventletter: a message of a campaign needs its contact, still active and
-  # with the address it was rendered for. Other messages are not checked here.
-  defp ensure_recipient(%{campaign_id: nil}), do: :ok
+  # Eventletter: deleting a contact locks it and marks its waiting messages as
+  # failed. The share lock waits for a deletion that is already running and is
+  # released before the email is sent.
+  defp ensure_still_queued(%{id: id, contact_id: contact_id}) do
+    {:ok, queued?} =
+      Repo.transaction(fn ->
+        if contact_id do
+          from(c in Contact, where: c.id == ^contact_id, lock: "FOR SHARE", select: c.id)
+          |> Repo.one()
+        end
 
+        Repo.exists?(from(m in Message, where: m.id == ^id and m.status == :queued))
+      end)
+
+    if queued?, do: :ok, else: {:error, :recipient_changed}
+  end
+
+  # Eventletter: recheck campaign and participant mail just before delivery.
   defp ensure_recipient(%{contact: %{status: :active} = contact} = message) do
     if String.downcase(contact.email) == String.downcase(message.recipient_email || ""),
       do: :ok,
-      else: {:error, :recipient_changed}
+      else: changed_recipient(message)
   end
 
-  defp ensure_recipient(_message), do: {:error, :recipient_changed}
+  defp ensure_recipient(message), do: changed_recipient(message)
+
+  defp changed_recipient(%{campaign_id: nil, id: id}) do
+    if Keila.Delivery.participant_message?(id), do: {:error, :recipient_changed}, else: :ok
+  end
+
+  defp changed_recipient(_message), do: {:error, :recipient_changed}
 
   defp email_from_message(message) do
     Swoosh.Email.new()

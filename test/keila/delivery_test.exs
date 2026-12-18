@@ -31,6 +31,20 @@ defmodule Keila.DeliveryTest do
     Events.delivery_statuses(event, Events.get_event_participants(event))
   end
 
+  test "an event invitation stops after unsubscription", %{project: project} do
+    {event, [participant]} = published_event!(project)
+    run_all(event.id)
+    sender = insert!(:mailings_sender, project_id: project.id, config: %{type: "test"})
+    message = message_of(participant)
+    message |> Ecto.Changeset.change(status: :queued, sender_id: sender.id) |> Repo.update!()
+    Keila.Contacts.update_contact_status(participant.contact_id, :unsubscribed)
+
+    assert {:cancel, :recipient_changed} =
+             perform_job(Keila.Mailings.DeliveryWorker, %{"message_id" => message.id})
+
+    refute_received {:email, _}
+  end
+
   test "every email carries the id of its message", %{project: project} do
     {event, [participant]} = published_event!(project)
     run_all(event.id)
@@ -73,6 +87,19 @@ defmodule Keila.DeliveryTest do
     # Without any email the status is empty.
     Repo.delete_all(from(n in Notification, where: n.participant_id == ^none.id))
     assert %{none.id => nil} == statuses(event2)
+  end
+
+  test "a recorded soft bounce marks the latest invitation as failed", %{project: project} do
+    {event, [participant]} = published_event!(project)
+    run_all(event.id)
+    message = message_of(participant)
+
+    message
+    |> Ecto.Changeset.change(status: :sent, sent_at: DateTime.utc_now(:second))
+    |> Repo.update!()
+
+    assert :ok = Keila.Mailings.handle_message_soft_bounce(message.id, %{})
+    assert statuses(event) == %{participant.id => :failed}
   end
 
   test "organisers mark and unmark a person by hand", %{project: project} do

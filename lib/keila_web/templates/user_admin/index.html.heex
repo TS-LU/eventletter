@@ -81,20 +81,13 @@
               >
                 {render_icon(:key)}
               </a>
-              <.form
-                for={%{}}
-                method="post"
-                action={~p"/admin/users/#{user.id}/impersonate"}
-                class="contents"
+              <a
+                href={~p"/admin/users/#{user.id}/impersonate"}
+                title={dgettext("admin", "Login as")}
+                class="button button--text"
               >
-                <button
-                  type="submit"
-                  title={dgettext("admin", "Login as")}
-                  class="button button--text"
-                >
-                  {render_icon(:login)}
-                </button>
-              </.form>
+                {render_icon(:login)}
+              </a>
               <.delete_form
                 struct={user}
                 as={:user}

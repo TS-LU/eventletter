@@ -33,7 +33,12 @@ defmodule Keila.DossierStats do
   def first_week(rows) do
     {ids, sent} = tracked(rows)
 
-    if sent == 0 do
+    if sent == 0 or
+         Repo.exists?(
+           from(t in Keila.Tracking.CampaignTotal,
+             where: t.campaign_id in ^ids and (t.opened > 0 or t.clicked > 0)
+           )
+         ) do
       []
     else
       opened = per_day(ids, :opened_at)
@@ -78,33 +83,59 @@ defmodule Keila.DossierStats do
           %{
             url: String.t() | nil,
             clicks: pos_integer(),
-            emails: pos_integer(),
+            emails: pos_integer() | nil,
             rate: float() | nil
           }
         ]
   def links(rows) do
-    {ids, sent} = tracked(rows)
-
+    {tracked_ids, sent} = tracked(rows)
+    ids = Enum.map(rows, & &1.campaign.id)
     static = Keila.Tracking.PublicLinks.static(ids)
 
     clicks =
       from(l in Link,
         join: c in assoc(l, :clicks),
-        where: l.campaign_id in ^ids,
+        where: l.campaign_id in ^tracked_ids,
         select: %{
           url: fragment("CASE WHEN ? THEN ? END", l.url in ^static, l.url),
-          message_id: c.message_id
+          message_id: c.message_id,
+          n: fragment("1::bigint")
         }
       )
 
-    from(c in subquery(clicks),
+    daily =
+      from(l in Link,
+        join: k in Keila.Tracking.LinkCount,
+        on: k.link_id == l.id,
+        where: l.campaign_id in ^ids,
+        select: %{
+          url: fragment("CASE WHEN ? THEN ? END", l.url in ^static, l.url),
+          message_id: fragment("NULL::bigint"),
+          n: k.count
+        }
+      )
+
+    combined = union_all(clicks, ^daily)
+
+    from(c in subquery(combined),
       group_by: c.url,
-      order_by: [desc: count(c.message_id, :distinct), desc: count(), asc: c.url],
+      order_by: [desc: sum(c.n), asc: c.url],
       limit: @link_limit,
-      select: %{url: c.url, clicks: count(), emails: count(c.message_id, :distinct)}
+      select: %{
+        url: c.url,
+        clicks: type(sum(c.n), :integer),
+        emails:
+          fragment(
+            "CASE WHEN count(*) = count(?) THEN count(DISTINCT ?) END",
+            c.message_id,
+            c.message_id
+          )
+      }
     )
     |> Repo.all()
-    |> Enum.map(&Map.put(&1, :rate, rate(&1.emails, sent)))
+    |> Enum.map(fn link ->
+      Map.put(link, :rate, link.emails && rate(link.emails, sent))
+    end)
   end
 
   defp tracked(rows) do
@@ -166,9 +197,18 @@ defmodule Keila.DossierStats do
   @doc "One entry per date poll with invited people: how many answered."
   @spec polls([Polls.Poll.t()]) :: [map()]
   def polls(polls) do
-    counts = Polls.participant_counts(polls)
+    ids = Enum.map(polls, & &1.id)
 
-    for poll <- polls, %{total: total, answered: answered} = counts[poll.id], total > 0 do
+    counts =
+      from(p in Polls.Participant,
+        where: p.poll_id in ^ids and not is_nil(p.contact_id) and not is_nil(p.invited_at),
+        group_by: p.poll_id,
+        select: {p.poll_id, count(p.id), count(p.answered_at)}
+      )
+      |> Repo.all()
+      |> Map.new(fn {id, total, answered} -> {id, %{total: total, answered: answered}} end)
+
+    for poll <- polls, %{total: total, answered: answered} <- [counts[poll.id]] do
       %{poll: poll, invited: total, answered: answered, rate: rate(answered, total)}
     end
   end

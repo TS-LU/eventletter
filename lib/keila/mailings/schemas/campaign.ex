@@ -90,6 +90,13 @@ defmodule Keila.Mailings.Campaign do
     |> validate_assocs_project()
   end
 
+  defp validate_scheduled_for(%{data: %{sent_at: sent}} = changeset) when not is_nil(sent) do
+    validate_change(changeset, :scheduled_for, fn
+      _, nil -> []
+      _, _ -> [scheduled_for: "has already been sent"]
+    end)
+  end
+
   defp validate_scheduled_for(changeset) do
     changeset
     |> maybe_validate_old_scheduled_for()
@@ -107,9 +114,12 @@ defmodule Keila.Mailings.Campaign do
     scheduled_for = changeset.data.scheduled_for
     {_offset, threshold} = min_campaign_schedule_offset_and_threshold()
 
-    case DateTime.compare(threshold, scheduled_for) do
-      :gt -> add_error(changeset, :scheduled_for, "is already about to be delivered")
-      _ -> changeset
+    # Eventletter: a newsletter missed during a hold can be planned again (ADR 0036)
+    if DateTime.compare(threshold, scheduled_for) == :gt and
+         not Keila.Operations.Sending.missed?(changeset.data, Keila.Operations.Sending.state()) do
+      add_error(changeset, :scheduled_for, "is already about to be delivered")
+    else
+      changeset
     end
   end
 

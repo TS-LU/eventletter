@@ -39,7 +39,10 @@
       <p class="font-bold text-emerald-500">
         {gettext("Important: The private API Key is displayed only once and cannot be recovered.")}
       </p>
-      <div class="flex flex-col sm:flex-row gap-2 mt-2 relative" x-data="{showFeedback: false}">
+      <div
+        class="flex flex-col sm:flex-row gap-2 mt-2 relative"
+        x-data="{showFeedback: false, manual: false}"
+      >
         <input
           type="text"
           class="text-white bg-gray-900 w-full min-w-0 min-h-[44px]"
@@ -50,14 +53,34 @@
         />
         <button
           class="button justify-center shrink-0"
-          @click="navigator.clipboard.writeText($refs.input.value); showFeedback = true; setTimeout(() => {showFeedback = false}, 2000)"
+          @click="
+            manual = false
+            showFeedback = false
+            const selectManually = () => {
+              $refs.input.focus()
+              $refs.input.select()
+              manual = true
+            }
+            if (navigator.clipboard?.writeText) {
+              navigator.clipboard.writeText($refs.input.value).then(() => {
+                showFeedback = true
+                setTimeout(() => { showFeedback = false }, 2000)
+              }, selectManually)
+            } else {
+              selectManually()
+            }
+          "
         >
           {render_icon(:clipboard)}
           {gettext("Copy to clipboard")}
         </button>
+        <p x-show="manual" style="display: none" role="status">
+          {dgettext("eventletter", "Please copy the selected text manually.")}
+        </p>
         <div
           style="display: none"
           class="absolute left-0 top-12 bg-green-700 p-2 font-sm rounded text-white"
+          role="status"
           x-show.transition="showFeedback"
         >
           {gettext("API key copied to clipboard")}

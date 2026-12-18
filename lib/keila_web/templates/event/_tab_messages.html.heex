@@ -4,7 +4,7 @@
     <div class="flex flex-wrap items-center gap-4 mb-2">
       <h2 class="text-xl">{dgettext("eventletter", "Messages to participants")}</h2>
       <%!-- ADR 0009: message to a group of participants --%>
-      <%= if @event.state == :published do %>
+      <%= if @event.state == :published and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
         <a
           href={Routes.event_message_path(@conn, :new, project_id, @event.id)}
           class="button button--text"

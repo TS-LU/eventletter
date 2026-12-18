@@ -83,6 +83,25 @@ defmodule Keila.Contacts do
     end
   end
 
+  def merge_contact_data(project_id, id, updates) do
+    Repo.transaction(fn ->
+      query =
+        from(c in Contact,
+          where: c.id == ^id and c.project_id == ^project_id,
+          lock: "FOR UPDATE"
+        )
+
+      with %Contact{} = contact <- Repo.one(query),
+           data = Map.merge(contact.data || %{}, updates),
+           {:ok, updated} <- contact |> Contact.update_changeset(%{data: data}) |> Repo.update() do
+        updated
+      else
+        nil -> Repo.rollback(:not_found)
+        {:error, changeset} -> Repo.rollback(changeset)
+      end
+    end)
+  end
+
   defp maybe_log_status_change(%Contact{status: status}, %Contact{status: status}), do: :ok
 
   defp maybe_log_status_change(_contact, %Contact{id: id, status: status}) do
@@ -202,11 +221,7 @@ defmodule Keila.Contacts do
   """
   @spec delete_contact(Contact.id()) :: :ok
   def delete_contact(id) do
-    # Eventletter: copy into the trash (ADR 0015)
-    Keila.Trash.put_contacts([id])
-
-    from(c in Contact, where: c.id == ^id)
-    |> Repo.delete_all()
+    {:ok, _} = Repo.transaction(fn -> delete_contacts([id]) end)
 
     :ok
   end
@@ -223,22 +238,56 @@ defmodule Keila.Contacts do
   def delete_project_contacts(project_id, opts \\ []) do
     opts = opts |> Keyword.take([:filter]) |> Keyword.put(:sort, false)
 
-    Repo.transaction(fn ->
-      from(c in Contact, where: c.project_id == ^project_id)
-      |> Keila.Contacts.Query.apply(opts)
-      |> select([c], c.id)
-      |> Repo.stream()
-      |> Stream.chunk_every(5000)
-      |> Enum.each(fn ids ->
-        # Eventletter: copy into the trash (ADR 0015)
-        Keila.Trash.put_contacts(ids)
-
-        from(c in Contact, where: c.id in ^ids)
-        |> Repo.delete_all()
-      end)
-    end)
+    # Eventletter: large lists take longer than the default of 15 seconds
+    Repo.transaction(
+      fn ->
+        from(c in Contact, where: c.project_id == ^project_id)
+        |> Keila.Contacts.Query.apply(opts)
+        |> select([c], c.id)
+        |> Repo.stream()
+        |> Stream.chunk_every(5000)
+        |> Enum.each(&delete_contacts/1)
+      end,
+      timeout: :timer.minutes(5)
+    )
 
     :ok
+  end
+
+  # Eventletter: the sent mail forgets the person with the contact
+  defp delete_contacts(ids) do
+    ids =
+      from(c in Contact, where: c.id in ^ids, order_by: c.id, lock: "FOR UPDATE", select: c.id)
+      |> Repo.all()
+
+    Keila.Trash.put_contacts(ids)
+
+    messages = from(m in Keila.Mailings.Message, where: m.contact_id in ^ids)
+
+    from(m in messages, where: m.status in [:ready, :queued, :unrendered])
+    |> Repo.update_all(
+      set: [status: :failed, retry_at: nil, failed_at: DateTime.utc_now(:second)]
+    )
+
+    message_ids = from(m in messages, select: m.id)
+
+    from(a in Keila.Mailings.MessageAttachment, where: a.message_id in subquery(message_ids))
+    |> Repo.delete_all()
+
+    Repo.update_all(messages,
+      set: [
+        recipient_email: nil,
+        recipient_name: nil,
+        subject: nil,
+        html_body: nil,
+        text_body: nil,
+        cc: [],
+        bcc: [],
+        headers: %{}
+      ]
+    )
+
+    from(c in Contact, where: c.id in ^ids) |> Repo.delete_all()
   end
 
   @doc """
@@ -404,7 +453,9 @@ defmodule Keila.Contacts do
   """
   @spec get_form_params(FormParams.id()) :: FormParams.t() | nil
   def get_form_params(id) do
-    Repo.get(FormParams, id)
+    Repo.one(
+      from(p in FormParams, where: p.id == ^id and p.expires_at > ^DateTime.utc_now(:second))
+    )
   end
 
   @doc """
@@ -413,12 +464,28 @@ defmodule Keila.Contacts do
   """
   @spec get_and_delete_form_params(FormParams.id()) :: FormParams.t() | nil
   def get_and_delete_form_params(id) do
-    from(fa in FormParams, where: fa.id == ^id, select: fa)
+    from(fa in FormParams,
+      where: fa.id == ^id and fa.expires_at > ^DateTime.utc_now(:second),
+      select: fa
+    )
     |> Repo.delete_all()
     |> case do
       {1, [form_params]} -> form_params
       _ -> nil
     end
+  end
+
+  def purge_expired_form_params do
+    now = DateTime.utc_now(:second)
+    expired = from(p in FormParams, where: p.expires_at <= ^now)
+    ids = from(p in expired, select: p.id)
+
+    Repo.transaction(fn ->
+      from(m in Keila.Mailings.Message, where: m.form_params_id in subquery(ids))
+      |> Repo.delete_all()
+
+      Repo.delete_all(expired)
+    end)
   end
 
   @doc """
@@ -428,6 +495,20 @@ defmodule Keila.Contacts do
   def delete_form_params(id) do
     from(fa in FormParams, where: fa.id == ^id)
     |> Repo.delete_all()
+
+    :ok
+  end
+
+  @doc "Removes the pending request and its confirmation messages on cancellation."
+  @spec cancel_form_params(FormParams.id()) :: :ok
+  def cancel_form_params(id) do
+    {:ok, :ok} =
+      Repo.transaction(fn ->
+        from(m in Keila.Mailings.Message, where: m.form_params_id == ^id)
+        |> Repo.delete_all()
+
+        delete_form_params(id)
+      end)
 
     :ok
   end
@@ -475,7 +556,7 @@ defmodule Keila.Contacts do
   def downgrade_contact_status(contact_id, :unsubscribed) do
     with %Contact{} = contact <- get_contact(contact_id) do
       if contact.status != :unsubscribed do
-        contact |> change(%{status: :unreachable}) |> Repo.update!()
+        contact |> change(%{status: :unsubscribed}) |> Repo.update!()
       else
         contact
       end
@@ -517,28 +598,47 @@ defmodule Keila.Contacts do
     |> Repo.update()
   end
 
-  @doc """
-  Deletes the specified Segment.
-
-  This function is idempotent and always returns **:ok**
-  """
-  @spec delete_segment(Segment.id()) :: :ok
+  @doc "Deletes a Segment unless a campaign that is not sent yet uses it."
+  @spec delete_segment(Segment.id()) :: :ok | {:error, {:segment_in_use, [String.t()]}}
   def delete_segment(id) when is_id(id) do
-    from(s in Segment, where: s.id == ^id) |> Repo.delete_all()
-
-    :ok
+    from(s in Segment, where: s.id == ^id) |> delete_segments()
   end
 
-  @doc """
-  Deletes the specified Segments within the context of the given Project.
-
-  This function is idempotent and always returns **:ok**
-  """
-  @spec delete_project_segments(Project.id(), [Segment.id()]) :: :ok
+  @doc "Deletes the selected project Segments unless a campaign that is not sent yet uses one."
+  @spec delete_project_segments(Project.id(), [Segment.id()]) ::
+          :ok | {:error, {:segment_in_use, [String.t()]}}
   def delete_project_segments(project_id, ids) when is_id(project_id) do
-    from(s in Segment, where: s.id in ^ids and s.project_id == ^project_id) |> Repo.delete_all()
+    from(s in Segment, where: s.id in ^ids and s.project_id == ^project_id) |> delete_segments()
+  end
 
-    :ok
+  # Eventletter: a segment of an unsent campaign stays, also of one in the trash,
+  # or the campaign would go to everyone
+  defp delete_segments(query) do
+    Repo.transaction(fn ->
+      segments =
+        from(s in query, select: {s.id, s.project_id}, order_by: s.id, lock: "FOR UPDATE")
+        |> Repo.all()
+
+      {ids, project_ids} = Enum.unzip(segments)
+
+      campaigns =
+        from(c in Keila.Mailings.Campaign,
+          where: c.segment_id in ^ids and is_nil(c.sent_at),
+          select: c.subject,
+          order_by: c.id,
+          lock: "FOR UPDATE"
+        )
+        |> Repo.all()
+
+      case campaigns ++ Keila.Trash.unsent_campaign_labels(project_ids, ids) do
+        [] -> Repo.delete_all(from(s in query, where: s.id in ^ids))
+        labels -> Repo.rollback({:segment_in_use, labels})
+      end
+    end)
+    |> case do
+      {:ok, _} -> :ok
+      error -> error
+    end
   end
 
   @doc """

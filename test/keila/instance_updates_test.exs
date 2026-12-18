@@ -59,6 +59,29 @@ defmodule Keila.InstanceUpdatesTest do
     assert [%{version: @newer}] = Instance.get_available_updates()
   end
 
+  test "a failed check preserves the latest known releases" do
+    answer([release("v" <> @newer)])
+    Instance.UpdateCronWorker.perform(%Oban.Job{})
+
+    unavailable = fn conn -> Plug.Conn.send_resp(conn, 503, "") end
+    Application.put_env(:keila, :update_check_request_options, plug: unavailable)
+    Instance.UpdateCronWorker.perform(%Oban.Job{})
+    assert [%{version: @newer}] = Instance.get_available_updates()
+
+    answer([])
+    Instance.UpdateCronWorker.perform(%Oban.Job{})
+    assert Instance.get_available_updates() == []
+  end
+
+  test "an invalid publication date keeps the last successful list" do
+    answer([release("v" <> @newer)])
+    Instance.UpdateCronWorker.perform(%Oban.Job{})
+
+    answer([release("v" <> @newer, %{"published_at" => nil})])
+    assert {:cancel, :update_check_unavailable} = Instance.UpdateCronWorker.perform(%Oban.Job{})
+    assert [%{version: @newer}] = Instance.get_available_updates()
+  end
+
   test "asks nobody when turned off" do
     answer([release("v" <> @newer)])
     Application.put_env(:keila, :update_checks_enabled, false)

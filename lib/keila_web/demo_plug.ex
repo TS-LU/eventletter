@@ -29,8 +29,8 @@ defmodule KeilaWeb.DemoPlug do
   defp back_path(["account" | _]), do: "/account"
 
   defp back_path(["projects", id | _]) when id != "new" do
-    if id =~ ~r/^[A-Za-z0-9_]+$/, do: "/projects/" <> id, else: "/projects"
+    if id =~ ~r/^[A-Za-z0-9_]+$/, do: "/projects/" <> id, else: "/"
   end
 
-  defp back_path(_), do: "/projects"
+  defp back_path(_), do: "/"
 end

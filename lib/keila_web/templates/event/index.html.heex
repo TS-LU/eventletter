@@ -2,7 +2,10 @@
 <div class="container flex py-8 sm:py-11 mb-4">
   <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center">
     <h1 class="text-2xl sm:text-3xl text-gray-100">{dgettext("eventletter", "Events")}</h1>
-    <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
+    <div
+      :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+      class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row"
+    >
       <a href={Routes.event_type_path(@conn, :index, project_id)} class="button button--text">
         {render_icon(:template)}
         {dgettext("eventletter", "Event types")}
@@ -111,7 +114,10 @@
           <% counts = @counts[event.id] %>
           <li data-event={event.id}>
             <a
-              href={Routes.event_path(@conn, :show, project_id, event.id)}
+              href={
+                if KeilaWeb.EventletterPermissions.may?(@conn, :participants),
+                  do: Routes.event_path(@conn, :show, project_id, event.id)
+              }
               class="grid gap-1 p-4 sm:grid-cols-[14rem,1fr,auto] sm:items-center sm:gap-4 hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <span class="text-sm text-gray-300">{format_when(event)}</span>

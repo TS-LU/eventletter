@@ -31,7 +31,7 @@ than `BACKUP_KEEP_DAYS` (full days, default 7) and writes the file
   application container (`/tmp`, variable `SNAPSHOT_DIR`), which needs free
   space for it.
 - Exit code 0: done. 1: no backup was made. 2: the backup was made, but old
-  files could not be deleted. 3: the status file could not be written. Let
+  or temporary files could not be deleted. 3: the status file could not be written. Let
   cron or your monitoring report every other code than 0.
 
 The host needs `bash`, `flock` and `tar`. Copy it

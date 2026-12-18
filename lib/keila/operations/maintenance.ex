@@ -14,7 +14,9 @@ defmodule Keila.Operations.Maintenance do
   alias Keila.Repo
 
   @id 1
-  # Every queue but `system_mailer`: sign-in and notices must keep working.
+  # Every queue but `system_mailer`: sign-in and notices must keep working. The
+  # notification workers of events and polls run there and wait while the
+  # state is on.
   @resting [:mailer, :campaign_renderer, :campaign_scheduler, :system]
 
   def resting_queues(), do: @resting
@@ -40,6 +42,10 @@ defmodule Keila.Operations.Maintenance do
   @spec enable(String.t() | nil, pos_integer(), String.t()) ::
           {:ok | :unchanged, MaintenanceState.t()}
   def enable(message, retry_after_seconds, set_by) do
+    serialized(fn -> do_enable(message, retry_after_seconds, set_by) end)
+  end
+
+  defp do_enable(message, retry_after_seconds, set_by) do
     result =
       change(fn
         %{enabled: true} = state ->
@@ -70,7 +76,9 @@ defmodule Keila.Operations.Maintenance do
   own, as after held sending.
   """
   @spec disable() :: {:ok | :unchanged, MaintenanceState.t()}
-  def disable() do
+  def disable(), do: serialized(&do_disable/0)
+
+  defp do_disable() do
     result =
       change(fn
         %{enabled: false} = state ->
@@ -101,6 +109,9 @@ defmodule Keila.Operations.Maintenance do
       queues
     end
   end
+
+  # One application node. Keep the queue signals ordered with the commits.
+  defp serialized(fun), do: :global.trans({__MODULE__, self()}, fun, [node()])
 
   # The row is locked, so that two changes at once cannot both succeed.
   defp change(fun) do

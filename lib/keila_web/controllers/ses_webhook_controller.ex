@@ -42,16 +42,27 @@ defmodule KeilaWeb.SESWebhookController do
   end
 
   def webhook(conn, _) do
-    Logger.info("Unhandled SES Webhook: #{inspect(conn.body_params)}")
+    # Eventletter: the notification holds recipient addresses
+    kind = Map.take(conn.body_params, ["Type", "notificationType", "eventType"])
+    Logger.info("Unhandled SES Webhook: #{inspect(kind)}")
 
     conn |> send_resp(204, "")
   end
 
   defp authorize(conn, _opts) do
-    if Keila.Mailings.SenderAdapters.SES.valid_signature?(conn.body_params) do
+    # Eventletter: a signature only proves that AWS sent it, for any account
+    if allowed_topic?(conn.body_params["TopicArn"]) and
+         Keila.Mailings.SenderAdapters.SES.valid_signature?(conn.body_params) do
       conn
     else
       conn |> send_resp(403, "") |> halt()
+    end
+  end
+
+  defp allowed_topic?(topic) do
+    case Application.get_env(:keila, :ses_sns_topic_arns, []) do
+      [] -> true
+      topics -> topic in topics
     end
   end
 

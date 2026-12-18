@@ -186,7 +186,8 @@ function initCalendar(root, changed) {
     if (!time || row.dataset.answered) return
     field(row, "start").value = time.start
     field(row, "end").value = time.end
-    field(row, "all_day").checked = !time.start
+    const allDayField = field(row, "all_day")
+    if (allDayField) allDayField.checked = !time.start
   }
 
   const update = () => {
@@ -215,9 +216,10 @@ function initCalendar(root, changed) {
     const title = new Intl.DateTimeFormat(lang(), { month: "long", year: "numeric" })
     const weekday = new Intl.DateTimeFormat(lang(), { weekday: "short" })
     const long = new Intl.DateTimeFormat(lang(), { dateStyle: "full" })
-    const step = n => () => {
+    const step = n => event => {
       month.setMonth(month.getMonth() + n)
       draw()
+      if (event.detail === 0) target.querySelectorAll(".evp-month button")[n < 0 ? 0 : 1].focus()
     }
     const head = element(
       "div",
@@ -305,7 +307,8 @@ function initPreview(root) {
       const task = row.querySelector('[name$="[label]"]')?.value.trim()
       if (!value("date") && !task) return []
       const when = value("date") ? day.format(new Date(`${value("date")}T12:00`)) : ""
-      const times = [value("start"), value("end")].filter(Boolean).join(" – ")
+      const allDay = !value("start") || row.querySelector('[data-poll-field="all_day"]')?.checked
+      const times = allDay ? "" : [value("start"), value("end")].filter(Boolean).join(" – ")
       const places = row.querySelector("[data-places]")?.value
       return [{ text: [task, when, times].filter(Boolean).join(" · "), places }]
     })

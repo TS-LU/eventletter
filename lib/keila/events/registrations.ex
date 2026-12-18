@@ -98,16 +98,42 @@ defmodule Keila.Events.Registrations do
         registration = Ecto.Changeset.apply_changes(changeset)
         now = DateTime.truncate(now, :second)
 
-        if may_send?(event, registration.email, now),
-          do: insert_and_send(event, registration, now),
-          else: :ok
+        send_within_limits(event, registration, now)
     end
+  end
+
+  # The limits are checked and counted under one lock, so parallel requests
+  # cannot pass them. What could not be sent is not counted.
+  defp send_within_limits(event, registration, now) do
+    {:ok, reserved} =
+      Repo.transaction(fn ->
+        Repo.query!("SELECT pg_advisory_xact_lock(hashtext('events_registration_sends'))")
+
+        may_send?(event, registration.email, now) &&
+          Repo.insert!(%RegistrationSend{
+            project_id: event.project_id,
+            event_id: event.id,
+            email_hash: email_hash(registration.email),
+            inserted_at: now
+          })
+      end)
+
+    if reserved, do: insert_and_send(event, registration, reserved, now), else: :ok
   end
 
   @doc "Removes expired registrations and counted emails older than a day."
   @spec purge(DateTime.t()) :: :ok
   def purge(now \\ DateTime.utc_now()) do
-    from(r in Registration, where: r.expires_at < ^now) |> Repo.delete_all()
+    {:ok, _} =
+      Repo.transaction(fn ->
+        {_, message_ids} =
+          from(r in Registration, where: r.expires_at <= ^now, select: r.message_id)
+          |> Repo.delete_all()
+
+        ids = Enum.reject(message_ids || [], &is_nil/1)
+        from(m in Message, where: m.id in ^ids) |> Repo.delete_all()
+      end)
+
     day_ago = DateTime.add(now, -@day, :second)
     from(s in RegistrationSend, where: s.inserted_at <= ^day_ago) |> Repo.delete_all()
     :ok
@@ -152,7 +178,18 @@ defmodule Keila.Events.Registrations do
   defp email_hash(email),
     do: :crypto.mac(:hmac, :sha256, KeilaWeb.Endpoint.config(:secret_key_base), email)
 
-  defp insert_and_send(event, registration, now) do
+  defp insert_and_send(event, registration, reserved, now) do
+    case Repo.transaction(fn -> store_and_send(event, registration, now) end) do
+      {:ok, _} ->
+        :ok
+
+      {:error, :delivery_failed} ->
+        Repo.delete!(reserved)
+        :ok
+    end
+  end
+
+  defp store_and_send(event, registration, now) do
     token = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
 
     consent = consent_fields(registration, event, now)
@@ -171,15 +208,7 @@ defmodule Keila.Events.Registrations do
       |> Map.merge(consent)
       |> Repo.insert!()
 
-    Repo.insert!(%RegistrationSend{
-      project_id: event.project_id,
-      event_id: event.id,
-      email_hash: email_hash(registration.email),
-      inserted_at: now
-    })
-
     deliver(event, registration, token)
-    :ok
   end
 
   # The ticked box is kept with the time, the wording version and the language
@@ -221,26 +250,45 @@ defmodule Keila.Events.Registrations do
     Repo.transaction(fn ->
       with %Registration{} = registration <- lock_by_token(token),
            %Event{} = event <- Events.get_event(registration.event_id),
+           # Open or not is decided on the event as it is under the lock
+           event = lock_event(event),
            true <- open?(event) || {:error, :closed},
-           :ok <- lock_event(event),
+           true <- consent_valid?(event, registration) || {:error, :invalid},
            {:ok, contact} <- find_or_create_contact(registration, event),
            {:ok, participant} <- register(event, contact, registration.guest_count) do
         participant = store_consent(participant, registration)
+        :ok = Events.record_confirmation(event, participant)
+        # Eventletter: the confirmation email goes with the sign-up, sent or not
+        delete_message(registration.message_id)
         Repo.delete!(registration)
-        {event, participant}
+        Events.enqueue_pending_notifications(event)
+        participant
       else
         {:error, reason} -> Repo.rollback(reason)
         nil -> Repo.rollback(:invalid)
       end
     end)
-    |> case do
-      {:ok, {event, participant}} ->
-        Events.send_confirmation(event, participant)
-        {:ok, participant}
+  end
 
-      error ->
-        error
-    end
+  defp delete_message(nil), do: :ok
+
+  defp delete_message(id) do
+    Repo.delete_all(from(m in Message, where: m.id == ^id))
+    :ok
+  end
+
+  defp consent_valid?(event, registration) do
+    settings =
+      from(s in ProjectSettings.Settings,
+        where: s.project_id == ^event.project_id,
+        lock: "FOR SHARE"
+      )
+      |> Repo.one()
+
+    not is_nil(settings) and
+      (not Privacy.art9_required?(settings) or
+         (not is_nil(registration.art9_consent_at) and
+            registration.consent_version == Privacy.consent_version()))
   end
 
   # The consent moves from the registration, which is deleted, to the participant.
@@ -268,7 +316,6 @@ defmodule Keila.Events.Registrations do
   # the contact and the group of the event exist only once.
   defp lock_event(%Event{id: id}) do
     from(e in Event, where: e.id == ^id, lock: "FOR NO KEY UPDATE") |> Repo.one!()
-    :ok
   end
 
   defp find_or_create_contact(%{project_id: project_id, email: email} = registration, event) do
@@ -326,6 +373,7 @@ defmodule Keila.Events.Registrations do
         Emails.with_event_locale(event, fn ->
           dgettext("events", "Registration %{title}", title: event.title)
         end)
+        |> Emails.short_label()
 
       {:ok, _} =
         Keila.Contacts.create_segment(event.project_id, %{"name" => name, "filter" => filter})
@@ -429,6 +477,7 @@ defmodule Keila.Events.Registrations do
 
     case TransactionalMessage.deliver(event.project_id, params) do
       {:ok, message} ->
+        registration |> Ecto.Changeset.change(message_id: message.id) |> Repo.update!()
         link = Keila.Mailings.get_unsubscribe_link(event.project_id, message.id)
 
         message
@@ -440,7 +489,10 @@ defmodule Keila.Events.Registrations do
         |> Repo.update!()
 
       {:error, reason} ->
-        Logger.warning("Registration email not sent: #{inspect(reason)}")
+        # An invalid message holds the address, so only the kind is logged
+        kind = if is_struct(reason, Ecto.Changeset), do: :invalid_message, else: reason
+        Logger.warning("Registration email not sent: #{inspect(kind)}")
+        Repo.rollback(:delivery_failed)
     end
   end
 
@@ -452,50 +504,56 @@ defmodule Keila.Events.Registrations do
   """
   @spec withdraw(Participant.t()) :: :ok
   def withdraw(%Participant{} = participant) do
-    participant = Repo.get!(Participant, participant.id)
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    participant =
-      participant
-      |> Ecto.Changeset.change(
-        art9_consent_at: nil,
-        consent_version: nil,
-        consent_withdrawn_at: now
-      )
-      |> Repo.update!()
+    {:ok, participant} =
+      Repo.transaction(fn ->
+        participant = Repo.get!(Participant, participant.id)
 
-    sign_out(participant)
-    erase_if_registration_only(participant.contact_id, participant.project_id)
+        participant =
+          participant
+          |> Ecto.Changeset.change(
+            art9_consent_at: nil,
+            consent_version: nil,
+            consent_withdrawn_at: now,
+            # Old personal links stop; signing up again asks for consent again
+            link_version: participant.link_version + 1
+          )
+          |> Repo.update!()
+
+        # Also after a deadline: the sign-out must not be refused
+        :ok = Events.sign_out(participant)
+        participant
+      end)
+
+    update_registration_contact(participant)
     :ok
   end
 
-  # The reply is refused after a deadline; the sign-out must not be.
-  defp sign_out(participant) do
-    case Events.reply(participant, :decline) do
-      {:ok, _participant} ->
-        :ok
+  defp update_registration_contact(%Participant{contact_id: nil}), do: :ok
 
-      {:error, _reason} ->
-        participant
-        |> Participant.reply_changeset(:declined, :self)
-        |> Ecto.Changeset.change(guest_count: 0, waitlisted_at: nil)
-        |> Repo.update!()
+  defp update_registration_contact(participant) do
+    Repo.transaction(fn ->
+      contact =
+        from(c in Contact,
+          where: c.id == ^participant.contact_id and c.project_id == ^participant.project_id,
+          lock: "FOR NO KEY UPDATE"
+        )
+        |> Repo.one()
 
-        :ok
-    end
-  end
+      if registration_only?(contact) do
+        if other_active_registration?(contact) do
+          events =
+            List.delete(List.wrap(contact.data[@registrations]), to_string(participant.event_id))
 
-  defp erase_if_registration_only(nil, _project_id), do: :ok
-
-  defp erase_if_registration_only(contact_id, project_id) do
-    with %Contact{project_id: ^project_id} = contact <- Repo.get(Contact, contact_id),
-         true <- registration_only?(contact),
-         # Somebody who still has places in other events keeps the contact.
-         false <- other_active_registration?(contact) do
-      erase_contact(contact)
-    else
-      _ -> :ok
-    end
+          contact
+          |> Ecto.Changeset.change(data: Map.put(contact.data, @registrations, events))
+          |> Repo.update!()
+        else
+          erase_contact(contact)
+        end
+      end
+    end)
   end
 
   defp other_active_registration?(%Contact{id: id}) do
@@ -531,11 +589,42 @@ defmodule Keila.Events.Registrations do
   """
   @spec erase_expired(DateTime.t()) :: non_neg_integer()
   def erase_expired(now \\ DateTime.utc_now()) do
-    from(c in Contact, where: fragment("?->>'registration_only' = 'yes'", c.data))
+    from(c in Contact,
+      join: p in Participant,
+      on: p.contact_id == c.id,
+      join: e in Event,
+      on: e.id == p.event_id,
+      where: fragment("?->>'registration_only' = 'yes'", c.data),
+      group_by: [c.project_id, c.id],
+      select: {c.project_id, c.id, type(max(coalesce(e.ends_at, e.starts_at)), :utc_datetime)}
+    )
     |> Repo.all()
-    |> Enum.filter(&expired?(&1, now))
-    |> Enum.map(&erase_contact/1)
-    |> length()
+    |> Enum.group_by(&elem(&1, 0))
+    |> Enum.reduce(0, fn {project_id, rows}, total ->
+      months = Privacy.retention_months(project_id)
+
+      total +
+        Enum.count(rows, fn {_, id, latest} ->
+          DateTime.compare(now, add_months(latest, months)) == :gt and
+            erase_if_still_expired(id, now)
+        end)
+    end)
+  end
+
+  defp erase_if_still_expired(id, now) do
+    {:ok, removed?} =
+      Repo.transaction(fn ->
+        contact = Repo.one(from(c in Contact, where: c.id == ^id, lock: "FOR UPDATE"))
+
+        if registration_only?(contact) and expired?(contact, now) do
+          erase_contact(contact)
+          true
+        else
+          false
+        end
+      end)
+
+    removed?
   end
 
   # Every event of the contact is over and the period of the project has passed.

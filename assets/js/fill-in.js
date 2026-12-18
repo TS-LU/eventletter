@@ -166,15 +166,13 @@ export function mount(container, source, options = {}) {
     onImage = null
   }
 
-  // The state is kept at once; the form field of the campaign is written
-  // after a short pause while the user types, and at once for other changes
+  // Keep the submitted field current. LiveView debounces the change event.
   const flush = () => {
     lastWritten = mjml
     source.value = mjml
     source.dispatchEvent(new Event("change", { bubbles: true }))
     checkField()
   }
-  const flushSoon = debounce(flush, 400)
   // The page sends the field to the server after a pause and puts the answer
   // back. An answer for an older text must not replace a newer one, so the
   // field is checked once more after the answer has had time to arrive.
@@ -205,10 +203,10 @@ export function mount(container, source, options = {}) {
 
   // Changes of a part are written when the user types; the list is only
   // built again when parts are added, moved or removed
-  const change = (index, patch, now = false) => {
+  const change = (index, patch) => {
     const part = { ...findParts(mjml)[index], ...patch }
     mjml = updatePart(mjml, part)
-    now ? flush() : flushSoon()
+    flush()
   }
 
   const textPart = (part, index) => {
@@ -288,7 +286,7 @@ export function mount(container, source, options = {}) {
     const label = el("input", { type: "text", value: decodeText(part.content), oninput: (e) => change(index, { content: encodeText(e.target.value) }) })
     const href = el("input", { type: "text", inputmode: "url", autocapitalize: "none", autocorrect: "off", spellcheck: "false", value: part.href, onchange: (e) => {
       e.target.value = cleanAddress(e.target.value)
-      change(index, { href: e.target.value }, true)
+      change(index, { href: e.target.value })
     } })
     return [field(t.buttonLabel, label), field(t.buttonAddress, href)]
   }
@@ -304,7 +302,7 @@ export function mount(container, source, options = {}) {
         preview.src = src
         preview.hidden = false
         pick.textContent = t.change
-        change(index, { src }, true)
+        change(index, { src })
       }
       window.addEventListener("update-image", onImage)
       document.querySelector("[data-dialog-for=image]")?.dispatchEvent(new CustomEvent("x-show", { detail: {} }))
@@ -312,7 +310,7 @@ export function mount(container, source, options = {}) {
     const alt = el("input", { type: "text", value: part.alt, oninput: (e) => change(index, { alt: e.target.value }) })
     const href = el("input", { type: "text", inputmode: "url", autocapitalize: "none", autocorrect: "off", spellcheck: "false", value: part.href, onchange: (e) => {
       e.target.value = cleanAddress(e.target.value)
-      change(index, { href: e.target.value }, true)
+      change(index, { href: e.target.value })
     } })
     return [preview, pick, field(t.description, alt), field(t.imageLink, href)]
   }

@@ -14,6 +14,7 @@ defmodule KeilaWeb.ContactsCsvExport do
       conn
       |> put_resp_header("content-disposition", "attachment; filename=\"#{filename}\"")
       |> put_resp_header("content-type", "text/csv")
+      |> put_resp_header("cache-control", "no-store")
       |> send_chunked(200)
 
     header =
@@ -23,33 +24,36 @@ defmodule KeilaWeb.ContactsCsvExport do
 
     {:ok, conn} = chunk(conn, header)
 
-    Keila.Repo.transaction(fn ->
-      Contacts.stream_project_contacts(project_id, stream_opts)
-      |> Stream.map(fn contact ->
-        data = if is_nil(contact.data), do: nil, else: Jason.encode!(contact.data)
+    Keila.Repo.transaction(
+      fn ->
+        Contacts.stream_project_contacts(project_id, stream_opts)
+        |> Stream.map(fn contact ->
+          data = if is_nil(contact.data), do: nil, else: Jason.encode!(contact.data)
 
-        [
-          # Eventletter: text typed by a person never becomes a formula
           [
-            Keila.Tables.safe_text(contact.email),
-            Keila.Tables.safe_text(contact.first_name),
-            Keila.Tables.safe_text(contact.last_name),
-            data,
-            contact.status,
-            Keila.Tables.safe_text(contact.external_id)
+            # Eventletter: text typed by a person never becomes a formula
+            [
+              Keila.Tables.safe_text(contact.email),
+              Keila.Tables.safe_text(contact.first_name),
+              Keila.Tables.safe_text(contact.last_name),
+              data,
+              contact.status,
+              Keila.Tables.safe_text(contact.external_id)
+            ]
           ]
-        ]
-        |> NimbleCSV.RFC4180.dump_to_iodata()
-        |> IO.iodata_to_binary()
-      end)
-      |> Stream.chunk_every(@chunk_size)
-      |> Enum.reduce_while(conn, fn chunk, conn ->
-        case Plug.Conn.chunk(conn, chunk) do
-          {:ok, conn} -> {:cont, conn}
-          {:error, :closed} -> {:halt, conn}
-        end
-      end)
-    end)
+          |> NimbleCSV.RFC4180.dump_to_iodata()
+          |> IO.iodata_to_binary()
+        end)
+        |> Stream.chunk_every(@chunk_size)
+        |> Enum.reduce_while(conn, fn chunk, conn ->
+          case Plug.Conn.chunk(conn, chunk) do
+            {:ok, conn} -> {:cont, conn}
+            {:error, :closed} -> {:halt, conn}
+          end
+        end)
+      end,
+      timeout: :infinity
+    )
     |> then(fn {:ok, conn} -> conn end)
   end
 end

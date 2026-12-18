@@ -79,6 +79,20 @@ defmodule Keila.Mailings.ConnectionCheckTest do
     end
   end
 
+  test "only an authenticated connection confirms sign-in" do
+    assert :connected =
+             ConnectionCheck.classify_success(%{smtp_tls_mode: "tls", smtp_auth_method: "none"})
+
+    assert :signed_in =
+             ConnectionCheck.classify_success(%{
+               smtp_tls_mode: "starttls",
+               smtp_auth_method: "password"
+             })
+
+    assert :unencrypted =
+             ConnectionCheck.classify_success(%{smtp_tls_mode: "none", smtp_auth_method: "none"})
+  end
+
   test "an unencrypted connection is checked without signing in", %{user: user, project: project} do
     fake_server()
 

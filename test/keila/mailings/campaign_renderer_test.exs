@@ -29,6 +29,30 @@ defmodule Keila.Mailings.CampaignRendererTest do
     assert r.assigns["campaign"][:data] == %{"k" => "v"}
   end
 
+  test "visual messages keep the unsubscribe target in the text part" do
+    user = insert!(:user)
+    {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
+    contact = insert!(:contact, project_id: project.id)
+
+    campaign =
+      insert!(:mailings_campaign,
+        project_id: project.id,
+        data: %{"editor" => "visual"},
+        settings: %{type: :mjml},
+        mjml_body: KeilaWeb.VisualEditor.starter_body()
+      )
+
+    message =
+      insert!(:message, campaign_id: campaign.id, project_id: project.id, contact: contact)
+
+    output = CampaignRenderer.render(campaign, message)
+    link = Keila.Mailings.get_unsubscribe_link(project.id, message.id)
+
+    assert output.valid?
+    assert output.html_body =~ link
+    assert output.text_body =~ link
+  end
+
   test "render/2 returns rendered content for a campaign message" do
     user = insert!(:user)
     {:ok, project} = Keila.Projects.create_project(user.id, params(:project))

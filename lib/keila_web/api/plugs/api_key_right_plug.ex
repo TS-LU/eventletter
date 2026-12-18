@@ -34,6 +34,7 @@ defmodule KeilaWeb.Api.Plugs.KeyRight do
       action in @sending -> "send"
       changes_what_is_scheduled?(conn, action) -> "send"
       may_move_up_waiting_list?(conn, action) -> "send"
+      changes_form_emails?(conn, action) -> "send"
       action == {KeilaWeb.ApiMessageController, :render} -> "read"
       conn.method in ["GET", "HEAD"] -> "read"
       true -> "write"
@@ -44,10 +45,24 @@ defmodule KeilaWeb.Api.Plugs.KeyRight do
   @used_by %{
     {KeilaWeb.ApiCampaignController, :update} => :id,
     {KeilaWeb.ApiSegmentController, :update} => :segment_id,
-    {KeilaWeb.ApiSegmentController, :delete} => :segment_id,
-    {KeilaWeb.ApiTemplateController, :update} => :template_id,
-    {KeilaWeb.ApiTemplateController, :delete} => :template_id
+    {KeilaWeb.ApiSegmentController, :delete} => :segment_id
   }
+
+  @template_changes [
+    {KeilaWeb.ApiTemplateController, :update},
+    {KeilaWeb.ApiTemplateController, :delete}
+  ]
+
+  # A layout is also used by published events and by polls.
+  defp changes_what_is_scheduled?(conn, action) when action in @template_changes do
+    case conn.path_params do
+      %{"id" => id} ->
+        KeilaWeb.EventletterPermissions.template_in_use?(conn.assigns.current_project.id, id)
+
+      _ ->
+        false
+    end
+  end
 
   defp changes_what_is_scheduled?(conn, action) do
     with field when not is_nil(field) <- @used_by[action],
@@ -73,15 +88,29 @@ defmodule KeilaWeb.Api.Plugs.KeyRight do
     |> select([m], m.campaign_id)
   end
 
+  # A form sends its emails to whoever signs up, so what they say and whether
+  # they are sent is part of sending.
+  defp changes_form_emails?(conn, {KeilaWeb.ApiFormController, action})
+       when action in [:create, :update] do
+    data = conn.params["data"]
+    data = if is_map(data), do: data, else: %{}
+    settings = if is_map(data["settings"]), do: data["settings"], else: %{}
+
+    Map.has_key?(data, "welcome_email") or Map.has_key?(data, "double_opt_in_email") or
+      Enum.any?(
+        ["welcome_enabled", "double_opt_in_required"],
+        &(settings[&1] in [true, "true"])
+      ) or
+      (action == :update and Map.has_key?(data, "sender_id"))
+  end
+
+  defp changes_form_emails?(_conn, _action), do: false
+
   # A change can give places to people who wait, and they get an email.
   defp may_move_up_waiting_list?(conn, {KeilaWeb.ApiEventController, :update}) do
     with %{"id" => id} <- conn.path_params,
-         %{state: :published} = event <-
-           Keila.Events.get_project_event(conn.assigns.current_project.id, id) do
-      Keila.Events.Participant
-      |> where([p], p.event_id == ^event.id)
-      |> where([p], p.state == :waitlisted and not is_nil(p.contact_id))
-      |> Keila.Repo.exists?()
+         %{} = event <- Keila.Events.get_project_event(conn.assigns.current_project.id, id) do
+      Keila.Events.someone_may_move_up?(event)
     else
       _ -> false
     end

@@ -101,6 +101,30 @@ defmodule KeilaWeb.Operations.SendingTest do
       %{campaign: campaign}
     end
 
+    test "the scheduler reads held and missed from the same row version" do
+      test = self()
+      handler = "sending-state-#{inspect(test)}"
+
+      :ok =
+        :telemetry.attach(
+          handler,
+          [:keila, :repo, :query],
+          fn _, _, meta, _ ->
+            if self() == test and String.contains?(meta.query, "operations_sending"),
+              do: send(test, :sending_state_read)
+          end,
+          nil
+        )
+
+      try do
+        DeliverScheduledCampaignsWorker.perform(%Oban.Job{})
+        assert_received :sending_state_read
+        refute_received :sending_state_read
+      after
+        :telemetry.detach(handler)
+      end
+    end
+
     test "wait for a person by default", %{campaign: campaign, admin_conn: conn, project: project} do
       assert Repo.reload!(campaign).sent_at == nil
       Sending.release()
@@ -115,6 +139,33 @@ defmodule KeilaWeb.Operations.SendingTest do
       # A new time ends the waiting.
       later = %{Repo.reload!(campaign) | scheduled_for: DateTime.utc_now(:second)}
       refute Sending.missed?(later, Sending.state())
+    end
+
+    test "a missed campaign can be sent, rescheduled or unscheduled", %{
+      campaign: campaign,
+      project: project,
+      admin_conn: conn
+    } do
+      insert!(:contact, project_id: project.id)
+      second = due_campaign(project)
+      assert {:ok, _} = Sending.release(:keep_paused)
+      edit = Routes.campaign_path(conn, :edit, project.id, campaign.id)
+      assert html_response(get(conn, edit), 200) =~ "showSendMenu = true"
+
+      later = DateTime.add(DateTime.utc_now(:second), 1, :day)
+
+      assert {:ok, %{scheduled_for: ^later}} =
+               Keila.Mailings.schedule_campaign(campaign.id, %{scheduled_for: later})
+
+      assert {:ok, %{scheduled_for: nil}} =
+               Keila.Mailings.schedule_campaign(second.id, %{scheduled_for: nil})
+
+      assert Repo.reload!(campaign).scheduled_for == later
+      assert is_nil(Repo.reload!(second).scheduled_for)
+      assert Sending.missed_campaigns() == []
+
+      other = due_campaign(project)
+      assert {:error, _} = Keila.Mailings.schedule_campaign(other.id, %{scheduled_for: nil})
     end
 
     test "can be skipped", %{campaign: campaign} do

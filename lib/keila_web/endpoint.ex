@@ -62,10 +62,19 @@ defmodule KeilaWeb.Endpoint do
 
   plug Plug.MethodOverride
   plug Plug.Head
-  plug Plug.Session, @session_options
+  plug :browser_session
   # Eventletter: maintenance mode (ADR 0036)
   plug KeilaWeb.MaintenancePlug
   plug KeilaWeb.Router
+
+  # Eventletter: a secure cookie when the public address uses HTTPS
+  @session Plug.Session.init(@session_options)
+  @secure_session Plug.Session.init(Keyword.put(@session_options, :secure, true))
+
+  defp browser_session(conn, _) do
+    opts = if config(:url)[:scheme] == "https", do: @secure_session, else: @session
+    Plug.Session.call(conn, opts)
+  end
 
   defp parse_instance_api(%{path_info: ["api", "admin" | _]} = conn, _),
     do: Plug.Parsers.call(conn, @instance_api_parsers)

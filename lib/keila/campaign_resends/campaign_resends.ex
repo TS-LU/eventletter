@@ -36,6 +36,7 @@ defmodule Keila.CampaignResends do
   """
   @spec allowed?(Campaign.t()) :: boolean()
   def allowed?(%Campaign{sent_at: nil}), do: false
+  def allowed?(%Campaign{sender_id: nil}), do: false
 
   def allowed?(%Campaign{id: id}) do
     not Repo.exists?(from(m in Message, where: m.campaign_id == ^id and m.status == :unrendered))
@@ -98,10 +99,11 @@ defmodule Keila.CampaignResends do
   Each entry has `:contact`, `:old_email` and `:new_email`. Contacts whose new
   address already got the campaign are left out.
   """
-  @spec changed_addresses(Campaign.t()) :: [
+  @spec changed_addresses(Campaign.t(), [Contact.t()]) :: [
           %{contact: Contact.t(), old_email: String.t(), new_email: String.t()}
         ]
-  def changed_addresses(%Campaign{id: campaign_id} = campaign) do
+  def changed_addresses(%Campaign{id: campaign_id} = campaign, selected \\ []) do
+    selected_ids = MapSet.new(selected, & &1.id)
     received_emails = received_emails(campaign)
 
     from(m in Message,
@@ -116,7 +118,9 @@ defmodule Keila.CampaignResends do
     |> Repo.all()
     |> Enum.uniq_by(fn {contact, _old} -> contact.id end)
     |> Enum.reject(fn {contact, _old} ->
-      MapSet.member?(received_emails, normalize(contact.email))
+      MapSet.member?(received_emails, normalize(contact.email)) or
+        (Keila.Events.Registrations.registration_only?(contact) and
+           not MapSet.member?(selected_ids, contact.id))
     end)
     |> Enum.map(fn {contact, old} ->
       %{contact: contact, old_email: old, new_email: contact.email}
@@ -138,8 +142,8 @@ defmodule Keila.CampaignResends do
         campaign = lock!(campaign)
         if not allowed?(campaign), do: Repo.rollback(:not_allowed)
 
-        %{recipients: recipients} = preview(campaign, selection)
-        changed = changed_contacts(campaign, changed_contact_ids, recipients)
+        %{recipients: recipients, already: already} = preview(campaign, selection)
+        changed = changed_contacts(campaign, changed_contact_ids, recipients, already)
         contacts = recipients ++ changed
 
         if contacts == [], do: Repo.rollback(:no_recipients)
@@ -183,7 +187,8 @@ defmodule Keila.CampaignResends do
         []
 
       segment ->
-        filter = %{"$and" => [segment.filter || %{}, %{"status" => "active"}]}
+        segment_filter = Keila.Events.Registrations.audience_filter(segment)
+        filter = %{"$and" => [segment_filter, %{"status" => "active"}]}
 
         from(c in Contact, where: c.project_id == ^campaign.project_id)
         |> Keila.Contacts.Query.apply(filter: filter)
@@ -202,6 +207,7 @@ defmodule Keila.CampaignResends do
       where: fragment("lower(?)", c.email) in ^emails
     )
     |> Repo.all()
+    |> Enum.reject(&Keila.Events.Registrations.registration_only?/1)
   end
 
   defp received_contact_ids(%Campaign{id: campaign_id}) do
@@ -224,14 +230,14 @@ defmodule Keila.CampaignResends do
     |> MapSet.new()
   end
 
-  defp changed_contacts(_campaign, [], _recipients), do: []
+  defp changed_contacts(_campaign, [], _recipients, _already), do: []
 
-  defp changed_contacts(campaign, ids, recipients) do
+  defp changed_contacts(campaign, ids, recipients, already) do
     ids = MapSet.new(ids, &to_string/1)
     taken = MapSet.new(recipients, &normalize(&1.email))
 
     campaign
-    |> changed_addresses()
+    |> changed_addresses(already)
     |> Enum.map(& &1.contact)
     |> Enum.filter(&MapSet.member?(ids, to_string(&1.id)))
     |> Enum.reject(&MapSet.member?(taken, normalize(&1.email)))
@@ -253,8 +259,12 @@ defmodule Keila.CampaignResends do
         }
       end)
 
-    {_count, ids} = Repo.insert_all(Message, rows, returning: [:id])
-    Enum.map(ids, & &1.id)
+    rows
+    |> Enum.chunk_every(1_000)
+    |> Enum.flat_map(fn batch ->
+      {_count, ids} = Repo.insert_all(Message, batch, returning: [:id])
+      Enum.map(ids, & &1.id)
+    end)
   end
 
   # Same files as the first sending (ADR 0005): one row per new message and
@@ -275,7 +285,10 @@ defmodule Keila.CampaignResends do
         }
       end
 
-    if rows != [], do: Repo.insert_all(MessageAttachment, rows)
+    rows
+    |> Enum.chunk_every(1_000)
+    |> Enum.each(&Repo.insert_all(MessageAttachment, &1))
+
     :ok
   end
 

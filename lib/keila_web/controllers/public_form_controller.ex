@@ -7,8 +7,6 @@ defmodule KeilaWeb.PublicFormController do
   import Ecto.Changeset
   import Keila.Mailings.Renderer.LiquidRenderer, only: [render_liquid: 2, process_assigns: 1]
 
-  @confirmation_delay 3 * 60
-
   plug :fetch when action in [:show, :submit]
   plug :fetch_form_params when action in [:double_opt_in, :cancel_double_opt_in]
 
@@ -34,12 +32,17 @@ defmodule KeilaWeb.PublicFormController do
         do: [changeset_transform: check_captcha_changeset_transform(params)],
         else: []
 
+    # Eventletter: a stranger does not overwrite what is stored
+    opts = [{:keep_existing, true} | opts]
+
     case Contacts.perform_form_action(form, contact_params, opts) do
       {:ok, contact = %Contact{}} ->
         # Eventletter: only note a captcha that was really shown
         captcha? = form.settings.captcha_required and KeilaWeb.Captcha.enabled?()
         data = if captcha?, do: %{"captcha" => true}, else: %{}
-        Tracking.log_event("subscribe", contact.id, data)
+        # Eventletter: somebody who unsubscribed did not subscribe again
+        unless Contacts.get_contact(contact.id).status == :unsubscribed,
+          do: Tracking.log_event("subscribe", contact.id, data)
 
         conn
         |> assign(:contact, contact)
@@ -81,7 +84,8 @@ defmodule KeilaWeb.PublicFormController do
     form = conn.assigns.form
     form_params = conn.assigns.form_params
 
-    if requires_confirmation?(conn, form_params.inserted_at) do
+    # Eventletter: a link never signs somebody up or off by itself
+    if conn.method != "POST" do
       conn
       |> assign(:form, form)
       |> assign(:confirmation_message, gettext("Confirming ..."))
@@ -90,7 +94,10 @@ defmodule KeilaWeb.PublicFormController do
       |> put_meta(:title, gettext("Confirming ..."))
       |> render_confirmation()
     else
-      perform_double_opt_in(conn, form, form_params, hmac)
+      # Eventletter: without the right signature nothing of the request is shown
+      if Contacts.valid_double_opt_in_hmac?(hmac, form.id, form_params.id),
+        do: perform_double_opt_in(conn, form, form_params, hmac),
+        else: render_failure_or_redirect(conn)
     end
   end
 
@@ -100,11 +107,23 @@ defmodule KeilaWeb.PublicFormController do
       |> Map.put("form_params_id", form_params.id)
       |> Map.put("double_opt_in_hmac", hmac)
 
-    case Contacts.perform_form_action(form, params) do
+    # Eventletter: one request confirms once, so it is taken in the same
+    # transaction and stays when the confirmation fails
+    result =
+      Keila.Repo.transaction(fn ->
+        with %FormParams{} <- Contacts.get_and_delete_form_params(form_params.id),
+             {:ok, result} <- Contacts.perform_form_action(form, params) do
+          result
+        else
+          nil -> Keila.Repo.rollback(:used)
+          {:error, changeset} -> Keila.Repo.rollback(changeset)
+        end
+      end)
+
+    case result do
       {:ok, contact = %Contact{}} ->
         data = %{"double_opt_in" => true}
         Tracking.log_event("subscribe", contact.id, data)
-        Contacts.delete_form_params(form_params.id)
 
         conn
         |> assign(:contact, contact)
@@ -115,6 +134,9 @@ defmodule KeilaWeb.PublicFormController do
         |> assign(:email, form_params.params[:email])
         |> render_double_opt_in_required_or_redirect()
 
+      {:error, :used} ->
+        render_failure_or_redirect(conn)
+
       {:error, changeset} ->
         render_form(conn, 400, changeset, form)
     end
@@ -124,7 +146,12 @@ defmodule KeilaWeb.PublicFormController do
     case conn.assigns.form.settings.success_url do
       url when url not in [nil, ""] ->
         processed_url = process_redirect_url(url, conn.assigns.contact)
-        redirect(conn, external: processed_url)
+
+        # Eventletter: a value of the contact must not turn the address into
+        # something else
+        if Keila.Contacts.Form.Settings.web_address?(processed_url),
+          do: redirect(conn, external: processed_url),
+          else: render(conn, "success.html")
 
       _other ->
         render(conn, "success.html")
@@ -141,7 +168,9 @@ defmodule KeilaWeb.PublicFormController do
   defp render_double_opt_in_required_or_redirect(conn) do
     case conn.assigns.form.settings.double_opt_in_url do
       url when url not in [nil, ""] ->
-        redirect(conn, external: url)
+        if Keila.Contacts.Form.Settings.web_address?(url),
+          do: redirect(conn, external: url),
+          else: render(conn, "double_opt_in_required.html")
 
       _other ->
         render(conn, "double_opt_in_required.html")
@@ -151,7 +180,9 @@ defmodule KeilaWeb.PublicFormController do
   defp render_failure_or_redirect(conn) do
     case conn.assigns.form.settings.failure_url do
       url when url not in [nil, ""] ->
-        redirect(conn, external: url)
+        if Keila.Contacts.Form.Settings.web_address?(url),
+          do: redirect(conn, external: url),
+          else: render(conn, "double_opt_in_failure.html")
 
       _other ->
         render(conn, "double_opt_in_failure.html")
@@ -162,7 +193,8 @@ defmodule KeilaWeb.PublicFormController do
     form = conn.assigns.form
     form_params = conn.assigns.form_params
 
-    if requires_confirmation?(conn, form_params.inserted_at) do
+    # Eventletter: a link never signs somebody up or off by itself
+    if conn.method != "POST" do
       conn
       |> assign(:form, form)
       |> assign(:confirmation_message, gettext("Unsubscribing ..."))
@@ -180,7 +212,8 @@ defmodule KeilaWeb.PublicFormController do
 
   defp perform_cancel_double_opt_in(conn, form, form_params, hmac) do
     if Contacts.valid_double_opt_in_hmac?(hmac, form.id, form_params.id) do
-      :ok = Contacts.delete_form_params(form_params.id)
+      # Eventletter: the confirmation email goes with the request
+      :ok = Contacts.cancel_form_params(form_params.id)
 
       conn
       |> assign(:form, form)
@@ -233,12 +266,6 @@ defmodule KeilaWeb.PublicFormController do
     else
       raise KeilaWeb.NotFoundError
     end
-  end
-
-  defp requires_confirmation?(conn, datetime) do
-    conn.method == "GET" &&
-      (is_nil(datetime) ||
-         DateTime.diff(DateTime.utc_now(), datetime) < @confirmation_delay)
   end
 
   defp render_confirmation(conn) do

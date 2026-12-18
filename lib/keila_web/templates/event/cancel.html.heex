@@ -12,7 +12,7 @@
       action={Routes.event_path(@conn, :post_cancel, @current_project.id, @event.id)}
       class="flex flex-col gap-4"
     >
-      <%= if @event.invitations_sent_at do %>
+      <%= if @event.invitations_sent_at || @event.state == :published do %>
         <label class="flex items-center gap-2">
           <input type="checkbox" name="notify" value="true" checked />
           {dgettext("eventletter", "Send a cancellation email to everyone who has not declined")}

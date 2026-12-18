@@ -1006,6 +1006,10 @@ msgid "Add at least one option first."
 msgstr ""
 
 #, elixir-autogen, elixir-format
+msgid "Answers cannot be shared with other participants after someone has answered."
+msgstr ""
+
+#, elixir-autogen, elixir-format
 msgid "Please choose an option."
 msgstr ""
 
@@ -1153,4 +1157,9 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "Time for all chosen days"
+msgstr ""
+
+#: lib/keila_web/controllers/poll_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The options have changed. Please open the form again."
 msgstr ""

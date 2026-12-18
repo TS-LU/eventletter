@@ -6,5 +6,8 @@ defmodule KeilaWeb.Api.Schemas.MailingsCampaign.CloneParams do
   use KeilaWeb.Api.Schema
 
   @properties KeilaWeb.Api.Schemas.MailingsCampaign.properties()
-  build_open_api_schema(@properties, only: [:subject, :segment_id, :sender_id])
+  build_open_api_schema(@properties,
+    only: [:subject, :segment_id, :sender_id],
+    optional_data: true
+  )
 end

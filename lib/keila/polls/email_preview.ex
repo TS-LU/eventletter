@@ -116,22 +116,26 @@ defmodule Keila.Polls.EmailPreview do
         params
         |> Map.delete("contact_id")
         |> Map.put("recipient_email", email)
-        |> update_in(["assigns", "subject"], &("[Test] " <> &1))
+        |> update_in(["assigns", "subject"], &Keila.Events.Emails.short_label("[Test] " <> &1))
 
-      case TransactionalMessage.deliver(poll.project_id, params) do
-        {:ok, message} ->
-          message
-          |> Ecto.Changeset.change(
-            text_body: content.text_body,
-            html_body:
-              String.replace(message.html_body, EmailMessage.unsubscribe_placeholder(), "#")
-          )
-          |> Repo.update!()
+      result =
+        Repo.transact(fn ->
+          with {:ok, message} <- TransactionalMessage.deliver(poll.project_id, params) do
+            message
+            |> Ecto.Changeset.change(
+              text_body: content.text_body,
+              html_body:
+                String.replace(message.html_body, EmailMessage.unsubscribe_placeholder(), "#")
+            )
+            |> Repo.update!()
 
-          :ok
+            {:ok, :ok}
+          end
+        end)
 
-        error ->
-          error
+      case result do
+        {:ok, :ok} -> :ok
+        error -> error
       end
     end
   end
@@ -184,9 +188,15 @@ defmodule Keila.Polls.EmailPreview do
   @spec sample_participant(Poll.t()) :: Participant.t()
   def sample_participant(%Poll{} = poll) do
     contact =
-      poll
-      |> Polls.get_poll_participants()
-      |> Enum.find_value(& &1.contact) ||
+      Repo.one(
+        from(p in Participant,
+          join: c in assoc(p, :contact),
+          where: p.poll_id == ^poll.id,
+          order_by: [asc: p.inserted_at, asc: p.id],
+          limit: 1,
+          select: c
+        )
+      ) ||
         %Contact{first_name: "Alex", last_name: "Example", email: "alex@example.org"}
 
     %Participant{

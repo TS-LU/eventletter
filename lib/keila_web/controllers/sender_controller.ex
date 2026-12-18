@@ -74,7 +74,23 @@ defmodule KeilaWeb.SenderController do
     changeset = deletion_changeset(sender, params["sender"] || %{})
 
     if changeset.valid? do
-      Mailings.delete_sender(sender.id)
+      # Eventletter: tell why a sender stays
+      conn =
+        case Mailings.delete_sender(sender.id) do
+          :ok ->
+            conn
+
+          {:error, :pending_messages} ->
+            put_flash(
+              conn,
+              :error,
+              dgettext("eventletter", "This sender still has messages waiting for delivery.")
+            )
+
+          {:error, _} ->
+            put_flash(conn, :error, dgettext("eventletter", "The sender could not be deleted."))
+        end
+
       redirect(conn, to: Routes.sender_path(conn, :index, conn.assigns.current_project.id))
     else
       {:error, changeset} = apply_action(changeset, :update)

@@ -61,17 +61,18 @@ defmodule Keila.Contacts.Import do
 
     File.stream!(filename)
     |> parser.parse_stream()
-    |> Stream.map(row_function)
-    |> Stream.reject(&is_nil/1)
+    |> Stream.with_index(2)
+    |> Stream.map(fn {row, line} -> {row_function.(row), line} end)
+    |> Stream.reject(fn {changeset, _} -> is_nil(changeset) end)
     |> Stream.with_index()
-    |> Stream.map(fn {changeset, n} ->
-      case insert(changeset, n, project_id, on_conflict) do
+    |> Stream.map(fn {{changeset, line}, n} ->
+      case insert(changeset, line, project_id, on_conflict) do
         {:ok, %{id: id}} ->
           Keila.Tracking.log_event("import", id, %{})
           n
 
         {:error, changeset} ->
-          raise_import_error!(changeset, n + 1)
+          raise_import_error!(changeset, line)
       end
     end)
     |> Stream.chunk_every(100)
@@ -112,12 +113,14 @@ defmodule Keila.Contacts.Import do
         status: find_header_column(headers, ~r{status}i)
       ]
       |> Enum.filter(fn {_key, column} -> not is_nil(column) end)
-      |> Enum.sort_by(fn {_key, column} -> column end)
-      |> Enum.map(fn {key, _} -> key end)
 
     fn row ->
-      Enum.zip(columns, row)
-      |> Enum.into(%{})
+      # Eventletter: keep the positions of the columns when others are unknown
+      values = List.to_tuple(row)
+
+      Map.new(columns, fn {key, index} ->
+        {key, if(index < tuple_size(values), do: elem(values, index))}
+      end)
       |> Map.update(:data, nil, &update_data_param/1)
       |> then(fn row ->
         unless contact_not_active?(row) do
@@ -143,15 +146,12 @@ defmodule Keila.Contacts.Import do
   # If the :status column is present, it must be "active"
   defp contact_not_active?(row)
 
+  # Eventletter: only the whole word "active" counts
   defp contact_not_active?(%{status: status}) when is_binary(status) do
-    if status =~ ~r{active}i do
-      false
-    else
-      true
-    end
+    String.downcase(String.trim(status)) != "active"
   end
 
-  defp contact_not_active?(%{status: _}), do: false
+  defp contact_not_active?(%{status: _}), do: true
 
   defp contact_not_active?(_), do: false
 
@@ -165,7 +165,7 @@ defmodule Keila.Contacts.Import do
     Repo.insert(changeset, on_conflict: :nothing)
   end
 
-  defp insert(changeset, n, project_id, :replace) do
+  defp insert(changeset, line, project_id, :replace) do
     external_id = get_change(changeset, :external_id)
 
     if not is_nil(external_id) do
@@ -176,7 +176,7 @@ defmodule Keila.Contacts.Import do
     Repo.insert(changeset, insert_opts)
   rescue
     e in Postgrex.Error ->
-      raise_import_error!(changeset, e, n + 1)
+      raise_import_error!(changeset, e, line)
   end
 
   @replace_fields [:email, :external_id, :first_name, :last_name, :data, :updated_at, :status]
@@ -192,9 +192,52 @@ defmodule Keila.Contacts.Import do
 
     [
       conflict_target: conflict_target,
-      on_conflict: {:replace, replace_fields},
+      on_conflict: replacement_query(changeset, replace_fields),
       returning: false
     ]
+  end
+
+  # Eventletter: an import keeps the limits of a registration (ADR 0032)
+  defp replacement_query(changeset, fields) do
+    values = for key <- fields -- [:data], do: {key, get_change(changeset, key)}
+
+    query =
+      from(c in Contact,
+        update: [set: ^values],
+        update: [
+          set: [
+            double_opt_in_at:
+              fragment(
+                "CASE WHEN ? IS DISTINCT FROM EXCLUDED.email THEN NULL ELSE ? END",
+                c.email,
+                c.double_opt_in_at
+              )
+          ]
+        ]
+      )
+
+    if :data in fields do
+      from(c in query,
+        update: [
+          set: [
+            data:
+              fragment(
+                """
+                CASE WHEN ?->>'registration_only' = 'yes'
+                THEN EXCLUDED.data || jsonb_build_object(
+                  'registration_only', 'yes', 'registrations', ?->'registrations'
+                )
+                ELSE EXCLUDED.data END
+                """,
+                c.data,
+                c.data
+              )
+          ]
+        ]
+      )
+    else
+      query
+    end
   end
 
   # This is necessary because Postgres doesn't allow using both email and

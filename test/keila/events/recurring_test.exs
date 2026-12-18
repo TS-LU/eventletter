@@ -131,6 +131,44 @@ defmodule Keila.Events.RecurringTest do
     refute Date.add(Recurring.local_date(event), 14) in dates
   end
 
+  test "a shorter horizon preserves existing dates and the source", %{
+    project: project,
+    sender: sender
+  } do
+    event = event!(project, sender, Date.add(first_monday_from_now(), 21))
+
+    {:ok, series} =
+      Recurring.create_series(event, %{"frequency" => "weekly", "horizon_days" => 90})
+
+    ids = Enum.map(Recurring.list_occurrences(series), & &1.id)
+    assert length(ids) > 1
+
+    {:ok, changed} = Recurring.update_series(series, %{"horizon_days" => 7})
+    assert Repo.reload!(changed).source_event_id == event.id
+    assert Enum.map(Recurring.list_occurrences(changed), & &1.id) == ids
+  end
+
+  test "skipping the source preserves future drafts", %{project: project, sender: sender} do
+    first = first_monday_from_now()
+    source = event!(project, sender, first)
+    params = %{"frequency" => "weekly", "horizon_days" => 30}
+    {:ok, series} = Recurring.create_series(source, params)
+    source = Events.get_event(source.id)
+    {:ok, _} = Recurring.skip_occurrence(source, :system)
+    series = Repo.reload!(series)
+
+    assert Recurring.generate(series, Date.add(first, 14)) > 0
+    assert %Event{state: :cancelled} = Events.get_event(source.id)
+    refute Repo.exists?(Notification)
+  end
+
+  test "a source must be replaced before deletion", %{project: project, sender: sender} do
+    source = event!(project, sender, first_monday_from_now())
+    {:ok, _} = Recurring.create_series(source, %{"frequency" => "weekly"})
+    assert {:error, :series_source} = Events.delete_event(Events.get_event(source.id))
+    assert Events.get_event(source.id)
+  end
+
   test "skipping and deleting occurrences is remembered", %{project: project, sender: sender} do
     event = event!(project, sender, first_monday_from_now())
     contact = insert!(:contact, project_id: project.id)
@@ -203,6 +241,19 @@ defmodule Keila.Events.RecurringTest do
     assert Repo.get!(Series, series.id).source_event_id == first.id
   end
 
+  test "registration-only contacts stay with their own date", %{project: project, sender: sender} do
+    first = event!(project, sender, first_monday_from_now())
+    contact = insert!(:contact, project_id: project.id)
+    {:ok, 1} = Events.add_participants(first, [contact.id], :system)
+    contact |> Ecto.Changeset.change(data: %{"registration_only" => "yes"}) |> Repo.update!()
+
+    {:ok, series} = Recurring.create_series(first, %{"frequency" => "weekly"})
+    [_, second | _] = Recurring.list_occurrences(series)
+    assert Events.get_event_participants(second) == []
+    assert Keila.Events.SendCheck.build(first, :invitation).count == 0
+    assert {:ok, 0} = Events.send_invitations(first, :system)
+  end
+
   test "new occurrences copy the reminder rules of the source", %{
     project: project,
     sender: sender
@@ -224,6 +275,17 @@ defmodule Keila.Events.RecurringTest do
 
       assert Enum.sort(rules) == [{:before_deadline, 2, false}, {:before_event, 24, true}]
     end
+  end
+
+  test "a stale event cannot start a second series", %{project: project, sender: sender} do
+    event = event!(project, sender, first_monday_from_now())
+    params = %{"frequency" => "weekly"}
+    assert {:ok, series} = Recurring.create_series(event, params)
+    assert {:error, :already_in_series} = Recurring.create_series(event, params)
+
+    assert Repo.all(from s in Series, where: s.source_event_id == ^event.id, select: s.id) == [
+             series.id
+           ]
   end
 
   test "validation", %{project: project, sender: sender} do

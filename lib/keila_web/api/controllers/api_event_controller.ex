@@ -107,6 +107,7 @@ defmodule KeilaWeb.ApiEventController do
       case Events.update_event(event, conn.body_params.data, actor(conn)) do
         {:ok, event} -> render(conn, "event.json", %{event: event})
         {:error, %Ecto.Changeset{} = changeset} -> Errors.send_changeset_error(conn, changeset)
+        {:error, :capacity_exceeded} -> send_full(conn)
         {:error, _reason} -> send_closed(conn)
       end
     else
@@ -114,14 +115,17 @@ defmodule KeilaWeb.ApiEventController do
     end
   end
 
+  defp send_full(conn),
+    do: send_bad_request(conn, "More places are taken than the new capacity allows")
+
   # Cancelled and archived events cannot be changed.
-  defp send_closed(conn) do
+  defp send_closed(conn), do: send_bad_request(conn, "The event is cancelled or archived")
+
+  defp send_bad_request(conn, title) do
     conn
     |> put_status(400)
     |> put_view(KeilaWeb.ApiErrorView)
-    |> render("errors.json", %{
-      errors: [[status: 400, title: "The event is cancelled or archived"]]
-    })
+    |> render("errors.json", %{errors: [[status: 400, title: title]]})
   end
 
   # Changes are recorded for the user who owns the API key (ADR 0012).

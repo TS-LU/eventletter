@@ -22,28 +22,79 @@ defmodule Keila.Contacts.FormActionHandler do
   - `:changeset_transform` - function to transform the changeset before
     `Repo.insert/1` is called. This is primarily used to add CAPTCHA checking
     from the controller layer
+  - `:keep_existing` - for submissions from the public without double opt-in:
+    a contact that already exists only gets its empty fields filled, one that
+    unsubscribed stays unsubscribed, and the returned contact holds only what
+    was submitted
   """
   @spec perform_form_action(Form.t(), map()) ::
           {:ok, Contact.t() | FormParams.t()} | {:error, Changeset.t(Contact.t())}
   def perform_form_action(form, params, opts \\ []) do
     changeset_transform = Keyword.get(opts, :changeset_transform, & &1)
 
-    maybe_get_existing_contact(form, params)
+    existing = maybe_get_existing_contact(form, params)
+    # Eventletter: nothing proves that the address belongs to the sender
+    keep? =
+      Keyword.get(opts, :keep_existing, false) and not is_nil(existing.id) and
+        not form.settings.double_opt_in_required
+
+    existing
     |> Contact.changeset_from_form(params, form)
     |> EctoStringMap.finalize_string_map(:data)
+    |> then(&if keep?, do: keep_existing_values(&1), else: &1)
     |> changeset_transform.()
     |> Repo.insert_or_update()
     |> case do
       {:ok, contact} ->
-        maybe_send_welcome_email(contact, form)
-        {:ok, contact}
+        # Eventletter: no email to somebody who unsubscribed
+        unless keep? and contact.status == :unsubscribed,
+          do: maybe_send_welcome_email(contact, form)
+
+        {:ok, if(keep?, do: submitted_contact(contact, params, form), else: contact)}
 
       {:error, changeset = %{errors: [double_opt_in: {"HMAC missing", _}]}} ->
         create_form_params_from_changeset(form, changeset)
 
       {:error, changeset} ->
-        {:error, postprocess_error_changeset(changeset, form)}
+        {:error, postprocess_error_changeset(changeset, params, form)}
     end
+  end
+
+  # Eventletter: only empty fields of an existing contact are filled, and
+  # somebody who unsubscribed stays unsubscribed
+  defp keep_existing_values(changeset) do
+    contact = changeset.data
+
+    changeset =
+      if contact.status == :unsubscribed,
+        do: delete_change(changeset, :status),
+        else: changeset
+
+    changeset =
+      Enum.reduce([:email, :external_id, :first_name, :last_name], changeset, fn field, acc ->
+        if Map.get(contact, field) in [nil, ""], do: acc, else: delete_change(acc, field)
+      end)
+
+    case get_change(changeset, :data) do
+      data when is_map(data) and not is_struct(data) ->
+        stored = Map.reject(contact.data || %{}, fn {_key, value} -> value in [nil, "", []] end)
+        put_change(changeset, :data, Map.merge(data, stored))
+
+      _ ->
+        changeset
+    end
+  end
+
+  # Eventletter: the redirect address can hold contact values, so a stranger
+  # gets back only what they sent themselves
+  defp submitted_contact(contact, params, form) do
+    submitted =
+      %Contact{}
+      |> Contact.changeset_from_form(params, form)
+      |> EctoStringMap.finalize_string_map(:data)
+      |> apply_changes()
+
+    %{submitted | id: contact.id, email: contact.email, project_id: contact.project_id}
   end
 
   defp maybe_get_existing_contact(form, params) do
@@ -65,29 +116,16 @@ defmodule Keila.Contacts.FormActionHandler do
     {:ok, form_params}
   end
 
-  # This function normalizes the error changeset to make sure the data field is
-  # always passed as a changeset if there are changes.
-  # This is necessary if there was a constraint error and the StringMap changeset
-  # was unable to pick up the parent changeset error
-  #
-  # The function also sanitizes the changeset by resetting the `data` key in order to
-  # avoid leaking existing contact information.
-  defp postprocess_error_changeset(changeset, form)
+  # The error page shows what was sent, never what is stored: the changeset is
+  # built anew from the parameters, with the errors of the failed one.
+  defp postprocess_error_changeset(changeset, params, form) do
+    sent =
+      %Contact{}
+      |> Contact.changeset_from_form(params, form)
+      |> EctoStringMap.finalize_string_map(:data)
 
-  defp postprocess_error_changeset(changeset = %{changes: %{data: %Ecto.Changeset{}}}, _),
-    do: %{changeset | action: :insert, data: %Contact{}}
-
-  defp postprocess_error_changeset(changeset = %{changes: %{data: %{}}}, form) do
-    %{changes: changes} =
-      changeset
-      |> apply_changes()
-      |> Map.from_struct()
-      |> Contact.changeset_from_form(form)
-
-    %{changeset | changes: changes, data: %Contact{}, action: :insert}
+    %{sent | errors: changeset.errors, valid?: false, action: :insert}
   end
-
-  defp postprocess_error_changeset(changeset, _), do: changeset
 
   defp maybe_send_welcome_email(contact, form) do
     if form.settings.welcome_enabled && form.sender_id do

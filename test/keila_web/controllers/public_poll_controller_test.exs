@@ -45,6 +45,15 @@ defmodule KeilaWeb.PublicPollControllerTest do
 
   defp option_ids(poll), do: Enum.map(poll.options, &to_string(&1.id))
 
+  test "the answer page uses the theme of the poll project", %{conn: conn, poll: poll, p1: p} do
+    {:ok, _} =
+      Keila.Themes.update_project_settings(poll.project_id, %{"accent_color" => "#3366cc"})
+
+    conn = get(conn, link_path(p))
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+    assert body =~ "--accent-500: 51 102 204"
+  end
+
   test "opening the link only shows the form", %{conn: conn, poll: poll, p1: p} do
     conn = get(conn, link_path(p))
     assert redirected_to(conn) == "/p/r/#{poll.id}"
@@ -178,6 +187,22 @@ defmodule KeilaWeb.PublicPollControllerTest do
     assert grid =~ "✓ 2 · ~ 0"
     assert body =~ "Show names"
     assert body =~ "Best date so far"
+  end
+
+  test "private answers cannot be shared afterwards", %{poll: poll, p1: person} do
+    {:ok, poll} = Polls.update_poll(poll, %{"allow_remarks" => true})
+    [first | _] = option_ids(poll)
+    {:ok, _} = Polls.answer_all(person, %{first => "yes"}, remark: "private")
+
+    assert {:error, :answers_private} = Polls.update_poll(poll, %{"show_names" => true})
+    refute Polls.get_poll(poll.id).show_names
+  end
+
+  test "a form shown before sharing was enabled must be reviewed", %{poll: poll, p1: person} do
+    shown = Polls.shown_options(poll)
+    {:ok, _} = Polls.update_poll(poll, %{"show_names" => true})
+    assert {:error, :options_changed} = Polls.answer_all(person, %{}, shown: shown)
+    refute Polls.get_participant(person.id).answered_at
   end
 
   test "remarks when the poll allows them", %{conn: conn, poll: poll, p1: p1, p2: p2} do

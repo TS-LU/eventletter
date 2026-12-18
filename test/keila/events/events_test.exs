@@ -176,6 +176,18 @@ defmodule Keila.EventsTest do
                Events.add_participants(event, Enum.map(contacts, & &1.id), :system)
     end
 
+    test "opt-out additions count guests and ignore declines", context do
+      %{project: project, sender: sender} = context
+      [a, b] = insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+      draft = event!(project, %{"reply_mode" => "opt_out", "capacity" => 2, "max_guests" => 1})
+      {event, [p]} = invite!(draft, [a], sender)
+      assert {:ok, _} = Events.reply(p, :accept, guests: 1)
+      assert {:error, :capacity_exceeded} = Events.add_participants(event, [b.id], :system)
+      assert Events.places_taken(event) == 2
+      assert {:ok, _} = Events.reply(p, :decline)
+      assert {:ok, 1} = Events.add_participants(event, [b.id], :system)
+    end
+
     test "sending creates one notification per participant and is idempotent", %{
       project: project,
       sender: sender
@@ -456,6 +468,9 @@ defmodule Keila.EventsTest do
       assert {:error, :event_closed} = Events.cancel_event(stale, :system)
       assert {:error, :event_closed} = Events.send_updates(stale, :system)
 
+      assert {:error, :event_closed} = Events.send_invitations(stale, :system)
+      assert {:error, :event_closed} = Events.add_participants(stale, [], :system)
+
       event = Repo.get!(Event, stale.id)
       assert event.title == "Monthly meeting"
       assert event.state == :cancelled
@@ -469,8 +484,10 @@ defmodule Keila.EventsTest do
       contact = insert!(:contact, project_id: project.id)
       assert {:ok, _} = Events.delete_event(event!(project))
 
-      {event, _} = invite!(event!(project), [contact], sender)
+      draft = event!(project)
+      {event, _} = invite!(draft, [contact], sender)
       assert {:error, :invitations_sent} = Events.delete_event(event)
+      assert {:error, :invitations_sent} = Events.delete_event(draft)
     end
   end
 

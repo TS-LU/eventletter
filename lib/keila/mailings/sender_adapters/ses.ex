@@ -47,7 +47,12 @@ defmodule Keila.Mailings.SenderAdapters.SES do
   """
   @spec valid_signature?(map()) :: boolean()
   def valid_signature?(notification) do
-    key = fetch_key(notification["SigningCertURL"])
+    url = notification["SigningCertURL"]
+    # Eventletter: version 2 of the signature uses SHA-256, a bad signature is
+    # refused instead of raising
+    digest = if notification["SignatureVersion"] == "2", do: :sha256, else: :sha
+    signature = decode_signature(notification["Signature"])
+    key = if is_binary(url) and signature, do: fetch_key(url)
 
     if key do
       serialized_notification =
@@ -58,13 +63,30 @@ defmodule Keila.Mailings.SenderAdapters.SES do
         |> Enum.join("\n")
         |> String.replace_suffix("", "\n")
 
-      signature = notification["Signature"] |> Base.decode64!()
-
-      :public_key.verify(serialized_notification, :sha, signature, key)
+      :public_key.verify(serialized_notification, digest, signature, key)
     else
       false
     end
   end
+
+  # Eventletter: only the certificate of the service itself, on its own address
+  defp certificate_url?(%URI{} = uri) do
+    uri.scheme == "https" and uri.port == 443 and is_nil(uri.userinfo) and is_nil(uri.query) and
+      is_nil(uri.fragment) and
+      is_binary(uri.host) and
+      Regex.match?(~r/\Asns\.[a-z]{2}(-[a-z]+)+-\d+\.amazonaws\.com\z/, uri.host) and
+      is_binary(uri.path) and
+      Regex.match?(~r{\A/SimpleNotificationService-[0-9a-zA-Z]+\.pem\z}, uri.path)
+  end
+
+  defp decode_signature(value) when is_binary(value) do
+    case Base.decode64(value) do
+      {:ok, signature} -> signature
+      :error -> nil
+    end
+  end
+
+  defp decode_signature(_), do: nil
 
   defp fetch_key(url) do
     cached_key = fetch_cached_key(url)
@@ -74,15 +96,27 @@ defmodule Keila.Mailings.SenderAdapters.SES do
     else
       uri = URI.parse(url)
 
-      if uri.host =~ ~r{^sns\.[a-z1-9-]+\.amazonaws\.com$} do
-        key =
-          Req.get!(url, receive_timeout: 5_000)
-          |> then(fn %{body: pem_file} -> extract_key(pem_file) end)
-
-        put_cached_key(url, key)
-
+      if certificate_url?(uri) do
+        key = download_key(url)
+        if key, do: put_cached_key(url, key)
         key
       end
+    end
+  end
+
+  # Eventletter: a failed download or a file that is not a certificate refuses the
+  # notification instead of raising
+  defp download_key(url) do
+    case Req.get(url, receive_timeout: 5_000, redirect: false, retry: false) do
+      {:ok, %{status: 200, body: pem_file}} when is_binary(pem_file) ->
+        try do
+          extract_key(pem_file)
+        rescue
+          _ -> nil
+        end
+
+      _other ->
+        nil
     end
   end
 

@@ -167,6 +167,23 @@ defmodule KeilaWeb.ApiCampaignControllerTest do
 
   describe "POST /api/v1/campaigns/:id/actions/schedule" do
     @tag :api_campaign_controller
+    test "rejects a new schedule for a sent campaign", %{authorized_conn: conn, project: project} do
+      sender = insert!(:mailings_sender, project_id: project.id)
+
+      campaign =
+        insert!(:mailings_campaign,
+          project_id: project.id,
+          sender_id: sender.id,
+          sent_at: DateTime.utc_now(:second)
+        )
+
+      time = DateTime.utc_now(:second) |> DateTime.add(3600) |> DateTime.to_iso8601()
+      path = Routes.api_campaign_path(conn, :schedule, campaign.id)
+      response = post_json(conn, path, %{"data" => %{"scheduled_for" => time}})
+      assert json_response(response, 400)
+      assert is_nil(Keila.Mailings.get_campaign(campaign.id).scheduled_for)
+    end
+
     test "returns updated campaign", %{authorized_conn: conn, project: project} do
       sender = insert!(:mailings_sender, project_id: project.id)
       %{id: id} = insert!(:mailings_campaign, project_id: project.id, sender_id: sender.id)

@@ -121,16 +121,20 @@ defmodule Keila.Mailings.CampaignAttachments do
   @doc "Removes a file from a draft campaign."
   @spec delete(Campaign.t(), term()) :: :ok | {:error, :campaign_sent | :not_found}
   def delete(%Campaign{} = campaign, attachment_id) do
-    with :ok <- check_draft(campaign) do
+    Repo.transaction(fn ->
+      campaign = lock_campaign!(campaign)
+      if not draft?(campaign), do: Repo.rollback(:campaign_sent)
+
       from(a in Attachment, where: a.campaign_id == ^campaign.id and a.id == ^attachment_id)
       |> Repo.delete_all()
-      |> case do
-        {1, _} -> :ok
-        _ -> {:error, :not_found}
-      end
+    end)
+    |> case do
+      {:ok, {1, _}} -> :ok
+      {:ok, _} -> {:error, :not_found}
+      {:error, _} = error -> error
     end
   rescue
-    Ecto.Query.CastError -> {:error, :not_found}
+    _ in [Ecto.Query.CastError, Ecto.NoResultsError] -> {:error, :not_found}
   end
 
   @doc "Copies the files of one campaign to another (used when a campaign is copied)."
@@ -143,7 +147,7 @@ defmodule Keila.Mailings.CampaignAttachments do
     )
     |> Repo.all()
     |> Enum.each(fn {filename, data} ->
-      {:ok, _} = Repo.transaction(fn -> insert!(to_campaign, filename, data) end)
+      insert!(to_campaign, filename, data)
     end)
   end
 

@@ -89,6 +89,14 @@
     }
 }
 
+@media (pointer: coarse) {
+    .evp-tabs button,
+    .evp-date [data-poll-action] {
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+    }
+}
+
 // Below the two column layout the tabs choose between form and preview.
 @media (max-width: 1023px) {
     .evp[data-tab="edit"] .evp-preview,

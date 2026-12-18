@@ -55,7 +55,7 @@
                   We have sent you an email to *%{email}*. \\
                   Please click on the link in the email to verify your email address.
                   """,
-                  email: @sender.from_email
+                  email: KeilaWeb.Gettext.MarkdownHelpers.escape_markdown(@sender.from_email)
                 )}
                 <button
                   phx-click="send_verification_email"

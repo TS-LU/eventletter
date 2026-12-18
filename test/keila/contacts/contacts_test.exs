@@ -282,6 +282,39 @@ defmodule Keila.ContactsTest do
   end
 
   @tag :contacts
+  @tag :tmp_dir
+  test "CSV updates preserve registration scope and bind opt-in to the address", %{
+    project: project,
+    tmp_dir: dir
+  } do
+    markers = %{"registration_only" => "yes", "registrations" => ["event"]}
+    guest = insert!(:contact, project_id: project.id, data: markers)
+
+    member =
+      insert!(:contact, project_id: project.id, double_opt_in_at: DateTime.utc_now(:second))
+
+    new_email = build(:contact).email
+    data = %{"group" => "new"}
+    path = Path.join(dir, "sync.csv")
+
+    File.write!(
+      path,
+      NimbleCSV.RFC4180.dump_to_iodata([
+        ["Email", "External ID", "Data"],
+        [guest.email, guest.external_id, Jason.encode!(data)],
+        [new_email, member.external_id, Jason.encode!(data)]
+      ])
+    )
+
+    assert :ok = Contacts.import_csv(project.id, path)
+    assert Repo.reload!(guest).data == Map.merge(data, markers)
+    filter = Keila.Events.Registrations.audience_filter(nil)
+
+    assert [%{email: ^new_email, double_opt_in_at: nil}] =
+             Contacts.get_project_contacts(project.id, filter: filter)
+  end
+
+  @tag :contacts
   test "Import RFC 4180 CSV with data", %{project: project} do
     assert :ok == Contacts.import_csv(project.id, "test/keila/contacts/import_with_data.csv")
     assert_received {:contacts_import_progress, 2, 2}
@@ -294,6 +327,27 @@ defmodule Keila.ContactsTest do
                _ -> false
              end)
     end
+  end
+
+  @tag :contacts
+  @tag :tmp_dir
+  test "CSV reads the complete status at its actual column", %{project: project, tmp_dir: dir} do
+    active = build(:contact).email
+    path = Path.join(dir, "status.csv")
+
+    File.write!(
+      path,
+      NimbleCSV.RFC4180.dump_to_iodata([
+        ["Email", "Extra", "Status"],
+        [build(:contact).email, "active", "inactive"],
+        [build(:contact).email, "active"],
+        [build(:contact).email, "active", "unsubscribed"],
+        [active, "other", " Active "]
+      ])
+    )
+
+    assert :ok = Contacts.import_csv(project.id, path)
+    assert [%{email: ^active}] = Contacts.get_project_contacts(project.id)
   end
 
   @tag :contacts

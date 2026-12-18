@@ -70,6 +70,29 @@ defmodule Keila.Mailings.DeliveryRecheckTest do
     refute_sent(message)
   end
 
+  test "nothing is sent to a contact deleted while the email is built", context do
+    message = message(context)
+    id = context.contact.id
+    handler = "delete-while-building-#{id}"
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    # The attachments are the last thing loaded for the email.
+    :telemetry.attach(
+      handler,
+      [:keila, :repo, :query],
+      fn _event, _measurements, metadata, _config ->
+        if metadata.source == "message_attachments" do
+          :telemetry.detach(handler)
+          :ok = Contacts.delete_contact(id)
+        end
+      end,
+      nil
+    )
+
+    refute_sent(message)
+    refute Repo.get(Keila.Contacts.Contact, id)
+  end
+
   test "nothing is sent to an address the contact no longer has", context do
     message = message(context)
     Repo.update!(Ecto.Changeset.change(context.contact, email: "new@example.org"))
@@ -112,9 +135,7 @@ defmodule Keila.Mailings.DeliveryRecheckTest do
     end
   end
 
-  test "an unsubscribe is stored completely or not at all", context do
-    sent = message(context, status: :sent)
-
+  defp refuse_contact_update do
     Repo.query!("""
     CREATE FUNCTION refuse_contact_update() RETURNS trigger AS
     $$ BEGIN RAISE EXCEPTION 'refused'; END $$ LANGUAGE plpgsql
@@ -124,6 +145,35 @@ defmodule Keila.Mailings.DeliveryRecheckTest do
     CREATE TRIGGER refuse_contact_update BEFORE UPDATE ON contacts
     FOR EACH ROW EXECUTE FUNCTION refuse_contact_update()
     """)
+  end
+
+  for {fun, timestamp} <- [
+        handle_message_hard_bounce: :hard_bounce_received_at,
+        handle_message_soft_bounce: :soft_bounce_received_at
+      ] do
+    test "#{fun} can retry a failed contact update", context do
+      now = DateTime.utc_now(:second)
+
+      if unquote(fun) == :handle_message_soft_bounce do
+        for _ <- 1..2 do
+          message(context, status: :sent, sent_at: now, soft_bounce_received_at: now)
+        end
+      end
+
+      sent = message(context, status: :sent, sent_at: now)
+      refuse_contact_update()
+      assert_raise Postgrex.Error, fn -> apply(Mailings, unquote(fun), [sent.id, %{}]) end
+      Repo.query!("DROP TRIGGER refuse_contact_update ON contacts")
+
+      assert is_nil(Map.fetch!(Repo.reload!(sent), unquote(timestamp)))
+      assert :ok = apply(Mailings, unquote(fun), [sent.id, %{}])
+      assert Repo.reload!(context.contact).status == :unreachable
+    end
+  end
+
+  test "an unsubscribe is stored completely or not at all", context do
+    sent = message(context, status: :sent)
+    refuse_contact_update()
 
     assert_raise Postgrex.Error, fn -> Mailings.unsubscribe_from_message(sent.id) end
     Repo.query!("DROP TRIGGER refuse_contact_update ON contacts")

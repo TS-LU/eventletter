@@ -25,7 +25,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | Variable | Description |
 |---|---|
 | `URL_HOST` | Public domain of the instance |
-| `SECRET_KEY_BASE` | Secret of at least 64 characters |
+| `SECRET_KEY_BASE` | Secret of at least 64 characters; the application does not start with a shorter one |
 | `DB_URL` | PostgreSQL connection URL (set by `compose.yaml`) |
 | `MAILER_SMTP_HOST` | SMTP server for system emails |
 | `MAILER_SMTP_FROM_EMAIL` | Sender address for system emails |
@@ -36,7 +36,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | Variable | Description |
 |---|---|
 | `KEILA_USER` | Email address of the first administrator (default `root@localhost`) |
-| `KEILA_PASSWORD` | Its password, at least 10 characters. If empty, a random password is printed on first start |
+| `KEILA_PASSWORD` | Required on first production start only. Use at least 10 characters |
 
 ## Instance
 
@@ -94,6 +94,7 @@ Mailgun or Postmark.
 | Variable | Default | Description |
 |---|---|---|
 | `MESSAGE_RETENTION_DAYS` | `30` | Days after which the text of sent and failed messages is deleted. The message rows, counts and statistics stay |
+| `SMTP_MAX_CONNECTIONS` | `3` | The most SMTP connections the instance holds open at the same time, from 1 to 5. One connection is kept for system emails (sign-in, notices), the others deliver campaigns, so a value of 1 can briefly use two. Delivery waits for a free connection. Raise it only if your mail server allows more parallel connections |
 | `DISABLE_PRECEDENCE_HEADER` | `false` | Set to `true` to leave out the `Precedence: bulk` header |
 | `ENABLE_QUOTAS` | `false` | Sending credits per account, from Keila's hosted service. Not needed for self-hosted instances |
 
@@ -139,7 +140,8 @@ on your instance, configure a captcha.
 
 | Variable | Default | Description |
 |---|---|---|
-| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address; otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. See [two-factor.md](two-factor.md) |
+| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses or ranges (`172.16.0.0/12`) of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address; otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. See [two-factor.md](two-factor.md) |
+| `SES_SNS_TOPIC_ARNS` | empty | *EventLetter.* Comma-separated ARNs of the Amazon SNS topics that may report bounces and complaints of Amazon SES. Empty accepts every validly signed topic, also one of another AWS account. Set it when you use SES |
 | `SESSION_DAYS` | `14` | *EventLetter.* Days a session lasts with the box "Stay signed in on this device" (checked by default). Without the box a session lasts one day. A session is extended when less than half of its time is left, so it ends only after this time without use. From 1 to 30 |
 | `SESSION_MAX_DAYS` | `30` | *EventLetter.* Days after sign-in when every session ends, used or not. From 1 to 30, the lifetime of the session cookie |
 | `TWO_FACTOR` | `optional` | *EventLetter.* `optional`: every user can turn on a code from an authenticator app. `required`: users without a second factor have to set it up at their next sign-in before they get in. `off`: no code step and no setup; stored second factors are kept and work again with `optional` or `required`. Any other value stops the start with an error. See [two-factor.md](two-factor.md) |

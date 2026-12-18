@@ -5,6 +5,7 @@ defmodule KeilaWeb.LocalFileController do
   def serve(conn, %{"filename" => filename}) do
     if serve?() do
       with {:ok, path} <- Keila.Files.StorageAdapters.Local.get_path(filename),
+           true <- published?(filename),
            true <- File.exists?(path),
            {:ok, content_type} <- Keila.Files.MediaType.type_from_filename(filename) do
         conn
@@ -16,6 +17,23 @@ defmodule KeilaWeb.LocalFileController do
     else
       conn
       |> resp(404, "File not found")
+    end
+  end
+
+  # Eventletter: only files that still belong to a project
+  defp published?(filename) do
+    import Ecto.Query
+    uuid = Path.rootname(filename)
+
+    with {:ok, _} <- Ecto.UUID.dump(uuid) do
+      Keila.Repo.exists?(
+        from(f in Keila.Files.File,
+          where: f.uuid == ^uuid and not is_nil(f.project_id) and f.adapter == "local",
+          where: fragment("?->>'local_filename' = ?", f.adapter_data, ^filename)
+        )
+      )
+    else
+      _ -> false
     end
   end
 

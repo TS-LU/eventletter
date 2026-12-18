@@ -19,7 +19,7 @@
       </p>
     <% end %>
     <div class="flex flex-wrap gap-4">
-      <%= if editable?(poll) do %>
+      <%= if editable?(poll) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and poll.state == :draft)) do %>
         <a href={Routes.poll_path(@conn, :edit, project_id, poll.id)} class="button button--text">
           {render_icon(:pencil_alt)} {dgettext("polls", "Edit")}
         </a>
@@ -30,7 +30,7 @@
           {render_icon(:user_add)} {dgettext("polls", "Add invitees")}
         </a>
       <% end %>
-      <%= if poll.state == :draft do %>
+      <%= if poll.state == :draft and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
         <a
           href={Routes.poll_path(@conn, :preview, project_id, poll.id)}
           class="button button--cta"
@@ -89,6 +89,7 @@
           </button>
         </.form>
         <a
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
           href={Routes.poll_path(@conn, :preview, project_id, poll.id)}
           class="button button--text"
         >
@@ -106,7 +107,7 @@
           </button>
         </.form>
       <% end %>
-      <%= if poll.state != :draft do %>
+      <%= if poll.state != :draft and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
         <.form for={%{}} action={Routes.poll_path(@conn, :copy, project_id, poll.id)}>
           <button class="button button--text" data-test="poll-copy">
             {render_icon(:duplicate)} {dgettext("polls", "Use as new poll")}
@@ -289,7 +290,21 @@
         </li>
       </ul>
 
-      <div class="hidden md:block overflow-x-auto">
+      <input
+        :if={people != []}
+        type="checkbox"
+        id="show-poll-people"
+        class="peer sr-only md:hidden"
+        aria-controls="poll-results"
+      />
+      <label
+        :if={people != []}
+        for="show-poll-people"
+        class="md:hidden inline-flex min-h-[2.75rem] items-center cursor-pointer underline peer-focus-visible:ring-2 peer-checked:font-bold"
+      >
+        {dgettext("eventletter", "Participants")}
+      </label>
+      <div class="hidden peer-checked:block md:block overflow-x-auto">
         <table class="text-left text-sm border-collapse" id="poll-results">
           <thead>
             <tr class="text-gray-300 align-bottom">
@@ -298,16 +313,16 @@
                 <% id = to_string(option.id) %>
                 <th class={[
                   "p-2 font-semibold text-center min-w-[8rem]",
-                  if(id in @best, do: "bg-green-900 bg-opacity-60")
+                  if(id in @best, do: "bg-green-900")
                 ]}>
                   {format_option(option, poll)}
                   <%= if poll.chosen_option_id == option.id do %>
                     <span class="block text-green-400">{dgettext("polls", "chosen")}</span>
                   <% end %>
                   <%= if poll.kind == :date and id in @best do %>
-                    <span class="block text-green-300">{dgettext("polls", "best date")}</span>
+                    <span class="block text-green-200">{dgettext("polls", "best date")}</span>
                   <% end %>
-                  <%= if poll.kind == :date and poll.state in [:open, :closed] do %>
+                  <%= if poll.kind == :date and poll.state in [:open, :closed] and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
                     <a
                       href={
                         Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)
@@ -331,7 +346,7 @@
                   <% id = to_string(option.id) %>
                   <td class={[
                     "p-2 text-center",
-                    if(id in @best, do: "bg-green-900 bg-opacity-60")
+                    if(id in @best, do: "bg-green-900")
                   ]}>
                     {@totals[id][answer]}
                   </td>
@@ -407,6 +422,7 @@
                       </a>
                     <% end %>
                     <.form
+                      :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
                       for={%{}}
                       action={
                         Routes.poll_path(
@@ -454,7 +470,7 @@
                         </span>
                       </button>
                     </.form>
-                    <%= if is_nil(participant.answered_at) and editable?(poll) do %>
+                    <%= if is_nil(participant.answered_at) and editable?(poll) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and poll.state == :draft)) do %>
                       <.form
                         for={%{}}
                         method="delete"
@@ -491,7 +507,7 @@
         ]}
         id="poll-result-cards"
       >
-        <%= for option <- sorted_options(options, @totals, "agreement") do %>
+        <%= for option <- sorted do %>
           <% id = to_string(option.id) %>
           <% t = @totals[id] %>
           <li class={[
@@ -509,7 +525,7 @@
                 :no
               )} {t.no}
             </p>
-            <%= if poll.kind == :date and poll.state in [:open, :closed] do %>
+            <%= if poll.kind == :date and poll.state in [:open, :closed] and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
               <a
                 href={Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)}
                 class="text-sm underline touch-target"
@@ -538,7 +554,7 @@
         </p>
       <% end %>
 
-      <%= if poll.state in [:open, :closed] do %>
+      <%= if poll.state in [:open, :closed] and (poll.kind != :date or is_nil(poll.event_id)) do %>
         <.form
           :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
           for={%{}}

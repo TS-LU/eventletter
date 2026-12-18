@@ -53,7 +53,7 @@ services:
       MAILER_SMTP_FROM_EMAIL: "${MAILER_SMTP_FROM_EMAIL:?set MAILER_SMTP_FROM_EMAIL in .env}"
       MAILER_SMTP_HOST: "${MAILER_SMTP_HOST:?set MAILER_SMTP_HOST in .env}"
       MAILER_SMTP_PORT: "${MAILER_SMTP_PORT:-587}"
-      MAILER_SMTP_USER: "${MAILER_SMTP_USER:-}"
+      MAILER_SMTP_USER: "${MAILER_SMTP_USER:-${MAILER_SMTP_FROM_EMAIL}}"
       MAILER_SMTP_PASSWORD: "${MAILER_SMTP_PASSWORD:-}"
       MAILER_SMTP_TLS_MODE: "${MAILER_SMTP_TLS_MODE:-auto}"
       MAILER_SMTP_AUTH_METHOD: "${MAILER_SMTP_AUTH_METHOD:-auto}"
@@ -82,8 +82,14 @@ services:
       - ./terms:/terms:ro
     networks: [internal]
     healthcheck:
-      # Says only that the application answers. HEALTH_ENDPOINTS=off switches it off.
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/health/live"]
+      # In off mode skip the probe. Success then says nothing about availability.
+      test:
+        - CMD-SHELL
+        - >-
+          case "$$(printf '%s' "$$HEALTH_ENDPOINTS" | tr -d '[:space:]')" in
+            [oO][fF][fF]) exit 0 ;;
+            *) exec wget -q -O /dev/null http://127.0.0.1:4000/health/live ;;
+          esac
       interval: 30s
       timeout: 5s
       start_period: 60s

@@ -208,6 +208,12 @@
     </form>
 
     <%= if show_totals? and @people != [] do %>
+      <% remarks = for {person, _} <- @people, person.remark, do: person %>
+      <ul :if={remarks != []} id="poll-mobile-remarks" class="md:hidden space-y-2 text-sm">
+        <li :for={person <- remarks} class="break-words">
+          <strong>{person_name(person)}</strong> “{person.remark}”
+        </li>
+      </ul>
       <section id="poll-grid" class="hidden md:block overflow-x-auto">
         <h2 class="font-semibold mb-2">{dgettext("polls", "All answers")}</h2>
         <table class="text-sm border-collapse">

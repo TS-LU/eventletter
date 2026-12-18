@@ -76,6 +76,16 @@ defmodule KeilaWeb.DemoPlugTest do
     assert body =~ ~s(value="open sesame")
   end
 
+  test "staying signed in is only preselected outside the demo" do
+    path = Routes.auth_path(build_conn(), :login)
+    checked = ~r/name="user\[remember\]"[^>]*\schecked/
+
+    assert html_response(get(build_conn(), path), 200) =~ checked
+
+    System.put_env("DEMO_MODE", "true")
+    refute html_response(get(build_conn(), path), 200) =~ checked
+  end
+
   test "the sign-in page shows the demo login", %{} do
     System.put_env("DEMO_MODE", "true")
     System.put_env("DEMO_LOGIN_EMAIL", "demo@example.org")

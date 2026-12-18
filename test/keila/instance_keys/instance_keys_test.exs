@@ -87,12 +87,46 @@ defmodule Keila.InstanceKeysTest do
     assert {:error, :owner} = InstanceKeys.authenticate(by_user.key, "192.0.2.1")
   end
 
+  test "removing the owner records the revocation of instance keys" do
+    {root, _} = with_seed()
+    {:ok, owned} = create(%{user_id: root.id})
+    {:ok, other} = create()
+    {:ok, number} = Token.Id.dump(owned.id)
+
+    assert :ok = Keila.Admin.purge_user(root.id)
+    refute Repo.get(Token, owned.id)
+    assert Repo.get(Token, other.id)
+    assert [%{token_id: ^number}] = Enum.filter(InstanceKeys.events(), &(&1.action == "revoked"))
+  end
+
+  test "password changes record revocation of the owner's instance keys" do
+    {root, _} = with_seed()
+    {:ok, owned} = create(%{user_id: root.id})
+    {:ok, other} = create()
+    {:ok, number} = Token.Id.dump(owned.id)
+
+    assert {:ok, _} = Auth.update_user_password(root.id, %{password: Ecto.UUID.generate()})
+    refute Repo.get(Token, owned.id)
+    assert Repo.get(Token, other.id)
+    assert [%{token_id: ^number}] = Enum.filter(InstanceKeys.events(), &(&1.action == "revoked"))
+  end
+
   test "address ranges limit where a key works" do
     {:ok, token} = create(%{allowed_cidrs: ["192.0.2.0/24", "2001:db8::/32"]})
 
     assert {:ok, _} = InstanceKeys.authenticate(token.key, "192.0.2.200")
     assert {:ok, _} = InstanceKeys.authenticate(token.key, "2001:db8::7")
     assert {:error, :address} = InstanceKeys.authenticate(token.key, "198.51.100.1")
+  end
+
+  test "mapped IPv4 networks and addresses use matching prefix lengths" do
+    for ip <- ["192.0.2.1", "::ffff:192.0.2.1"] do
+      assert Cidr.member?(ip, ["::ffff:192.0.2.1"])
+      assert Cidr.member?(ip, ["::ffff:192.0.2.0/120"])
+    end
+
+    refute Cidr.member?("192.0.3.1", ["::ffff:192.0.2.0/120"])
+    refute Cidr.member?("192.0.2.1", ["::/0"])
   end
 
   test "ranges" do

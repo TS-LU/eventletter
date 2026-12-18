@@ -17,7 +17,7 @@ defmodule KeilaWeb.ArchiveFiles do
   def csp(csp, campaign) do
     if CampaignAttachments.archive_downloads?(campaign) and
          CampaignAttachments.list(campaign) != [],
-       do: csp <> " allow-downloads",
+       do: String.replace(csp, "sandbox", "sandbox allow-downloads", global: false),
        else: csp
   end
 

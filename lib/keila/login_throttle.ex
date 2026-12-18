@@ -164,7 +164,17 @@ defmodule Keila.LoginThrottle do
   @spec clear(scope(), subject()) :: :ok
   def clear(scope, subject) do
     k = key(scope, subject)
-    from(e in Entry, where: e.key == ^k) |> Repo.delete_all()
+
+    {deleted, _} =
+      from(e in Entry, where: e.key == ^k and is_nil(e.notified_at)) |> Repo.delete_all()
+
+    if deleted == 0 do
+      from(e in Entry, where: e.key == ^k and not is_nil(e.notified_at))
+      |> Repo.update_all(
+        set: [failures: 0, locks: 0, locked_until: nil, window_start: DateTime.utc_now(:second)]
+      )
+    end
+
     :ok
   end
 

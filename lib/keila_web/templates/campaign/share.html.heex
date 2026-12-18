@@ -48,6 +48,7 @@
             value={Keila.Mailings.get_public_campaign_link(@campaign.id)}
           />
           <button
+            type="button"
             class="button"
             @click.prevent="$refs['campaign-link'].select(); document.execCommand('copy'); showClipboardMessage = true; setTimeout(() => showClipboardMessage = false, 3000)"
           >

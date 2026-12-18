@@ -1,5 +1,5 @@
 <div
-  x-data={"{ smtpAuthMethod: '#{input_value(@form, :smtp_auth_method) || "password"}', showPasswordField: false, port: '#{input_value(@form, :smtp_port) || "465"}' }"}
+  x-data={"{ smtpAuthMethod: #{Jason.encode!(to_string(input_value(@form, :smtp_auth_method) || "password"))}, showPasswordField: false, port: #{Jason.encode!(to_string(input_value(@form, :smtp_port) || "465"))} }"}
   x-init="$watch('showPasswordField', showPasswordField => { $nextTick(() => { if (showPasswordField) $refs.password.focus() }) })"
 >
   <div class="form-row">

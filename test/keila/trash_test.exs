@@ -37,6 +37,39 @@ defmodule Keila.TrashTest do
     assert %{data: []} = Trash.list(project.id)
   end
 
+  test "contact deletion clears the copies in the send log", %{project: project} do
+    contact = insert!(:contact, project_id: project.id)
+    other = insert!(:contact, project_id: project.id)
+
+    message =
+      insert!(:message,
+        project_id: project.id,
+        contact_id: contact.id,
+        recipient_email: contact.email,
+        recipient_name: contact.first_name,
+        status: :sent
+      )
+
+    attachment =
+      Keila.Mailings.MessageAttachment.data_changeset(%{
+        message_id: message.id,
+        data: "data",
+        filename: "file.txt",
+        content_type: "text/plain"
+      })
+      |> Repo.insert!()
+
+    control = insert!(:message, project_id: project.id, contact_id: other.id)
+    :ok = Contacts.delete_project_contacts(project.id, filter: %{"id" => contact.id})
+    assert [:contact] = Trash.delete(project.id, [only_entry(project).id])
+
+    assert %{status: :sent, recipient_email: nil, recipient_name: nil, text_body: nil} =
+             Repo.reload!(message)
+
+    refute Repo.reload(attachment)
+    assert Repo.reload!(control).recipient_email == control.recipient_email
+  end
+
   test "bulk deletes put every contact into the trash", %{project: project} do
     insert_n!(:contact, 3, fn _ -> [project_id: project.id] end)
     :ok = Contacts.delete_project_contacts(project.id)
@@ -93,6 +126,36 @@ defmodule Keila.TrashTest do
     assert restored.subject == campaign.subject
     assert is_nil(restored.sent_at)
     assert is_nil(restored.sender_id)
+  end
+
+  test "campaign deletion locks the campaign before taking its snapshot", %{project: project} do
+    campaign = insert!(:mailings_campaign, project_id: project.id)
+    handler = make_ref()
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:keila, :repo, :query],
+        fn _, _, meta, owner ->
+          if self() == owner do
+            cond do
+              meta.query =~ "FOR UPDATE" -> send(owner, {:step, :lock})
+              meta.query =~ "INSERT INTO trash_entries" -> send(owner, {:step, :copy})
+              true -> :ok
+            end
+          end
+        end,
+        self()
+      )
+
+    try do
+      :ok = Mailings.delete_project_campaigns(project.id, [campaign.id])
+      assert_received {:step, first}
+      assert first == :lock
+      assert_received {:step, :copy}
+    after
+      :telemetry.detach(handler)
+    end
   end
 
   test "an event draft comes back with participants and reminder rules", %{
@@ -162,6 +225,21 @@ defmodule Keila.TrashTest do
     :ok = Trash.put_contacts([contact.id])
     entry = only_entry(project)
     assert {:error, :id_taken} = Trash.restore(project.id, entry.id)
+  end
+
+  test "expired entries are inaccessible before the daily cleanup", %{project: project} do
+    contact = insert!(:contact, project_id: project.id)
+    :ok = Contacts.delete_contact(contact.id)
+    entry = only_entry(project)
+
+    entry
+    |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(:second), -1, :second))
+    |> Repo.update!()
+
+    assert %{data: []} = Trash.list(project.id)
+    assert Trash.counts(project.id) == %{}
+    assert {:error, :not_found} = Trash.restore(project.id, entry.id)
+    assert 1 == Trash.purge_expired()
   end
 
   test "expired entries are purged", %{project: project} do

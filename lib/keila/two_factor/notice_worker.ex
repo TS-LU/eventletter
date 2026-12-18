@@ -100,7 +100,7 @@ defmodule Keila.TwoFactor.NoticeWorker do
         """
         Hello,
 
-        two-factor sign-in has just been turned off for your account %{email}. You now sign in with your password only.
+        two-factor sign-in has just been turned off for your account %{email}.
 
         If you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.
         """,
@@ -227,6 +227,12 @@ defmodule Keila.TwoFactor.NoticeWorker do
   def build(user, :sign_in_locked, %{"locked_until" => until}) do
     {:ok, until, _} = DateTime.from_iso8601(until)
 
+    local =
+      case DateTime.shift_zone(until, "Europe/Luxembourg") do
+        {:ok, datetime} -> datetime
+        _ -> until
+      end
+
     Swoosh.Email.new()
     |> to(user.email)
     |> subject(dgettext("two_factor", "Sign-in paused after wrong passwords"))
@@ -241,7 +247,7 @@ defmodule Keila.TwoFactor.NoticeWorker do
         If this was not you, change your password and set up two-factor sign-in in your account settings.
         """,
         email: user.email,
-        until: Keila.Events.Emails.format_datetime(until, "Europe/Luxembourg")
+        until: Calendar.strftime(local, "%d.%m.%Y, %H:%M:%S (%z)")
       )
     )
   end

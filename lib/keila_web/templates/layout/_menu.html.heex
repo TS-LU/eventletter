@@ -5,7 +5,7 @@
       <input
         id="main-menu-toggle"
         type="checkbox"
-        class="sr-only"
+        class="sr-only sm:hidden"
         aria-label={dgettext("eventletter", "Main menu")}
         aria-controls="main-menu"
         aria-expanded="false"
@@ -16,7 +16,6 @@
           id="show-main-menu"
           for="main-menu-toggle"
           class="inline-flex items-center justify-center h-11 w-11 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
-          aria-expanded="false"
         >
           <span class="sr-only">{gettext("Open menu")}</span>
           <span class="inline-flex h-6 w-6">{render_icon(:menu)}</span>
@@ -25,7 +24,6 @@
           id="hide-main-menu"
           for="main-menu-toggle"
           class="inline-flex items-center justify-center h-11 w-11 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
-          aria-expanded="false"
         >
           <span class="sr-only">{gettext("Close menu")}</span>
           <span class="inline-flex h-6 w-6">{render_icon(:x)}</span>
@@ -36,6 +34,7 @@
         <%!-- Eventletter: a set logo fills the width and replaces the name (ADR 0004) --%>
         <a
           href={Routes.project_path(@conn, :index)}
+          aria-label={@theme.name}
           class={["flex items-center sm:h-24 my-4", @theme.logo_url && "w-full justify-center"]}
         >
           <.theme_logo

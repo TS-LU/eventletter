@@ -255,16 +255,19 @@ defmodule Keila.Themes do
   """
   @spec css_variables(Theme.t()) :: String.t()
   def css_variables(%Theme{} = theme) do
+    shades = palette(theme)
+
     palette =
-      theme
-      |> palette()
+      shades
       |> Enum.sort_by(fn {shade, _} -> String.to_integer(shade) end)
       |> Enum.map(fn {shade, hex} -> "--accent-#{shade}: #{channels(hex)}" end)
 
     (palette ++
        [
          "--accent-text: #{channels(theme.accent_text_color)}",
+         "--accent-on-400: #{button_text(shades["400"], theme)}",
          "--accent-on-500: #{channels(theme.accent_on_color)}",
+         "--accent-on-600: #{button_text(shades["600"], theme)}",
          "--accent-ink: #{channels(ink(theme.accent_color))}",
          "--accent-ink-light: #{channels(light_ink(theme.accent_color))}",
          "--font-heading: #{font_stack(theme.heading_font)}",
@@ -331,6 +334,10 @@ defmodule Keila.Themes do
       "950" => Color.mix(dark, black, 0.65)
     }
     |> Map.new(fn {shade, rgb} -> {shade, Color.to_hex(rgb)} end)
+  end
+
+  defp button_text(background, theme) do
+    on_color(background, %{accent_text_color: theme.accent_on_color}, []) |> channels()
   end
 
   defp channels(hex) do

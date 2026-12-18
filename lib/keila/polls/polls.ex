@@ -293,9 +293,17 @@ defmodule Keila.Polls do
       if poll.state in [:closed, :archived] do
         {:error, :poll_closed}
       else
-        poll
-        |> Poll.update_changeset(params, answered_option_ids(poll), taken_places(poll))
-        |> Repo.update()
+        changeset =
+          Poll.update_changeset(poll, params, answered_option_ids(poll), taken_places(poll))
+
+        answered =
+          from(p in Participant, where: p.poll_id == ^poll.id and not is_nil(p.answered_at))
+
+        if Ecto.Changeset.get_change(changeset, :show_names) == true and Repo.exists?(answered) do
+          {:error, :answers_private}
+        else
+          Repo.update(changeset)
+        end
       end
     end)
   end
@@ -314,13 +322,13 @@ defmodule Keila.Polls do
   @doc "Opens a poll for answers. It needs at least one option."
   @spec open_poll(Poll.t()) :: {:ok, Poll.t()} | {:error, atom()}
   def open_poll(%Poll{state: :draft} = poll) do
-    poll = Repo.preload(poll, :options)
-
-    if poll.options == [] do
-      {:error, :no_options}
-    else
-      poll |> Poll.state_changeset(%{state: :open, opened_at: now()}) |> Repo.update()
-    end
+    with_locked_draft(poll, fn current ->
+      if current.options == [] do
+        {:error, :no_options}
+      else
+        current |> Poll.state_changeset(%{state: :open, opened_at: now()}) |> Repo.update()
+      end
+    end)
   end
 
   def open_poll(%Poll{}), do: {:error, :invalid_state}
@@ -333,7 +341,15 @@ defmodule Keila.Polls do
   def close_poll(poll, chosen_option_id \\ nil)
 
   def close_poll(%Poll{state: state} = poll, chosen_option_id) when state in [:open, :closed] do
-    in_transaction(fn -> poll.id |> lock_poll!() |> do_close_poll(chosen_option_id) end)
+    in_transaction(fn ->
+      case lock_poll!(poll.id) do
+        %Poll{kind: :date, event_id: event_id} when not is_nil(event_id) ->
+          {:error, :event_exists}
+
+        current ->
+          do_close_poll(current, chosen_option_id)
+      end
+    end)
   end
 
   def close_poll(%Poll{}, _), do: {:error, :invalid_state}
@@ -484,16 +500,26 @@ defmodule Keila.Polls do
   @doc "Deletes a draft poll."
   @spec delete_poll(Poll.t()) :: :ok | {:error, :invalid_state}
   def delete_poll(%Poll{state: :draft} = poll) do
-    Repo.transaction(fn ->
-      # The draft can be restored from the trash for 30 days (ADR 0015).
-      :ok = Keila.Trash.put_poll(poll)
-      Repo.delete!(poll)
+    with_locked_draft(poll, fn current ->
+      :ok = Keila.Trash.put_poll(current)
+      Repo.delete(current)
     end)
-
-    :ok
+    |> case do
+      {:ok, _} -> :ok
+      error -> error
+    end
   end
 
   def delete_poll(%Poll{}), do: {:error, :invalid_state}
+
+  defp with_locked_draft(poll, fun) do
+    in_transaction(fn ->
+      case Repo.one(from(p in Poll, where: p.id == ^poll.id, lock: "FOR UPDATE")) do
+        %Poll{state: :draft} = current -> fun.(Repo.preload(current, :options))
+        _ -> {:error, :invalid_state}
+      end
+    end)
+  end
 
   @doc """
   Creates a draft event from a closed poll with a chosen option: title,
@@ -587,6 +613,8 @@ defmodule Keila.Polls do
     contact_ids =
       from(c in Contact,
         where: c.project_id == ^poll.project_id and c.id in ^contact_ids,
+        # Eventletter: who only registered for an event is not invited (ADR 0032)
+        where: fragment("coalesce(?->>'registration_only', '') <> 'yes'", c.data),
         select: c.id
       )
       |> Repo.all()
@@ -605,13 +633,20 @@ defmodule Keila.Polls do
         }
       end)
 
-    {count, _} =
-      Repo.insert_all(Participant, rows,
-        on_conflict: :nothing,
-        conflict_target: {:unsafe_fragment, "(poll_id, contact_id) WHERE contact_id IS NOT NULL"}
-      )
+    Repo.transaction(fn ->
+      rows
+      |> Enum.chunk_every(1_000)
+      |> Enum.reduce(0, fn batch, total ->
+        {count, _} =
+          Repo.insert_all(Participant, batch,
+            on_conflict: :nothing,
+            conflict_target:
+              {:unsafe_fragment, "(poll_id, contact_id) WHERE contact_id IS NOT NULL"}
+          )
 
-    {:ok, count}
+        total + count
+      end)
+    end)
   end
 
   @doc """
@@ -637,10 +672,22 @@ defmodule Keila.Polls do
   """
   @spec remove_participant(Poll.t(), term()) :: :ok | {:error, :not_found | :answered}
   def remove_participant(%Poll{id: poll_id}, participant_id) do
-    case Repo.get_by(Participant, poll_id: poll_id, id: participant_id) do
-      nil -> {:error, :not_found}
-      %Participant{answered_at: %DateTime{}} -> {:error, :answered}
-      participant -> with {:ok, _} <- Repo.delete(participant), do: :ok
+    Repo.transaction(fn ->
+      query =
+        from(p in Participant,
+          where: p.poll_id == ^poll_id and p.id == ^participant_id,
+          lock: "FOR UPDATE"
+        )
+
+      case Repo.one(query) do
+        nil -> Repo.rollback(:not_found)
+        %Participant{answered_at: %DateTime{}} -> Repo.rollback(:answered)
+        participant -> Repo.delete!(participant)
+      end
+    end)
+    |> case do
+      {:ok, _} -> :ok
+      error -> error
     end
   rescue
     Ecto.Query.CastError -> {:error, :not_found}
@@ -813,8 +860,14 @@ defmodule Keila.Polls do
     if participant.poll_id == poll.id do
       in_transaction(fn ->
         poll = lock_for_answers(poll.id)
-        changes = put_remark(%{entered_by_organiser: true}, poll, opts)
-        save_answers(poll, participant, fill_with_no(answers, poll.options), changes)
+        current = shown_options(poll)
+
+        if Keyword.get(opts, :shown, current) == current do
+          changes = put_remark(%{entered_by_organiser: true}, poll, opts)
+          save_answers(poll, participant, fill_with_no(answers, poll.options), changes)
+        else
+          {:error, :options_changed}
+        end
       end)
     else
       {:error, :not_found}
@@ -865,8 +918,13 @@ defmodule Keila.Polls do
 
   @doc "The `[option_id, fingerprint]` pairs of all options of a poll."
   @spec shown_options(Poll.t()) :: [[String.t()]]
-  def shown_options(%Poll{options: options}),
-    do: Enum.map(options, &[to_string(&1.id), option_fingerprint(&1)])
+  def shown_options(%Poll{options: options} = poll),
+    do: Enum.map(options, &[to_string(&1.id), form_fingerprint(&1, poll)])
+
+  defp form_fingerprint(option, %Poll{show_names: true}),
+    do: "shared:" <> option_fingerprint(option)
+
+  defp form_fingerprint(option, _poll), do: option_fingerprint(option)
 
   defp shown_options(poll, _answers, nil), do: {:ok, poll.options}
 
@@ -877,7 +935,7 @@ defmodule Keila.Polls do
       Enum.map(shown, fn
         [id, fingerprint] when is_binary(id) ->
           with %Option{} = option <- Map.get(current, id),
-               true <- option_fingerprint(option) == fingerprint do
+               true <- form_fingerprint(option, poll) == fingerprint do
             option
           end
 
@@ -888,6 +946,10 @@ defmodule Keila.Polls do
     shown_ids = MapSet.new(for [id | _] <- shown, do: to_string(id))
 
     cond do
+      poll.kind == :choice and not is_nil(poll.max_choices) and
+          MapSet.size(shown_ids) != map_size(current) ->
+        {:error, :options_changed}
+
       Enum.any?(options, &(not match?(%Option{}, &1))) ->
         {:error, :options_changed}
 
@@ -951,14 +1013,13 @@ defmodule Keila.Polls do
     end
   end
 
-  # Answers are saved one after the other when options can run full, so that
-  # two people cannot take the last place. Otherwise the poll is only kept from
-  # being closed or changed meanwhile.
+  # Choice limits can change while an answer waits for the poll lock.
+  # Decide from the immutable kind, not from an earlier capacity snapshot.
   defp lock_for_answers(poll_id) do
-    limited? =
-      Repo.exists?(from(o in Option, where: o.poll_id == ^poll_id and not is_nil(o.capacity)))
+    may_have_limits? =
+      Repo.exists?(from(p in Poll, where: p.id == ^poll_id and p.kind in [:choice, :helpers]))
 
-    if limited?, do: lock_poll!(poll_id), else: share_lock_poll(poll_id)
+    if may_have_limits?, do: lock_poll!(poll_id), else: share_lock_poll(poll_id)
   end
 
   # A vote takes one option, a choice at most `max_choices`.
@@ -986,7 +1047,8 @@ defmodule Keila.Polls do
   # Whoever has a place keeps it; a full option takes nobody new.
   defp check_places(poll, participant, answers) do
     wanted = for {id, :yes} <- answers, do: id
-    taken = taken_places(poll, participant)
+    limited? = Enum.any?(poll.options, &(&1.capacity && to_string(&1.id) in wanted))
+    taken = if limited?, do: taken_places(poll, participant), else: %{}
 
     full? =
       Enum.any?(poll.options, fn option ->
@@ -997,13 +1059,22 @@ defmodule Keila.Polls do
     if full?, do: {:error, :option_full}, else: :ok
   end
 
+  # A deleted contact keeps no place. Anonymous answers name nobody and count.
+  defp votes_of_people(%Poll{id: id}) do
+    from(v in Vote,
+      left_join: p in Participant,
+      on: p.id == v.participant_id,
+      where: v.poll_id == ^id and (is_nil(v.participant_id) or not is_nil(p.contact_id))
+    )
+  end
+
   @doc """
   How many others have said yes to each option, without the answers of
   `participant`.
   """
   @spec taken_places(Poll.t(), Participant.t() | nil) :: %{String.t() => non_neg_integer()}
   def taken_places(%Poll{} = poll, participant \\ nil) do
-    query = from(v in Vote, where: v.poll_id == ^poll.id and v.answer == :yes)
+    query = from(v in votes_of_people(poll), where: v.answer == :yes)
 
     query =
       case participant && vote_owner(poll, participant) do
@@ -1027,9 +1098,22 @@ defmodule Keila.Polls do
   defp check_can_answer(poll, participant) do
     cond do
       is_nil(participant.contact_id) -> {:error, :removed}
+      not lock_active_participant(poll, participant) -> {:error, :removed}
       not accepts_answers?(poll) -> {:error, :poll_closed}
       true -> :ok
     end
+  end
+
+  defp lock_active_participant(poll, participant) do
+    from(p in Participant,
+      where: p.poll_id == ^poll.id and p.id == ^participant.id,
+      where:
+        p.contact_id == ^participant.contact_id and p.link_version == ^participant.link_version,
+      lock: "FOR UPDATE",
+      select: p.id
+    )
+    |> Repo.one()
+    |> then(&(not is_nil(&1)))
   end
 
   defp parse_answers(answers, option_ids) do
@@ -1091,8 +1175,7 @@ defmodule Keila.Polls do
     poll = Repo.preload(poll, :options)
 
     counts =
-      from(v in Vote,
-        where: v.poll_id == ^poll.id,
+      from(v in votes_of_people(poll),
         group_by: [v.option_id, v.answer],
         select: {v.option_id, v.answer, count(v.id)}
       )

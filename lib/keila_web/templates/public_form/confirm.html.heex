@@ -4,11 +4,14 @@
 >
   {render_h1(@form)}
 
-  <KeilaWeb.PostConfirmation.post_confirmation
-    message={@confirmation_message}
-    action_message={@confirmation_action_message}
-    action_cta={@confirmation_action_cta}
-  />
+  <%!-- Eventletter: the person clicks, a mail scanner only opens the link --%>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value={Phoenix.Controller.get_csrf_token()} />
+    <p>{@confirmation_action_message}</p>
+    <button type="submit" class="button button--cta button--large">
+      {@confirmation_action_cta}
+    </button>
+  </form>
 
   {render_fine_print(@form)}
 </div>

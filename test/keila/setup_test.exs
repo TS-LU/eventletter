@@ -17,6 +17,13 @@ defmodule Keila.SetupTest do
     %{root: insert!(:group)}
   end
 
+  test "a migrated database without seed data returns a JSON error", %{root: root} do
+    Repo.delete!(root)
+    assert {1, output} = Setup.answer(Jason.encode!(@input))
+    assert Jason.decode!(output) == %{"status" => "error", "reason" => "not_initialised"}
+    assert Repo.aggregate(Projects.Project, :count) == 0
+  end
+
   test "creates the first project with its responsible member and a password link" do
     assert {:ok, result} = Setup.first_project(@input)
     assert result.created

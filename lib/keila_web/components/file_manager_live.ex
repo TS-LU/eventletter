@@ -73,7 +73,6 @@ defmodule KeilaWeb.FileManagerLiveComponent do
 
   defp delete_upload(%{"id" => file_uuid}, socket) do
     project_id = socket.assigns.current_project_id
-    campaign_id = socket.assigns[:current_campaign_id]
 
     case Keila.Files.get_project_file(project_id, file_uuid) do
       nil ->
@@ -82,9 +81,7 @@ defmodule KeilaWeb.FileManagerLiveComponent do
       file ->
         file_url = Keila.Files.get_file_url(file.uuid)
 
-        campaigns =
-          Keila.Mailings.search_in_project_campaigns(project_id, file_url)
-          |> Enum.filter(fn campaign -> is_nil(campaign_id) or campaign.id != campaign_id end)
+        campaigns = Keila.Mailings.search_in_project_campaigns(project_id, file_url)
 
         case campaigns do
           [] ->

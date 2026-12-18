@@ -89,16 +89,26 @@ defmodule KeilaWeb.ApiSegmentController do
     summary: "Delete Segment",
     parameters: [id: [in: :path, type: :string, description: "Segment ID"]],
     responses: %{
-      204 => "Segment was deleted successfully or didn’t exist."
+      204 => "Segment was deleted successfully or didn’t exist.",
+      409 => "A campaign that is not sent yet still uses this segment."
     }
   )
 
   @spec delete(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def delete(conn, %{id: id}) do
-    Contacts.delete_project_segments(project_id(conn), [id])
+    # Eventletter: a segment of an unsent campaign stays
+    case Contacts.delete_project_segments(project_id(conn), [id]) do
+      :ok ->
+        send_resp(conn, :no_content, "")
 
-    conn
-    |> send_resp(:no_content, "")
+      {:error, {:segment_in_use, _campaigns}} ->
+        conn
+        |> put_status(409)
+        |> put_view(KeilaWeb.ApiErrorView)
+        |> render("errors.json", %{
+          errors: [[status: 409, title: "segment_in_use"]]
+        })
+    end
   end
 
   defp project_id(conn), do: conn.assigns.current_project.id

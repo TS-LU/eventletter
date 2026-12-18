@@ -8,6 +8,8 @@ defmodule KeilaWeb.ApiFormController do
 
   plug KeilaWeb.Api.Plugs.Authorization
   plug KeilaWeb.Api.Plugs.Normalization
+  # Eventletter: a submission sends an email (ADR 0036)
+  plug KeilaWeb.Api.Plugs.SendingHeld when action == :submit
 
   tags(["Forms"])
 

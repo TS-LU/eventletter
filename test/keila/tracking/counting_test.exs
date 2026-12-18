@@ -77,6 +77,19 @@ defmodule Keila.Tracking.CountingTest do
     assert_error_sent 404, fn -> get(conn, path <> "x") end
   end
 
+  test "turning off tracking preserves the redirect without counting", %{
+    project: project,
+    conn: conn
+  } do
+    {_campaign, _message, _html, [program | _]} = render(project, 5)
+    {:ok, _} = ProjectSettings.update(project.id, %{"tracking_level" => "off"})
+
+    assert conn |> get(URI.parse(program).path) |> redirected_to() ==
+             "https://example.org/program"
+
+    assert Keila.Repo.aggregate(LinkCount, :count) == 0
+  end
+
   test "with fewer than five recipients nothing is counted", %{project: project} do
     {_campaign, _message, _html, [program | _]} = render(project, 4)
     assert program == "https://example.org/program"

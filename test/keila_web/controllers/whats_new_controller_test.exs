@@ -45,6 +45,21 @@ defmodule KeilaWeb.WhatsNewControllerTest do
     assert WhatsNew.pending(user.id, "en")
   end
 
+  test "an HTML print page does not use up the window", %{conn: conn} do
+    {_root, user} = with_seed()
+    {conn, project} = with_login_and_project(conn, user: user)
+    Keila.Repo.delete_all(where(Keila.WhatsNew.SeenVersion, version: "0.3.8"))
+    WhatsNew.mark_seen(user.id, "0.3.7")
+    {event, _} = Keila.EventsTestHelper.published_event!(project)
+    path = Routes.event_path(conn, :attendance_print, project.id, event.id)
+    conn = conn |> recycle() |> get(path)
+    refute html_response(conn, 200) =~ "data-whats-new"
+    assert WhatsNew.pending(user.id, "en")
+    conn = conn |> recycle() |> get(Routes.project_path(conn, :index))
+    assert html_response(conn, 200) =~ "data-whats-new"
+    refute WhatsNew.pending(user.id, "en")
+  end
+
   test "new users get no window", %{conn: conn} do
     {_root, user} = with_seed()
     conn = with_login(conn, user: user)

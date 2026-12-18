@@ -75,7 +75,7 @@ defmodule KeilaWeb.LiveAuth do
       # "token" is the one of the connecting browser, never of the page.
       auth = session["auth"] && Map.put(session["auth"], :token, session["token"])
 
-      if authorized?(auth) do
+      if authorized?(auth) and not resting?(auth) do
         Phoenix.PubSub.subscribe(Keila.PubSub, topic(auth.user_id))
         Phoenix.PubSub.subscribe(Keila.PubSub, "live_auth")
 
@@ -85,7 +85,7 @@ defmodule KeilaWeb.LiveAuth do
          |> attach_hook(:live_auth, :handle_event, &check_event/3)
          |> attach_hook(:live_auth, :handle_info, &check_message/2)}
       else
-        {:halt, redirect(socket, to: @sign_in)}
+        {:halt, redirect(socket, to: if(authorized?(auth), do: "/", else: @sign_in))}
       end
     else
       {:cont, socket}
@@ -106,6 +106,13 @@ defmodule KeilaWeb.LiveAuth do
       resting?(socket.assigns[:live_auth]) -> {:halt, redirect(socket, to: "/")}
       true -> {:halt, redirect(socket, to: @sign_in)}
     end
+  end
+
+  # Eventletter: the editors are components, their events do not pass the hook
+  # for events. What they pass on to the page is checked here.
+  defp check_message(message, socket)
+       when is_tuple(message) and elem(message, 0) in [:email_editor, :email_dialog] do
+    if allowed?(socket), do: {:cont, socket}, else: check_event(nil, nil, socket)
   end
 
   defp check_message(_message, socket), do: {:cont, socket}

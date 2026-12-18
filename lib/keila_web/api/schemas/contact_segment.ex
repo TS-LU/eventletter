@@ -53,7 +53,7 @@ defmodule KeilaWeb.Api.Schemas.ContactsSegment.CreateParams do
 
   @properties KeilaWeb.Api.Schemas.ContactsSegment.properties()
   @allowed_properties [:name, :filter]
-  build_open_api_schema(@properties, only: @allowed_properties, require: [:name, :filter])
+  build_open_api_schema(@properties, only: @allowed_properties, required: [:name, :filter])
 end
 
 defmodule KeilaWeb.Api.Schemas.ContactsSegment.UpdateParams do

@@ -18,24 +18,42 @@ defmodule Keila.ProjectOverview do
   @doc "Figures of each project, keyed by project id."
   @spec summaries([Keila.Projects.Project.t()], DateTime.t()) :: %{any() => summary()}
   def summaries(projects, now \\ DateTime.utc_now()) do
-    Map.new(projects, fn %{id: id} ->
+    ids = Enum.map(projects, & &1.id)
+
+    settings =
+      from(s in Themes.ThemeSettings, where: s.project_id in ^ids)
+      |> Repo.all()
+      |> Map.new(&{&1.project_id, &1})
+
+    contacts =
+      from(c in Contacts.Contact,
+        where: c.project_id in ^ids,
+        group_by: c.project_id,
+        select: {c.project_id, count(c.id)}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    events = Events.next_events_by_project(ids, now)
+
+    campaigns =
+      from(c in Campaign,
+        where: c.project_id in ^ids and not is_nil(c.sent_at),
+        distinct: c.project_id,
+        order_by: [desc: c.sent_at, desc: c.id],
+        select: {c.project_id, %{subject: c.subject, sent_at: c.sent_at}}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    Map.new(ids, fn id ->
       {id,
        %{
-         theme: Themes.get_theme(id),
-         contacts: Contacts.get_project_contacts_count(id),
-         next_event: Events.get_next_event(id, now),
-         last_campaign: last_sent_campaign(id)
+         theme: Themes.preview_theme(id, settings[id] || %Themes.ThemeSettings{project_id: id}),
+         contacts: Map.get(contacts, id, 0),
+         next_event: events[id],
+         last_campaign: campaigns[id]
        }}
     end)
-  end
-
-  defp last_sent_campaign(project_id) do
-    from(c in Campaign,
-      where: c.project_id == ^project_id and not is_nil(c.sent_at),
-      order_by: [desc: c.sent_at],
-      limit: 1,
-      select: %{subject: c.subject, sent_at: c.sent_at}
-    )
-    |> Repo.one()
   end
 end

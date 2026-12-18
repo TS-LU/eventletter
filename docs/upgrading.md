@@ -20,6 +20,65 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.5.0
+
+The update adds indexes on `poll_notifications.message_id` and `tokens` and
+the column `events_registrations.message_id`. The columns for the link of an event and for
+the earlier state in its history become `text`. Rolling this back is refused while longer values exist. Sign-ups that still wait for their
+confirmation are linked to the confirmation email.
+
+A negative `MESSAGE_RETENTION_DAYS` now stops the application at start. Set it
+to zero or a positive number of days before the update.
+
+New: `SMTP_MAX_CONNECTIONS` limits the SMTP connections the instance holds open at the same time. The default is 3, allowed are 1 to 5 (before, up to 100 delivery jobs ran in parallel). A large campaign is sent a little slower, but mail servers with a low limit per client no longer refuse connections. Set a higher value if your mail server allows it.
+
+If you use the Mailpit add-on, update `deploy/compose.mailpit.yaml` together
+with the image.
+
+A new installation now needs `KEILA_PASSWORD` for its first start; it no longer
+prints a generated password to the log. Installations that already have data are
+not affected. With `URL_SCHEMA=https` the session cookie is now only sent over
+HTTPS.
+
+Registration now accepts first and last names of up to 50 characters, as
+contacts do. A confirmation link for a longer name that was sent before the
+update fails; the person has to register again.
+
+The application in the container no longer runs as root. It runs as the user
+with the number 1001. At every start the container hands the files in
+`USER_CONTENT_DIR` to this user and then drops its rights. The existing
+`uploads` volume needs no manual step.
+
+- The Erlang node of the application only listens inside its own container.
+  `docker compose exec eventletter /opt/app/bin/keila rpc` works as before.
+- If you mount a folder of the host there instead of a volume, its files now
+  belong to the user 1001.
+- Files that you copy into the folder while the application runs are handed
+  over at the next start. The restore steps in [backup.md](backup.md) stay as
+  they are.
+- If other files of the container are mounted read-only into the application,
+  for example a certificate or a status file, the user 1001 has to be able to
+  read them.
+- If you start the image with your own `--user`, the container changes no
+  files. Make sure that user can write to `USER_CONTENT_DIR`.
+
+Also in this version:
+
+- Confirmation and withdrawal links of forms work only after a click on the
+  page that opens, also links in emails that were already sent.
+- A public form without double opt-in no longer overwrites stored values of an
+  existing contact and no longer reactivates one that unsubscribed. Use double
+  opt-in if people should be able to change their data or sign up again.
+- A segment cannot be deleted while a campaign that is not sent yet, also one
+  in the trash, uses it. The API answers `segment_in_use`.
+- If you send with Amazon SES, set `SES_SNS_TOPIC_ARNS` to your own SNS topics.
+  See [configuration.md](configuration.md).
+- A `SECRET_KEY_BASE` with fewer than 64 characters now stops the
+  application at start. Such a key never worked for signing in.
+- `TRASH_DAYS` now has to be a positive number of days if it is set.
+- Creating an API key or an instance key and signing in as another user ask for
+  the password again.
+
 ### 0.4.6
 
 - The update creates two indexes on the participant lists of events and polls.

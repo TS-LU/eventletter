@@ -3,7 +3,7 @@
   <div class="flex flex-wrap items-center gap-4 mb-4">
     <h2 class="sr-only">{dgettext("eventletter", "Participants")}</h2>
     <%!-- ADR 0009: manual reminder, through the send check --%>
-    <%= if @event.state == :published do %>
+    <%= if @event.state == :published and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
       <a
         href={Routes.event_send_path(@conn, :new, project_id, @event.id, kind: :reminder)}
         class="button button--text"
@@ -42,7 +42,9 @@
         placeholder={dgettext("eventletter", "Search by name")}
         class="text-black"
       />
-      <button class="button button--text">{render_icon(:search)}</button>
+      <button class="button button--text" aria-label={dgettext("eventletter", "Search by name")}>
+        {render_icon(:search)}
+      </button>
       <%= if @delivery_failed_count > 0 and not @delivery_failed? do %>
         <a
           href={
@@ -138,7 +140,9 @@
                   {local_datetime_tag(p.replied_at)} {replied_by_label(p.replied_by)}
                 <% end %>
               </td>
-              <% actions? = p.contact && can_edit?(@event) && p.state != :cancelled_by_organiser %>
+              <% actions? =
+                p.contact && KeilaWeb.EventletterPermissions.may?(@conn, :edit) &&
+                  can_edit?(@event) && p.state != :cancelled_by_organiser %>
               <td class="py-2" data-cell="actions" data-empty={!actions?}>
                 <%= if actions? do %>
                   <details class="relative">
@@ -146,7 +150,7 @@
                       {dgettext("eventletter", "More")}
                     </summary>
                     <div class="flex flex-col items-start gap-1 mt-1">
-                      <%= if @event.reply_mode != :info and @event.state == :published and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
+                      <%= if @event.reply_mode != :info and @event.state == :published and KeilaWeb.EventletterPermissions.may?(@conn, :edit) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or not Keila.Events.someone_may_move_up?(@event)) do %>
                         <%= for {action, label} <- [{"accept", dgettext("eventletter", "Accept")}, {"decline", dgettext("eventletter", "Decline")}] ++ if(@event.reply_mode == :explicit and @event.allow_maybe, do: [{"maybe", dgettext("eventletter", "Maybe")}], else: []) do %>
                           <.form
                             for={%{}}
@@ -159,6 +163,7 @@
                           </.form>
                         <% end %>
                         <.form
+                          :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
                           for={%{}}
                           action={
                             Routes.event_path(@conn, :revoke_link, project_id, @event.id, p.id)
@@ -178,6 +183,7 @@
                         </.form>
                       <% end %>
                       <.form
+                        :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
                         for={%{}}
                         action={
                           Routes.event_path(@conn, :mark_delivery, project_id, @event.id, p.id)
@@ -212,6 +218,11 @@
                         </button>
                       </.form>
                       <.form
+                        :if={
+                          KeilaWeb.EventletterPermissions.may?(@conn, :manage) or
+                            (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and
+                               @event.state == :draft and is_nil(@event.invitations_sent_at))
+                        }
                         for={%{}}
                         action={
                           Routes.event_path(

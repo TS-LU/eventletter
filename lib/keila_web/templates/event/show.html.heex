@@ -35,6 +35,7 @@
       "Before it can open, the privacy settings need to be completed:"
     )}
     <a
+      :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
       class="underline"
       href={Routes.project_settings_path(@conn, :show, project_id, "privacy")}
     >
@@ -72,7 +73,10 @@
 </div>
 
 <%!-- One main action for the state of the event; the rest under "More" --%>
-<% main = main_action(@event, @pending_update?) %>
+<% main =
+  if KeilaWeb.EventletterPermissions.may?(@conn, :edit),
+    do: main_action(@event, @pending_update?),
+    else: :attendance %>
 <div class="container flex flex-wrap items-center gap-2 mb-6" id="actions">
   <%= case main do %>
     <% :send_invitations -> %>
@@ -114,7 +118,7 @@
       </a>
     <% nil -> %>
   <% end %>
-  <%= if can_edit?(@event) do %>
+  <%= if can_edit?(@event) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and @event.state == :draft and is_nil(@event.invitations_sent_at))) do %>
     <a href={Routes.event_path(@conn, :edit, project_id, @event.id)} class="button">
       {render_icon(:pencil_alt)}
       {dgettext("eventletter", "Edit")}
@@ -124,13 +128,17 @@
       {dgettext("eventletter", "Add invitees")}
     </a>
   <% end %>
-  <details class="relative" id="more-actions">
+  <details
+    :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+    class="relative"
+    id="more-actions"
+  >
     <summary class="button button--text cursor-pointer">
       {render_icon(:dots_horizontal)}
       {dgettext("eventletter", "More")}
     </summary>
     <div class="absolute z-10 mt-1 flex flex-col items-start gap-1 p-2 bg-gray-800 ring ring-gray-700 min-w-max">
-      <%= if can_edit?(@event) do %>
+      <%= if can_edit?(@event) and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
         <a
           href={Routes.event_email_path(@conn, :show, project_id, @event.id)}
           class="button button--text"
@@ -159,6 +167,7 @@
       <% end %>
       <%!-- ADR 0010: keep this event as a template, also after it took place --%>
       <.form
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
         for={%{}}
         action={Routes.event_template_path(@conn, :from_event, project_id, @event.id)}
         method="post"
@@ -168,13 +177,17 @@
           {dgettext("eventletter", "Save as template")}
         </button>
       </.form>
-      <.form for={%{}} action={Routes.event_path(@conn, :duplicate, project_id, @event.id)}>
+      <.form
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+        for={%{}}
+        action={Routes.event_path(@conn, :duplicate, project_id, @event.id)}
+      >
         <button class="button button--text">
           {render_icon(:duplicate)}
           {dgettext("eventletter", "Duplicate")}
         </button>
       </.form>
-      <%= if @event.state != :archived do %>
+      <%= if @event.state != :archived and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
         <.form for={%{}} action={Routes.event_path(@conn, :archive, project_id, @event.id)}>
           <button
             class="button button--text"
@@ -190,7 +203,7 @@
           </button>
         </.form>
       <% end %>
-      <%= if can_edit?(@event) do %>
+      <%= if can_edit?(@event) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
         <a
           href={Routes.event_path(@conn, :cancel, project_id, @event.id)}
           class="button button--text"
@@ -199,7 +212,7 @@
           {dgettext("eventletter", "Cancel event")}
         </a>
       <% end %>
-      <%= if @event.state == :draft and is_nil(@event.invitations_sent_at) do %>
+      <%= if @event.state == :draft and is_nil(@event.invitations_sent_at) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
         <.form
           for={%{}}
           action={Routes.event_path(@conn, :delete, project_id, @event.id)}

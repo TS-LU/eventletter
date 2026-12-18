@@ -16,9 +16,12 @@ defmodule KeilaWeb.AccountController do
     # Eventletter: a new password needs the current password and, with
     # two-factor sign-in, a code, so a taken-over session cannot lock out
     # the user.
-    with :ok <- check_reauthentication(user, user_params),
+    with :ok <- KeilaWeb.StepUp.confirm(user, user_params),
          {:ok, user} <- Auth.update_user_password(user.id, params) do
       Keila.TwoFactor.NoticeWorker.enqueue(user.id, :password_changed)
+
+      # Open pages of other sessions stop at once
+      KeilaWeb.LiveAuth.recheck(user.id)
 
       conn
       |> start_auth_session(user.id,
@@ -51,45 +54,6 @@ defmodule KeilaWeb.AccountController do
 
       {:error, changeset} ->
         render_edit(conn, changeset)
-    end
-  end
-
-  # Eventletter: see post_edit/2
-  defp check_reauthentication(user, params) do
-    credentials = %{"email" => user.email, "password" => params["current_password"] || ""}
-
-    with {:ok, %Auth.User{id: id}} when id == user.id <-
-           Auth.find_user_by_credentials(credentials),
-         :ok <- check_code(user, params["code"]) do
-      :ok
-    else
-      {:error, :code, message} ->
-        {:error, :code, message}
-
-      _ ->
-        {:error, :current_password, dgettext("two_factor", "The password is not correct.")}
-    end
-  end
-
-  defp check_code(user, code) do
-    if Keila.TwoFactor.code_required?(user.id) do
-      case Keila.TwoFactor.verify(user.id, code || "") do
-        {:ok, _kind} ->
-          :ok
-
-        {:error, :locked} ->
-          {:error, :code,
-           dgettext(
-             "two_factor",
-             "Too many wrong codes. Please wait %{minutes} minutes before you try again.",
-             minutes: Keila.TwoFactor.lock_minutes()
-           )}
-
-        {:error, _} ->
-          {:error, :code, dgettext("two_factor", "The code is not correct or was already used.")}
-      end
-    else
-      :ok
     end
   end
 

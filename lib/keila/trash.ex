@@ -164,6 +164,7 @@ defmodule Keila.Trash do
   def list(project_id, opts \\ []) do
     from(e in Entry,
       where: e.project_id == ^project_id,
+      where: e.expires_at > ^DateTime.utc_now(:second),
       order_by: [desc: e.deleted_at, desc: e.id],
       select: struct(e, [:id, :project_id, :kind, :item_id, :label, :deleted_at, :expires_at])
     )
@@ -182,6 +183,7 @@ defmodule Keila.Trash do
   def counts(project_id) do
     from(e in Entry,
       where: e.project_id == ^project_id,
+      where: e.expires_at > ^DateTime.utc_now(:second),
       group_by: e.kind,
       select: {e.kind, count(e.id)}
     )
@@ -219,6 +221,7 @@ defmodule Keila.Trash do
          %Entry{} = entry <-
            from(e in Entry,
              where: e.id == ^entry_id and e.project_id == ^project_id,
+             where: e.expires_at > ^DateTime.utc_now(:second),
              lock: "FOR UPDATE"
            )
            |> Repo.one() do
@@ -348,6 +351,31 @@ defmodule Keila.Trash do
       [event_id]
     ).rows
     |> List.flatten()
+  end
+
+  @doc """
+  Labels of the trashed campaigns of the projects that use one of the segments.
+  A restored campaign is a draft again, also one that was sent, and without its
+  segment it would go to all contacts.
+  """
+  def unsent_campaign_labels(project_ids, segment_ids) do
+    # the snapshot holds the numbers of the database
+    segment_ids = raw_ids(Keila.Contacts.Segment.Id, segment_ids)
+
+    # an expired entry cannot be restored, so it needs no segment any more
+    from(e in Entry,
+      where: e.kind == :campaign and e.project_id in ^project_ids,
+      where: e.expires_at > ^DateTime.utc_now(:second),
+      order_by: e.id
+    )
+    |> Repo.all()
+    |> Enum.filter(fn entry ->
+      Enum.any?(
+        rows(entry, "mailings_campaigns"),
+        &(&1["segment_id"] in segment_ids)
+      )
+    end)
+    |> Enum.map(& &1.label)
   end
 
   defp rows(entry, table) do

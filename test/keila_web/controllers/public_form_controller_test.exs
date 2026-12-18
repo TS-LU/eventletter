@@ -91,7 +91,8 @@ defmodule KeilaWeb.PublicFormControllerTest do
       assert [contact] = Contacts.get_project_contacts(project.id)
       assert contact.id == existing_contact.id
       assert contact.status == :active
-      assert contact.first_name == params["first_name"]
+      # Eventletter: a stored value is not overwritten by the public form
+      assert contact.first_name == existing_contact.first_name
       assert contact.last_name == existing_contact.last_name
     end
 

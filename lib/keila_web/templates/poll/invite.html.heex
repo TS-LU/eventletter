@@ -30,7 +30,12 @@
       <p class="text-gray-400">{dgettext("polls", "There are no segments yet.")}</p>
     <% end %>
     <label class="flex items-center gap-2 text-sm text-gray-300">
-      <input type="checkbox" name="include_inactive" value="true" />
+      <input
+        type="checkbox"
+        name="include_inactive"
+        value="true"
+        checked={@conn.params["include_inactive"] == "true"}
+      />
       {dgettext("polls", "Also include unsubscribed and unreachable contacts")}
     </label>
     <div>

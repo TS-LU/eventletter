@@ -156,6 +156,15 @@ defmodule KeilaWeb.ArchiveControllerTest do
     path
   end
 
+  test "an orphaned reply stays out of the dated history", context do
+    [person] = Events.get_event_participants(context.event)
+    Events.audit(context.event, person, :system, "reply_changed", "pending", "accepted")
+    Keila.Repo.delete!(person)
+    document = build(:event, context.event, context)
+    refute everything(document) =~ "reply_changed"
+    assert everything(document) =~ "Changes of single replies, not listed: 1"
+  end
+
   test "an email shows its text as written, not as code", context do
     campaign = Keila.Mailings.get_project_campaign(context.project.id, context.campaign.id)
     document = build(:email, campaign, context)
@@ -176,6 +185,19 @@ defmodule KeilaWeb.ArchiveControllerTest do
       refute text =~ "/preview/", "#{kind} keeps the sample link"
       assert text =~ "[personal link]"
     end
+  end
+
+  test "a chosen whole day keeps the date in the poll time zone", context do
+    {:ok, _} = ProjectSettings.update(context.project.id, %{"time_zone" => "Etc/UTC"})
+    [option] = Keila.Repo.preload(context.poll, :options).options
+
+    Keila.Repo.update!(
+      Ecto.Changeset.change(option, all_day: true, starts_at: ~U[2099-03-01 23:00:00Z])
+    )
+
+    poll = Keila.Repo.update!(Ecto.Changeset.change(context.poll, chosen_option_id: option.id))
+    document = build(:poll, Keila.Repo.reload!(poll), context)
+    assert ["Fixed date", "2099-03-02"] in document.meta
   end
 
   test "attached PDF files are embedded and shown page by page", context do

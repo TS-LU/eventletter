@@ -32,6 +32,23 @@ defmodule Keila.Contacts.ContactsFormParamsTest do
     end
   end
 
+  test "expired signups cannot be confirmed and are removed with their messages", %{form: form} do
+    {:ok, expired} = Contacts.create_form_params(form.id, @params)
+    {:ok, pending} = Contacts.create_form_params(form.id, @params)
+
+    expired
+    |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(:second), -1, :second))
+    |> Repo.update!()
+
+    message = insert!(:message, project_id: form.project_id, form_params_id: expired.id)
+    refute Contacts.get_form_params(expired.id)
+    refute Contacts.get_and_delete_form_params(expired.id)
+    assert {:ok, {1, _}} = Contacts.purge_expired_form_params()
+    refute Repo.reload(expired)
+    refute Repo.reload(message)
+    assert pending == Contacts.get_form_params(pending.id)
+  end
+
   describe "get_and_delete_form_params/1" do
     @describetag :double_opt_in
     test "retrieves and deletes FormParams entity", %{form: form} do

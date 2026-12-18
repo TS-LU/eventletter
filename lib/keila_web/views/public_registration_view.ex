@@ -27,7 +27,7 @@ defmodule KeilaWeb.PublicRegistrationView do
     text =
       dgettext(
         "events",
-        "We use your name and email address to register you for this event and to send you the confirmation and messages about it. Without these details, registration is not possible. We delete them %{period} after the event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object.",
+        "We need your name and email address to register you and send you the confirmation and messages about this event. We delete contacts kept solely for registrations %{period} after their last event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object.",
         period: period_text(settings),
         controller: controller_line(settings)
       )

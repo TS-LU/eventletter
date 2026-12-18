@@ -108,12 +108,12 @@ defmodule Keila.Setup do
   defp sender_value?({_, value}), do: is_binary(value) and String.trim(value) != ""
 
   defp set_up(email, name, sender) do
-    with false <- is_nil(Auth.root_group()),
+    with true <- Repo.exists?(Auth.Group.root_query()),
          {:ok, user, project, created} <- project(email, name),
          {:ok, sender_result} <- ensure_sender(project, sender) do
       {:ok, Map.merge(result(user, project, created), sender_result)}
     else
-      true -> {:error, :not_initialised}
+      false -> {:error, :not_initialised}
       error -> error
     end
   end

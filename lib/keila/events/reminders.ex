@@ -170,7 +170,7 @@ defmodule Keila.Events.Reminders do
       from(r in ReminderRule,
         join: e in Event,
         on: e.id == r.event_id,
-        where: r.enabled and e.state == :published and not is_nil(e.invitations_sent_at),
+        where: r.enabled and e.state == :published,
         where:
           (r.kind == :before_event and e.starts_at > ^now) or
             (r.kind == :before_deadline and e.reply_deadline > ^now),
@@ -187,23 +187,34 @@ defmodule Keila.Events.Reminders do
   defp write_notifications(rule, event) do
     participants = rule |> recipients_query(event) |> Repo.all()
 
-    count =
-      Enum.count(participants, fn participant ->
-        %{
-          project_id: event.project_id,
-          event_id: event.id,
-          participant_id: participant.id,
-          kind: :reminder,
-          event_version: event.version,
-          reminder_rule_id: rule.id
-        }
-        |> Notification.creation_changeset()
-        |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
-        |> inserted?()
-      end)
+    # Eventletter: written and queued together, a stop in between leaves nothing behind
+    {:ok, count} =
+      Repo.transaction(
+        fn ->
+          count = insert_reminders(rule, event, participants)
+          if count > 0, do: Events.enqueue_pending_notifications(event)
+          count
+        end,
+        timeout: :timer.minutes(5)
+      )
 
-    if count > 0, do: Events.enqueue_pending_notifications(event)
     count
+  end
+
+  defp insert_reminders(rule, event, participants) do
+    Enum.count(participants, fn participant ->
+      %{
+        project_id: event.project_id,
+        event_id: event.id,
+        participant_id: participant.id,
+        kind: :reminder,
+        event_version: event.version,
+        reminder_rule_id: rule.id
+      }
+      |> Notification.creation_changeset()
+      |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
+      |> inserted?()
+    end)
   end
 
   # With `on_conflict: :nothing`, an existing row comes back without an id.
@@ -217,7 +228,7 @@ defmodule Keila.Events.Reminders do
   defp recipients_query(%ReminderRule{} = rule, %Event{id: event_id} = event) do
     invited =
       from(n in Notification,
-        where: n.event_id == ^event_id and n.kind == :invitation,
+        where: n.event_id == ^event_id and n.kind in [:invitation, :confirmation],
         select: n.participant_id
       )
       |> then(fn query ->
@@ -280,24 +291,32 @@ defmodule Keila.Events.Reminders do
     if event.state != :published do
       {:error, :event_closed}
     else
-      count =
-        event
-        |> manual_recipients(now)
-        |> Enum.count(fn participant ->
-          %{
-            project_id: event.project_id,
-            event_id: event.id,
-            participant_id: participant.id,
-            kind: :reminder,
-            event_version: event.version,
-            dedupe_key: manual_key(participant, now)
-          }
-          |> Notification.creation_changeset()
-          |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
-          |> inserted?()
-        end)
+      {:ok, count} =
+        Repo.transaction(
+          fn ->
+            count =
+              event
+              |> manual_recipients(now)
+              |> Enum.count(fn participant ->
+                %{
+                  project_id: event.project_id,
+                  event_id: event.id,
+                  participant_id: participant.id,
+                  kind: :reminder,
+                  event_version: event.version,
+                  dedupe_key: manual_key(participant, now)
+                }
+                |> Notification.creation_changeset()
+                |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
+                |> inserted?()
+              end)
 
-      if count > 0, do: Events.enqueue_pending_notifications(event)
+            if count > 0, do: Events.enqueue_pending_notifications(event)
+            count
+          end,
+          timeout: :timer.minutes(5)
+        )
+
       {:ok, count}
     end
   end
@@ -312,7 +331,7 @@ defmodule Keila.Events.Reminders do
   defp manual_recipients_query(%Event{id: event_id}, now) do
     invited =
       from(n in Notification,
-        where: n.event_id == ^event_id and n.kind == :invitation,
+        where: n.event_id == ^event_id and n.kind in [:invitation, :confirmation],
         select: n.participant_id
       )
 
@@ -342,16 +361,25 @@ defmodule Keila.Events.Reminders do
   and is enabled, and for `only_open` rules the participant has not replied.
   """
   @spec still_applies?(Notification.t(), Participant.t()) :: boolean()
-  def still_applies?(%Notification{kind: kind}, _participant) when kind != :reminder, do: true
+  @spec still_applies?(Notification.t(), Participant.t(), Event.t() | nil) :: boolean()
+  def still_applies?(notification, participant, event \\ nil)
+  def still_applies?(%Notification{kind: kind}, _participant, _) when kind != :reminder, do: true
 
-  def still_applies?(%Notification{reminder_rule_id: nil, dedupe_key: key}, participant) do
+  def still_applies?(%Notification{reminder_rule_id: nil, dedupe_key: key}, participant, _) do
     manual_key?(key) and is_nil(participant.replied_at)
   end
 
-  def still_applies?(%Notification{reminder_rule_id: rule_id}, %Participant{} = participant) do
-    case Repo.get(ReminderRule, rule_id) do
-      %ReminderRule{enabled: true, only_open: true} -> is_nil(participant.replied_at)
-      %ReminderRule{enabled: true} -> true
+  def still_applies?(
+        %Notification{reminder_rule_id: rule_id},
+        %Participant{} = participant,
+        event
+      ) do
+    with %ReminderRule{enabled: true} = rule <- Repo.get(ReminderRule, rule_id),
+         %Event{} = current <- event || Repo.get(Event, participant.event_id),
+         %DateTime{} = until_at <- anchor(rule, current) do
+      DateTime.compare(DateTime.utc_now(), until_at) == :lt and
+        (not rule.only_open or is_nil(participant.replied_at))
+    else
       _ -> false
     end
   end

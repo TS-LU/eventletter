@@ -26,7 +26,9 @@ stored role is gone, is responsible.
 
 What is already on its way is changed only by a responsible member: a
 scheduled email, an event with sent invitations, a date poll that was started
-and a layout that a scheduled email or a published event uses.
+and a layout that a scheduled email, a published event or a started date poll
+uses. The same applies to a reply that could give a place to someone on the
+waiting list, and to deleting files of a campaign template.
 
 ## Good to know
 

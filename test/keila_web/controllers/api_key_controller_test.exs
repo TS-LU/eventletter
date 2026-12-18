@@ -34,7 +34,11 @@ defmodule KeilaWeb.ApiKeyControllerTest do
       conn =
         post(
           conn,
-          Routes.api_key_path(conn, :create, project.id, %{"api_key" => %{"name" => "Foo"}})
+          Routes.api_key_path(conn, :create, project.id),
+          %{
+            "api_key" => %{"name" => "Foo"},
+            "step_up" => %{"current_password" => "BatteryHorseStaple"}
+          }
         )
 
       assert html_response(conn, 200) =~
@@ -42,12 +46,36 @@ defmodule KeilaWeb.ApiKeyControllerTest do
     end
   end
 
+  test "no key without the password", %{conn: conn} do
+    {conn, project} = with_login_and_project(conn)
+    path = Routes.api_key_path(conn, :create, project.id)
+    wrong = %{"current_password" => "not the password"}
+
+    for step_up <- [nil, wrong] do
+      response = post(conn, path, %{"api_key" => %{"name" => "Foo"}, "step_up" => step_up})
+      assert html_response(response, 400) =~ "The password is not correct."
+    end
+
+    assert Auth.get_user_project_api_keys(conn.assigns.current_user.id, project.id) == []
+  end
+
+  test "the root option selects an administrator", %{conn: conn} do
+    conn = with_login(conn, root: true)
+    assert conn.assigns.is_admin?
+  end
+
   describe "rights of a new key" do
     test "are read only unless more is chosen", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
+      refute conn.assigns.is_admin?
       path = Routes.api_key_path(conn, :create, project.id)
 
-      conn = post(conn, path, %{"api_key" => %{"name" => "Sends", "rights" => ["send"]}})
+      params = %{
+        "api_key" => %{"name" => "Sends", "rights" => ["send"]},
+        "step_up" => %{"current_password" => "BatteryHorseStaple"}
+      }
+
+      conn = post(conn, path, params)
       assert html_response(conn, 200) =~ "Read, Send emails"
 
       [token] = Auth.get_user_project_api_keys(conn.assigns.current_user.id, project.id)

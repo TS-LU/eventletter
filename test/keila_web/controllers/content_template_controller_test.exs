@@ -63,18 +63,32 @@ defmodule KeilaWeb.ContentTemplateControllerTest do
   end
 
   test "save a campaign as template from the campaign editor", %{conn: conn, project: project} do
-    campaign = insert!(:mailings_campaign, project_id: project.id, subject: "Committee")
+    campaign =
+      insert!(:mailings_campaign,
+        project_id: project.id,
+        subject: "Committee",
+        settings: %{type: :mjml},
+        mjml_body: "<mjml><mj-body></mj-body></mjml>"
+      )
 
     conn = get(conn, Routes.campaign_path(conn, :edit, project.id, campaign.id))
     {:ok, lv, html} = live(conn)
     assert html =~ "Save as template"
 
-    lv |> element("#campaign") |> render_change(%{campaign: %{subject: "Committee [DATE]"}})
-    lv |> element("button[phx-click=save-as-template]") |> render_click()
+    assert has_element?(lv, "button[form=campaign][name=save_as][value=template][type=submit]")
+
+    render_submit(lv, "save", %{
+      "save_as" => "template",
+      "campaign" => %{
+        "subject" => "Committee [DATE]",
+        "mjml_body" => "<mjml><mj-body><mj-section/></mj-body></mjml>"
+      }
+    })
 
     [template] = ContentTemplates.list_project_templates(project.id)
     assert template.name == "Committee [DATE]"
     assert template.payload["subject"] == "Committee [DATE]"
+    assert template.payload["mjml_body"] == "<mjml><mj-body><mj-section/></mj-body></mjml>"
 
     assert_redirect(
       lv,
@@ -83,6 +97,22 @@ defmodule KeilaWeb.ContentTemplateControllerTest do
     )
 
     assert Mailings.get_campaign(campaign.id).subject == "Committee"
+    assert Mailings.get_campaign(campaign.id).mjml_body == "<mjml><mj-body></mj-body></mjml>"
+  end
+
+  test "a visual campaign keeps its editor in the template", %{conn: conn, project: project} do
+    campaign =
+      insert!(:mailings_campaign,
+        project_id: project.id,
+        data: %{"editor" => "visual"},
+        settings: %{type: :mjml},
+        mjml_body: KeilaWeb.VisualEditor.starter_body()
+      )
+
+    {:ok, template} = ContentTemplates.create_template_from_campaign(campaign, "Visual")
+    conn = get(conn, Routes.content_template_path(conn, :edit, project.id, template.id))
+    {:ok, lv, _html} = live(conn)
+    assert has_element?(lv, "[phx-hook=VisualMjmlEditor]")
   end
 
   test "duplicate and delete", %{conn: conn, project: project} do

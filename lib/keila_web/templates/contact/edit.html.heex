@@ -22,7 +22,7 @@
       >
         {gettext("Cancel")}
       </a>
-      <%= if assigns[:contact] do %>
+      <%= if assigns[:contact] && KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
         <.delete_form
           struct={@contact}
           as={:contact}
@@ -37,6 +37,7 @@
         </.delete_button>
       <% end %>
       <button
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
         form="form"
         class="button button--cta button--large"
         @click="setUnsavedReminder(false)"
@@ -63,77 +64,80 @@
       x-data
       @change="setUnsavedReminder(true)"
     >
-      <div class="form-row">
-        {label(f, :email, gettext("Email"))}
-        <%= with_validation(f, :email) do %>
-          {text_input(f, :email,
-            placeholder: gettext("subscriber@example.com"),
-            class: "text-black",
-            autofocus: true
-          )}
-        <% end %>
-      </div>
-      <div class="form-row">
-        {label(f, :first_name, gettext("First name"))}
-        <%= with_validation(f, :first_name) do %>
-          {text_input(f, :first_name, placeholder: gettext("Jane"), class: "text-black")}
-        <% end %>
-        {label(f, :last_name, gettext("Last name"))}
-        <%= with_validation(f, :last_name) do %>
-          {text_input(f, :last_name, placeholder: gettext("Doe"), class: "text-black")}
-        <% end %>
-      </div>
-      <%= if assigns[:contact] do %>
+      <fieldset
+        class="flex flex-col gap-4 min-w-0"
+        disabled={not KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+      >
         <div class="form-row">
-          {label(f, :status, gettext("Status"))}
-          <%= with_validation(f, :status) do %>
-            {select(
-              f,
-              :status,
-              [
-                {gettext("active"), :active},
-                {gettext("unsubscribed"), :unsubscribed},
-                {gettext("unreachable"), :unreachable}
-              ],
+          {label(f, :email, gettext("Email"))}
+          <%= with_validation(f, :email) do %>
+            {text_input(f, :email,
+              placeholder: gettext("subscriber@example.com"),
+              class: "text-black",
+              autofocus: true
+            )}
+          <% end %>
+        </div>
+        <div class="form-row">
+          {label(f, :first_name, gettext("First name"))}
+          <%= with_validation(f, :first_name) do %>
+            {text_input(f, :first_name, placeholder: gettext("Jane"), class: "text-black")}
+          <% end %>
+          {label(f, :last_name, gettext("Last name"))}
+          <%= with_validation(f, :last_name) do %>
+            {text_input(f, :last_name, placeholder: gettext("Doe"), class: "text-black")}
+          <% end %>
+        </div>
+        <%= if assigns[:contact] do %>
+          <div class="form-row">
+            {label(f, :status, gettext("Status"))}
+            <%= with_validation(f, :status) do %>
+              {select(
+                f,
+                :status,
+                [
+                  {gettext("active"), :active},
+                  {gettext("unsubscribed"), :unsubscribed},
+                  {gettext("unreachable"), :unreachable}
+                ],
+                class: "text-black"
+              )}
+            <% end %>
+          </div>
+        <% end %>
+        <div class="form-row">
+          {label(f, :data, gettext("Data"))}
+          <span class="block text-sm mb-2">
+            {gettext("You can add any JSON object as custom data to your contacts.")}
+          </span>
+          <%= with_validation(f, :data) do %>
+            <%= if assigns[:data] do %>
+              {textarea(f, :data,
+                value: @data,
+                class: "text-white bg-gray-900",
+                rows: 5
+              )}
+            <% else %>
+              {textarea(f, :data, class: "text-white bg-gray-900", rows: 5)}
+            <% end %>
+          <% end %>
+        </div>
+        <div class="form-row">
+          <%!-- Eventletter: the label belongs to its own field --%>
+          {label(f, :external_id, gettext("External ID"))}
+          <span class="block text-sm mb-2">
+            {gettext(
+              "The external ID allows updating the contact profile from an external source even if its email address changes."
+            )}
+          </span>
+          <%= with_validation(f, :external_id) do %>
+            {text_input(f, :external_id,
+              placeholder: gettext("920207"),
               class: "text-black"
             )}
           <% end %>
         </div>
-      <% end %>
-      <div class="form-row">
-        {label(f, :data, gettext("Data"))}
-        <span class="block text-sm mb-2">
-          {gettext("You can add any JSON object as custom data to your contacts.")}
-        </span>
-        <%= with_validation(f, :data) do %>
-          <%= if assigns[:data] do %>
-            {textarea(f, :data,
-              value: @data,
-              class: "text-white bg-gray-900",
-              x_data: "{}",
-              x_init: "$el.value = $el.value && JSON.stringify(JSON.parse($el.value), null, 2)",
-              rows: 5
-            )}
-          <% else %>
-            {textarea(f, :data, class: "text-white bg-gray-900", rows: 5)}
-          <% end %>
-        <% end %>
-      </div>
-      <div class="form-row">
-        {label(f, :email, gettext("External ID"))}
-        <span class="block text-sm mb-2">
-          {gettext(
-            "The external ID allows updating the contact profile from an external source even if its email address changes."
-          )}
-        </span>
-        <%= with_validation(f, :external_id) do %>
-          {text_input(f, :external_id,
-            placeholder: gettext("920207"),
-            class: "text-black",
-            autofocus: true
-          )}
-        <% end %>
-      </div>
+      </fieldset>
     </.form>
   </div>
 

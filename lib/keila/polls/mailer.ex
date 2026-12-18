@@ -54,19 +54,16 @@ defmodule Keila.Polls.Mailer do
   defp do_send_invitations(poll) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
-    Repo.transaction(fn ->
-      participants = uninvited(poll)
+    enqueue_new(fn ->
+      Enum.map(uninvited(poll), fn participant ->
+        id = insert_notification(poll, participant, :invitation)
 
-      Enum.each(participants, fn participant ->
-        insert_notification(poll, participant, :invitation)
-        participant |> Ecto.Changeset.change(invited_at: now) |> Repo.update!()
+        if id do
+          participant |> Ecto.Changeset.change(invited_at: now) |> Repo.update!()
+        end
+
+        id
       end)
-
-      length(participants)
-    end)
-    |> tap(fn
-      {:ok, count} when count > 0 -> enqueue_pending(poll)
-      _ -> :ok
     end)
   end
 
@@ -114,17 +111,18 @@ defmodule Keila.Polls.Mailer do
     if shifts == [] or Time.compare(DateTime.to_time(local), @shift_reminder_from) == :lt do
       0
     else
-      count =
-        poll
-        |> sendable_query()
-        |> where([p], p.id in subquery(signed_up(shifts)))
-        |> Repo.all()
-        |> Enum.count(fn participant ->
-          key = "shift_reminder:#{participant.id}:#{Date.to_iso8601(tomorrow)}"
-          insert_notification(poll, participant, :shift_reminder, key)
+      {:ok, count} =
+        enqueue_new(fn ->
+          poll
+          |> sendable_query()
+          |> where([p], p.id in subquery(signed_up(shifts)))
+          |> Repo.all()
+          |> Enum.map(fn participant ->
+            key = "shift_reminder:#{participant.id}:#{Date.to_iso8601(tomorrow)}"
+            insert_notification(poll, participant, :shift_reminder, key)
+          end)
         end)
 
-      if count > 0, do: enqueue_pending(poll)
       count
     end
   end
@@ -164,14 +162,22 @@ defmodule Keila.Polls.Mailer do
   defp write_reminders(poll) do
     due_at = reminder_due_at(poll)
 
-    count =
-      poll
-      |> sendable_query()
-      |> where([p], is_nil(p.answered_at) and p.invited_at <= ^due_at)
-      |> Repo.all()
-      |> Enum.count(&insert_notification(poll, &1, :reminder))
+    reminded =
+      from(n in Notification,
+        where: n.poll_id == ^poll.id and n.kind == :reminder,
+        select: n.participant_id
+      )
 
-    if count > 0, do: enqueue_pending(poll)
+    {:ok, count} =
+      enqueue_new(fn ->
+        poll
+        |> sendable_query()
+        |> where([p], is_nil(p.answered_at) and p.invited_at <= ^due_at)
+        |> where([p], p.id not in subquery(reminded))
+        |> Repo.all()
+        |> Enum.map(&insert_notification(poll, &1, :reminder))
+      end)
+
     count
   end
 
@@ -218,15 +224,13 @@ defmodule Keila.Polls.Mailer do
       true ->
         prefix = manual_prefix(now)
 
-        count =
+        enqueue_new(fn ->
           poll
           |> manual_reminder_recipients(now)
-          |> Enum.count(
+          |> Enum.map(
             &insert_notification(poll, &1, :manual_reminder, prefix <> to_string(&1.id))
           )
-
-        if count > 0, do: enqueue_pending(poll)
-        {:ok, count}
+        end)
     end
   end
 
@@ -260,16 +264,14 @@ defmodule Keila.Polls.Mailer do
         key = date_fixed_prefix(poll)
         told = told_other_date(poll, key)
 
-        count =
+        enqueue_new(fn ->
           poll
           |> date_fixed_recipients()
-          |> Enum.count(fn participant ->
+          |> Enum.map(fn participant ->
             kind = if participant.id in told, do: :date_changed, else: :date_fixed
             insert_notification(poll, participant, kind, key <> to_string(participant.id))
           end)
-
-        if count > 0, do: enqueue_pending(poll)
-        {:ok, count}
+        end)
     end
   end
 
@@ -367,19 +369,26 @@ defmodule Keila.Polls.Mailer do
       dedupe_key: dedupe_key
     }
     |> Notification.creation_changeset()
-    |> Repo.insert(on_conflict: :nothing, conflict_target: :dedupe_key)
-    |> case do
-      {:ok, %Notification{id: id}} when not is_nil(id) -> true
-      _ -> false
-    end
+    |> Repo.insert!(on_conflict: :nothing, conflict_target: :dedupe_key)
+    |> Map.fetch!(:id)
   end
 
-  defp enqueue_pending(%Poll{id: poll_id}) do
-    from(n in Notification, where: n.poll_id == ^poll_id and n.state == :pending, select: n.id)
-    |> Repo.all()
-    |> Enum.map(&Keila.Polls.NotificationWorker.new(%{"notification_id" => &1}))
-    |> Oban.insert_all()
+  defp enqueue_new(write_notifications) do
+    Repo.transaction(
+      fn ->
+        ids = write_notifications.() |> Enum.reject(&is_nil/1)
 
-    :ok
+        ids
+        |> Enum.chunk_every(500)
+        |> Enum.each(fn batch ->
+          batch
+          |> Enum.map(&Keila.Polls.NotificationWorker.new(%{"notification_id" => &1}))
+          |> Oban.insert_all()
+        end)
+
+        length(ids)
+      end,
+      timeout: :timer.minutes(5)
+    )
   end
 end

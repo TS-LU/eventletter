@@ -57,10 +57,14 @@ defmodule Keila.Id do
           end
         end
 
-        def decode(@prefix <> @separator <> hashid) do
-          case Hashids.decode(deprecated_hashid_config(), hashid) do
-            {:ok, [id]} -> {:ok, id}
-            _ -> :error
+        # Eventletter: the old form uses a salt that everybody knows. Only
+        # the types that exist in Keila have links in that form.
+        if @prefix not in Keila.Id.eventletter_prefixes() do
+          def decode(@prefix <> @separator <> hashid) do
+            case Hashids.decode(deprecated_hashid_config(), hashid) do
+              {:ok, [id]} -> {:ok, id}
+              _ -> :error
+            end
           end
         end
 
@@ -86,6 +90,11 @@ defmodule Keila.Id do
       @primary_key {:id, Id, read_after_writes: true}
     end
   end
+
+  @doc false
+  # Eventletter: ID types that never had the old form
+  def eventletter_prefixes,
+    do: ~w(ev evr evs evt evn evf evm eva evp pll plo plp pln plv tr)
 
   def cached_hashid_config() do
     case Process.whereis(Keila.Id.Cache) do

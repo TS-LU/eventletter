@@ -18,11 +18,25 @@ defmodule Keila.Polls.NotificationWorker do
   alias Keila.Polls.{Mailer, Notification, Participant, Poll}
 
   @impl true
-  def perform(%Oban.Job{args: %{"notification_id" => id}}) do
+  def perform(%Oban.Job{args: %{"notification_id" => id}} = job) do
+    # Eventletter: during maintenance no mail goes out, the job waits
+    if Keila.Operations.Maintenance.enabled?(), do: {:snooze, 300}, else: do_perform(id, job)
+  end
+
+  defp do_perform(id, job) do
     Repo.transaction(fn ->
       case lock_notification(id) do
-        %Notification{state: :pending} = notification -> process(notification)
-        _ -> :ok
+        %Notification{state: :pending} = notification ->
+          result = process(notification)
+
+          if match?({:error, _}, result) and job.attempt >= job.max_attempts do
+            mark(notification, :failed)
+          end
+
+          result
+
+        _ ->
+          :ok
       end
     end)
     |> case do

@@ -8,10 +8,14 @@ defmodule Keila.Mailings.MessageActions.SoftBounce do
   """
   @spec handle(Message.id(), map()) :: :ok
   def handle(message_id, data \\ %{}) do
-    message_id
-    |> maybe_update_message()
-    |> tap_if_not_nil(&maybe_update_contact(&1))
-    |> tap_if_not_nil(&log_event(&1, data))
+    # Eventletter: all three steps or none, so that a retry does them
+    {:ok, _} =
+      Repo.transaction(fn ->
+        message_id
+        |> maybe_update_message()
+        |> tap_if_not_nil(&maybe_update_contact(&1))
+        |> tap_if_not_nil(&log_event(&1, data))
+      end)
 
     :ok
   end
@@ -28,6 +32,14 @@ defmodule Keila.Mailings.MessageActions.SoftBounce do
   defp maybe_update_contact(%{contact_id: nil}), do: :ok
 
   defp maybe_update_contact(%{contact_id: contact_id}) do
+    # Serialize the count across different messages for the same contact.
+    from(c in Keila.Contacts.Contact,
+      where: c.id == ^contact_id,
+      select: c.id,
+      lock: "FOR NO KEY UPDATE"
+    )
+    |> Repo.one()
+
     recent_soft_bounces =
       from(r in Message,
         where: r.contact_id == ^contact_id and not is_nil(r.sent_at),

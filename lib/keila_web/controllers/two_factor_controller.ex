@@ -257,11 +257,21 @@ defmodule KeilaWeb.TwoFactorController do
          {:ok, %{id: setup_id, secret: secret}} <-
            TwoFactor.replace_with_recovery_code(user.id, code) do
       conn
+      |> end_other_sessions(user)
       |> put_session(@setup_key, setup_id)
       |> render_account_setup(200, secret, nil)
     else
       {:error, error} -> render_show(conn, 400, error)
     end
+  end
+
+  # The device that is gone, or whoever else is signed in, must sign in again.
+  # The session of this request starts anew.
+  defp end_other_sessions(conn, user) do
+    remember? = KeilaWeb.AuthSession.Lifetime.remember?(conn.assigns[:session_token])
+    Auth.delete_sign_in_tokens(user.id)
+    KeilaWeb.LiveAuth.recheck(user.id)
+    KeilaWeb.AuthSession.start_auth_session(conn, user.id, remember: remember?)
   end
 
   defp setup_expired(conn) do
@@ -285,6 +295,7 @@ defmodule KeilaWeb.TwoFactorController do
       NoticeWorker.enqueue(user.id, :disabled)
 
       conn
+      |> end_other_sessions(user)
       |> put_flash(:info, dgettext("two_factor", "Two-factor sign-in is now off."))
       |> redirect(to: Routes.two_factor_path(conn, :show))
     else
@@ -308,6 +319,12 @@ defmodule KeilaWeb.TwoFactorController do
   defp check_password(user, params) do
     password = get_in(params, ["two_factor", "password"]) || ""
 
+    with :ok <- KeilaWeb.StepUp.attempt(user.id) do
+      verify_password(user, password)
+    end
+  end
+
+  defp verify_password(user, password) do
     case Auth.find_user_by_credentials(%{"email" => user.email, "password" => password}) do
       {:ok, %Auth.User{id: id}} when id == user.id -> :ok
       _ -> {:error, :wrong_password}

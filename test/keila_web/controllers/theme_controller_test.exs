@@ -81,11 +81,16 @@ defmodule KeilaWeb.ThemeControllerTest do
 
     upload = %Plug.Upload{path: path, filename: "logo.png", content_type: "image/png"}
 
+    previous = Themes.get_project_settings(project.id)
+
     conn =
-      put(conn, Routes.theme_path(conn, :update, project.id), %{"theme" => %{"logo" => upload}})
+      put(conn, Routes.theme_path(conn, :update, project.id), %{
+        "theme" => %{"name" => "Changed name", "logo" => upload}
+      })
 
     assert html_response(conn, 400) =~ "PNG or SVG"
     assert Themes.get_project_logo(project.id) == nil
+    assert Themes.get_project_settings(project.id) == previous
   end
 
   test "unknown logos and fonts are 404", %{conn: _conn} do

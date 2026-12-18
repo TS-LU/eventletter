@@ -9,10 +9,11 @@ alias Keila.{Repo, Auth}
 default_email = "root@localhost"
 
 if Repo.all(Auth.Group) == [] do
-  group = Repo.insert!(%Auth.Group{name: "root"})
-  role = Repo.insert!(%Auth.Role{name: "root"})
-  permission = Repo.insert!(%Auth.Permission{name: "administer_keila"})
-  Repo.insert!(%Auth.RolePermission{role_id: role.id, permission_id: permission.id})
+  # Eventletter: a production install needs a password before the first start
+  if Application.get_env(:keila, :require_initial_password, false) and
+       System.get_env("KEILA_PASSWORD") in [nil, ""] do
+    raise "Set KEILA_PASSWORD before starting with an empty database"
+  end
 
   email =
     case System.get_env("KEILA_USER") do
@@ -35,29 +36,31 @@ if Repo.all(Auth.Group) == [] do
         password
     end
 
-  case Keila.Auth.create_user(%{email: email, password: password},
-         url_fn: & &1,
-         skip_activation_email: true
-       ) do
-    {:ok, user} ->
-      Keila.Auth.activate_user(user.id)
-      Keila.Auth.add_user_group_role(user.id, group.id, role.id)
-      Logger.info("Created root user with #{email}")
+  {:ok, :ok} =
+    Repo.transaction(fn ->
+      group = Repo.insert!(%Auth.Group{name: "root"})
+      role = Repo.insert!(%Auth.Role{name: "root"})
+      permission = Repo.insert!(%Auth.Permission{name: "administer_keila"})
+      Repo.insert!(%Auth.RolePermission{role_id: role.id, permission_id: permission.id})
 
-    {:error, changeset} ->
-      errors =
-        Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-          Enum.reduce(opts, msg, fn {key, value}, acc ->
-            String.replace(acc, "%{#{key}}", to_string(value))
-          end)
-        end)
+      with {:ok, user} <-
+             Auth.create_user(%{email: email, password: password},
+               url_fn: & &1,
+               skip_activation_email: true
+             ),
+           {:ok, _} <- Auth.activate_user(user.id),
+           :ok <- Auth.add_user_group_role(user.id, group.id, role.id) do
+        :ok
+      else
+        {:error, %Ecto.Changeset{errors: errors}} ->
+          raise "Initial setup failed for fields #{inspect(Keyword.keys(errors))}"
 
-      Logger.error("Failed to create root user: #{inspect(errors)}")
-      Logger.flush()
+        _ ->
+          raise "Initial setup failed"
+      end
+    end)
 
-      Keila.ReleaseTasks.rollback(0)
-      System.halt(1)
-  end
+  Logger.info("Created root user with #{email}")
 else
   Logger.info("Database already populated, not populating database.")
 end

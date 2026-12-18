@@ -189,6 +189,13 @@ defmodule KeilaWeb.ApiEventControllerTest do
       assert json_response(conn3, 400)
     end
 
+    test "index metadata matches OpenAPI", %{authorized_conn: conn} do
+      schema = KeilaWeb.Api.Schemas.EventsEvent.IndexResponse.schema()
+      expected = schema.properties.meta.properties |> Map.keys() |> Enum.map(&to_string/1)
+      response = json_response(get(conn, Routes.api_event_path(conn, :index)), 200)
+      assert Enum.sort(Map.keys(response["meta"])) == Enum.sort(expected)
+    end
+
     test "lists upcoming events by default", %{authorized_conn: conn, project: project} do
       upcoming = event!(project)
 
@@ -208,6 +215,24 @@ defmodule KeilaWeb.ApiEventControllerTest do
                json_response(get(conn, Routes.api_event_path(conn, :index, period: "all")), 200)
 
       assert length(data) == 2
+    end
+
+    test "capacity changes are recorded once without a new version", %{
+      authorized_conn: conn,
+      project: project,
+      user: user
+    } do
+      event = event!(project)
+      path = Routes.api_event_path(conn, :update, event.id)
+
+      for _ <- 1..2 do
+        reply = patch_json(conn, path, %{"data" => %{"capacity" => 12}})
+        assert %{"data" => %{"capacity" => 12, "version" => 1}} = json_response(reply, 200)
+      end
+
+      assert [entry] = Events.get_audit_entries(event)
+      assert entry.actor_id == to_string(user.id)
+      assert entry.action == "event_updated"
     end
 
     test "updates an event and records the key's user", %{

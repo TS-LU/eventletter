@@ -208,9 +208,7 @@ defmodule KeilaWeb.EventletterMenu do
           Routes.theme_path(conn, :edit, id),
           exact: true
         ),
-        item(:api_keys, gettext("API Keys"), :code, Routes.api_key_path(conn, :index, id),
-          exact: true
-        ),
+        item(:api_keys, gettext("API Keys"), :code, Routes.api_key_path(conn, :index, id)),
         item(
           :trash,
           dgettext("eventletter", "Trash"),
@@ -234,7 +232,9 @@ defmodule KeilaWeb.EventletterMenu do
       key: :account,
       label: dgettext("eventletter", "My account"),
       items: [
-        item(:account, gettext("Account"), :user, Routes.account_path(conn, :edit)),
+        item(:account, gettext("Account"), :user, Routes.account_path(conn, :edit),
+          exclude: [Routes.whats_new_path(conn, :index), Routes.licence_path(conn, :index)]
+        ),
         item(:sign_out, gettext("Sign out"), :logout, Routes.auth_path(conn, :logout))
       ]
     }
@@ -361,7 +361,8 @@ defmodule KeilaWeb.EventletterMenu do
     if item.exact do
       current == item.path
     else
-      String.starts_with?(current, item.path) and current not in item.exclude
+      (current == item.path or String.starts_with?(current, item.path <> "/")) and
+        current not in item.exclude
     end
   end
 

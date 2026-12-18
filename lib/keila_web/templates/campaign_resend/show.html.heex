@@ -31,15 +31,22 @@
     </p>
   <% end %>
 
-  <form
-    method="get"
-    action={Routes.campaign_resend_path(@conn, :show, @current_project.id, @campaign.id)}
+  <.form
+    for={%{}}
+    method="post"
+    action={Routes.campaign_resend_path(@conn, :preview, @current_project.id, @campaign.id)}
+    data-test="resend-preview"
     class="flex flex-col gap-4"
   >
-    <input type="hidden" name="preview" value="true" />
     <div class="flex flex-col">
       <label for="resend_segment">{gettext("Segment")}</label>
-      <select id="resend_segment" name="segment_id" class="text-black">
+      <input :if={@preview} type="hidden" name="segment_id" value={@segment_id} />
+      <select
+        id="resend_segment"
+        name="segment_id"
+        class="text-black"
+        disabled={not is_nil(@preview)}
+      >
         <option value="">{dgettext("eventletter", "No segment")}</option>
         <%= for segment <- @segments do %>
           <option value={segment.id} selected={to_string(segment.id) == @segment_id}>
@@ -54,6 +61,7 @@
       </label>
       <textarea
         id="resend_emails"
+        readonly={not is_nil(@preview)}
         name="emails"
         rows="4"
         class="text-black"
@@ -66,9 +74,15 @@
       </span>
     </div>
     <div>
-      <button type="submit" class="button">{dgettext("eventletter", "Show recipients")}</button>
+      <%= if @preview do %>
+        <button type="submit" name="edit_selection" value="true" class="button">
+          {gettext("Edit")}
+        </button>
+      <% else %>
+        <button type="submit" class="button">{dgettext("eventletter", "Show recipients")}</button>
+      <% end %>
     </div>
-  </form>
+  </.form>
 
   <%= if @preview do %>
     <.form

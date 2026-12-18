@@ -37,6 +37,61 @@ defmodule Keila.ContactsSegmentsTest do
   end
 
   @tag :contacts_segments
+  test "a scheduled campaign keeps its audience when a segment is deleted", %{project: project} do
+    group = insert!(:contacts_segment, project_id: project.id)
+    other = insert!(:contacts_segment, project_id: project.id)
+
+    campaign =
+      insert!(:mailings_campaign,
+        project_id: project.id,
+        segment_id: group.id,
+        scheduled_for: DateTime.add(DateTime.utc_now(:second), 3600, :second)
+      )
+
+    assert {:error, {:segment_in_use, [_]}} =
+             Contacts.delete_project_segments(project.id, [other.id, group.id])
+
+    assert {:error, {:segment_in_use, [_]}} = Contacts.delete_segment(group.id)
+    assert Contacts.get_segment(other.id)
+    assert Contacts.get_segment(group.id)
+    assert Keila.Repo.reload!(campaign).segment_id == group.id
+  end
+
+  @tag :contacts_segments
+  test "a segment of a draft stays, also while the draft is in the trash", %{project: project} do
+    segment = insert!(:contacts_segment, project_id: project.id)
+
+    draft =
+      insert!(:mailings_campaign,
+        project_id: project.id,
+        segment_id: segment.id,
+        subject: "Summer party"
+      )
+
+    assert {:error, {:segment_in_use, ["Summer party"]}} = Contacts.delete_segment(segment.id)
+
+    :ok = Keila.Mailings.delete_project_campaigns(project.id, [draft.id])
+    assert {:error, {:segment_in_use, ["Summer party"]}} = Contacts.delete_segment(segment.id)
+    assert Contacts.get_segment(segment.id)
+  end
+
+  @tag :contacts_segments
+  test "a segment of a sent campaign stays while it is in the trash", %{project: project} do
+    segment = insert!(:contacts_segment, project_id: project.id)
+
+    sent =
+      insert!(:mailings_campaign,
+        project_id: project.id,
+        segment_id: segment.id,
+        subject: "Spring party",
+        sent_at: DateTime.utc_now(:second)
+      )
+
+    :ok = Keila.Mailings.delete_project_campaigns(project.id, [sent.id])
+    assert {:error, {:segment_in_use, ["Spring party"]}} = Contacts.delete_segment(segment.id)
+  end
+
+  @tag :contacts_segments
   test "delete_segment and delete_project_segments", %{project: project} do
     segment1 = insert!(:contacts_segment, %{project_id: project.id})
     segment2 = insert!(:contacts_segment, %{project_id: project.id})

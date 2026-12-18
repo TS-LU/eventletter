@@ -438,9 +438,14 @@ defmodule Keila.Archive.Documents do
 
   # Changes of the event itself. Replies of single people are only counted:
   # their times could point to a person.
+  @general_actions ~w(event_updated event_cancelled event_archived participants_added
+                      invitations_sent updates_sent reminders_sent message_sent
+                      attachment_added attachment_removed registration_opened)
   defp history(event, context) do
     {single, general} =
-      event |> Events.get_audit_entries() |> Enum.split_with(& &1.participant_id)
+      event
+      |> Events.get_audit_entries()
+      |> Enum.split_with(&(not is_nil(&1.participant_id) or &1.action not in @general_actions))
 
     rows =
       general
@@ -571,6 +576,9 @@ defmodule Keila.Archive.Documents do
 
   defp sent_at(%{sent_at: nil}, _context), do: dgettext("eventletter", "Not sent yet")
   defp sent_at(campaign, context), do: datetime(campaign.sent_at, context)
+
+  defp chosen_text(%{kind: :date, chosen_option: %{all_day: true}} = poll, context),
+    do: date(poll.chosen_option.starts_at, %{context | time_zone: poll.time_zone})
 
   defp chosen_text(%{kind: :date} = poll, context),
     do: datetime(poll.chosen_option.starts_at, context)

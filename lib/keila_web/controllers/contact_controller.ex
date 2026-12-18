@@ -204,7 +204,7 @@ defmodule KeilaWeb.ContactController do
     data =
       case get_field(changeset, :data) do
         nil -> nil
-        data -> Jason.encode!(data)
+        data -> Jason.encode!(data, pretty: true)
       end
 
     conn

@@ -53,5 +53,8 @@
       </p>
       <p class="text-sm">{dgettext("eventletter", "The key expires after 90 days.")}</p>
     </fieldset>
+
+    <%!-- Eventletter: password and code again --%>
+    <KeilaWeb.StepUp.fields user={@current_user} error={assigns[:step_up_error]} />
   </.form>
 </div>

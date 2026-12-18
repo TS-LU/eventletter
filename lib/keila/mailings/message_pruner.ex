@@ -16,9 +16,12 @@ defmodule Keila.Mailings.MessagePruner do
 
   @impl true
   def perform(_job) do
+    # Eventletter: sign-ups that were never confirmed expire
+    {:ok, _} = Keila.Contacts.purge_expired_form_params()
+
     case Mailings.prune_messages(@batch_size) do
       {@batch_size, _} ->
-        Oban.insert!(new(%{}))
+        Oban.insert!(new(%{}, unique: false))
 
       _other ->
         :ok

@@ -14,7 +14,7 @@
       If you just want to try things out, you can also manually add
       new contacts.
       """)}
-      <p class="flex flex-wrap gap-4">
+      <p :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)} class="flex flex-wrap gap-4">
         <a
           class="button button--cta button--large"
           href={Routes.contact_path(@conn, :import, @current_project.id)}

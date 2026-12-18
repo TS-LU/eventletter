@@ -16,7 +16,14 @@
       x-init="Hooks.ContactsTable.mounted.call({el: $el})"
     >
       <tr class="text-left">
-        <th><input type="checkbox" x-model="checked" class="text-emerald-500" /></th>
+        <th :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}>
+          <input
+            type="checkbox"
+            x-model="checked"
+            class="text-emerald-500"
+            aria-label={dgettext("eventletter", "Select all")}
+          />
+        </th>
         <th class="p-2">
           <div class="flex gap-1">
             <.table_sort_button key="email" current_key={@sort_by} current_order={@sort_order} />
@@ -68,11 +75,12 @@
       </tr>
       <%= for contact <- @contacts.data do %>
         <tr>
-          <td>
+          <td :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}>
             {checkbox(f, :id,
               hidden_input: false,
               "x_bind:checked": "checked",
               class: "text-emerald-500",
+              "aria-label": dgettext("eventletter", "Select contact"),
               checked_value: contact.id,
               name: "contact[id][]"
             )}
@@ -99,10 +107,17 @@
             {local_datetime_tag(contact.updated_at)}
           </td>
           <td class="p-2 flex justify-end gap-2">
-            <.delete_button struct={contact} icon={:trash} class="button button--text" />
+            <.delete_button
+              :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+              struct={contact}
+              icon={:trash}
+              label={gettext("Delete")}
+              class="button button--text"
+            />
 
             <a
               class="button button--text"
+              aria-label={gettext("Edit")}
               href={Routes.contact_path(@conn, :edit, @current_project.id, contact.id)}
             >
               {render_icon(:pencil_alt)}
@@ -111,13 +126,14 @@
         </tr>
       <% end %>
     </table>
-    <button class="button mt-4">
+    <button :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)} class="button mt-4">
       {gettext("Delete all selected contacts")}
     </button>
   </.form>
 
   <%= for contact <- @contacts.data do %>
     <.delete_form
+      :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
       struct={contact}
       as={:contact}
       route={~p"/projects/#{@current_project.id}/contacts"}

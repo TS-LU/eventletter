@@ -116,12 +116,11 @@ defmodule KeilaWeb.SegmentEditLive do
 
   @impl true
   def handle_event("save", params, socket) do
-    socket =
-      socket
-      |> put_form_data(params["filter"])
-      |> save(params)
+    socket = put_form_data(socket, params["filter"])
 
-    {:noreply, socket}
+    if socket.assigns.valid_filter,
+      do: {:noreply, save(socket, params)},
+      else: {:noreply, socket}
   end
 
   @impl true
@@ -190,13 +189,16 @@ defmodule KeilaWeb.SegmentEditLive do
 
   @impl true
   def handle_event("toggle-editor", _params, socket) do
-    use_editor? = !socket.assigns.use_editor
+    case {socket.assigns.use_editor, socket.assigns.valid_filter} do
+      {true, _} ->
+        {:noreply, assign(socket, :use_editor, false)}
 
-    socket =
-      socket
-      |> assign(:use_editor, use_editor?)
+      {false, true} ->
+        {:noreply, socket |> assign(:use_editor, true) |> put_filter(socket.assigns.filter)}
 
-    {:noreply, socket}
+      _ ->
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -232,7 +234,7 @@ defmodule KeilaWeb.SegmentEditLive do
   defp ensure_valid_pagination(socket) do
     page = socket.assigns.page
 
-    if page > 0 && page > socket.assigns.contacts.page_count do
+    if page > 0 && page >= socket.assigns.contacts.page_count do
       socket
       |> assign(:page, 0)
       |> put_contacts()
@@ -265,6 +267,10 @@ defmodule KeilaWeb.SegmentEditLive do
     end
   end
 
+  defp put_form_data(%{assigns: %{use_editor: false}} = socket, empty) when empty in [nil, ""] do
+    assign(socket, valid_filter: false, filter_json: "", can_use_editor: false)
+  end
+
   defp put_form_data(socket, empty) when empty in [nil, ""] do
     socket
     |> assign(:form_data, @empty_state)
@@ -272,27 +278,45 @@ defmodule KeilaWeb.SegmentEditLive do
 
   defp put_form_data(socket = %{assigns: %{use_editor: true}}, form_data) do
     form_data = form_data |> sanitize_form_data()
-    filter = form_data_to_filter(form_data)
 
-    socket
-    |> assign(:form_data, form_data)
-    |> assign(:filter, filter)
-    |> assign(:filter_json, Jason.encode!(filter))
-    |> assign(:valid_filter, true)
+    valid_dates? =
+      Enum.all?(form_data, fn {_, group} ->
+        Enum.all?(group, fn
+          {_, %{"type" => "date", "widget" => op, "field" => field} = item}
+          when op in ["lt", "lte", "gt", "gte"] ->
+            is_map(form_data_condition_to_filter(field, "date", op, item["value"]))
+
+          _ ->
+            true
+        end)
+      end)
+
+    if valid_dates? do
+      filter = form_data_to_filter(form_data)
+
+      assign(socket,
+        form_data: form_data,
+        filter: filter,
+        filter_json: Jason.encode!(filter),
+        valid_filter: true
+      )
+    else
+      assign(socket, form_data: form_data, valid_filter: false)
+    end
   end
 
   defp put_form_data(socket = %{assigns: %{use_editor: false}}, form_data) do
     filter_json = form_data
 
     with {:ok, filter} <- Jason.decode(filter_json),
-         true <- Contacts.Query.valid_opts?(filter: filter) do
+         true <- is_map(filter) and Contacts.Query.valid_opts?(filter: filter) do
       socket
       |> assign(:filter, filter)
       |> assign(:filter_json, filter_json)
       |> assign(:can_use_editor, match?({:ok, _}, filter_to_form_data(filter)))
       |> assign(:valid_filter, true)
     else
-      _ -> socket |> assign(:valid_filter, false)
+      _ -> assign(socket, valid_filter: false, filter_json: filter_json, can_use_editor: false)
     end
   end
 
@@ -347,7 +371,7 @@ defmodule KeilaWeb.SegmentEditLive do
       form_data =
         filter_condition_to_form_data(type, actual_field, actual_condition)
         |> Map.put("type", type)
-        |> Map.put("field", actual_field)
+        |> Map.put("field", if(type == "custom", do: "data", else: actual_field))
 
       {to_string(condition_index), form_data}
     end)
@@ -381,7 +405,8 @@ defmodule KeilaWeb.SegmentEditLive do
     %{"value" => nil, "widget" => "not_empty"}
   end
 
-  defp filter_condition_to_form_data("date", _field, condition) when is_map(condition) do
+  defp filter_condition_to_form_data("date", _field, condition)
+       when is_map_key(condition, "$lt") or is_map_key(condition, "$gt") do
     {widget, datetime_string} =
       case condition do
         %{"$lt" => datetime} -> {"lt", datetime}
@@ -409,7 +434,7 @@ defmodule KeilaWeb.SegmentEditLive do
 
   defp filter_condition_to_form_data("custom", "data." <> field, condition)
        when is_binary(condition) do
-    %{"value" => %{"key" => field, "match" => condition}}
+    %{"value" => %{"key" => field, "match" => condition}, "widget" => "matches"}
   end
 
   defp filter_condition_to_form_data("custom", "data." <> field, %{"$empty" => true}) do
@@ -454,7 +479,8 @@ defmodule KeilaWeb.SegmentEditLive do
         Map.has_key?(field_condition, "bounced_at") ->
           if is_negated, do: "not_bounced", else: "bounced"
 
-        Map.has_key?(field_condition, "complained_at") ->
+        Map.has_key?(field_condition, "complaint_received_at") or
+            Map.has_key?(field_condition, "complained_at") ->
           if is_negated, do: "not_complained", else: "complained"
 
         true ->
@@ -530,9 +556,11 @@ defmodule KeilaWeb.SegmentEditLive do
 
   defp form_data_condition_to_filter(field, "date", widget, value)
        when widget in ["lt", "lte", "gt", "gte"] and is_map(value) do
-    with {:ok, date} <- Date.from_iso8601(value["date"]),
-         {:ok, time} <- Time.from_iso8601(value["time"] <> ":00"),
-         {:ok, datetime} <- DateTime.new(date, time, value["timezone"]),
+    with %{"date" => d, "time" => t, "timezone" => zone}
+         when is_binary(d) and is_binary(t) and is_binary(zone) <- value,
+         {:ok, date} <- Date.from_iso8601(d),
+         {:ok, time} <- Time.from_iso8601(t <> ":00"),
+         {:ok, datetime} <- DateTime.new(date, time, zone),
          {:ok, utc_datetime} <- DateTime.shift_zone(datetime, "Etc/UTC") do
       %{field => %{("$" <> widget) => utc_datetime}}
     else
@@ -588,8 +616,9 @@ defmodule KeilaWeb.SegmentEditLive do
         "not_clicked" -> {"clicked_at", true}
         "bounced" -> {"bounced_at", false}
         "not_bounced" -> {"bounced_at", true}
-        "complained" -> {"complained_at", false}
-        "not_complained" -> {"complained_at", true}
+        # Eventletter: the field of a message is complaint_received_at
+        "complained" -> {"complaint_received_at", false}
+        "not_complained" -> {"complaint_received_at", true}
         _ -> {nil, false}
       end
 

@@ -32,7 +32,8 @@
         {gettext("Request password reset")}
       </button>
     </div>
-    <p>
+    <%!-- Eventletter: no sign-up link while registration is closed --%>
+    <p :if={!Application.get_env(:keila, :registration_disabled, false)}>
       {gettext("Don’t have an account?")}
       <a href={Routes.auth_path(@conn, :register)} class="underline">
         {gettext("Sign up.")}

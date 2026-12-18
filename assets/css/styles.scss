@@ -100,6 +100,14 @@ h3 {
             disabled:bg-gray-700 disabled:text-gray-500;
         color: rgb(var(--accent-on-500));
 
+        &:hover:not(:disabled) {
+            color: rgb(var(--accent-on-400, var(--accent-on-500)));
+        }
+
+        &:active:not(:disabled) {
+            color: rgb(var(--accent-on-600, var(--accent-on-500)));
+        }
+
         &:disabled {
             @apply text-gray-500;
         }

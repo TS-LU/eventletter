@@ -78,7 +78,7 @@ defmodule Keila.ContentTemplates.Files do
     from_template.id
     |> file_contents(:content_template_id)
     |> Enum.each(fn {filename, data} ->
-      {:ok, _} = Repo.transaction(fn -> insert!(to_template, filename, data) end)
+      insert!(to_template, filename, data)
     end)
   end
 
@@ -109,7 +109,7 @@ defmodule Keila.ContentTemplates.Files do
     campaign.id
     |> file_contents(:campaign_id)
     |> Enum.each(fn {filename, data} ->
-      {:ok, _} = Repo.transaction(fn -> insert!(template, filename, data) end)
+      insert!(template, filename, data)
     end)
   end
 
@@ -138,7 +138,7 @@ defmodule Keila.ContentTemplates.Files do
     event.id
     |> file_contents(:event_id)
     |> Enum.each(fn {filename, data} ->
-      {:ok, _} = Repo.transaction(fn -> insert!(template, filename, data) end)
+      insert!(template, filename, data)
     end)
   end
 

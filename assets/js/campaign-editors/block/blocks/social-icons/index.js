@@ -147,6 +147,7 @@ export default class SocialIcons {
       const iconElement = document.createElement("div")
       iconElement.className = `rounded flex items-center justify-center cursor-pointer transition-colors`
       iconElement.style.padding = `${this.data.size / 4}px`
+      iconElement.classList.add("[@media(pointer:coarse)]:min-h-11", "[@media(pointer:coarse)]:min-w-11")
 
       // Apply background color
       const backgroundColor = socialIcon.backgroundColor
@@ -168,8 +169,8 @@ export default class SocialIcons {
         const img = document.createElement("img")
         img.src = socialIcon.icon
         img.alt = socialIcon.name
-        img.width = `${this.data.size}px`
-        img.height = `${this.data.size}px`
+        img.width = this.data.size
+        img.height = this.data.size
         iconElement.appendChild(img)
       } else {
         // Predefined icon from block-container-assets
@@ -198,7 +199,7 @@ export default class SocialIcons {
       deleteButton.type = "button"
       deleteButton.textContent = "×"
       deleteButton.className =
-        "absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+        "absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:static [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:opacity-100 transition-opacity"
       deleteButton.addEventListener("click", (e) => {
         e.preventDefault()
         e.stopPropagation()
@@ -216,6 +217,7 @@ export default class SocialIcons {
     addButton.textContent = "+"
     addButton.className = `bg-gray-200 rounded flex items-center justify-center hover:bg-gray-300 transition`
     addButton.style.width = `${this.data.size}px`
+    addButton.classList.add("[@media(pointer:coarse)]:min-h-11", "[@media(pointer:coarse)]:min-w-11")
     addButton.style.height = `${this.data.size}px`
     addButton.style.padding = `${this.data.size / 4}px`
     addButton.addEventListener("click", (e) => {
@@ -232,6 +234,7 @@ export default class SocialIcons {
     select.className = "w-full px bg-white hover:bg-emerald-100 text-black mb-6"
 
     const defaultOption = document.createElement("option")
+    defaultOption.value = ""
     defaultOption.textContent = getText("select-site")
     select.appendChild(defaultOption)
 

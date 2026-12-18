@@ -26,6 +26,10 @@ defmodule Keila.Mailings.Sender.Config do
       :rate_limit_per_second
     ])
     |> validate_inclusion(:type, @adapter_names)
+    # Eventletter: a limit of zero or less would stop the scheduler
+    |> validate_number(:rate_limit_per_hour, greater_than: 0)
+    |> validate_number(:rate_limit_per_minute, greater_than: 0)
+    |> validate_number(:rate_limit_per_second, greater_than: 0)
     |> cast_sender_adapter(params)
   end
 

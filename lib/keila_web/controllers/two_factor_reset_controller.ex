@@ -32,6 +32,7 @@ defmodule KeilaWeb.TwoFactorResetController do
          :ok <- check_password(admin, params),
          :ok <- check_own_code(admin, params),
          :ok <- TwoFactor.reset_by_operator(target.id) do
+      KeilaWeb.LiveAuth.recheck(target.id)
       Logger.info("Two-factor sign-in of user #{target.id} reset by administrator #{admin.id}")
 
       conn

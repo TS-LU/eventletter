@@ -10,6 +10,8 @@ defmodule Keila.Events.Registration do
     belongs_to(:project, Keila.Projects.Project, type: Keila.Projects.Project.Id)
     belongs_to(:event, Keila.Events.Event, type: Keila.Events.Event.Id)
 
+    belongs_to(:message, Keila.Mailings.Message, type: Keila.Mailings.Message.Id)
+
     field(:email, :string)
     field(:first_name, :string)
     field(:last_name, :string)
@@ -43,8 +45,8 @@ defmodule Keila.Events.Registration do
     |> validate_required(required)
     |> validate_consent(opts[:consent_required] == true)
     |> validate_length(:email, max: 254)
-    |> validate_length(:first_name, max: 100)
-    |> validate_length(:last_name, max: 100)
+    |> validate_length(:first_name, max: 50)
+    |> validate_length(:last_name, max: 50)
     # Names go into emails, so they cannot carry links or markup.
     |> validate_format(:first_name, ~r{\A[^\r\n<>/:@]*\z})
     |> validate_format(:last_name, ~r{\A[^\r\n<>/:@]*\z})

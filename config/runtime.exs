@@ -66,6 +66,24 @@ if config_env() == :prod do
       config :keila, Oban, prefix: db_schema
     end
 
+    # Eventletter: the most SMTP connections this instance holds open at the same
+    # time. Delivery jobs of campaigns and system emails wait for a free slot. The
+    # system emails keep one connection of their own, so that sign-in and notices
+    # work while a campaign is sent (queues `mailer` and `system_mailer`).
+    smtp_max_connections =
+      case (System.get_env("SMTP_MAX_CONNECTIONS") || "")
+           |> String.trim()
+           |> then(&if &1 == "", do: "3", else: &1)
+           |> Integer.parse() do
+        {value, ""} when value in 1..5 ->
+          value
+
+        _other ->
+          raise "SMTP_MAX_CONNECTIONS must be a whole number from 1 to 5"
+      end
+
+    config :keila, Oban, queues: [mailer: max(smtp_max_connections - 1, 1), system_mailer: 1]
+
     config :keila, Keila.Repo,
       url: db_url,
       ssl: ssl,
@@ -258,6 +276,10 @@ if config_env() == :prod do
   try do
     secret_key_base = System.fetch_env!("SECRET_KEY_BASE")
 
+    # Eventletter: the session cookie needs 64 bytes. Refuse to start instead
+    # of failing on the first request.
+    if byte_size(secret_key_base) < 64, do: raise("SECRET_KEY_BASE is too short")
+
     live_view_salt =
       :crypto.hash(:sha384, secret_key_base <> "live_view_salt") |> Base.url_encode64()
 
@@ -396,6 +418,11 @@ if config_env() == :prod do
   config :keila, Keila.Accounts,
     credits_enabled: System.get_env("ENABLE_QUOTAS") in [1, "1", "true", "TRUE"]
 
+  # Eventletter: SNS topics the SES webhook accepts; empty accepts every topic
+  config :keila,
+         :ses_sns_topic_arns,
+         String.split(System.get_env("SES_SNS_TOPIC_ARNS", ""), [",", " "], trim: true)
+
   # Eventletter: once a day the server asks GitHub for new releases of
   # EventLetter. DISABLE_UPDATE_CHECK=true turns this off.
   config :keila,
@@ -405,7 +432,14 @@ if config_env() == :prod do
   # Eventletter: the loosest level of exports ("off", "summary" or "full") and
   # the days deleted items stay in the trash (ADR 0025).
   config :keila, Keila.Exports, level: System.get_env("EXPORTS")
-  config :keila, Keila.Trash, days: System.get_env("TRASH_DAYS")
+  trash_days = System.get_env("TRASH_DAYS")
+
+  if trash_days not in [nil, ""] and
+       not match?({days, ""} when days >= 1, Integer.parse(trash_days)) do
+    raise "TRASH_DAYS must be a positive number of days"
+  end
+
+  config :keila, Keila.Trash, days: trash_days
 
   # Eventletter: minutes by which all cron jobs run later (0 to 1439).
   config :keila, :cron_offset_minutes, System.get_env("CRON_OFFSET_MINUTES")
@@ -537,6 +571,11 @@ if config_env() == :prod do
   # Message body retention
   message_retention_days =
     System.get_env("MESSAGE_RETENTION_DAYS") |> maybe_to_int.()
+
+  # Eventletter: a negative period would remove mail that is being sent
+  if is_integer(message_retention_days) and message_retention_days < 0 do
+    raise "MESSAGE_RETENTION_DAYS must be zero or a positive number of days"
+  end
 
   if message_retention_days do
     config :keila, Keila.Mailings, message_retention_days: message_retention_days

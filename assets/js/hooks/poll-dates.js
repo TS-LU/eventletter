@@ -18,7 +18,11 @@ function rows(root) {
 }
 
 function isEmpty(row) {
-  return !field(row, "date").value && !row.querySelector('input[type="hidden"]')
+  return !field(row, "date").value &&
+    !row.querySelector('input[type="hidden"]') &&
+    !row.querySelector('[name$="[label]"]')?.value.trim() &&
+    !row.querySelector("[data-places]")?.value &&
+    !field(row, "start").value && !field(row, "end").value
 }
 
 function nextIndex(root) {
@@ -158,7 +162,7 @@ function init(root) {
         break
       }
       case "time-for-all":
-        rows(root).forEach(other => other !== row && setTime(other, row))
+        rows(root).forEach(other => other !== row && !other.dataset.answered && setTime(other, row))
         break
       case "remove":
         if (row.querySelector('input[type="hidden"]')) {

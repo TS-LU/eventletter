@@ -10,7 +10,7 @@
           {render_icon(:refresh)}
           {dgettext("eventletter", "Part of a series")}
         </a>
-        <%= if can_edit?(@event) do %>
+        <%= if can_edit?(@event) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
           <.form
             for={%{}}
             action={Routes.event_series_path(@conn, :apply, project_id, @event.id)}
@@ -38,7 +38,7 @@
               data-confirm={
                 dgettext(
                   "eventletter",
-                  "Skip this date? A draft is deleted, a date with invitations is cancelled with a cancellation email."
+                  "Skip this date? A draft used as the series template is cancelled without sending email. Other drafts are deleted. Invited participants receive a cancellation."
                 )
               }
             >
@@ -48,7 +48,7 @@
         <% end %>
       </div>
     <% else %>
-      <%= if can_edit?(@event) do %>
+      <%= if can_edit?(@event) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
         <a
           href={Routes.event_series_path(@conn, :new, project_id, @event.id)}
           class="button button--text"

@@ -13,18 +13,27 @@ defmodule KeilaWeb.CampaignResendController do
     campaign = conn.assigns.campaign
     selection = selection(params)
     preview? = params["preview"] == "true"
+    preview = if preview?, do: CampaignResends.preview(campaign, selection)
 
     conn
     |> assign(:segments, Keila.Contacts.get_project_segments(campaign.project_id))
     |> assign(:segment_id, selection.segment_id || "")
     |> assign(:emails_text, params["emails"] || "")
-    |> assign(:preview, if(preview?, do: CampaignResends.preview(campaign, selection)))
-    |> assign(:changed, if(preview?, do: CampaignResends.changed_addresses(campaign), else: []))
+    |> assign(:preview, preview)
+    |> assign(
+      :changed,
+      if(preview?, do: CampaignResends.changed_addresses(campaign, preview.already), else: [])
+    )
     |> assign(:allowed?, CampaignResends.allowed?(campaign))
     |> assign(:resends, CampaignResends.list(campaign))
     |> put_meta(:title, dgettext("eventletter", "Send to more recipients"))
     |> render("show.html")
   end
+
+  def preview(conn, %{"edit_selection" => "true"} = params),
+    do: show(conn, Map.delete(params, "preview"))
+
+  def preview(conn, params), do: show(conn, Map.put(params, "preview", "true"))
 
   def create(conn, params) do
     campaign = conn.assigns.campaign
@@ -49,14 +58,8 @@ defmodule KeilaWeb.CampaignResendController do
       {:error, reason} ->
         conn
         |> put_flash(:error, KeilaWeb.CampaignResendView.error_message(reason))
-        |> redirect(
-          to:
-            Routes.campaign_resend_path(conn, :show, project_id, campaign.id,
-              segment_id: params["segment_id"] || "",
-              emails: params["emails"] || "",
-              preview: "true"
-            )
-        )
+        |> put_status(:unprocessable_entity)
+        |> preview(params)
     end
   end
 

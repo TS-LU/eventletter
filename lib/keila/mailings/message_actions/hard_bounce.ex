@@ -8,10 +8,14 @@ defmodule Keila.Mailings.MessageActions.HardBounce do
   """
   @spec handle(Message.id(), map()) :: :ok
   def handle(message_id, data \\ %{}) do
-    message_id
-    |> maybe_update_message()
-    |> tap_if_not_nil(&update_contact(&1))
-    |> tap_if_not_nil(&log_event(&1, data))
+    # Eventletter: all three steps or none, so that a retry does them
+    {:ok, _} =
+      Repo.transaction(fn ->
+        message_id
+        |> maybe_update_message()
+        |> tap_if_not_nil(&update_contact(&1))
+        |> tap_if_not_nil(&log_event(&1, data))
+      end)
 
     :ok
   end

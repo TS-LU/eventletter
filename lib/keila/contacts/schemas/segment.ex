@@ -14,6 +14,8 @@ defmodule Keila.Contacts.Segment do
   def creation_changeset(struct \\ %__MODULE__{}, params) do
     struct
     |> cast(params, [:name, :project_id, :filter])
+    # Eventletter: a group without a name is refused, not a database error
+    |> validate_required([:name])
     |> ensure_filter_not_empty()
     |> validate_filter()
   end

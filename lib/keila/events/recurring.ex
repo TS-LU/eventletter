@@ -113,6 +113,13 @@ defmodule Keila.Events.Recurring do
       |> default_ordinal(first_date)
 
     Repo.transaction(fn ->
+      current = from(e in Event, where: e.id == ^event.id, lock: "FOR UPDATE") |> Repo.one()
+
+      if is_nil(current) or current.state in [:cancelled, :archived],
+        do: Repo.rollback(:event_closed)
+
+      if current.series_id, do: Repo.rollback(:already_in_series)
+
       with {:ok, series} <- params |> Series.creation_changeset() |> Repo.insert() do
         event
         |> Ecto.Changeset.change(series_id: series.id, occurrence_date: first_date)
@@ -144,12 +151,14 @@ defmodule Keila.Events.Recurring do
   @spec update_series(Series.t(), map()) :: {:ok, Series.t()} | {:error, Ecto.Changeset.t()}
   def update_series(%Series{} = series, params) do
     with {:ok, series} <- series |> Series.rule_changeset(params) |> Repo.update() do
-      horizon = horizon_date(series)
-      valid = series |> Recurrence.dates(horizon) |> MapSet.new()
       today = today(series)
+      occurrences = list_occurrences(series)
+      last = List.last(occurrences)
+      through = if last, do: last.occurrence_date, else: today
+      valid = series |> Recurrence.dates(through) |> MapSet.new()
 
-      series
-      |> list_occurrences()
+      occurrences
+      |> Enum.reject(&(&1.id == series.source_event_id))
       |> Enum.filter(&(Date.compare(&1.occurrence_date, today) == :gt))
       |> Enum.reject(&MapSet.member?(valid, &1.occurrence_date))
       |> Enum.filter(&deletable?/1)
@@ -169,20 +178,22 @@ defmodule Keila.Events.Recurring do
   def skip_occurrence(%Event{series_id: nil}, _actor), do: {:error, :not_in_series}
 
   def skip_occurrence(%Event{} = event, actor) do
-    series = get_series(event.series_id)
-
     Repo.transaction(fn ->
-      series =
-        series
-        |> Ecto.Changeset.change(
-          skipped_dates: Enum.uniq([event.occurrence_date | series.skipped_dates])
-        )
-        |> Repo.update!()
+      :ok = remember_deleted(event)
+      series = get_series(event.series_id)
 
       cond do
-        deletable?(event) -> Repo.delete!(event)
-        event.state in [:cancelled, :archived] -> :ok
-        true -> {:ok, _} = Events.cancel_event(event, actor)
+        event.id == series.source_event_id and deletable?(event) ->
+          {:ok, _} = Events.cancel_event(event, actor, notify: false)
+
+        deletable?(event) ->
+          Repo.delete!(event)
+
+        event.state in [:cancelled, :archived] ->
+          :ok
+
+        true ->
+          {:ok, _} = Events.cancel_event(event, actor)
       end
 
       series
@@ -366,8 +377,6 @@ defmodule Keila.Events.Recurring do
     event.state == :draft and is_nil(event.invitations_sent_at) and
       not Repo.exists?(from(n in Notification, where: n.event_id == ^event.id))
   end
-
-  defp horizon_date(series), do: Date.add(today(series), series.horizon_days)
 
   defp today(%Series{} = series) do
     source = series.source_event_id && Repo.get(Event, series.source_event_id)

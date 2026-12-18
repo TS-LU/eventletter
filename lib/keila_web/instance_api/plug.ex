@@ -52,14 +52,19 @@ defmodule KeilaWeb.InstanceApi.Plug do
   # HTTPS, told by the server or by a trusted proxy, or a direct request from
   # the same machine.
   defp secure(conn) do
-    remote = remote_address(conn)
+    remote = LoginBrake.remote_address(conn)
     forwarded = get_req_header(conn, "x-forwarded-proto")
 
     secure? =
       cond do
-        forwarded != [] and remote in trusted_proxies() -> List.last(forwarded) == "https"
-        conn.scheme == :https -> true
-        true -> loopback?(conn.remote_ip) and get_req_header(conn, "x-forwarded-for") == []
+        forwarded != [] and LoginBrake.trusted_proxy?(remote) ->
+          List.last(forwarded) == "https"
+
+        conn.scheme == :https ->
+          true
+
+        true ->
+          loopback?(conn.remote_ip) and get_req_header(conn, "x-forwarded-for") == []
       end
 
     if secure?, do: :ok, else: error(400, "https_required")
@@ -123,17 +128,10 @@ defmodule KeilaWeb.InstanceApi.Plug do
   end
 
   # The visitor behind a trusted proxy, otherwise the other end of the connection.
-  defp address(conn), do: LoginBrake.client_ip(conn) || remote_address(conn)
-
-  defp remote_address(conn), do: conn.remote_ip |> :inet.ntoa() |> to_string()
+  defp address(conn), do: LoginBrake.client_ip(conn) || LoginBrake.remote_address(conn)
 
   defp loopback?({127, _, _, _}), do: true
   defp loopback?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
   defp loopback?({0, 0, 0, 0, 0, 0xFFFF, high, _}), do: div(high, 256) == 127
   defp loopback?(_), do: false
-
-  defp trusted_proxies() do
-    Application.get_env(:keila, LoginBrake, [])
-    |> Keyword.get(:trusted_proxies, ["127.0.0.1", "::1"])
-  end
 end

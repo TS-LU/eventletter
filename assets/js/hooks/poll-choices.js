@@ -9,7 +9,7 @@ function setup(root) {
   let next = rows.children.length
 
   function add() {
-    if (rows.children.length >= max) return
+    if (Array.from(rows.children).filter(row => !row.hidden).length >= max) return
     const row = template.content.firstElementChild.cloneNode(true)
     row.querySelectorAll("[name]").forEach(input => {
       input.name = input.name.replace("__INDEX__", next)
@@ -25,7 +25,8 @@ function setup(root) {
     if (event.key !== "Enter" || !event.target.matches("[data-choice-label]")) return
     event.preventDefault()
     const row = event.target.closest("[data-choice-row]")
-    const following = row.nextElementSibling
+    let following = row.nextElementSibling
+    while (following?.hidden) following = following.nextElementSibling
     if (following) following.querySelector("[data-choice-label]").focus()
     else add()
   })

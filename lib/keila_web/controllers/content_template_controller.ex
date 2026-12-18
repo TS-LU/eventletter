@@ -169,6 +169,7 @@ defmodule KeilaWeb.ContentTemplateController do
     |> assign(:subject, params["subject"])
     |> assign(:type, params["type"] || "markdown")
     |> assign(:layouts, layouts)
+    |> assign(:selected_layout, params["template_id"])
     |> assign(:error, error)
     |> put_status(if(changeset.action || error, do: 400, else: 200))
     |> put_meta(:title, dgettext("eventletter", "New campaign template"))

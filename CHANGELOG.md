@@ -10,6 +10,236 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+The checked state after several rounds of fixes: no new features. Based on
+Keila 0.40.2.
+
+### Changed
+
+- The instance holds at most 3 SMTP connections open (1 to 5) at the same time; `SMTP_MAX_CONNECTIONS` changes this (before, up to 100 delivery jobs ran in parallel)
+- The demo does not preselect "Stay signed in on this device"
+- The application in the container runs as an unprivileged user instead of
+  root; see the upgrade notes
+- Its Erlang node only listens inside the container
+- Confirmation and withdrawal links of forms work only after a click on the
+  page, also links in emails that were already sent
+- Creating an API key or an instance key and signing in as another user ask for
+  the password again, with two-factor sign-in also for a code
+- Turning two-factor sign-in off or setting it up anew signs out all other
+  sessions
+- Preview emails of campaigns can be sent 30 times per hour and project
+
+### Fixed
+
+- Reminders for large events have a longer time limit; form redirects after the confirmation email or a failed confirmation follow the same address check; welcome emails show typed values as plain text; a failed download of a notification certificate no longer raises an error
+- Sender addresses with an apostrophe show correctly in the sender page
+- Screen readers: the menu buttons, the logo link, the search field, the sort and row buttons of the contact list have names; the menu buttons no longer carry a wrong state
+- Text contrast of the beta badge, the best-date headers of polls and the figures of campaign statistics
+- A sender with a rate limit of zero or less is refused; it stopped sending for the whole instance
+- A segment cannot be deleted while a campaign that uses it is in the trash, also one that was sent
+- Reminders are written and queued together; the notices of events and polls wait during maintenance
+- Colors and addresses of a public form are checked; a value of the contact cannot change the address of the redirect
+- Values that a visitor typed into a form are plain text in the double opt-in email
+- Removing a file of a content template checks the current role, and the editors check the sign-in for what they pass on
+- Amazon SES notices with signature version 2 are accepted, and certificate addresses need HTTPS
+- The contact export is not cached and is not cut off after fifteen seconds; a leading line break no longer passes as a formula in CSV files
+- Dates without a time show the same day in every time zone
+- Downloads of an archive page are allowed in the sandbox rule as intended
+- Large invitation, update and delete runs no longer stop after 15 seconds
+- `TRUSTED_PROXIES` also takes address ranges; the demo counts visitors by
+  their address again
+- Messages and reminders of an event also reach people who signed up through
+  the open registration
+- A deleted contact no longer keeps a place in a helper list or a limited choice
+- The API checks contact groups and filters before it saves them, and says when
+  a new capacity is too small
+- Visual editor: images with special characters or commented-out parts are
+  edited correctly, a loading error is shown, and an image in use is not deleted
+- A campaign cannot be sent while a PDF is still uploading
+- Social icons, campaign settings, long file names on phones, dates across the
+  turn of the year and the click chart are shown correctly
+- A segment used by a campaign that is not sent yet, also one in the trash, can
+  no longer be deleted, so no draft ends up addressed to everyone
+- Events: cancellation emails survive archiving, a changed reply mode applies
+  to people without a reply, and simultaneous replies, test emails and
+  attachments no longer get into inconsistent states
+- Polls: entered, removed and simultaneous answers stay consistent
+- Contacts and templates: simultaneous API changes, interrupted copies, import
+  line numbers and filters are handled correctly
+- A campaign is not sent or scheduled when its recipient segment changed or was
+  deleted in the meantime
+- Rejected or interrupted changes to campaigns, copies and schedules leave no
+  partial state
+- The segment editor keeps invalid input visible instead of saving an earlier
+  state, and no longer crashes on saved extra fields
+- Simultaneous bounces count towards the limit for unreachable contacts
+- Forms for polls and helper lists keep the kind and entered rows after an
+  input error, and the editor handles removed rows and keyboard use correctly
+- Two first saves of the settings no longer collide
+- The nightly clean-up of sent messages continues after a large batch
+- Calendar files keep commas and semicolons in links
+- Project exports report a failed write, and settings, statistics and daily
+  checks load only what they need
+- The update check, the backup retention and the operating status handle
+  unusual dates correctly
+- Invitations, updates and cancellations are stored together with their send
+  jobs, so an interruption cannot leave them unsent
+- A sign-up whose confirmation email fails can be repeated at once
+- An email that failed for good is no longer shown as pending
+- Automatic reminders are not sent after the date they remind of
+- Skipping or deleting the template of a series no longer stops new dates
+- Two changes at the same time can no longer create a double or returning date
+  in a series
+- The button to create a shared sender fits the width of a phone
+- No email is sent to a contact that is deleted while the email is prepared
+- Deleting a user also removes the uploaded files of the projects that are
+  deleted with the user
+- The upgrade also links confirmation emails of waiting sign-ups that belong to
+  a contact
+- Registration accepts first and last names of up to 50 characters, the length
+  contacts can hold
+- Removing a saved helper shift leaves a valid form
+- A corrected registration form keeps the number of guests
+- Poll cards on phones follow the chosen order
+- A refused logo no longer saves the other design changes
+- The public poll page shows the design of its project
+- The layout assistant no longer overwrites neighbouring fields
+- The container no longer counts as unhealthy when the status routes are off
+- The demo example starts the current version
+- Links to the source code point to the running version everywhere
+- A failed update check keeps the last known result
+- The setup answers with its error message when the instance is not initialised
+- An IPv4 range written as IPv6 address works for instance keys
+- Copying a key only reports success when the text reached the clipboard
+- Field labels in the contact and form editors select their own field
+- Form fields and choices can be moved with the keyboard, and editor types can
+  be chosen with it
+- The plain text preview keeps text between angle brackets
+- A visual newsletter used as template opens in the visual editor
+- Tool buttons are large enough to touch
+- Saving in the newsletter assistant leads on to the check
+- The day of an all day poll no longer moves to the previous day in the PDF
+- Counted clicks appear in dossiers and exports; the weekly curve is hidden when
+  only totals remain
+- Turning off counting in a project also stops it for newsletters already sent
+- The campaign editor and the API no longer say that clicks are never counted
+- The delete dialogs say that a copy stays in the trash
+- Actions that a role or the draft state does not allow are no longer offered
+- The project name shows on phones, the menu marks only the current page and
+  stays usable on tablets before the script has loaded
+- A print view no longer marks the release notes as read
+- The list of projects loads with fewer database queries
+- Main buttons keep readable text while hovered or pressed
+- The API description names the total `count` of lists
+- A change of the number of places appears in the event history with its author
+- Confirmations and cancellations no longer announce files that are not attached
+- The send check does not count confirmed sign-ups as new invitations
+- Temporary bounces show in the delivery state of invitations
+- The connection check says when the sign-in was not checked, and a test email
+  that cannot be rendered is no longer reported as sent
+- The text version of visual campaigns contains the unsubscribe address
+- Saving right away and saving as a template include the latest changes of the
+  visual editor and the fill-in editor
+- An event keeps its time zone when the form does not list it
+- An invalid local time no longer removes the planned send time
+- The API refuses a new send time for a campaign that was already sent
+- The hint about an outstanding event update stays after a reminder
+- A successful sign-in no longer resets the hourly limit for warning emails
+- The email about a changed second factor no longer announces a sign-in with
+  the password only, and the lock email names time and offset exactly
+- A second activation link shows "not found" instead of an error
+- A refused project creation keeps the entered name; the demo and the password
+  page no longer lead to pages that are not there
+- A shorter planning horizon no longer deletes the source date or existing
+  drafts of a series
+- Turning drafts into templates skips campaigns that were scheduled meanwhile,
+  and refuses unknown options
+- Files of a campaign can no longer be removed once sending has started
+- Saving an event template keeps the change deadline and the access code setting
+- Two people changing a dossier at the same time no longer mix their selections
+- Long titles no longer stop the confirmation of a sign-up; long links and
+  group names fit
+- A test instance with the Mailpit add-on no longer sends project mail through
+  the external server of a sender
+- The Compose setup uses the sender address again when no SMTP user is set
+- Large invitation lists and resends no longer fail on the size of one insert
+- A restart after an interrupted upgrade no longer stops on a half built index
+- The backup script reports a failed run when the target cannot be opened or
+  temporary files remain, and refuses ambiguous upload paths
+- A new installation needs `KEILA_PASSWORD` and no longer writes a generated
+  password to the log; the session cookie is secure behind HTTPS
+- A shared project always keeps a responsible person, and the export level is
+  confirmed against the current value
+- A project is only created together with its purpose
+- Automatic revocation of instance keys appears in the history
+- Deleting a contact also removes name, address and content from the mail
+  that was sent to it
+- Images of a deleted project are removed and no longer delivered
+- Sign-ups that were never confirmed or that were cancelled are removed with
+  their confirmation email
+- A confirmed sign-up takes its confirmation email with it, and sign-ups that
+  wait during the upgrade are linked to theirs
+- Expired entries of the trash cannot be restored; a negative retention period
+  for messages is refused
+- Published events without invitations keep removed registrations for the
+  retention period and tell confirmed people about a cancellation
+- Expired sign-ups take their confirmation email with them, and confirming
+  checks the consent that is required now
+- The preview of further recipients no longer puts addresses into the address
+  bar; the PDF of an event no longer shows the time of single replies
+- Private remarks of poll answers are not shown to others after a change of
+  the visibility
+- A poll linked to an event, limits of choices and places, deleted
+  participants, drafts of event messages and cancelled events are checked
+  again when something is saved at the same time
+- Event and poll mail is no longer sent to an old or unsubscribed address
+- A sender with waiting messages can no longer be deleted
+- A bounce that failed half way is completed on the next attempt
+- Poll invitations and reminders are queued together with their record
+- Newsletters that wait after a hold or maintenance are no longer sent on
+  their own, and can be planned or sent again from the editor
+- A segment that a scheduled campaign uses can no longer be deleted
+- The CSV import treats only the status "active" as active
+- Sending to more recipients, series dates, imports and withdrawals respect
+  the limits of a registration for a single event
+- The segment filter for complaints counts complaints only
+- A resend after a correction uses the current recipient selection
+- Saving a contact no longer rounds large whole numbers in the additional data
+- Stored time zones outside the short list are no longer replaced
+- Changing attachments keeps unsaved input of an event template
+- Actions for single poll participants and shared poll notes are shown on phones
+- The invitation preview keeps the choice to include inactive contacts
+- Enter on the cancel button no longer confirms an editor dialog
+- A form error keeps the selected email layout and shows input under the right
+  field
+- Event templates with zero places or an empty title can no longer be saved
+- Clicking the label of the campaign data no longer changes the recipient choice
+- Consent and privacy texts describe exactly which contact data are deleted and
+  when
+- An optional selection field stays empty without input
+- An interrupted first start no longer skips the creation of the administrator
+- The dossier reports invitations as sent only when they were sent
+- The event page counts and filters the waiting list
+- The focus stays on the button after moving a form field with the keyboard
+
+### Security
+
+- Keys of mail providers and recipient addresses are kept out of the logs
+- Links in the old ID form are only accepted for the types that Keila knows
+- A confirmation link of a form shows nothing without its signature, works
+  once, and an error page never shows stored contact values
+- Withdrawing the consent ends old personal links
+- An API key needs the right to send before it changes the emails of a form
+- Checks of roles, API key rights, repeated password entry and the visitor's
+  address behind a reverse proxy are stricter
+- Without double opt-in, a public form no longer overwrites stored values of an
+  existing contact; it only fills empty fields
+- Without double opt-in, a public form no longer reactivates a contact that
+  unsubscribed
+- The SES webhook can be limited to your own SNS topics with
+  `SES_SNS_TOPIC_ARNS`
+
 ## [0.4.6] - 2026-12-17
 
 Based on Keila 0.40.2.
@@ -1213,7 +1443,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.4.6...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.0...main
+[0.5.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.0
 [0.4.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.6
 [0.4.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.5
 [0.4.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.4

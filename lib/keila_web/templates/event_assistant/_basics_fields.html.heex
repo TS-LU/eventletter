@@ -36,7 +36,7 @@
 <div class="flex flex-col">
   {label(@f, :time_zone, dgettext("eventletter", "Time zone"))}
   <%= with_validation(@f, :time_zone) do %>
-    {select(@f, :time_zone, time_zone_options(), class: "text-black w-full min-w-0")}
+    {select(@f, :time_zone, time_zone_options(@changeset), class: "text-black w-full min-w-0")}
   <% end %>
 </div>
 <div class="flex flex-col">

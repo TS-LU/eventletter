@@ -271,6 +271,17 @@ defmodule Keila.PollsTest do
                Polls.answer(p, %{hd(ids(Polls.get_poll(poll.id))) => "yes"})
     end
 
+    test "a pending response cannot put a remark back after deletion", %{project: project} do
+      {poll, [person]} = open_with!(project, 1, %{"allow_remarks" => true})
+      :ok = Keila.Contacts.delete_contact(person.contact_id)
+
+      assert {:error, :removed} =
+               Polls.answer_all(person, %{hd(ids(poll)) => "yes"}, remark: "late")
+
+      assert is_nil(Polls.get_participant(person.id).remark)
+      assert Polls.answers_of(person) == %{}
+    end
+
     test "deleted contacts can no longer answer", %{project: project} do
       {poll, [p]} = open_with!(project, 1)
       Repo.delete!(p.contact)
@@ -467,6 +478,12 @@ defmodule Keila.PollsTest do
       {:ok, %{event: event}} = Polls.fix_date(poll, a, [create_event: true], :system)
       closed = Polls.get_poll(poll.id)
       assert Polls.changes_date?(closed, b)
+
+      for choice <- [b, nil] do
+        assert {:error, :event_exists} = Polls.close_poll(poll, choice)
+        assert to_string(Polls.get_poll(poll.id).chosen_option_id) == a
+      end
+
       refute Polls.changes_date?(closed, a)
 
       assert {:ok, %{moved_event: true, event: nil}} = Polls.fix_date(closed, b, [], :system)

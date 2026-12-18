@@ -22,6 +22,15 @@ defmodule Keila.DossierStatsTest do
     )
   end
 
+  test "summarized opens no longer imply a zero weekly rate", %{project: project} do
+    campaign = insert!(:mailings_campaign, project_id: project.id, sent_at: @sent_at)
+    message(campaign, project, [])
+    Repo.insert!(%Keila.Tracking.CampaignTotal{campaign_id: campaign.id, opened: 1})
+    rows = CampaignStats.rows([campaign])
+    assert CampaignStats.summary(rows).rates.opened == 100.0
+    assert DossierStats.first_week(rows) == []
+  end
+
   test "the first seven days add up", %{project: project} do
     campaign = insert!(:mailings_campaign, project_id: project.id, sent_at: @sent_at)
     message(campaign, project, opened_at: DateTime.add(@sent_at, 3600, :second))
@@ -33,6 +42,28 @@ defmodule Keila.DossierStatsTest do
 
     assert Enum.map(days, & &1.opened) == [25.0, 25.0, 50.0, 50.0, 50.0, 50.0, 50.0]
     assert Enum.map(days, & &1.day) == Enum.to_list(1..7)
+  end
+
+  test "anonymous clicks have a total but no recipient rate", %{project: project} do
+    url = "https://example.org/program"
+
+    campaign =
+      insert!(:mailings_campaign, project_id: project.id, sent_at: @sent_at, text_body: url)
+
+    for _ <- 1..5, do: message(campaign, project, [])
+    link = Repo.insert!(%Keila.Tracking.Link{campaign_id: campaign.id, url: url})
+
+    Repo.insert!(%Keila.Tracking.LinkCount{
+      campaign_id: campaign.id,
+      link_id: link.id,
+      day: DateTime.to_date(@sent_at),
+      count: 3
+    })
+
+    assert [%{url: ^url, clicks: 3, emails: nil, rate: nil}] =
+             [campaign] |> CampaignStats.rows() |> DossierStats.links()
+
+    assert [_, {_, [_, [^url, 3, nil, nil]]}] = Keila.Exports.Reports.campaign(campaign)
   end
 
   test "clicks per link count the emails once", %{project: project} do

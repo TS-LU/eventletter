@@ -181,14 +181,6 @@ const setUpPanels = (editor, allowCode) => {
   editor.Panels.getButton("views", "open-blocks")?.set("active", true)
 }
 
-const debounce = (fn, wait) => {
-  let timer = null
-  return () => {
-    clearTimeout(timer)
-    timer = setTimeout(fn, wait)
-  }
-}
-
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
 
@@ -293,13 +285,13 @@ export function mount(container, source, options = {}) {
 
   // Write the MJML back into the form field of the campaign
   let lastValue = source.value
-  const save = debounce(() => {
+  const save = () => {
     const value = editor.getHtml()
     if (value === lastValue) return
     lastValue = value
     source.value = value
     source.dispatchEvent(new Event("change", { bubbles: true }))
-  }, 500)
+  }
   editor.on("update", save)
 
   // Insert text at the cursor of the text being edited

@@ -3,7 +3,10 @@
     <h1 class="text-2xl sm:text-3xl text-gray-100">
       {gettext("Segments")}
     </h1>
-    <div class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row">
+    <div
+      :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+      class="flex-grow flex flex-row-reverse justify-end gap-4 sm:flex-row"
+    >
       <a href={Routes.segment_path(@conn, :new, @current_project.id)} class="button">
         {render_icon(:document_add)}
         {gettext("Create a new segment")}
@@ -27,7 +30,11 @@
         {local_datetime_tag(segment.updated_at)}
       </p>
       <br />
-      <a href={Routes.segment_path(@conn, :edit, @current_project.id, segment.id)} class="button">
+      <a
+        :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+        href={Routes.segment_path(@conn, :edit, @current_project.id, segment.id)}
+        class="button"
+      >
         {render_icon(:pencil_alt)}
         {gettext("Edit")}
       </a>

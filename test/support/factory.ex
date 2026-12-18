@@ -130,7 +130,10 @@ defmodule Keila.Factory do
   end
 
   defp do_build(:contacts_form_params) do
-    %Keila.Contacts.FormParams{}
+    # Eventletter: a request without an expiry date does not exist
+    %Keila.Contacts.FormParams{
+      expires_at: DateTime.utc_now(:second) |> DateTime.add(60, :day)
+    }
   end
 
   defp do_build(:contacts_segment) do

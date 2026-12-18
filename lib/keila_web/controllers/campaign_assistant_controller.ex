@@ -119,7 +119,7 @@ defmodule KeilaWeb.CampaignAssistantController do
     |> assign(:changeset, changeset)
     |> assign(:kind, kind)
     |> assign(:layouts, layouts)
-    |> assign(:default_layout, default_layout)
+    |> assign(:default_layout, Map.get(changeset.params || %{}, "template_id", default_layout))
     |> render("start.html")
   end
 

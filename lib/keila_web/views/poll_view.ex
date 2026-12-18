@@ -55,14 +55,14 @@ defmodule KeilaWeb.PollView do
 
   defp valid_row?(_row), do: false
 
-  # A row without a text and, for date polls, without a date is empty and is
-  # dropped. A helper shift with a text but no date stays, so the form says so.
+  # Clearing the day of a saved shift removes it. A new task without a
+  # day stays in the form so the required date can be highlighted.
   defp parse_row(row, _tz, :choice) do
     if present?(row["label"]), do: take_row(row, %{"label" => String.trim(row["label"])})
   end
 
   defp parse_row(row, tz, :helpers) do
-    if present?(row["label"]) or present?(row["date"]) do
+    if present?(row["date"]) or (not present?(row["id"]) and present?(row["label"])) do
       option = parse_date(row, tz) || %{"starts_at" => nil}
       take_row(row, Map.put(option, "label", String.trim(row["label"] || "")))
     end
@@ -529,6 +529,16 @@ defmodule KeilaWeb.PollView do
   @doc "Whether organisers can enter answers for invited people."
   def can_enter_answers?(%Poll{} = poll),
     do: not poll.anonymous and Keila.Polls.accepts_answers?(poll)
+
+  def error_message(:answers_private),
+    do:
+      dgettext(
+        "polls",
+        "Answers cannot be shared with other participants after someone has answered."
+      )
+
+  def error_message(:options_changed),
+    do: dgettext("polls", "The options have changed. Please open the form again.")
 
   def error_message(:no_options), do: dgettext("polls", "Add at least one option first.")
 

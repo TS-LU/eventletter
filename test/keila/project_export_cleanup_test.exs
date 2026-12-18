@@ -25,6 +25,18 @@ defmodule Keila.ProjectExportCleanupTest do
     assert File.exists?(other)
   end
 
+  test "the follow-up sweep affects only folders present at startup", %{tmp_dir: tmp} do
+    old = folder!(tmp, "eventletter-export-orphan", 60)
+    names = File.ls!(tmp)
+    ProjectExport.remove_stale_folders(tmp)
+    assert File.exists?(old)
+    File.touch!(old, System.os_time(:second) - 3700)
+    active = folder!(tmp, "eventletter-export-running", 3700)
+    assert :ok = ProjectExport.retry_cleanup(tmp, names)
+    refute File.exists?(old)
+    assert File.exists?(active)
+  end
+
   test "a missing folder is no error" do
     assert :ok = ProjectExport.remove_stale_folders("/does/not/exist")
   end

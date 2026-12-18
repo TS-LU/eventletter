@@ -36,6 +36,7 @@ Edit `.env`. At least set:
 | `SECRET_KEY_BASE` | Random value, create with `openssl rand -base64 64 \| tr -d '\n'` |
 | `POSTGRES_PASSWORD` | Random value, create with `openssl rand -hex 24` |
 | `KEILA_USER` | Email address of the first administrator |
+| `KEILA_PASSWORD` | Strong initial administrator password of at least ten characters |
 | `MAILER_SMTP_*` | Your SMTP service, see [configuration](configuration.md) |
 
 Keep `.env` out of version control and backups that others can read.
@@ -47,8 +48,7 @@ docker compose up -d
 docker compose logs -f eventletter
 ```
 
-If you did not set `KEILA_PASSWORD`, the first start prints a generated
-password for the administrator in the log.
+After the first successful start, remove `KEILA_PASSWORD` from the configuration.
 
 The container listens on `127.0.0.1:4000` only. It is not reachable from the
 internet until you configure the reverse proxy.
@@ -88,6 +88,13 @@ Plesk needs a few more settings than the examples above: the subdomain without
 PHP, a certificate, a regular-expression `location` in the additional nginx
 directives, and no competing rule of the Docker extension. The full
 step-by-step guide is [Installation on a server with Plesk](installation-plesk.md).
+
+We recommend that the proxy also sends `Strict-Transport-Security`, so that
+browsers only use HTTPS for your domain, for example in nginx:
+
+```nginx
+add_header Strict-Transport-Security "max-age=31536000" always;
+```
 
 ## 5. First login
 
@@ -150,9 +157,11 @@ history of your shell.
 
 ## Test instance without real email
 
-For a test instance, `deploy/compose.mailpit.yaml` adds a
-[Mailpit](https://mailpit.axllent.org/) SMTP sink. EventLetter sends all mail to
-Mailpit, so nothing leaves the server. Set `MAILPIT_UI_AUTH` (`user:password`)
+For a test instance, use an image supporting `EVENTLETTER_MAILPIT` together
+with the matching `deploy/compose.mailpit.yaml` override. It routes both
+project and system email to [Mailpit](https://mailpit.axllent.org/).
+Older images only redirect system email. Use invented contacts and no
+external sender credentials. Set `MAILPIT_UI_AUTH` (`user:password`)
 in `.env`, then start with both files:
 
 ```sh

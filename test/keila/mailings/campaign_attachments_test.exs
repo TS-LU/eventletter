@@ -89,6 +89,18 @@ defmodule Keila.Mailings.CampaignAttachmentsTest do
     assert {:error, :campaign_sent} = CampaignAttachments.add(campaign, upload(@pdf))
   end
 
+  test "a stale campaign cannot lose files after sending started", %{
+    campaign: campaign,
+    project: project
+  } do
+    insert_contacts(project, 1)
+    {:ok, file} = CampaignAttachments.add(campaign, upload(@pdf))
+    assert :ok = Mailings.deliver_campaign(campaign.id)
+
+    assert {:error, :campaign_sent} = CampaignAttachments.delete(campaign, file.id)
+    assert CampaignAttachments.get(campaign, file.id).data == @pdf
+  end
+
   test "every message carries the files as MIME attachments", %{
     project: project,
     campaign: campaign

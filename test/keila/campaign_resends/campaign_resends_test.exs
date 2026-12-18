@@ -146,6 +146,23 @@ defmodule Keila.CampaignResendsTest do
     assert [_] = CampaignResends.list(campaign)
   end
 
+  test "resend respects registration-only contacts", %{
+    project: project,
+    campaign: campaign,
+    segment: segment
+  } do
+    contact =
+      insert!(:contact,
+        project_id: project.id,
+        data: %{"registration_only" => "yes", "board" => "yes"}
+      )
+
+    for selection <- [%{segment_id: segment.id}, %{emails: [String.downcase(contact.email)]}] do
+      assert CampaignResends.preview(campaign, selection).recipients == []
+      assert {:error, :no_recipients} = CampaignResends.send(campaign, selection)
+    end
+  end
+
   test "an unsent campaign cannot be resent", %{project: project} do
     {:ok, draft} =
       Mailings.create_campaign(project.id, %{subject: "Draft", settings: %{type: :text}})

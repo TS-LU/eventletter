@@ -1,5 +1,6 @@
 defmodule KeilaWeb.UserAdminController do
   use KeilaWeb, :controller
+  require Logger
   alias Keila.{Auth, Accounts, Admin}
   import Phoenix.LiveView.Controller
 
@@ -81,6 +82,11 @@ defmodule KeilaWeb.UserAdminController do
         id when is_binary(id) -> [id]
       end
 
+    # Eventletter: nobody deletes their own account here, so an administrator
+    # always stays
+    own = to_string(conn.assigns.current_user.id)
+    ids = Enum.reject(ids, &(to_string(&1) == own))
+
     case get_in(params, ["user", "require_confirmation"]) do
       "true" ->
         render_delete_confirmation(conn, ids)
@@ -100,6 +106,7 @@ defmodule KeilaWeb.UserAdminController do
         conn =
           case result do
             {:ok, _} ->
+              Enum.each(ids, &recheck/1)
               conn
 
             {:error, :shared_project} ->
@@ -117,7 +124,6 @@ defmodule KeilaWeb.UserAdminController do
   defp render_delete_confirmation(conn, ids) do
     users =
       ids
-      |> Enum.filter(&(&1 != conn.assigns.current_user.id))
       |> Enum.map(&Keila.Repo.get(Auth.User, &1))
 
     conn
@@ -159,7 +165,46 @@ defmodule KeilaWeb.UserAdminController do
     redirect(conn, to: Routes.user_admin_path(conn, :show_credits, user.id))
   end
 
-  def impersonate(conn, %{"id" => user_id}) do
+  # Eventletter: signing in as someone else asks for the own password again
+  # (ADR 0013), and it is written to the log.
+  def confirm_impersonate(conn, %{"id" => user_id}),
+    do: render_impersonate(conn, find_user!(user_id), nil)
+
+  def impersonate(conn, %{"id" => user_id} = params) do
+    admin = conn.assigns.current_user
+    user = find_user!(user_id)
+
+    case KeilaWeb.StepUp.confirm(admin, params["step_up"]) do
+      :ok ->
+        Logger.info("Administrator #{admin.id} signed in as user #{user.id}")
+        do_impersonate(conn, user.id)
+
+      {:error, _field, message} ->
+        conn |> put_status(400) |> render_impersonate(user, message)
+    end
+  end
+
+  defp render_impersonate(conn, user, error) do
+    conn
+    |> put_meta(:title, dgettext("admin", "Login as"))
+    |> assign(:user, user)
+    |> assign(:error, error)
+    |> render("impersonate.html")
+  end
+
+  defp find_user!(user_id) do
+    case Keila.Auth.User.Id.decode(user_id) do
+      {:ok, _} -> Keila.Repo.get!(Auth.User, user_id)
+      _ -> raise KeilaWeb.NotFoundError
+    end
+  end
+
+  # A deleted account's open pages stop at once.
+  defp recheck(id) do
+    with {:ok, id} <- Keila.Auth.User.Id.cast(id), do: KeilaWeb.LiveAuth.recheck(id)
+  end
+
+  defp do_impersonate(conn, user_id) do
     conn
     |> KeilaWeb.AuthSession.end_auth_session()
     |> KeilaWeb.AuthSession.start_auth_session(user_id)

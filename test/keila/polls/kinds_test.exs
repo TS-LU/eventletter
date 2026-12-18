@@ -65,6 +65,28 @@ defmodule Keila.Polls.KindsTest do
     assert {:ok, _} = choose(second, [cake])
   end
 
+  test "an older choice form cannot leave more than the permitted choices", context do
+    {poll, [person | _]} =
+      poll(context.project, context.contacts, %{
+        "kind" => "choice",
+        "max_choices" => "1",
+        "options" => [%{"label" => "A"}]
+      })
+
+    shown = Polls.shown_options(poll)
+    [first] = ids(poll)
+
+    {:ok, _} =
+      Polls.update_poll(poll, %{
+        "options" => [%{"id" => first, "label" => "A"}, %{"label" => "B"}]
+      })
+
+    [^first, second] = ids(Polls.get_poll(poll.id))
+    assert {:ok, person} = choose(person, [second])
+    assert {:error, :options_changed} = Polls.answer_all(person, %{first => "yes"}, shown: shown)
+    assert Polls.answers_of(person) == %{first => :no, second => :yes}
+  end
+
   test "people can leave a helper list again", context do
     %{project: project, contacts: contacts} = context
 

@@ -4,9 +4,26 @@ defmodule Keila.Mailer do
   alias Keila.Mailings.SharedSender
 
   # Eventletter: in the demo instance no email leaves the application, whatever
-  # the sender or the system mailer says (ADR 0021).
+  # the sender or the system mailer says (ADR 0021). With the Mailpit add-on of a
+  # test instance, all email goes to Mailpit, whatever the sender says.
   def deliver(email, config) do
-    if Keila.Demo.enabled?(), do: Keila.Demo.discard(email), else: super(email, config)
+    cond do
+      Keila.Demo.enabled?() ->
+        Keila.Demo.discard(email)
+
+      System.get_env("EVENTLETTER_MAILPIT") == "true" ->
+        super(email,
+          adapter: Swoosh.Adapters.SMTP,
+          relay: "mailpit",
+          port: 1025,
+          auth: :never,
+          tls: :never,
+          ssl: false
+        )
+
+      true ->
+        super(email, config)
+    end
   end
 
   @doc """

@@ -139,6 +139,8 @@ defmodule KeilaWeb.Router do
     get "/admin/users/new", UserAdminController, :new
     post "/admin/users", UserAdminController, :create
     delete "/admin/users", UserAdminController, :delete
+    # Eventletter: password again before signing in as someone else
+    get "/admin/users/:id/impersonate", UserAdminController, :confirm_impersonate
     post "/admin/users/:id/impersonate", UserAdminController, :impersonate
     get "/admin/users/:id/credits", UserAdminController, :show_credits
     post "/admin/users/:id/credits", UserAdminController, :create_credits
@@ -396,6 +398,7 @@ defmodule KeilaWeb.Router do
 
     # Eventletter: send a sent campaign to more recipients
     get "/projects/:project_id/campaigns/:id/resend", CampaignResendController, :show
+    post "/projects/:project_id/campaigns/:id/resend/preview", CampaignResendController, :preview
     post "/projects/:project_id/campaigns/:id/resend", CampaignResendController, :create
 
     # Eventletter: layouts without HTML (ADR 0010, part 3)

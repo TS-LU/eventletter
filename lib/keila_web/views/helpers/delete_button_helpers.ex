@@ -36,6 +36,7 @@ defmodule KeilaWeb.DeleteButtonHelpers do
   attr :struct, :any
   attr :icon, :string
   attr :class, :string
+  attr :label, :string, default: nil
   attr :"@click", :string
   slot :inner_block
 
@@ -45,7 +46,13 @@ defmodule KeilaWeb.DeleteButtonHelpers do
       |> assign(:form_id, if(assigns[:struct], do: build_form_id(assigns.struct)))
 
     ~H"""
-    <button type="submit" form={@form_id} class={@class} x-on:click={assigns[:"@click"]}>
+    <button
+      type="submit"
+      form={@form_id}
+      class={@class}
+      aria-label={assigns[:label]}
+      x-on:click={assigns[:"@click"]}
+    >
       {maybe_render_icon(assigns[:icon])}
       <%= if @inner_block != [] do %>
         {render_slot(@inner_block)}

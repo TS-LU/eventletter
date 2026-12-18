@@ -326,7 +326,7 @@ body.grid > aside:has(.evm) {
     display: none;
 }
 
-@media (min-width: 640px) and (max-width: 1023.98px) {
+@media (max-width: 1023.98px) {
     .evm-page-chip {
         @apply pt-4;
         display: flex;
@@ -506,12 +506,6 @@ body.grid > aside:has(.evm) {
         .evm-pop-title {
             @apply px-3 pt-1 pb-2 text-sm font-semibold text-gray-400;
             display: block;
-        }
-
-        /* Until the script has closed the panels, an open group of the
-           current page does not cover the page. */
-        &:not(.evm--ready) .evm-items {
-            display: none;
         }
     }
 }

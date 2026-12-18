@@ -70,6 +70,7 @@ defmodule Keila.ContentTemplates.FromDrafts do
     |> Enum.filter(&MapSet.member?(ids, to_string(&1.id)))
     |> Enum.reduce_while({:ok, []}, fn campaign, {:ok, done} ->
       case convert_one(campaign, prefix, delete?) do
+        {:ok, :skip} -> {:cont, {:ok, done}}
         {:ok, template} -> {:cont, {:ok, [template | done]}}
         {:error, reason} -> {:halt, {:error, reason, Enum.reverse(done)}}
       end
@@ -81,22 +82,35 @@ defmodule Keila.ContentTemplates.FromDrafts do
   end
 
   defp convert_one(campaign, prefix, delete?) do
+    Repo.transaction(fn ->
+      from(c in Campaign,
+        where: c.id == ^campaign.id and c.project_id == ^campaign.project_id,
+        where: is_nil(c.sent_at) and is_nil(c.scheduled_for),
+        lock: "FOR UPDATE"
+      )
+      |> Repo.one()
+      |> case do
+        nil -> :skip
+        current -> convert_locked(current, prefix, delete?)
+      end
+    end)
+  end
+
+  defp convert_locked(campaign, prefix, delete?) do
     name = strip_prefix(campaign.subject, prefix)
     name = if name == "", do: to_string(campaign.subject), else: name
     campaign = %{campaign | subject: strip_prefix(campaign.subject, prefix)}
 
-    Repo.transaction(fn ->
-      case ContentTemplates.create_template_from_campaign(campaign, name) do
-        {:ok, template} ->
-          if delete?,
-            do: :ok = Mailings.delete_project_campaigns(campaign.project_id, [campaign.id])
+    case ContentTemplates.create_template_from_campaign(campaign, name) do
+      {:ok, template} ->
+        if delete?,
+          do: :ok = Mailings.delete_project_campaigns(campaign.project_id, [campaign.id])
 
-          template
+        template
 
-        {:error, reason} ->
-          Repo.rollback(reason)
-      end
-    end)
+      {:error, reason} ->
+        Repo.rollback(reason)
+    end
   end
 
   defp has_prefix?(_subject, prefix) when prefix in [nil, ""], do: true
@@ -121,12 +135,13 @@ defmodule Keila.ContentTemplates.FromDrafts do
   """
   @spec cli([String.t()]) :: :ok | {:error, term()}
   def cli(args) do
-    {opts, _rest, _invalid} =
+    {opts, rest, invalid} =
       OptionParser.parse(args,
         strict: [project: :string, prefix: :string, apply: :boolean, delete: :boolean]
       )
 
-    with {:project, project_id} when is_binary(project_id) <- {:project, opts[:project]},
+    with true <- rest == [] and invalid == [],
+         {:project, project_id} when is_binary(project_id) <- {:project, opts[:project]},
          %{} = project <- Keila.Projects.get_project(project_id) do
       drafts = drafts(project.id, opts[:prefix])
       IO.puts("Project #{project.id}: #{length(drafts)} draft(s)")
@@ -143,7 +158,7 @@ defmodule Keila.ContentTemplates.FromDrafts do
         IO.puts("Project not found.")
         {:error, :project_not_found}
 
-      {:project, _} ->
+      _ ->
         IO.puts("Usage: --project ID [--prefix PREFIX] [--apply] [--delete]")
         {:error, :usage}
     end

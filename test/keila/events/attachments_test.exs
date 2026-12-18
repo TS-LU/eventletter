@@ -104,6 +104,19 @@ defmodule Keila.Events.AttachmentsTest do
     assert {:ok, []} == Events.message_attachments(cancellation.message_id)
   end
 
+  test "confirmation content lists only files that are sent", %{project: project} do
+    {event, [participant]} = published_event!(project)
+    {:ok, file} = Events.add_attachment(event, upload(@pdf), :system)
+    Events.send_confirmation(event, participant)
+    run_all(event.id)
+
+    confirmation = Repo.one!(from n in Notification, where: n.kind == :confirmation)
+    message = Repo.get!(Message, confirmation.message_id)
+    assert {:ok, []} == Events.message_attachments(message.id)
+    refute message.text_body =~ file.filename
+    refute message.html_body =~ file.filename
+  end
+
   test "other messages get no files", %{project: project} do
     {event, _} = published_event!(project)
     {:ok, _} = Events.add_attachment(event, upload(@pdf), :system)

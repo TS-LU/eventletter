@@ -21,6 +21,11 @@
     method={if @mode == :new, do: "post", else: "put"}
     class="flex flex-col gap-4"
     id="event-template-form"
+    x-data="{}"
+    x-init="Hooks.RememberUnsaved.mounted.call({el: $el})"
+    x-on:input="setUnsavedReminder(true)"
+    x-on:change="setUnsavedReminder(true)"
+    x-on:submit="setUnsavedReminder(false)"
   >
     <div class="grid gap-4 md:grid-cols-2">
       <div class="flex flex-col">
@@ -50,6 +55,9 @@
       <input
         type="text"
         id="tpl_title"
+        required
+        pattern=".*\S.*"
+        maxlength="255"
         name="event_template[payload][title]"
         value={value(c, "title")}
         class="text-black"
@@ -103,7 +111,7 @@
       <div class="flex flex-col">
         <label for="tpl_time_zone">{dgettext("eventletter", "Time zone")}</label>
         <select id="tpl_time_zone" name="event_template[payload][time_zone]" class="text-black">
-          <%= for tz <- time_zones() do %>
+          <%= for tz <- Enum.uniq(time_zones() ++ List.wrap(value(c, "time_zone"))) do %>
             <option
               value={tz}
               selected={
@@ -154,7 +162,7 @@
         <label for="tpl_capacity">{dgettext("eventletter", "Places (optional)")}</label>
         <input
           type="number"
-          min="0"
+          min="1"
           id="tpl_capacity"
           name="event_template[payload][capacity]"
           value={value(c, "capacity")}

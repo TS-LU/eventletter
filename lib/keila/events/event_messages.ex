@@ -85,9 +85,10 @@ defmodule Keila.Events.EventMessages do
   @spec update_message(EventMessage.t(), map(), map() | nil, boolean()) ::
           {:ok, EventMessage.t()} | {:error, Ecto.Changeset.t() | atom()}
   def update_message(%EventMessage{} = message, params, file \\ nil, remove_file? \\ false) do
-    with :ok <- check_draft(message),
-         {:ok, data} <- read_file(file) do
+    with {:ok, data} <- read_file(file) do
       Repo.transaction(fn ->
+        message = lock_draft!(message)
+
         case message |> EventMessage.update_changeset(params) |> Repo.update() do
           {:ok, message} ->
             if remove_file? or file, do: delete_files!(message)
@@ -104,14 +105,21 @@ defmodule Keila.Events.EventMessages do
   @doc "Deletes a draft."
   @spec delete_message(EventMessage.t()) :: :ok | {:error, atom()}
   def delete_message(%EventMessage{} = message) do
-    with :ok <- check_draft(message) do
-      Repo.delete!(message)
-      :ok
+    Repo.transaction(fn -> message |> lock_draft!() |> Repo.delete!() end)
+    |> case do
+      {:ok, _message} -> :ok
+      {:error, _} = error -> error
     end
   end
 
-  defp check_draft(%EventMessage{state: :draft}), do: :ok
-  defp check_draft(_message), do: {:error, :message_sent}
+  defp lock_draft!(%EventMessage{id: id}) do
+    from(m in EventMessage, where: m.id == ^id, lock: "FOR UPDATE")
+    |> Repo.one()
+    |> case do
+      %EventMessage{state: :draft} = draft -> draft
+      _ -> Repo.rollback(:message_sent)
+    end
+  end
 
   defp read_file(nil), do: {:ok, nil}
 
@@ -203,7 +211,7 @@ defmodule Keila.Events.EventMessages do
   def recipients(%Event{} = event, group) do
     invited =
       from(n in Notification,
-        where: n.event_id == ^event.id and n.kind == :invitation,
+        where: n.event_id == ^event.id and n.kind in [:invitation, :confirmation],
         select: n.participant_id
       )
 
@@ -307,20 +315,13 @@ defmodule Keila.Events.EventMessages do
           {:ok, non_neg_integer()} | {:error, atom()}
   def send_message(%Event{} = event, %EventMessage{} = message, actor, warnings_confirmed?) do
     Repo.transaction(fn ->
-      message =
-        from(m in EventMessage, where: m.id == ^message.id, lock: "FOR UPDATE") |> Repo.one!()
-
+      message = lock_draft!(message)
       check = check(event, message)
 
-      cond do
-        message.state != :draft -> Repo.rollback(:message_sent)
-        not SendCheck.allowed?(check, warnings_confirmed?) -> Repo.rollback(:check_failed)
-        true -> do_send(event, message, actor)
-      end
-    end)
-    |> tap(fn
-      {:ok, _count} -> Events.enqueue_pending_notifications(event)
-      _ -> :ok
+      if not SendCheck.allowed?(check, warnings_confirmed?), do: Repo.rollback(:check_failed)
+      count = do_send(event, message, actor)
+      Events.enqueue_pending_notifications(event)
+      count
     end)
   end
 

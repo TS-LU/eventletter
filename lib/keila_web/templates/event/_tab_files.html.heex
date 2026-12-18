@@ -15,7 +15,7 @@
             {attachment.filename}
           </a>
           <span class="text-sm text-gray-400">{format_size(attachment.byte_size)}</span>
-          <%= if can_edit?(@event) do %>
+          <%= if can_edit?(@event) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and @event.state == :draft and is_nil(@event.invitations_sent_at))) do %>
             <.form
               for={%{}}
               action={
@@ -35,7 +35,7 @@
       <% end %>
     </ul>
   <% end %>
-  <%= if can_edit?(@event) do %>
+  <%= if can_edit?(@event) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and @event.state == :draft and is_nil(@event.invitations_sent_at))) do %>
     <.form
       for={%{}}
       action={Routes.event_path(@conn, :add_attachment, project_id, @event.id)}

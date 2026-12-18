@@ -268,7 +268,7 @@ defmodule KeilaWeb.PublicFormView do
       end,
       with_validation(f, field) do
         select(f, field, options,
-          placeholder: field_settings.placeholder,
+          prompt: if(field_settings.required, do: nil, else: field_settings.placeholder || "–"),
           style: input_styles,
           name: name,
           id: id
@@ -365,7 +365,7 @@ defmodule KeilaWeb.PublicFormView do
 
   defp data_field_mapping(form) do
     form.field_settings
-    |> Enum.filter(&(&1.field == :data))
+    |> Enum.filter(&(&1.field == :data and &1.cast))
     |> Enum.map(&EctoStringMap.FieldDefinition.from_field_settings/1)
     |> EctoStringMap.build_field_mapping()
   end

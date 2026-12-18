@@ -79,7 +79,7 @@ defmodule Keila.Operations.Status do
           (SELECT count(DISTINCT campaign_id) FROM messages WHERE status IN (0, 1, 2)),
           EXISTS (SELECT 1 FROM messages WHERE status = 2)
           OR EXISTS (SELECT 1 FROM messages
-                     WHERE status = 1 AND (retry_at IS NULL OR retry_at <= now()))
+                     WHERE status = 1 AND (retry_at IS NULL OR retry_at <= (now() AT TIME ZONE 'UTC')))
         """,
         [],
         @query_options

@@ -127,7 +127,7 @@ defmodule Keila.Operations.Sending do
     do: Application.get_env(:keila, __MODULE__, []) |> Keyword.get(:start_held, false)
 
   @doc "How many newsletters are affected by releasing now."
-  def due_count(%{held: true}), do: length(due())
+  def due_count(%{held: true}), do: Repo.aggregate(due_query(), :count)
   def due_count(_state), do: 0
 
   @doc "Newsletters that were due during a hold and still wait for a decision."
@@ -159,8 +159,11 @@ defmodule Keila.Operations.Sending do
 
   defp save(state, changes), do: state |> Ecto.Changeset.change(changes) |> Repo.update!()
 
-  defp due() do
-    Keila.Mailings.get_campaigns_to_be_delivered(DateTime.utc_now())
+  defp due(), do: Repo.all(due_query())
+
+  defp due_query() do
+    now = DateTime.utc_now()
+    from(c in Campaign, where: is_nil(c.sent_at) and c.scheduled_for <= ^now)
   end
 
   # Returns the newsletters that still wait. Those of an earlier hold stay
@@ -171,9 +174,7 @@ defmodule Keila.Operations.Sending do
   defp settle(:send_missed, _missed), do: %{}
 
   defp settle(:skip_missed, _missed) do
-    ids = Enum.map(due(), & &1.id)
-
-    from(c in Campaign, where: c.id in ^ids and is_nil(c.sent_at))
+    due_query()
     |> Repo.update_all(set: [scheduled_for: nil])
 
     %{}

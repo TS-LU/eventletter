@@ -75,6 +75,26 @@ defmodule Keila.Polls.MailerTest do
     {:ok, 1} = Polls.add_participants(poll, [contact.id])
     assert {:ok, 1} = Mailer.send_invitations(poll)
     assert length(notifications(poll, :invitation)) == 4
+    ids = Enum.map(notifications(poll, :invitation), & &1.id)
+    jobs = all_enqueued(worker: NotificationWorker)
+    assert Enum.sort(Enum.map(jobs, & &1.args["notification_id"])) == Enum.sort(ids)
+  end
+
+  test "a poll invitation stops after an address change", %{project: project} do
+    sender = insert!(:mailings_sender, project_id: project.id, config: %{type: "test"})
+    {poll, [participant]} = open_poll!(project, sender, 1)
+    {:ok, 1} = Mailer.send_invitations(poll)
+    run_all(poll)
+    [notification] = notifications(poll, :invitation)
+    message = Repo.get!(Message, notification.message_id)
+    message |> Ecto.Changeset.change(status: :queued) |> Repo.update!()
+    contact = Keila.Contacts.get_project_contact(project.id, participant.contact_id)
+    contact |> Ecto.Changeset.change(email: "new-" <> contact.email) |> Repo.update!()
+
+    assert {:cancel, :recipient_changed} =
+             perform_job(Keila.Mailings.DeliveryWorker, %{"message_id" => message.id})
+
+    refute_received {:email, _}
   end
 
   test "the invitation has the dates and the personal link", %{

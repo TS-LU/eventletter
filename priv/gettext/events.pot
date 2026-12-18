@@ -399,7 +399,7 @@ msgid "Check your email"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "We sent an email to your address. Open the link in it and confirm. Without that, you are not registered."
+msgid "Open the link in the confirmation email to register. If no email arrives, please try again later."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -435,7 +435,7 @@ msgid "Back to the registration"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Because taking part in an event of this organisation can reveal an opinion or membership, we ask for your explicit consent (Art. 9(2)(a) GDPR). You can withdraw it at any time with the link in every message about the event or on your reply page. Then you are signed out and your data are deleted."
+msgid "Because taking part in an event of this organisation can reveal an opinion or membership, we ask for your explicit consent (Art. 9(2)(a) GDPR). You can withdraw it at any time with the link in every message about the event or on your reply page. You will be signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -451,7 +451,7 @@ msgid "I expressly consent to %{organisation} processing my details for this eve
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "If you withdraw your consent, you are signed out of this event and your name and email address are deleted."
+msgid "If you withdraw your consent, you are signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -483,7 +483,7 @@ msgid "Until you confirm"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "We delete your name, email address and number of guests %{period} after the event, unless you are still registered for another event. Only the number of participants stays, without names. In the backups, deleted data are overwritten after %{days} days."
+msgid "We delete contacts kept solely for registrations %{period} after their last event. Other contacts are kept separately from this deletion process. Participation records including guest counts remain. In the backups, deleted data are overwritten after %{days} days."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -491,7 +491,7 @@ msgid "We send one email with a link. Without your confirmation, we delete your 
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "We use your name and email address to register you for this event and to send you the confirmation and messages about it. Without these details, registration is not possible. We delete them %{period} after the event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object."
+msgid "We need your name and email address to register you and send you the confirmation and messages about this event. We delete contacts kept solely for registrations %{period} after their last event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -519,7 +519,7 @@ msgid "You can complain to the supervisory authority: %{authority}."
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+msgid "You can withdraw your consent at any time. You will be signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -527,7 +527,7 @@ msgid "You have the right of access, rectification, erasure and restriction of p
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "Your consent is withdrawn. You are signed out of this event, and your name and email address are deleted."
+msgid "Your consent is withdrawn. You are signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
 msgstr ""
 
 #, elixir-autogen, elixir-format

@@ -89,20 +89,12 @@ const insertOrUpdateGraph = (el) => {
     }
   ]
 
-  const maxValue = opensDataset.data.reduce((acc, v) => {
-    return v > acc ? v : acc
-  }, 10)
+  const maxValue = Math.max(10, ...opensDataset.data, ...clicksDataset.data)
   const max = Math.ceil(maxValue * 1.1 / 10) * 10
 
   const chart = Chart.getChart(el)
   if (chart) {
-    chart.data.datasets.forEach(chartDataset => {
-      updatedDataset = datasets.find(({ id }) => id == chartDataset.id)
-      chartDataset.data.forEach((_v, i) => {
-        chartDataset.data[i] = updatedDataset.data[i]
-      })
-    })
-
+    chart.data.labels = labels
     chart.data.datasets = datasets
     chart.options.scales.y.max = max
     chart.update()

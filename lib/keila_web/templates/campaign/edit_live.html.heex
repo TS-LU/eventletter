@@ -42,12 +42,14 @@
           {gettext("Cancel")}
         </a>
         <.delete_form
+          :if={@may_send}
           struct={@campaign}
           as={:campaign}
           route={~p"/projects/#{@current_project.id}/campaigns"}
         >
         </.delete_form>
         <.delete_button
+          :if={@may_send}
           struct={@campaign}
           class="button button--text button--large"
           @click="setUnsavedReminder(false)"
@@ -66,8 +68,10 @@
         <%!-- Eventletter: save as template (ADR 0010) --%>
         <button
           class="button button--text button--large"
-          type="button"
-          phx-click="save-as-template"
+          type="submit"
+          form="campaign"
+          name="save_as"
+          value="template"
           @click="setUnsavedReminder(false)"
         >
           {render_icon(:bookmark)}
@@ -91,7 +95,7 @@
           {render_icon(:eye)}
           {gettext("Send preview")}
         </button>
-        <%= if @may_send and is_nil(get_field(@changeset, :scheduled_for)) do %>
+        <%= if @may_send and (@missed_by_hold or is_nil(get_field(@changeset, :scheduled_for))) do %>
           <div class="relative">
             <a
               href="#"
@@ -130,7 +134,7 @@
             </div>
           </div>
         <% end %>
-        <%= if @may_send and not is_nil(get_field(@changeset, :scheduled_for)) do %>
+        <%= if @may_send and not @missed_by_hold and not is_nil(get_field(@changeset, :scheduled_for)) do %>
           <button
             class="button button--large button--cta"
             @click.prevent="$dispatch('x-show', { dialog: 'schedule' })"

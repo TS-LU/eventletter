@@ -89,7 +89,7 @@ chmod 600 .env
 
 Edit `.env` as described in [Installation, step 2](installation.md#2-configure):
 the version, `URL_HOST=events.example.org`, a new `SECRET_KEY_BASE`, a new
-`POSTGRES_PASSWORD`, the address of the first administrator and the SMTP
+`POSTGRES_PASSWORD`, the administrator address and `KEILA_PASSWORD`, and the SMTP
 settings. Leave `HOST_PORT` at `4000` unless another service on the server
 already uses that port; in that case choose a free port and use the same port in
 step 4.
@@ -130,8 +130,7 @@ docker compose ps
 curl -I http://127.0.0.1:4000
 ```
 
-The first start prints a generated administrator password in the log if you
-left `KEILA_PASSWORD` empty (`docker compose logs eventletter`).
+After the first successful start, remove `KEILA_PASSWORD` from the configuration.
 
 ## 4. Forward the domain to the container
 

@@ -6,7 +6,42 @@ defmodule Keila.ProjectOverviewTest do
   setup do
     {_root, user} = with_seed()
     {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
-    %{project: project}
+    %{project: project, user: user}
+  end
+
+  test "the query count is independent of the number of cards", %{project: project, user: user} do
+    {:ok, other} = Keila.Projects.create_project(user.id, params(:project))
+    insert!(:contact, project_id: other.id)
+    test = self()
+    handler = "overview-queries-#{inspect(test)}"
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:keila, :repo, :query],
+        fn _, _, _, _ -> if self() == test, do: send(test, :overview_query) end,
+        nil
+      )
+
+    try do
+      ProjectOverview.summaries([project])
+      few = query_count(0)
+      summaries = ProjectOverview.summaries([project, other])
+      assert query_count(0) == few
+      assert few > 0
+      assert summaries[project.id].contacts == 0
+      assert summaries[other.id].contacts == 1
+    after
+      :telemetry.detach(handler)
+    end
+  end
+
+  defp query_count(count) do
+    receive do
+      :overview_query -> query_count(count + 1)
+    after
+      0 -> count
+    end
   end
 
   test "an empty project has no contacts, event or email", %{project: project} do

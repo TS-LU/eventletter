@@ -49,8 +49,8 @@ defmodule KeilaWeb.ConnCase do
         login_user =
           cond do
             not is_nil(Keyword.get(opts, :user)) -> Keyword.get(opts, :user)
-            Keyword.get(opts, :root) == true -> with_seed() |> elem(1)
-            true -> with_seed() |> elem(0)
+            Keyword.get(opts, :root) == true -> with_seed() |> elem(0)
+            true -> with_seed() |> elem(1)
           end
 
         conn =
@@ -87,7 +87,10 @@ defmodule KeilaWeb.ConnCase do
   end
 
   setup tags do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Keila.Repo)
+    # Eventletter: `@tag ownership_timeout:` for a test that needs the connection
+    # for longer than the default of config/test.exs.
+    options = tags |> Map.take([:ownership_timeout]) |> Map.to_list()
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Keila.Repo, options)
 
     unless tags[:async] do
       Ecto.Adapters.SQL.Sandbox.mode(Keila.Repo, {:shared, self()})

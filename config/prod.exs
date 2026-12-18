@@ -19,6 +19,8 @@ config :keila, KeilaWeb.Endpoint,
 config :logger, level: :info
 
 config :keila, Keila.Repo, []
+# Eventletter: the first password is never generated and logged
+config :keila, :require_initial_password, true
 
 # Use Lexbor HTML parser for better performance and quality
 config :floki, :html_parser, Floki.HTMLParser.FastHtml

@@ -38,6 +38,9 @@ else
       *) exit 99 ;;
     esac
   done
+  if [ -n "${CLEANUP_FAILS:-}" ] && [ "$1" = rm ] && [ -f "$SNAPSHOT_DIR/uploads/kept.txt" ]; then
+    exit 1
+  fi
   "$@"
 fi
 STUB
@@ -80,6 +83,11 @@ done
 check "the copy in the container is removed" test ! -e "$SNAPSHOT_DIR"
 before="$(checksums)"
 
+BACKUP_DIR="$work/bin/date/backups" run
+check "an inaccessible backup folder exits with 1" exits 1
+check "a previous success is replaced by a failure" status_is failed
+check "an inaccessible target leaves the earlier backup intact" test "$before" = "$(checksums)"
+
 DUMP_FAILS=1 run
 check "a failed dump exits with 1" exits 1
 check "the status says failed" status_is failed
@@ -117,6 +125,13 @@ BACKUP_KEEP_DAYS=soon run
 check "an invalid number of days fails" exits 1
 check "and says so in the status" status_is failed
 
+for bad_uploads in relative "$work/data/./uploads" "$work/data//uploads"; do
+  : > "$work/app-calls"
+  UPLOADS_PATH="$bad_uploads" run
+  check "an ambiguous uploads path is refused" exits 1
+  check "no app command runs with an ambiguous uploads path" test ! -s "$work/app-calls"
+done
+
 for bad in relative "$UPLOADS_PATH" "$UPLOADS_PATH/copy" "$work/data" "$work/data/x/../uploads"; do
   : > "$work/app-calls"
   SNAPSHOT_DIR="$bad" run
@@ -124,6 +139,17 @@ for bad in relative "$UPLOADS_PATH" "$UPLOADS_PATH/copy" "$work/data" "$work/dat
   check "and nothing runs in the container" test ! -s "$work/app-calls"
 done
 check "the uploads are still there" test -f "$UPLOADS_PATH/kept.txt"
+
+sets_before="$(sets)"
+archives_before="$(find "$BACKUP_DIR" -maxdepth 1 -name 'uploads-*.tar.gz' | wc -l)"
+CLEANUP_FAILS=1 run
+check "an upload cleanup failure returns 2" exits 2
+check "an upload cleanup failure is visible" status_is failed
+check "the backup was created" has_sets "$((sets_before + 1))"
+check "the uploads were also stored" test "$(find "$BACKUP_DIR" -maxdepth 1 -name 'uploads-*.tar.gz' | wc -l)" -eq "$((archives_before + 1))"
+run
+check "the next run works" exits 0
+check "the next run removes the snapshot" test ! -e "$SNAPSHOT_DIR"
 
 BACKUP_STATUS_FILE="$work/bin/date/status.json" run
 check "a status file that cannot be written exits with 3" exits 3

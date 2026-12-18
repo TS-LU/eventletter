@@ -42,7 +42,7 @@ defmodule Keila.Mailings.ConnectionCheck do
           | :auth
           | :no_auth
           | :failed
-  @type result :: {:ok, :signed_in | :unencrypted} | {:error, error()}
+  @type result :: {:ok, :signed_in | :connected | :unencrypted} | {:error, error()}
 
   @doc "Ports a check may connect to."
   @spec ports() :: [pos_integer()]
@@ -147,11 +147,16 @@ defmodule Keila.Mailings.ConnectionCheck do
     task = Task.async(fn -> open(options) end)
 
     case Task.yield(task, timeout + 2_000) || Task.shutdown(task, :brutal_kill) do
-      {:ok, :ok} -> {:ok, if(encrypted?, do: :signed_in, else: :unencrypted)}
+      {:ok, :ok} -> {:ok, classify_success(config)}
       {:ok, {:error, reason}} -> {:error, reason}
       _ -> {:error, :timeout}
     end
   end
+
+  @doc false
+  def classify_success(%{smtp_tls_mode: "none"}), do: :unencrypted
+  def classify_success(%{smtp_auth_method: "password"}), do: :signed_in
+  def classify_success(_config), do: :connected
 
   defp open(options) do
     case :gen_smtp_client.open(options) do

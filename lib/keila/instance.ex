@@ -67,7 +67,7 @@ defmodule Keila.Instance do
   @doc """
   Fetches the releases of EventLetter that are newer than this instance.
   """
-  @spec fetch_updates() :: [__MODULE__.Release.t()]
+  @spec fetch_updates() :: [__MODULE__.Release.t()] | :error
   def fetch_updates() do
     options =
       Keyword.merge(
@@ -79,9 +79,9 @@ defmodule Keila.Instance do
       {:ok, %{status: 200, body: releases}} when is_list(releases) ->
         newer_releases(releases)
 
-      other ->
-        Logger.info("Unable to fetch updates. Got: #{inspect(other)}")
-        []
+      _other ->
+        Logger.info("Unable to fetch updates. Keeping the last successful result.")
+        :error
     end
   end
 
@@ -93,6 +93,8 @@ defmodule Keila.Instance do
         newer?(version) do
       Release.new!(%{version: version, published_at: published_at})
     end
+  rescue
+    Ecto.InvalidChangesetError -> :error
   end
 
   defp newer?(version) do

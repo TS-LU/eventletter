@@ -41,10 +41,15 @@ defmodule KeilaWeb.ContactImportLive do
 
         task =
           Task.async(fn ->
-            Keila.Contacts.import_csv(socket.assigns.current_project.id, csv_filename,
-              notify: pid,
-              on_conflict: on_conflict
-            )
+            # Eventletter: the file is removed even if the import stops with an error
+            try do
+              Keila.Contacts.import_csv(socket.assigns.current_project.id, csv_filename,
+                notify: pid,
+                on_conflict: on_conflict
+              )
+            after
+              File.rm(csv_filename)
+            end
           end)
 
         {:ok, {csv_filename, task}}

@@ -20,7 +20,7 @@
     data-dialog-for="settings"
   >
     <div
-      class="inline-block align-bottom bg-gray-900 rounded-lg text-left overflow-hidden shadow-xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-8"
+      class="inline-block align-bottom bg-gray-900 rounded-lg text-left max-sm:max-h-full overflow-y-auto shadow-xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-headline"
@@ -143,9 +143,11 @@
           <% end %>
         </div>
 
-        <%!-- Eventletter: nothing is measured by default, no switch yet --%>
         <p class="text-sm">
-          {gettext("Opens and clicks are not measured.")}
+          {dgettext(
+            "eventletter",
+            "For counting, links go through this server and are counted per link and day, without pixel and without anything that identifies a reader. Only newsletters with at least 5 recipients are counted."
+          )}
         </p>
 
         <%!-- Eventletter: campaign files on the archive page (ADR 0005) --%>
@@ -177,7 +179,7 @@
         </div>
 
         <div class="form-row md:col-span-full">
-          {label(f, :segment_id, gettext("Campaign data"))}
+          {label(f, :data, gettext("Campaign data"))}
           <span class="block text-sm mb-2">
             {gettext("You can add any JSON object as custom data to your campaign.")}
           </span>

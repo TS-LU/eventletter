@@ -76,6 +76,11 @@ defmodule Keila.Events.Emails do
   def render(subject, parts, colors \\ %{}),
     do: render_parts(Enum.reject(parts, &is_nil/1), subject, style(colors))
 
+  # messages.subject and contacts_segments.name are varchar(255).
+  def short_label(text) when is_binary(text) do
+    text |> String.codepoints() |> Enum.take(255) |> Enum.join()
+  end
+
   defp render_parts(parts, subject, style) do
     html_content = html_content(parts, style)
 
@@ -85,7 +90,7 @@ defmodule Keila.Events.Emails do
       |> Map.new(fn {slot, slot_parts} -> {slot, html_content(slot_parts, style)} end)
 
     %Content{
-      subject: subject,
+      subject: short_label(subject),
       html_body: html(html_content),
       html_content: html_content,
       html_slots: html_slots,

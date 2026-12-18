@@ -84,6 +84,36 @@ defmodule Keila.CampaignStatsTest do
     assert summary.sums.hard_bounces == 1
   end
 
+  test "monthly rates need no extra sender queries", %{project: project} do
+    sender = insert!(:mailings_sender, project_id: project.id)
+
+    rows =
+      CampaignStats.rows([
+        campaign!(project, sender_id: sender.id),
+        campaign!(project, sender_id: sender.id, sent_at: ~U[2026-10-01 10:00:00Z])
+      ])
+
+    owner = self()
+    id = make_ref()
+
+    :ok =
+      :telemetry.attach(
+        id,
+        [:keila, :repo, :query],
+        fn _, _, _, _ ->
+          if self() == owner, do: send(owner, :monthly_query)
+        end,
+        nil
+      )
+
+    try do
+      assert length(CampaignStats.by_month(rows)) == 2
+      refute_received :monthly_query
+    after
+      :telemetry.detach(id)
+    end
+  end
+
   test "no rates without sent emails" do
     summary = CampaignStats.summary([])
     assert summary.rates.opened == nil

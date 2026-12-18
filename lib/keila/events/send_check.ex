@@ -97,13 +97,14 @@ defmodule Keila.Events.SendCheck do
   defp recipients(event, :invitation, _now) do
     invited =
       from(n in Notification,
-        where: n.event_id == ^event.id and n.kind == :invitation,
+        where: n.event_id == ^event.id and n.kind in [:invitation, :confirmation],
         select: n.participant_id
       )
 
     event
     |> base_query()
     |> where([p], p.state != :cancelled_by_organiser and p.id not in subquery(invited))
+    |> where([p], p.contact_id in subquery(Keila.Events.invitation_contact_ids(event)))
     |> Repo.all()
   end
 

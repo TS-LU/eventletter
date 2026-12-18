@@ -92,6 +92,8 @@ Not planned for a date. Frozen on purpose until the versions above are done.
 - After 0.5.0: a basic content security policy and referrer policy for the
   whole application, once the scripts of the interface run without
   `unsafe-eval`.
+- After 0.5.0: the check for updates no longer writes a warning to the log
+  about duplicate entries.
 - **idna** stays at 7.1.0 (EEF-CVE-2026-117678) until hackney (`~> 7.1.0`) and
   swoosh (`< 8.0.0`) allow 8.0.
 

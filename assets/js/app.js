@@ -31,6 +31,7 @@ import "./hooks/whats-new" // Eventletter: "What's new" window after an update
 import "./hooks/notice-gate" // Eventletter: text to read to the end before acknowledging (ADR 0033)
 import "./hooks/eventletter-menu" // Eventletter: side menu in collapsible groups
 import "./hooks/eventletter-theme" // Eventletter: light and dark interface
+import "./hooks/password-toggle" // Eventletter: show the password on the sign-in page
 import "./editor/insert-at-cursor" // Eventletter: insert text at the cursor (ADR 0017)
 import { VisualMjmlEditor } from "./hooks/visual-editor" // Eventletter: visual editor (ADR 0017)
 

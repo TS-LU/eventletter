@@ -3,6 +3,9 @@ defmodule KeilaWeb.AuthController do
   alias Keila.Auth
   require Keila
 
+  # Eventletter: the pages of this controller use the layout with the brand panel
+  plug :put_auth_shell
+
   @spec register(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def register(conn, _params) do
     if Application.get_env(:keila, :registration_disabled, false) do
@@ -313,4 +316,6 @@ defmodule KeilaWeb.AuthController do
   defp user_changeset() do
     Ecto.Changeset.change(%Auth.User{})
   end
+
+  defp put_auth_shell(conn, _opts), do: assign(conn, :auth_shell, true)
 end

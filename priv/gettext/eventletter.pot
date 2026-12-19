@@ -3392,3 +3392,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Select contact"
 msgstr ""
+
+#: lib/keila_web/templates/auth/login.html.heex
+#, elixir-autogen, elixir-format
+msgid "Show password"
+msgstr ""
+
+#: lib/keila_web/templates/auth/login.html.heex
+#, elixir-autogen, elixir-format
+msgid "Hide password"
+msgstr ""

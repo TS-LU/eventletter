@@ -1,0 +1,290 @@
+// Sign-in pages: a brand panel next to the form (root.html.heex, the branch
+// with assigns[:auth_shell]; templates/auth and two_factor/code.html.heex).
+//
+// From 1024 px:   the panel stands on the left as a bar like the side menu of
+//                 the interface (same surface and line), the form is centred
+//                 in the remaining space.
+// Below 1024 px:  the panel shrinks to a header with the logo, the form follows
+//                 directly. The choice of appearance sits below the form.
+//
+// Colours and radii come from the --el-* properties of _eventletter_tokens.scss,
+// so that dark and light follow the interface.
+
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: rgb(var(--gray-950));
+
+    // The banners and the form stay inside the page column
+    > main.static-container {
+        display: flex;
+        flex-direction: column;
+        min-height: auto;
+        min-width: 0;
+    }
+
+    > .footer {
+        margin-top: 0;
+    }
+
+    @media (min-width: 1024px) {
+        grid-template-columns: clamp(18rem, 34%, 32rem) minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+
+        > main.static-container {
+            grid-column: 2;
+            grid-row: 1;
+            min-height: 100vh;
+        }
+
+        > .footer {
+            grid-column: 2;
+            grid-row: 2;
+        }
+    }
+}
+
+// The brand panel
+.auth-brand {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    background: var(--el-side);
+    border-bottom: 1px solid var(--el-line);
+
+    @media (min-width: 1024px) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 2rem 2.5rem;
+        border-bottom: 0;
+        border-right: 1px solid var(--el-line);
+    }
+}
+
+.auth-brand__logo {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 0;
+
+    @media (min-width: 1024px) {
+        min-height: 4rem;
+    }
+
+    img {
+        max-height: 3rem;
+
+        @media (min-width: 1024px) {
+            max-height: 4rem;
+        }
+    }
+}
+
+.auth-brand__name {
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--el-text);
+}
+
+.auth-brand__tagline {
+    display: none;
+    margin: 2rem 0 0;
+    max-width: 20rem;
+    font-size: 1.25rem;
+    line-height: 1.35;
+    color: var(--el-muted);
+
+    @media (min-width: 1024px) {
+        display: block;
+    }
+}
+
+// The switch of the appearance: in the panel from 1024 px, below the form on
+// narrower screens. html[data-theme] .el-theme shows it once the script ran.
+html[data-theme] .auth-brand__theme {
+    display: none;
+
+    @media (min-width: 1024px) {
+        display: block;
+        margin-top: auto;
+        max-width: 18rem;
+    }
+}
+
+html[data-theme] .auth-page-theme {
+    width: 100%;
+    max-width: 25rem;
+    margin: 0 auto;
+    padding: 0.5rem 1.25rem 1.5rem;
+
+    @media (min-width: 1024px) {
+        display: none;
+    }
+}
+
+// The form
+.auth-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 25rem;
+    margin-inline: auto;
+    padding: 1.5rem 1.25rem 1rem;
+    color: var(--el-text);
+
+    @media (min-width: 1024px) {
+        margin-block: auto;
+        padding: 3rem 0;
+    }
+
+    h1 {
+        font-size: 1.625rem;
+        line-height: 1.15;
+        font-weight: 650;
+
+        @media (min-width: 1024px) {
+            font-size: 1.875rem;
+        }
+    }
+
+    // The introduction: the size of the text of the page
+    .text-lg {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--el-muted);
+    }
+
+    .flex-col > label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 550;
+    }
+
+    :is(input[type="text"], input[type="email"], input[type="password"]) {
+        width: 100%;
+        min-height: 3rem;
+        padding-inline: 0.875rem;
+        border-radius: 0.75rem;
+        background-color: var(--el-surface);
+        color: var(--el-text);
+    }
+
+    input::placeholder {
+        color: var(--el-muted);
+    }
+
+    // A field with an error keeps its surface; the line and the text name it
+    .form-error-indicator + input {
+        background-color: var(--el-surface);
+        color: var(--el-text);
+        border-color: var(--el-cancelled-text);
+        box-shadow: 0 0 0 1px var(--el-cancelled-text);
+    }
+
+    .form-errors {
+        margin-top: 0.375rem;
+        font-size: 0.875rem;
+        color: var(--el-cancelled-text);
+    }
+}
+
+// Remember this device: the whole row is the target
+.auth-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+
+// The button to show the password sits inside the field
+.auth-secret {
+    position: relative;
+
+    input[type="password"],
+    input[type="text"] {
+        padding-right: 3.25rem;
+    }
+}
+
+.auth-secret__toggle {
+    position: absolute;
+    top: 0.0625rem;
+    right: 0.0625rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.625rem;
+    color: var(--el-muted);
+
+    &:hover {
+        color: var(--el-text);
+        background: var(--el-hover);
+    }
+
+    // Both icons are in the button; the state decides which one shows
+    .auth-secret__icon {
+        display: flex;
+        width: 1.375rem;
+        height: 1.375rem;
+
+        svg {
+            width: 100%;
+        }
+    }
+
+    .auth-secret__icon--hide,
+    &[aria-pressed="true"] .auth-secret__icon--show {
+        display: none;
+    }
+
+    &[aria-pressed="true"] .auth-secret__icon--hide {
+        display: flex;
+    }
+}
+
+// The main button over the whole width, the links directly under it
+.auth-actions {
+    margin-top: 0.25rem;
+
+    .button {
+        width: 100%;
+        min-height: 3rem;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+.auth-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.375rem;
+    min-height: 2.75rem;
+    color: var(--el-muted);
+
+    a {
+        color: var(--el-text);
+        text-underline-offset: 3px;
+    }
+}
+
+.auth-actions + .auth-link {
+    margin-top: -0.5rem;
+}
+
+.auth-link + .auth-link {
+    margin-top: -1.25rem;
+}

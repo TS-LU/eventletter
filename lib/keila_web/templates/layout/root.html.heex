@@ -48,10 +48,37 @@
       <KeilaWeb.WhatsNew.dialog :if={assigns[:whats_new]} entry={@whats_new} />
     </body>
   <% else %>
-    <body class="grid grid-cols-1">
-      {render("_menu.html", Map.put(assigns, :theme, theme))}
-      {@inner_content}
-      {render("_footer.html", Map.put(assigns, :theme, theme))}
-    </body>
+    <%!-- Eventletter: sign-in pages, brand panel next to the form (_eventletter_auth.scss) --%>
+    <%= if assigns[:auth_shell] do %>
+      <body class="auth-shell">
+        <aside class="auth-brand">
+          <a
+            href={Routes.project_path(@conn, :index)}
+            aria-label={theme.name}
+            class="auth-brand__logo"
+          >
+            <.theme_logo
+              theme={theme}
+              class="h-10 w-10 mr-2 text-emerald-600"
+              img_class="h-16 w-auto max-w-full"
+            />
+            <span :if={is_nil(theme.logo_url)} class="auth-brand__name">{theme.name}</span>
+          </a>
+          <p :if={is_nil(theme.logo_url)} class="auth-brand__tagline">
+            {gettext("Newsletters and events")}
+          </p>
+          <KeilaWeb.Appearance.switch id="auth-brand" class="auth-brand__theme" />
+        </aside>
+        {@inner_content}
+        <KeilaWeb.Appearance.switch id="auth-page" class="auth-page-theme" />
+        {render("_footer.html", Map.put(assigns, :theme, theme))}
+      </body>
+    <% else %>
+      <body class="grid grid-cols-1">
+        {render("_menu.html", Map.put(assigns, :theme, theme))}
+        {@inner_content}
+        {render("_footer.html", Map.put(assigns, :theme, theme))}
+      </body>
+    <% end %>
   <% end %>
 </html>

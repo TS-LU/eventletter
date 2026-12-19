@@ -20,8 +20,8 @@ code to everybody who uses the pages (see `SOURCE_CODE_URL` in
 on Keila is on the page "Licence and notices" under "Account and info".
 
 Uploaded logos keep their proportions: they get a fixed height and at most a
-certain width. On the sign-in page a logo is shown large and replaces the
-name.
+certain width. On the sign-in pages the logo stands in the panel on the left
+(in a header on phones and tablets) and replaces the name.
 
 ## What a theme covers
 

@@ -31,7 +31,7 @@ Edit `.env`. At least set:
 
 | Variable | Value |
 |---|---|
-| `EVENTLETTER_VERSION` | The latest [release](https://github.com/TS-LU/eventletter/releases), for example `0.5.3` |
+| `EVENTLETTER_VERSION` | The latest [release](https://github.com/TS-LU/eventletter/releases), for example `0.5.4` |
 | `URL_HOST` | Your domain, for example `events.example.org` |
 | `SECRET_KEY_BASE` | Random value, create with `openssl rand -base64 64 \| tr -d '\n'` |
 | `POSTGRES_PASSWORD` | Random value, create with `openssl rand -hex 24` |

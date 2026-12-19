@@ -16,6 +16,8 @@
 @import "_eventletter_projects.scss";
 // Eventletter: light appearance and the switch between light and dark
 @import "_eventletter_light.scss";
+// Eventletter: sign-in pages with a brand panel
+@import "_eventletter_auth.scss";
 // Eventletter: visual email editor (ADR 0017)
 @import "_eventletter_visual_editor.scss";
 

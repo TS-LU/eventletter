@@ -3552,3 +3552,11 @@ msgstr "Kontakte suchen"
 #, elixir-autogen, elixir-format
 msgid "Select contact"
 msgstr "Kontakt auswählen"
+
+#, elixir-autogen, elixir-format
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+#, elixir-autogen, elixir-format
+msgid "Hide password"
+msgstr "Passwort verbergen"

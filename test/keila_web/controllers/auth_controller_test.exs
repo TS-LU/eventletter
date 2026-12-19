@@ -247,6 +247,33 @@ defmodule KeilaWeb.AuthControllerTest do
     end
 
     @tag :auth_controller
+    test "shows the brand panel, the switch of the appearance and the password button", %{
+      conn: conn
+    } do
+      html = conn |> get(Routes.auth_path(conn, :login)) |> html_response(200)
+
+      assert html =~ ~s(class="auth-shell")
+      assert html =~ ~s(class="auth-brand")
+      assert html =~ "data-theme-choice"
+      assert html =~ "data-password-toggle"
+      assert html =~ ~s(data-target="user_password")
+      # The fields and the form action stay as they were
+      assert html =~ ~s(name="user[email]")
+      assert html =~ ~s(name="user[password]")
+      assert html =~ ~s(name="user[remember]")
+      assert html =~ Routes.auth_path(conn, :post_login)
+    end
+
+    @tag :auth_controller
+    test "the pages around the sign-in use the same layout", %{conn: conn} do
+      for action <- [:register, :reset] do
+        html = conn |> get(Routes.auth_path(conn, action)) |> html_response(200)
+        assert html =~ ~s(class="auth-shell")
+        assert html =~ ~s(class="auth-panel")
+      end
+    end
+
+    @tag :auth_controller
     test "a form with an old token leads back to the sign-in page", %{conn: conn} do
       conn =
         conn

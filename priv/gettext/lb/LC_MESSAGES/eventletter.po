@@ -636,3 +636,11 @@ msgstr "Kontakter sichen"
 #, fuzzy, elixir-autogen, elixir-format
 msgid "Select contact"
 msgstr "Kontakt auswielen"
+
+#, elixir-autogen, elixir-format
+msgid "Show password"
+msgstr "Passwuert weisen"
+
+#, elixir-autogen, elixir-format
+msgid "Hide password"
+msgstr "Passwuert verstoppen"

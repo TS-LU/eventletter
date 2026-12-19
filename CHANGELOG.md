@@ -10,6 +10,21 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-19
+
+New sign-in pages. Based on Keila 0.40.2.
+
+### Added
+
+- The sign-in page has a button in the password field to show the password
+- The sign-in pages have a switch between automatic, dark and light appearance
+
+### Changed
+
+- The sign-in, sign-up and password reset pages, and the code step of two-factor sign-in, have a new layout: the logo of the instance stands in a panel on the left that looks like the side menu, the form on the right is compact and uses the surfaces of the interface; on phones and tablets the panel becomes a header
+- In German the sign-in page and its button say "Anmelden" instead of "Einloggen"
+- On the sign-in page the main button fills the width and the link to reset the password sits directly under it
+
 ## [0.5.3] - 2026-12-19
 
 A small release for the logo and the sign-in language. Based on Keila 0.40.2.
@@ -1473,7 +1488,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.3...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.4...main
+[0.5.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.4
 [0.5.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.3
 [0.5.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.2
 [0.5.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.1

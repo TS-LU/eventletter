@@ -162,7 +162,7 @@ msgstr "Setze dein Passwort zurück."
 #: lib/keila_web/templates/auth/login.html.heex:34
 #, elixir-autogen, elixir-format
 msgid "Sign in"
-msgstr "Einloggen"
+msgstr "Anmelden"
 
 #: lib/keila_web/templates/auth/login.html.heex:13
 #, elixir-autogen, elixir-format
@@ -172,7 +172,7 @@ msgstr "Logge dich hier mit deiner E-Mail-Adresse und deinem Passwort ein."
 #: lib/keila_web/templates/auth/login.html.heex:10
 #, elixir-autogen, elixir-format
 msgid "Sign in."
-msgstr "Einloggen."
+msgstr "Anmelden."
 
 #: lib/keila_web/controllers/auth_controller.ex:59
 #, elixir-autogen, elixir-format

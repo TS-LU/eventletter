@@ -167,6 +167,8 @@ defmodule KeilaWeb.TwoFactorController do
   defp render_code(conn, status, error, user_id) do
     conn
     |> put_status(status)
+    # Eventletter: the sign-in step uses the layout with the brand panel
+    |> assign(:auth_shell, true)
     |> assign(:passkeys?, user_id != nil and Passkeys.count(user_id) > 0)
     |> assign(:error, error)
     |> assign(:lock_minutes, TwoFactor.lock_minutes())

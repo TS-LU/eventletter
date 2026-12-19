@@ -85,7 +85,7 @@ to `info` afterwards.
 
 ## Theme
 
-- **Logo or font file is ignored:** the path in `THEME_LOGO_FILE`,
+- **Logo or font file is ignored:** the path in `THEME_LOGO_FILE`, `THEME_LOGO_DARK_FILE`,
   `THEME_HEADING_FONT_FILE` or `THEME_BODY_FONT_FILE` must exist inside the
   container. Mount the file read-only and open `/theme/logo` of your instance
   in the browser: a "not found" means the file cannot be read. Logos must be

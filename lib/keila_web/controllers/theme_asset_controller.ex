@@ -19,6 +19,10 @@ defmodule KeilaWeb.ThemeAssetController do
     serve(conn, Themes.get_instance_logo())
   end
 
+  def instance_logo_dark(conn, _params) do
+    serve(conn, Themes.get_instance_logo_dark())
+  end
+
   def project_logo(conn, %{"project_id" => project_id}) do
     serve(conn, Themes.get_project_logo(project_id))
   end

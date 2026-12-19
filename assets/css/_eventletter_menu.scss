@@ -407,11 +407,12 @@ body.grid > aside:has(.evm) {
         }
 
         /* The name next to the logo */
-        a > :not(:first-child) {
+        a > :not(:first-child):not([data-brand-logo]) {
             display: none;
         }
 
-        a > :first-child {
+        a > :first-child,
+        a > [data-brand-logo] {
             margin: 0;
             max-height: 2.5rem;
         }
@@ -546,11 +547,12 @@ body.grid > aside:has(.evm) {
             }
 
             /* The name next to the logo */
-            a > :not(:first-child) {
+            a > :not(:first-child):not([data-brand-logo]) {
                 display: none;
             }
 
-            a > :first-child {
+            a > :first-child,
+        a > [data-brand-logo] {
                 margin: 0;
                 max-height: 2.5rem;
             }
@@ -741,15 +743,11 @@ body.grid > aside:has(.evm) {
     min-height: 2.75rem;
 }
 
-// A logo with dark parts gets a panel in the colour of the surfaces behind it in
-// dark mode, so that its dark shapes stay visible without a white box.
-html[data-theme="dark"] img[data-logo-tone="dark"] {
-    box-sizing: content-box;
-    max-width: calc(100% - 1.25rem);
-    padding: 0.375rem 0.625rem;
-    border-radius: 0.625rem;
-    background: var(--el-surface-2);
-    border: 1px solid rgb(255 255 255 / 0.18);
+// The logo for dark mode, when an instance has one, replaces the other one in
+// dark mode; a logo is never put on a panel.
+html[data-theme="dark"] img[data-logo-variant="light"]:has(~ img[data-logo-variant="dark"]),
+html:not([data-theme="dark"]) img[data-logo-variant="dark"] {
+    display: none;
 }
 
 // On phones the button of the menu sits to the right of the logo.

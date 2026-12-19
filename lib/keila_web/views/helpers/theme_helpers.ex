@@ -85,9 +85,10 @@ defmodule KeilaWeb.ThemeHelpers do
   end
 
   @doc """
-  The theme's logo as an image, or the default EventLetter mark. SVG logos
+  The theme's logo as an image (with a second one for dark mode when set), or the default EventLetter mark. SVG logos
   are only ever shown through `img`, so scripts in them do not run.
 
+  `dark_variant={false}` leaves the dark-mode logo out where the ground is always light.
   `class` sizes the default mark. `img_class` sizes an uploaded logo; give it
   a fixed height and `w-auto` with a `max-w-*` so wide logos keep their
   proportions. Without it, `class` is used for both.
@@ -95,6 +96,7 @@ defmodule KeilaWeb.ThemeHelpers do
   attr :theme, Theme, required: true
   attr :class, :string, default: "h-10 w-10"
   attr :img_class, :string, default: nil
+  attr :dark_variant, :boolean, default: true
 
   def theme_logo(assigns) do
     ~H"""
@@ -103,6 +105,16 @@ defmodule KeilaWeb.ThemeHelpers do
         src={@theme.logo_url}
         alt={@theme.name}
         data-brand-logo
+        data-logo-variant="light"
+        class={["object-contain object-left", @img_class || @class]}
+      />
+      <%!-- Eventletter: the logo for dark mode, switched by the theme attribute --%>
+      <img
+        :if={@theme.logo_dark_url && @dark_variant}
+        src={@theme.logo_dark_url}
+        alt={@theme.name}
+        data-brand-logo
+        data-logo-variant="dark"
         class={["object-contain object-left", @img_class || @class]}
       />
     <% else %>

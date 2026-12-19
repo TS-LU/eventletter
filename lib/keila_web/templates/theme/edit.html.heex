@@ -129,7 +129,7 @@
       x-bind:style="'font-family:' + stacks[body]"
     >
       <div class="flex items-center gap-3">
-        <.theme_logo theme={theme} class="h-12 w-12 text-gray-700" />
+        <.theme_logo theme={theme} class="h-12 w-12 text-gray-700" dark_variant={false} />
         <span
           :if={is_nil(theme.logo_url)}
           class="text-xl"

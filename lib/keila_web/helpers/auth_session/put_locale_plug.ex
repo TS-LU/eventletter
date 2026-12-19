@@ -72,5 +72,15 @@ defmodule KeilaWeb.PutLocalePlug do
     |> Enum.sort_by(&elem(&1, 1), :desc)
     |> Enum.map(&elem(&1, 0))
     |> Enum.map(&String.replace(&1, "-", "_"))
+    |> Enum.flat_map(&with_base_language/1)
+  end
+
+  # Eventletter: a regional code such as "de-DE" also stands for its base
+  # language, so that a browser that only sends "de-DE" gets the German pages.
+  defp with_base_language(locale) do
+    case String.split(locale, "_", parts: 2) do
+      [base, _region] when base != "" -> [locale, String.downcase(base)]
+      _other -> [locale]
+    end
   end
 end

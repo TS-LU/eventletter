@@ -185,6 +185,38 @@ defmodule Keila.ThemesTest do
     assert Themes.get_instance_font(:body) == nil
   end
 
+  test "the instance logo for dark mode comes only next to the instance logo", %{project: project} do
+    dir = Path.join(System.tmp_dir!(), "theme-logo-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+    on_exit(fn -> File.rm_rf(dir) end)
+    svg = ~s|<svg xmlns="http://www.w3.org/2000/svg"></svg>|
+    File.write!(Path.join(dir, "light.svg"), svg)
+    File.write!(Path.join(dir, "dark.svg"), svg)
+
+    Application.put_env(:keila, Themes, logo_file: Path.join(dir, "light.svg"))
+    assert %{logo_url: "/theme/logo", logo_dark_url: nil} = Themes.get_theme(nil)
+
+    Application.put_env(:keila, Themes,
+      logo_file: Path.join(dir, "light.svg"),
+      logo_dark_file: Path.join(dir, "dark.svg")
+    )
+
+    assert %{logo_url: "/theme/logo", logo_dark_url: "/theme/logo-dark"} = Themes.get_theme(nil)
+    assert {^svg, "image/svg+xml"} = Themes.get_instance_logo_dark()
+
+    # A project with its own logo keeps it in both modes.
+    {:ok, _} = Themes.put_project_logo(project.id, @svg)
+    assert %{logo_url: "/theme/projects/" <> _, logo_dark_url: nil} = Themes.get_theme(project.id)
+
+    # A project without its own logo takes both instance logos.
+    :ok = Themes.delete_project_logo(project.id)
+    assert %{logo_dark_url: "/theme/logo-dark"} = Themes.get_theme(project.id)
+
+    # Without an instance logo, a dark logo alone is not shown.
+    Application.put_env(:keila, Themes, logo_dark_file: Path.join(dir, "dark.svg"))
+    assert %{logo_url: nil, logo_dark_url: nil} = Themes.get_theme(nil)
+  end
+
   test "contrast ratio follows WCAG" do
     {:ok, black} = Color.parse("#000000")
     {:ok, white} = Color.parse("#FFFFFF")

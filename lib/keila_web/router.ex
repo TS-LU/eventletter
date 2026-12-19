@@ -611,6 +611,7 @@ defmodule KeilaWeb.Router do
   # Theme logos and instance fonts (ADR 0004)
   scope "/theme", KeilaWeb do
     get "/logo", ThemeAssetController, :instance_logo
+    get "/logo-dark", ThemeAssetController, :instance_logo_dark
     get "/projects/:project_id/logo", ThemeAssetController, :project_logo
     get "/fonts/:kind", ThemeAssetController, :font
   end

@@ -15,7 +15,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
-| `EVENTLETTER_VERSION` | Image tag to run, for example `0.5.2`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.5.3`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
 | `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
 | `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
 | `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |
@@ -176,6 +176,7 @@ values are ignored.
 | `THEME_HEADING_FONT` | `inter` | `inter`, `system-sans`, `humanist`, `serif` or `custom-heading` |
 | `THEME_BODY_FONT` | `inter` | `inter`, `system-sans`, `humanist`, `serif` or `custom-body` |
 | `THEME_LOGO_FILE` | none | Path inside the container to a PNG or SVG logo |
+| `THEME_LOGO_DARK_FILE` | none | Path to a second PNG or SVG logo that is shown in dark mode in place of `THEME_LOGO_FILE`; only used together with it |
 | `THEME_HEADING_FONT_FILE` | none | Path inside the container to a WOFF2 font, used with `custom-heading` |
 | `THEME_BODY_FONT_FILE` | none | Path inside the container to a WOFF2 font, used with `custom-body` |
 

@@ -10,6 +10,22 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-19
+
+A small release for the logo and the sign-in language. Based on Keila 0.40.2.
+
+### Added
+
+- An instance can set a second logo for dark mode (`THEME_LOGO_DARK_FILE`); it is shown in dark mode in place of the normal one
+
+### Changed
+
+- In dark mode a logo stands directly in the header, without a panel or border
+
+### Fixed
+
+- A browser that sends only a regional language such as `de-DE` gets the pages in the base language (German) instead of English
+
 ## [0.5.2] - 2026-12-19
 
 A fix release. Based on Keila 0.40.2.
@@ -1457,7 +1473,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.2...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.3...main
+[0.5.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.3
 [0.5.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.2
 [0.5.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.1
 [0.5.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.0

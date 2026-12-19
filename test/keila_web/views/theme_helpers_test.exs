@@ -32,6 +32,19 @@ defmodule KeilaWeb.ThemeHelpersTest do
     assert html =~ "EventLetter mark"
   end
 
+  test "a logo for dark mode is a second image that the preview can leave out" do
+    theme = %{Themes.get_theme(nil) | logo_url: "/theme/logo", logo_dark_url: "/theme/logo-dark"}
+
+    html = render_component(&theme_logo/1, theme: theme, class: "h-11 w-11")
+    assert html =~ ~s|data-logo-variant="light"|
+    assert html =~ ~s|src="/theme/logo-dark"|
+    assert html =~ ~s|data-logo-variant="dark"|
+
+    html = render_component(&theme_logo/1, theme: theme, class: "h-11 w-11", dark_variant: false)
+    assert html =~ ~s|data-logo-variant="light"|
+    refute html =~ "/theme/logo-dark"
+  end
+
   test "public pages end with the source code link, and the brand only by default" do
     theme = Themes.get_theme(nil)
     html = render_component(&public_brand_footer/1, theme: theme)

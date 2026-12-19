@@ -95,9 +95,31 @@ defmodule KeilaWeb.ThemeControllerTest do
 
   test "unknown logos and fonts are 404", %{conn: _conn} do
     assert response(get(build_conn(), "/theme/logo"), 404)
+    assert response(get(build_conn(), "/theme/logo-dark"), 404)
     assert response(get(build_conn(), "/theme/projects/invalid/logo"), 404)
     assert response(get(build_conn(), "/theme/fonts/heading.woff2"), 404)
     assert response(get(build_conn(), "/theme/fonts/..%2Fsecret"), 404)
+  end
+
+  test "the instance logo for dark mode is served from its file" do
+    path = Path.join(System.tmp_dir!(), "theme-dark-#{System.unique_integer([:positive])}.svg")
+    File.write!(path, ~s|<svg xmlns="http://www.w3.org/2000/svg"></svg>|)
+    previous = Application.get_env(:keila, Themes)
+
+    on_exit(fn ->
+      File.rm(path)
+
+      if previous,
+        do: Application.put_env(:keila, Themes, previous),
+        else: Application.delete_env(:keila, Themes)
+    end)
+
+    Application.put_env(:keila, Themes, logo_dark_file: path)
+    conn = get(build_conn(), "/theme/logo-dark")
+
+    assert response(conn, 200) =~ "<svg"
+    assert ["image/svg+xml" <> _] = get_resp_header(conn, "content-type")
+    assert ["nosniff"] = get_resp_header(conn, "x-content-type-options")
   end
 
   test "public form pages use the project theme and show the logo", %{project: project} do

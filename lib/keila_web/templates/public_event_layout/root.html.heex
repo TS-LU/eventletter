@@ -13,7 +13,7 @@
   <body class="flex flex-col min-h-screen p-4 md:p-8 bg-gray-200 text-gray-900">
     <main class="w-full max-w-xl mx-auto">
       <div :if={theme.logo_url} class="flex justify-center mb-6">
-        <.theme_logo theme={theme} class="h-16 max-w-xs" />
+        <.theme_logo theme={theme} class="h-16 max-w-xs" dark_variant={false} />
       </div>
       {@inner_content}
       <%!-- Eventletter: brand line for instances without a theme --%>

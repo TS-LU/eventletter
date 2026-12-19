@@ -283,9 +283,9 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Privacy by default for the open registration: controller named first, explicit consent for special purposes with withdrawal, deletion after a retention period | 0.4.1 | Available |
 | Meeting point and external organiser of an event | 0.4.1 | Available |
 | Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
-| Event block in newsletters | 0.5.3 | Planned |
+| Event block in newsletters | 0.5.4 | Planned |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
-| Calendar attachment (ICS) in emails | 0.5.3 | Planned |
+| Calendar attachment (ICS) in emails | 0.5.4 | Planned |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-later) |
 | XLSX export of the participant list | 0.3.16 | Available |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
@@ -366,7 +366,7 @@ These come unchanged from Keila.
 | Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | 0.3.10, Available |
 | Page "Backups" (last run, status) and project export as a ZIP file (administrators) | 0.3.10, Available |
-| Download of the encrypted full backup from the page "Backups" (administrators, with confirmation again, warning, log entry and email to the owner), ADR 0024 (draft) | Planned (0.5.5, after the code check) |
+| Download of the encrypted full backup from the page "Backups" (administrators, with confirmation again, warning, log entry and email to the owner), ADR 0024 (draft) | Planned (0.5.6, after the code check) |
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
 | Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
@@ -397,12 +397,12 @@ These come unchanged from Keila.
 | Numbers of emails, events, date polls, dossiers and campaign statistics as XLSX and CSV, without names; lists of participants and results also as XLSX | 0.3.16, Available |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | 0.3.16, Available |
 | Roles per project (responsible, editing, helping, reading) | 0.3.18, Available |
-| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.3, after the code check) |
+| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.4, after the code check) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | 0.4.0, Available |
 | Helper lists: tasks or shifts with places, sign-up by personal link | 0.4.0, Available |
 | Automatic export of archive PDFs to Nextcloud | Later, frozen |
-| Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.5.5, after the code check) |
-| Sign-in with a passkey alone | Planned (0.5.5, after the code check) |
+| Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.5.6, after the code check) |
+| Sign-in with a passkey alone | Planned (0.5.6, after the code check) |
 | Preview, test email and check before sending for event emails | Available |
 | All EventLetter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
 | Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |

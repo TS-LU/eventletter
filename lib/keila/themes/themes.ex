@@ -30,6 +30,7 @@ defmodule Keila.Themes do
       :heading_font,
       :body_font,
       :logo_url,
+      :logo_dark_url,
       :heading_font_url,
       :body_font_url
     ]
@@ -144,6 +145,7 @@ defmodule Keila.Themes do
       heading_font: pick.(:heading_font),
       body_font: pick.(:body_font),
       logo_url: logo_url(settings, project_id, instance),
+      logo_dark_url: logo_dark_url(settings, instance),
       heading_font_url: if(instance[:heading_font_file], do: "/theme/fonts/heading.woff2"),
       body_font_url: if(instance[:body_font_file], do: "/theme/fonts/body.woff2")
     }
@@ -220,6 +222,15 @@ defmodule Keila.Themes do
 
   defp logo_url(_settings, _project_id, instance) do
     if instance[:logo_file], do: "/theme/logo"
+  end
+
+  # Eventletter: a logo for dark mode exists only next to the instance logo; a
+  # project logo from the database is used in both modes.
+  defp logo_dark_url(%ThemeSettings{logo_content_type: type}, _instance) when is_binary(type),
+    do: nil
+
+  defp logo_dark_url(_settings, instance) do
+    if instance[:logo_file] && instance[:logo_dark_file], do: "/theme/logo-dark"
   end
 
   @doc """
@@ -476,6 +487,19 @@ defmodule Keila.Themes do
   @spec get_instance_logo() :: {binary(), String.t()} | nil
   def get_instance_logo do
     with path when is_binary(path) <- instance_config()[:logo_file],
+         {:ok, data} <- File.read(path),
+         :ok <- check_logo_size(data),
+         {:ok, content_type} <- logo_type(data) do
+      {data, content_type}
+    else
+      _ -> nil
+    end
+  end
+
+  @doc "Reads and checks the instance logo for dark mode. Returns `{data, content_type}` or `nil`."
+  @spec get_instance_logo_dark() :: {binary(), String.t()} | nil
+  def get_instance_logo_dark do
+    with path when is_binary(path) <- instance_config()[:logo_dark_file],
          {:ok, data} <- File.read(path),
          :ok <- check_logo_size(data),
          {:ok, content_type} <- logo_type(data) do

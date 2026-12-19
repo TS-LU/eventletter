@@ -486,6 +486,7 @@ if config_env() == :prod do
       heading_font: System.get_env("THEME_HEADING_FONT"),
       body_font: System.get_env("THEME_BODY_FONT"),
       logo_file: System.get_env("THEME_LOGO_FILE"),
+      logo_dark_file: System.get_env("THEME_LOGO_DARK_FILE"),
       heading_font_file: System.get_env("THEME_HEADING_FONT_FILE"),
       body_font_file: System.get_env("THEME_BODY_FONT_FILE")
     ]

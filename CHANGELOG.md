@@ -10,13 +10,19 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
-## [0.5.1] - 2026-12-19
+## [0.5.2] - 2026-12-19
 
 A fix release. Based on Keila 0.40.2.
 
 ### Fixed
 
 - In dark mode, a logo with dark parts sits on a panel in the colour of the page instead of a white box
+- The image build works again with the current npm, which refuses git dependencies unless they are allowed
+
+## [0.5.1] - not published
+
+The tag `v0.5.1` was set before the release checks passed. There is no release and no
+image for it; the changes are in 0.5.2.
 
 ## [0.5.0] - 2026-12-18
 
@@ -1451,7 +1457,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.1...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.2...main
+[0.5.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.2
 [0.5.1]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.1
 [0.5.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.0
 [0.4.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.4.6

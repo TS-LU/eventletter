@@ -10,6 +10,14 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-20
+
+Phone sign-in pages without the logo tile. Based on Keila 0.40.2.
+
+### Changed
+
+- On the sign-in pages on phones, the logo no longer sits on a bordered tile. It stands directly on the tinted masthead, in the light and the dark appearance. The masthead and the top edge of the form card now use the accent colour of the instance theme (`THEME_ACCENT_COLOR`) instead of a fixed green. The desktop layout is unchanged.
+
 ## [0.5.5] - 2026-12-20
 
 Sign-in pages on phones, Luxembourgish as interface language, designed system emails and guides. Based on Keila 0.40.2.
@@ -1508,7 +1516,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.5...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.6...main
+[0.5.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.6
 [0.5.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.5
 [0.5.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.4
 [0.5.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.3

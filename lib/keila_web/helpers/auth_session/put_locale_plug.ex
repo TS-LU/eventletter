@@ -5,7 +5,14 @@ defmodule KeilaWeb.PutLocalePlug do
   When the `:current_user` assign is available and has a locale set, the locale
   is taken from the user’s settings. Otherwise the locales from the
   `accept-language` header are used.
+
+  Eventletter: Luxembourgish is only chosen on purpose (account setting,
+  `?lang=lb`, session). A browser that asks for Luxembourgish first and German
+  or French next gets German or French, because most screens have no
+  Luxembourgish texts yet.
   """
+
+  @explicit_only ["lb"]
 
   alias Keila.Auth.User
 
@@ -73,6 +80,7 @@ defmodule KeilaWeb.PutLocalePlug do
     |> Enum.map(&elem(&1, 0))
     |> Enum.map(&String.replace(&1, "-", "_"))
     |> Enum.flat_map(&with_base_language/1)
+    |> Enum.reject(&(&1 in @explicit_only))
   end
 
   # Eventletter: a regional code such as "de-DE" also stands for its base

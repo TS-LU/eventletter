@@ -90,7 +90,7 @@ health check of the container.
 
 ```json
 {"data": {
-  "version": "0.5.4", "revision": "…", "started_at": "…", "uptime_seconds": 12345,
+  "version": "0.5.5", "revision": "…", "started_at": "…", "uptime_seconds": 12345,
   "database": {"ok": true, "migrations": {"applied": 100, "expected": 100, "pending": 0}},
   "queues": {"mailer": {"available": 0, "executing": 0, "scheduled": 0, "retryable": 0, "oldest_age_seconds": null}},
   "sending": {"state": "open", "reason": null, "since": null, "set_by": null, "start_held": false},

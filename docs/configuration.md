@@ -15,7 +15,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
-| `EVENTLETTER_VERSION` | Image tag to run, for example `0.5.4`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.5.5`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
 | `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
 | `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
 | `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |

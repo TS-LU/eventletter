@@ -644,3 +644,87 @@ msgstr "Passwuert weisen"
 #, elixir-autogen, elixir-format
 msgid "Hide password"
 msgstr "Passwuert verstoppen"
+
+msgid "Confirm your account"
+msgstr "Bestätegt Äre Kont"
+
+msgid "Confirm your email address to activate your account."
+msgstr "Bestätegt Är E-Mail-Adress, fir Äre Kont ze aktivéieren."
+
+msgid "Confirm account"
+msgstr "Kont bestätegen"
+
+msgid "If you didn’t create an account, ignore this email."
+msgstr "Wann Dir kee Kont erstallt hutt, ignoréiert dës E-Mail."
+
+msgid "Confirm your email address to get started."
+msgstr "Bestätegt Är E-Mail-Adress, fir Äre Kont ze aktivéieren."
+
+msgid "Confirm your new email address"
+msgstr "Bestätegt Är nei E-Mail-Adress"
+
+msgid "Confirm this address to use it for your account."
+msgstr "Bestätegt dës Adress, fir se fir Äre Kont ze benotzen."
+
+msgid "Confirm email address"
+msgstr "Adress bestätegen"
+
+msgid "If you didn’t request this change, ignore this email."
+msgstr "Wann Dir dës Ännerung net ugefrot hutt, ignoréiert dës E-Mail."
+
+msgid "Confirm the new address for your account."
+msgstr "Bestätegt dës Adress, fir se fir Äre Kont ze benotzen."
+
+msgid "Reset your password"
+msgstr "Setzt Äert Passwuert zeréck"
+
+msgid "Choose a new password for your account."
+msgstr "Leet en neit Passwuert fir Äre Kont fest."
+
+msgid "Choose new password"
+msgstr "Neit Passwuert festleeën"
+
+msgid "If you didn’t request a password reset, ignore this email."
+msgstr "Wann Dir keen neit Passwuert ugefrot hutt, ignoréiert dës E-Mail."
+
+msgid "Your sign-in link"
+msgstr "Mellt Iech un"
+
+msgid "Sign in to your account"
+msgstr "Mellt Iech un"
+
+msgid "Use this one-time link to sign in."
+msgstr "Benotzt dëse Link, deen nëmmen eemol funktionéiert, fir Iech unzemellen."
+
+msgid "Sign in"
+msgstr "Umellen"
+
+msgid "If you didn’t request this sign-in link, ignore this email."
+msgstr "Wann Dir dësen Umeldungslink net ugefrot hutt, ignoréiert dës E-Mail."
+
+msgid "Sign in with your one-time link."
+msgstr "Benotzt dëse Link, deen nëmmen eemol funktionéiert, fir Iech unzemellen."
+
+msgid "Confirm your sender address"
+msgstr "Bestätegt Är Ofsenderadress"
+
+msgid "This address was entered as a sender address. Confirm it only if you requested this."
+msgstr "Dës Adress gouf als Ofsenderadress uginn. Bestätegt se nëmmen, wann Dir dat ugefrot hutt."
+
+msgid "Confirm sender"
+msgstr "Ofsender bestätegen"
+
+msgid "If you didn’t request this verification, don’t click the link. Ignore this email."
+msgstr "Wann Dir dës Bestätegung net ugefrot hutt, klickt net op de Link. Ignoréiert dës E-Mail."
+
+msgid "Confirm this sender address only if you requested it."
+msgstr "Dës Adress gouf als Ofsenderadress uginn. Bestätegt se nëmmen, wann Dir dat ugefrot hutt."
+
+msgid "If the button doesn’t work, copy this link into your browser:"
+msgstr "Wann de Knäppchen net funktionéiert, kopéiert dëse Link an Äre Browser:"
+
+msgid "Sent by %{name}. This link can be used once."
+msgstr "Geschéckt vu %{name}. Dëse Link kann nëmmen eemol benotzt ginn."
+
+msgid "Sent by %{name}."
+msgstr "Geschéckt vu %{name}."

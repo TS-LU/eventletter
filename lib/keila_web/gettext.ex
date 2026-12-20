@@ -18,6 +18,8 @@ defmodule KeilaWeb.Gettext do
       {"Español", "es"},
       {"Français", "fr"},
       {"Italiano", "it"},
+      # Eventletter: only some texts exist in Luxembourgish; the others stay English
+      {"Lëtzebuergesch", "lb"},
       {"Magyar", "hu"},
       {"Português (Brasil)", "pt_BR"},
       {"Svenska", "sv"},

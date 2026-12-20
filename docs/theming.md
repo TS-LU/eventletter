@@ -28,7 +28,14 @@ certain width. On the sign-in pages the logo stands in the panel on the left
 - The admin interface: menu, buttons, links and focus colours.
 - Public pages: sign-up forms, confirmation and unsubscribe pages, event reply
   pages and error pages.
-- Emails are not covered. Newsletters and event emails use Keila templates,
+- System emails (confirm account, confirm email address, reset password,
+  sign-in link, confirm sender address) use the name and the colours of the
+  instance theme, not those of a project. They show the name as text and load
+  no image, so the logo is not part of them. The button and its text need a
+  contrast of at least 4.5:1 (WCAG AA for text); otherwise the neutral
+  EventLetter colours are used. The sender name of these emails is the name of
+  the instance.
+- Newsletters and event emails are not covered. They use Keila templates,
   chosen per campaign or event. Event emails can take their colours from the
   template, see [Events](events.md#email-templates-and-signature).
 

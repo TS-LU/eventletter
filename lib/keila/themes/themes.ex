@@ -11,7 +11,8 @@ defmodule Keila.Themes do
   Colours and fonts are applied as CSS custom properties (see
   `css_variables/1`). The stylesheet maps Tailwind's `emerald` palette to
   these properties, so every accent in the interface follows the theme.
-  Emails are not themed; they use Keila templates.
+  Emails are not themed, except the system emails (`Keila.SystemMail`), which
+  use the name and the colours of the instance theme.
   """
   use Keila.Repo
   import Ecto.Query

@@ -4,14 +4,17 @@
 // From 1024 px:   the panel stands on the left as a bar like the side menu of
 //                 the interface (same surface and line), the form is centred
 //                 in the remaining space.
-// Below 1024 px:  the panel shrinks to a header with the logo, the form follows
-//                 directly. The choice of appearance sits below the form.
+// Below 1024 px:  the panel shrinks to a flat header with the logo in the
+//                 middle, the form follows in a card, in the same width as the
+//                 logo area. The choice of appearance sits below the card.
 //
 // Colours and radii come from the --el-* properties of _eventletter_tokens.scss,
 // so that dark and light follow the interface.
 
 .auth-shell {
+    --auth-gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
     min-height: 100vh;
+    align-content: start;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     background: rgb(var(--gray-950));
@@ -22,6 +25,7 @@
         flex-direction: column;
         min-height: auto;
         min-width: 0;
+        padding: 1rem var(--auth-gutter) 0;
     }
 
     > .footer {
@@ -31,11 +35,13 @@
     @media (min-width: 1024px) {
         grid-template-columns: clamp(18rem, 34%, 32rem) minmax(0, 1fr);
         grid-template-rows: 1fr auto;
+        align-content: stretch;
 
         > main.static-container {
             grid-column: 2;
             grid-row: 1;
             min-height: 100vh;
+            padding: 0;
         }
 
         > .footer {
@@ -47,9 +53,12 @@
 
 // The brand panel
 .auth-brand {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    padding: 0.75rem 1.25rem;
+    justify-content: center;
+    min-height: 4rem;
+    padding: 0.75rem var(--auth-gutter);
     background: var(--el-side);
     border-bottom: 1px solid var(--el-line);
 
@@ -61,6 +70,7 @@
         height: 100vh;
         flex-direction: column;
         align-items: stretch;
+        justify-content: flex-start;
         padding: 2rem 2.5rem;
         border-bottom: 0;
         border-right: 1px solid var(--el-line);
@@ -70,15 +80,24 @@
 .auth-brand__logo {
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
+    justify-content: center;
+    width: 100%;
+    max-width: 25rem;
     min-width: 0;
 
     @media (min-width: 1024px) {
+        justify-content: flex-start;
+        max-width: none;
         min-height: 4rem;
     }
 
     img {
-        max-height: 3rem;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 2.5rem;
+        object-fit: contain;
 
         @media (min-width: 1024px) {
             max-height: 4rem;
@@ -119,10 +138,11 @@ html[data-theme] .auth-brand__theme {
 }
 
 html[data-theme] .auth-page-theme {
-    width: 100%;
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--auth-gutter));
     max-width: 25rem;
-    margin: 0 auto;
-    padding: 0.5rem 1.25rem 1.5rem;
+    margin: 1rem auto 0;
+    padding: 0 0 1.5rem;
 
     @media (min-width: 1024px) {
         display: none;
@@ -131,18 +151,25 @@ html[data-theme] .auth-page-theme {
 
 // The form
 .auth-panel {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
     width: 100%;
     max-width: 25rem;
     margin-inline: auto;
-    padding: 1.5rem 1.25rem 1rem;
+    padding: 1.25rem;
     color: var(--el-text);
+    background: var(--el-surface);
+    border: 1px solid var(--el-line);
+    border-radius: 1rem;
 
     @media (min-width: 1024px) {
         margin-block: auto;
         padding: 3rem 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
     }
 
     h1 {
@@ -287,4 +314,96 @@ html[data-theme] .auth-page-theme {
 
 .auth-link + .auth-link {
     margin-top: -1.25rem;
+}
+
+// Phones and small tablets: coloured masthead with the logo on a tile, the form
+// sheet overlaps the masthead. Touch targets are at least 44 px, input text 16 px.
+@media (max-width: 1023px) {
+    .auth-shell {
+        min-height: 100svh;
+        --auth-gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+        padding-top: env(safe-area-inset-top);
+    }
+    .auth-shell > main.static-container { padding-top: 0; }
+    .auth-brand { min-width: 0; }
+    .auth-brand__logo {
+        width: auto;
+        max-width: 100%;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        text-decoration: none;
+    }
+    .auth-brand__logo img {
+        flex: 0 1 auto;
+        max-width: min(12rem, 100%);
+        max-height: 3.25rem;
+        object-fit: contain;
+    }
+    .auth-brand__name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 1.5rem;
+    }
+    .auth-panel {
+        gap: 1rem;
+        max-width: 28rem;
+        padding: 1.5rem 1.25rem;
+    }
+    .auth-panel h1 { letter-spacing: -0.035em; font-size: 1.75rem; }
+    .auth-panel :is(input[type="text"], input[type="email"], input[type="password"]) {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 3rem;
+        font-size: 1rem;
+    }
+    .auth-secret__toggle { width: 2.875rem; height: 2.875rem; }
+    .auth-check { min-height: 2.75rem; line-height: 1.4; }
+    .auth-check input { flex-shrink: 0; }
+    .auth-actions .button { min-height: 3rem; }
+    .auth-link { line-height: 1.5; row-gap: 0; }
+    .auth-link a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+    .auth-link + .auth-link { margin-top: -1rem; }
+    html[data-theme] .auth-page-theme {
+        max-width: 28rem;
+        margin-top: 1.25rem;
+        padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+    .auth-page-theme :is(button, label, a) { min-height: 2.75rem; }
+    .auth-shell > .footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .auth-shell :is(a, button, input):focus-visible {
+        outline: 2px solid var(--el-text);
+        outline-offset: 3px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .auth-brand {
+        padding: 1.25rem var(--auth-gutter) 2.5rem;
+        border: 0;
+        background: color-mix(in srgb, var(--el-active-text, #087d60) 18%, var(--el-side));
+    }
+    .auth-brand__logo {
+        box-sizing: border-box;
+        padding: 0.625rem 1rem;
+        min-height: 4.5rem;
+        background: var(--el-surface);
+        border: 1px solid var(--el-line);
+        border-radius: 0.75rem;
+    }
+    .auth-shell > main.static-container {
+        position: relative;
+        margin-top: -1.25rem;
+    }
+    .auth-panel {
+        border-radius: 1.5rem 1.5rem 0.5rem 0.5rem;
+        border-top: 3px solid var(--el-active-text, #087d60);
+    }
+    .auth-panel h1 { text-align: center; }
+    .auth-panel > .text-lg { text-align: center; }
 }

@@ -45,124 +45,98 @@ defmodule Keila.Auth.Emails do
   defp serialize_param({:user, user}), do: {"user_id", user.id}
   defp serialize_param({key, value}), do: {Atom.to_string(key), value}
 
+  # Eventletter: the display name is the name of the instance (default EventLetter).
   defp put_system_from(email) do
-    from(email, {"EventLetter", system_from_email()})
+    from(email, {Keila.SystemMail.name(), system_from_email()})
   end
 
+  # Eventletter: the texts are in the `eventletter` domain and the layout is in
+  # `Keila.SystemMail`; the name of the instance is not part of the texts.
   @spec build(:activate, %{url: String.t(), user: Keila.Auth.User.t()}) :: term() | no_return()
   def build(:activate, %{user: user, url: url}) do
     new()
-    |> subject(dgettext("auth", "Please Verify Your Account"))
+    |> subject(dgettext("eventletter", "Confirm your account"))
     |> to(user.email)
-    |> text_body(
-      dgettext(
-        "auth",
-        """
-        Welcome to Keila,
-
-        please confirm your new account by visiting the following link:
-
-        %{url}
-
-        If you weren’t trying to create an account, simply ignore this message.
-        """,
-        url: url
-      )
-    )
+    |> Keila.SystemMail.put_bodies(%{
+      heading: dgettext("eventletter", "Confirm your account"),
+      paragraphs: [
+        dgettext("eventletter", "Confirm your email address to activate your account.")
+      ],
+      action: {dgettext("eventletter", "Confirm account"), url},
+      note: dgettext("eventletter", "If you didn’t create an account, ignore this email."),
+      preheader: dgettext("eventletter", "Confirm your email address to get started.")
+    })
   end
 
   @spec build(:update_email, %{url: String.t(), user: Keila.Auth.User.t(), email: String.t()}) ::
           term() | no_return()
   def build(:update_email, %{user: _user, url: url, email: email}) do
     new()
-    |> subject(dgettext("auth", "Please Verify Your Email"))
+    |> subject(dgettext("eventletter", "Confirm your new email address"))
     |> to(email)
-    |> text_body(
-      dgettext(
-        "auth",
-        """
-        Hey there,
-
-        please confirm your new email address by visiting the following link:
-
-        %{url}
-
-        If you weren’t trying to change your email address, simply ignore this message.
-        """,
-        url: url
-      )
-    )
+    |> Keila.SystemMail.put_bodies(%{
+      heading: dgettext("eventletter", "Confirm your new email address"),
+      paragraphs: [
+        dgettext("eventletter", "Confirm this address to use it for your account.")
+      ],
+      action: {dgettext("eventletter", "Confirm email address"), url},
+      note: dgettext("eventletter", "If you didn’t request this change, ignore this email."),
+      preheader: dgettext("eventletter", "Confirm the new address for your account.")
+    })
   end
 
   @spec build(:password_reset_link, %{url: String.t(), user: Keila.Auth.User.t()}) ::
           term() | no_return()
   def build(:password_reset_link, %{user: user, url: url}) do
     new()
-    |> subject(dgettext("auth", "Your Account Reset Link"))
+    |> subject(dgettext("eventletter", "Reset your password"))
     |> to(user.email)
-    |> text_body(
-      dgettext(
-        "auth",
-        """
-        Hey there,
-
-        you have requested a password reset for your Keila account.
-
-        You can set a new password by visiting the following link:
-
-        %{url}
-
-        If you weren’t trying to reset your password, simply ignore this message.
-        """,
-        url: url
-      )
-    )
+    |> Keila.SystemMail.put_bodies(%{
+      heading: dgettext("eventletter", "Reset your password"),
+      paragraphs: [dgettext("eventletter", "Choose a new password for your account.")],
+      action: {dgettext("eventletter", "Choose new password"), url},
+      note: dgettext("eventletter", "If you didn’t request a password reset, ignore this email."),
+      preheader: dgettext("eventletter", "Choose a new password for your account.")
+    })
   end
 
   @spec build(:login_link, %{url: String.t(), user: Keila.Auth.User.t()}) :: term() | no_return()
   def build(:login_link, %{user: user, url: url}) do
     new()
-    |> subject(dgettext("auth", "Your Login Link"))
+    |> subject(dgettext("eventletter", "Your sign-in link"))
     |> to(user.email)
-    |> text_body(
-      dgettext(
-        "auth",
-        """
-        Hey there,
-
-        you can login to Keila with the following link:
-
-        %{url}
-
-        If you haven’t requested a login, simply ignore this message.
-        """,
-        url: url
-      )
-    )
+    |> Keila.SystemMail.put_bodies(%{
+      heading: dgettext("eventletter", "Sign in to your account"),
+      paragraphs: [dgettext("eventletter", "Use this one-time link to sign in.")],
+      action: {dgettext("eventletter", "Sign in"), url},
+      note:
+        dgettext("eventletter", "If you didn’t request this sign-in link, ignore this email."),
+      preheader: dgettext("eventletter", "Sign in with your one-time link.")
+    })
   end
 
   @spec build(:verify_sender_from_email, %{url: String.t(), email: String.t()}) ::
           term() | no_return()
   def build(:verify_sender_from_email, %{email: email, url: url}) do
     new()
-    |> subject(dgettext("auth", "Please Verify Your Email for Keila"))
+    |> subject(dgettext("eventletter", "Confirm your sender address"))
     |> to(email)
-    |> text_body(
-      dgettext(
-        "auth",
-        """
-        Hey there,
-
-        please verify your sender email address by visiting the following link:
-
-        %{url}
-
-        If you didn't request this verification, please ignore this message and
-        do not click on the link.
-        """,
-        url: url
-      )
-    )
+    |> Keila.SystemMail.put_bodies(%{
+      heading: dgettext("eventletter", "Confirm your sender address"),
+      paragraphs: [
+        dgettext(
+          "eventletter",
+          "This address was entered as a sender address. Confirm it only if you requested this."
+        )
+      ],
+      action: {dgettext("eventletter", "Confirm sender"), url},
+      note:
+        dgettext(
+          "eventletter",
+          "If you didn’t request this verification, don’t click the link. Ignore this email."
+        ),
+      preheader: dgettext("eventletter", "Confirm this sender address only if you requested it.")
+    })
   end
 
   defp config() do

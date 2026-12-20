@@ -37,11 +37,13 @@ defmodule Keila.Auth.SystemMailerWorkerTest do
     assert %{success: 1} = Oban.drain_queue(queue: :system_mailer)
 
     {:email, email} = assert_email_sent()
-    assert email.subject == "Dein Account-Zurücksetzungs-Link"
+    assert email.subject == "Setze dein Passwort zurück"
     assert {"EventLetter", "keila@localhost"} == email.from
     assert [{"", "peter@example.com"}] == email.to
     [_, key] = Regex.run(~r{https://example\.com/t/([^\s]+)}, email.text_body)
     refute key == "__KEILA_TOKEN__"
+    # The HTML part carries the same link, once in the button and once to copy
+    assert email.html_body =~ "https://example.com/t/#{key}"
     assert %Auth.Token{} = Auth.find_token(key, "auth.reset")
   end
 

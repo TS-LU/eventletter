@@ -3402,3 +3402,143 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Hide password"
 msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your account"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address to activate your account."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm account"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "If you didn’t create an account, ignore this email."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address to get started."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your new email address"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm this address to use it for your account."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm email address"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this change, ignore this email."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm the new address for your account."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Reset your password"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a new password for your account."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Choose new password"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request a password reset, ignore this email."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Your sign-in link"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Sign in to your account"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Use this one-time link to sign in."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this sign-in link, ignore this email."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Sign in with your one-time link."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your sender address"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "This address was entered as a sender address. Confirm it only if you requested this."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm sender"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this verification, don’t click the link. Ignore this email."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm this sender address only if you requested it."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "If the button doesn’t work, copy this link into your browser:"
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Sent by %{name}. This link can be used once."
+msgstr ""
+
+#: lib/keila/auth/emails.ex
+#, elixir-autogen, elixir-format
+msgid "Sent by %{name}."
+msgstr ""

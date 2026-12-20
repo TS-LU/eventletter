@@ -3560,3 +3560,115 @@ msgstr "Afficher le mot de passe"
 #, elixir-autogen, elixir-format
 msgid "Hide password"
 msgstr "Masquer le mot de passe"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your account"
+msgstr "Confirmez votre compte"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address to activate your account."
+msgstr "Confirmez votre adresse e-mail pour activer votre compte."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm account"
+msgstr "Confirmer le compte"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t create an account, ignore this email."
+msgstr "Si vous n’avez pas créé de compte, ignorez cet e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address to get started."
+msgstr "Confirmez votre adresse e-mail pour commencer."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your new email address"
+msgstr "Confirmez votre nouvelle adresse e-mail"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm this address to use it for your account."
+msgstr "Confirmez cette adresse pour l’utiliser avec votre compte."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm email address"
+msgstr "Confirmer l’adresse"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this change, ignore this email."
+msgstr "Si vous n’avez pas demandé ce changement, ignorez cet e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm the new address for your account."
+msgstr "Confirmez la nouvelle adresse de votre compte."
+
+#, elixir-autogen, elixir-format
+msgid "Reset your password"
+msgstr "Réinitialisez votre mot de passe"
+
+#, elixir-autogen, elixir-format
+msgid "Choose a new password for your account."
+msgstr "Choisissez un nouveau mot de passe pour votre compte."
+
+#, elixir-autogen, elixir-format
+msgid "Choose new password"
+msgstr "Choisir un mot de passe"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request a password reset, ignore this email."
+msgstr "Si vous n’avez pas demandé de nouveau mot de passe, ignorez cet e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "Your sign-in link"
+msgstr "Votre lien de connexion"
+
+#, elixir-autogen, elixir-format
+msgid "Sign in to your account"
+msgstr "Connectez-vous à votre compte"
+
+#, elixir-autogen, elixir-format
+msgid "Use this one-time link to sign in."
+msgstr "Utilisez ce lien à usage unique pour vous connecter."
+
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr "Se connecter"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this sign-in link, ignore this email."
+msgstr "Si vous n’avez pas demandé ce lien de connexion, ignorez cet e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "Sign in with your one-time link."
+msgstr "Connectez-vous avec votre lien à usage unique."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your sender address"
+msgstr "Confirmez votre adresse d’expédition"
+
+#, elixir-autogen, elixir-format
+msgid "This address was entered as a sender address. Confirm it only if you requested this."
+msgstr "Cette adresse a été saisie comme adresse d’expédition. Confirmez-la uniquement si vous en avez fait la demande."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm sender"
+msgstr "Confirmer l’expéditeur"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this verification, don’t click the link. Ignore this email."
+msgstr "Si vous n’avez pas demandé cette vérification, ne cliquez pas sur le lien. Ignorez cet e-mail."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm this sender address only if you requested it."
+msgstr "Confirmez cette adresse d’expédition uniquement si vous en avez fait la demande."
+
+#, elixir-autogen, elixir-format
+msgid "If the button doesn’t work, copy this link into your browser:"
+msgstr "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :"
+
+#, elixir-autogen, elixir-format
+msgid "Sent by %{name}. This link can be used once."
+msgstr "Envoyé par %{name}. Ce lien ne peut être utilisé qu’une fois."
+
+#, elixir-autogen, elixir-format
+msgid "Sent by %{name}."
+msgstr "Envoyé par %{name}."

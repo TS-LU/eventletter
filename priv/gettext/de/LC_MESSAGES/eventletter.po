@@ -3560,3 +3560,115 @@ msgstr "Passwort anzeigen"
 #, elixir-autogen, elixir-format
 msgid "Hide password"
 msgstr "Passwort verbergen"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your account"
+msgstr "Bestätige deinen Account"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address to activate your account."
+msgstr "Bestätige deine E-Mail-Adresse, um deinen Account zu aktivieren."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm account"
+msgstr "Account bestätigen"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t create an account, ignore this email."
+msgstr "Falls du keinen Account erstellt hast, ignoriere diese E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address to get started."
+msgstr "Bestätige deine E-Mail-Adresse, um loszulegen."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your new email address"
+msgstr "Bestätige deine neue E-Mail-Adresse"
+
+#, elixir-autogen, elixir-format
+msgid "Confirm this address to use it for your account."
+msgstr "Bestätige diese Adresse, um sie für deinen Account zu verwenden."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm email address"
+msgstr "E-Mail-Adresse bestätigen"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this change, ignore this email."
+msgstr "Falls du diese Änderung nicht angefordert hast, ignoriere diese E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm the new address for your account."
+msgstr "Bestätige die neue Adresse für deinen Account."
+
+#, elixir-autogen, elixir-format
+msgid "Reset your password"
+msgstr "Setze dein Passwort zurück"
+
+#, elixir-autogen, elixir-format
+msgid "Choose a new password for your account."
+msgstr "Lege ein neues Passwort für deinen Account fest."
+
+#, elixir-autogen, elixir-format
+msgid "Choose new password"
+msgstr "Neues Passwort festlegen"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request a password reset, ignore this email."
+msgstr "Falls du kein neues Passwort angefordert hast, ignoriere diese E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "Your sign-in link"
+msgstr "Dein Anmeldelink"
+
+#, elixir-autogen, elixir-format
+msgid "Sign in to your account"
+msgstr "Melde dich an"
+
+#, elixir-autogen, elixir-format
+msgid "Use this one-time link to sign in."
+msgstr "Mit diesem Einmal-Link meldest du dich an."
+
+#, elixir-autogen, elixir-format
+msgid "Sign in"
+msgstr "Anmelden"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this sign-in link, ignore this email."
+msgstr "Falls du diesen Anmeldelink nicht angefordert hast, ignoriere diese E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "Sign in with your one-time link."
+msgstr "Melde dich mit deinem Einmal-Link an."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm your sender address"
+msgstr "Bestätige deine Absenderadresse"
+
+#, elixir-autogen, elixir-format
+msgid "This address was entered as a sender address. Confirm it only if you requested this."
+msgstr "Diese Adresse wurde als Absenderadresse eingetragen. Bestätige sie nur, wenn du das angefordert hast."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm sender"
+msgstr "Absender bestätigen"
+
+#, elixir-autogen, elixir-format
+msgid "If you didn’t request this verification, don’t click the link. Ignore this email."
+msgstr "Falls du diese Bestätigung nicht angefordert hast, klicke nicht auf den Link. Ignoriere diese E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "Confirm this sender address only if you requested it."
+msgstr "Bestätige diese Absenderadresse nur, wenn du das angefordert hast."
+
+#, elixir-autogen, elixir-format
+msgid "If the button doesn’t work, copy this link into your browser:"
+msgstr "Falls der Knopf nicht funktioniert, kopiere diesen Link in deinen Browser:"
+
+#, elixir-autogen, elixir-format
+msgid "Sent by %{name}. This link can be used once."
+msgstr "Gesendet von %{name}. Dieser Link kann einmal verwendet werden."
+
+#, elixir-autogen, elixir-format
+msgid "Sent by %{name}."
+msgstr "Gesendet von %{name}."

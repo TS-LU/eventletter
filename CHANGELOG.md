@@ -10,6 +10,26 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-20
+
+Sign-in pages on phones, Luxembourgish as interface language, designed system emails and guides. Based on Keila 0.40.2.
+
+### Added
+
+- Three manuals in English, German and French in `docs/manuals/`: installation guide, administration guide and user guide. They gather the steps in one place and link to the detail pages. They are published with the documentation update, without a release.
+- Luxembourgish ("Lëtzebuergesch") can be chosen as the language of the interface, in the account settings and with `?lang=lb`. Texts that exist in Luxembourgish (events, polls and some EventLetter screens) are shown in Luxembourgish; all other texts stay in English, never empty. A browser that asks for Luxembourgish first still gets German or French until the screens are translated, so Luxembourgish is only used when chosen. The system emails follow the language of the page.
+
+### Changed
+
+- The emails of the system (confirm account, confirm email address, reset password, sign-in link, confirm sender address) are now designed emails with an HTML and a plain text part: the name of the instance on top, a heading, one clear button, the link to copy underneath, a note for anybody who did not ask for the email, and a small footer. They work in the light and the dark appearance and on phones. They load no images and have no tracking.
+- The texts of these emails say "EventLetter" (or the name of the instance) everywhere. Before, the name was replaced in each translation by hand, and the subject of the sender confirmation and several languages still said "Keila". The new texts are in German, French and Luxembourgish and fall back to English in other languages.
+- The display name of the sender of these emails is the name of the instance.
+- The system emails use the name and the colours of the instance theme. Colours with too little contrast for a button are replaced by the neutral EventLetter colours.
+
+### Fixed
+
+- The sign-in pages on phones and small tablets: a tinted header carries the logo on a tile, the form sits in a card that overlaps the header, the title is centred, and input fields and buttons are larger for touch. The choice of appearance follows below the card. The wide layout with the brand bar is unchanged.
+
 ## [0.5.4] - 2026-12-19
 
 New sign-in pages. Based on Keila 0.40.2.
@@ -1488,7 +1508,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.4...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.5...main
+[0.5.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.5
 [0.5.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.4
 [0.5.3]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.3
 [0.5.2]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.2

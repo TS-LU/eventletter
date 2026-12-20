@@ -5,6 +5,14 @@
 - [Features and status](features.md): what EventLetter is, what is available, what is planned
 - [Roadmap](roadmap.md)
 
+## Manuals
+
+One guide per reader, in English, [Deutsch](manuals/de/installationshandbuch.md) and [Français](manuals/fr/guide-d-installation.md):
+
+- [Installation guide](manuals/installation-guide.md) ([DE](manuals/de/installationshandbuch.md), [FR](manuals/fr/guide-d-installation.md)): from an empty server to a running instance
+- [Administration guide](manuals/administration-guide.md) ([DE](manuals/de/administrationshandbuch.md), [FR](manuals/fr/guide-d-administration.md)): accounts, sending, updates, backups, security
+- [User guide](manuals/user-guide.md) ([DE](manuals/de/benutzerhandbuch.md), [FR](manuals/fr/guide-de-l-utilisateur.md)): contacts, newsletters, events, polls, exports
+
 ## For administrators
 
 - [Installation](installation.md): run EventLetter with Docker Compose

@@ -211,7 +211,9 @@ Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-si
 board members are at ease with English screens.
 
 **With EventLetter:** every screen is in English, German and French. The
-pages and emails members see are also in Luxembourgish.
+pages and emails members see are also in Luxembourgish. Members can choose
+Luxembourgish as the language of their account; screens without Luxembourgish
+texts yet stay in English.
 
 New texts always come in English, German and French; Luxembourgish texts are proofread by a native speaker.
 
@@ -414,6 +416,7 @@ These come unchanged from Keila.
 | English | Available |
 | German, French | Available |
 | Luxembourgish for reply pages and event emails | Available |
+| Luxembourgish as a chosen language of the interface (account setting): texts that exist in Luxembourgish are shown, all others stay in English | Available (partly) |
 | Luxembourgish for the whole interface | Planned |
 | Further languages from Keila (Spanish, Italian, Hungarian and others) | Available for Keila screens |
 

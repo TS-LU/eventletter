@@ -4,6 +4,8 @@ Where EventLetter stands and what comes next. Versions are targets, not
 promises. The status of every single feature is in [features.md](features.md),
 the released changes are in the [changelog](../CHANGELOG.md).
 
+[See the public project board](https://github.com/users/TS-LU/projects/2/views/1) for the status of selected issues.
+
 ## Released
 
 | Version | Content |

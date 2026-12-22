@@ -21,6 +21,7 @@ import * as ContactsTable from "./hooks/contacts-table"
 import * as DateTimeHooks from "./hooks/date-time"
 import { FileManager } from "./hooks/file_manager"
 import { FormFieldKey } from "./hooks/form-field-key"
+import { ImportFile } from "./hooks/import-file" // Eventletter: file lost on reconnect
 import { RememberUnsaved } from "./hooks/remember-unsaved"
 import { Sortable } from "./hooks/sortable"
 import "./hooks/brand-logo" // Eventletter: dark and wide logos
@@ -42,6 +43,7 @@ const Hooks = {
   FileManager,
   RememberUnsaved,
   FormFieldKey,
+  ImportFile,
   Sortable,
   CampaignSettingsDialogHook,
   CampaignStatsChartHook,

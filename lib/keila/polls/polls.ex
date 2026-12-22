@@ -49,9 +49,13 @@ defmodule Keila.Polls do
       else: query |> where([p], p.state != :archived) |> Repo.all()
   end
 
-  @doc "Number of participants and of those who answered, per poll id."
+  @doc "Number of participants, of those invited and of those who answered, per poll id."
   @spec participant_counts([Poll.t()]) :: %{
-          Poll.id() => %{total: non_neg_integer(), answered: non_neg_integer()}
+          Poll.id() => %{
+            total: non_neg_integer(),
+            invited: non_neg_integer(),
+            answered: non_neg_integer()
+          }
         }
   def participant_counts(polls) do
     ids = Enum.map(polls, & &1.id)
@@ -60,12 +64,14 @@ defmodule Keila.Polls do
       from(p in Participant,
         where: p.poll_id in ^ids and not is_nil(p.contact_id),
         group_by: p.poll_id,
-        select: {p.poll_id, count(p.id), count(p.answered_at)}
+        select: {p.poll_id, count(p.id), count(p.invited_at), count(p.answered_at)}
       )
       |> Repo.all()
-      |> Map.new(fn {id, total, answered} -> {id, %{total: total, answered: answered}} end)
+      |> Map.new(fn {id, total, invited, answered} ->
+        {id, %{total: total, invited: invited, answered: answered}}
+      end)
 
-    Map.new(ids, &{&1, Map.get(counts, &1, %{total: 0, answered: 0})})
+    Map.new(ids, &{&1, Map.get(counts, &1, %{total: 0, invited: 0, answered: 0})})
   end
 
   @doc """

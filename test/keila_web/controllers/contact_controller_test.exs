@@ -259,4 +259,104 @@ defmodule KeilaWeb.ContactControllerTest do
     # The export has no fixed order
     assert Enum.count(rows, &(&1 =~ ",unreachable,")) == 1
   end
+
+  # Eventletter: no hits and empty tabs are told apart from an empty project
+  @tag :contact_controller
+  test "search without hits and empty tabs show a notice", %{conn: conn} do
+    {conn, project} = with_login_and_project(conn)
+    insert!(:contact, project_id: project.id)
+
+    path =
+      Routes.contact_path(conn, :index_unsubscribed, project.id,
+        search: "<zz9>",
+        sort_by: "email",
+        sort_order: "1"
+      )
+
+    html = conn |> get(path) |> html_response(200)
+    assert html =~ "No contacts found for"
+    assert html =~ "&lt;zz9&gt;"
+    refute html =~ "<zz9>"
+
+    assert [clear] =
+             html |> Floki.parse_document!() |> Floki.find("a:fl-contains('Clear search')")
+
+    assert Floki.attribute(clear, "href") == [
+             Routes.contact_path(conn, :index_unsubscribed, project.id,
+               sort_by: "email",
+               sort_order: "1"
+             )
+           ]
+
+    html =
+      conn
+      |> get(Routes.contact_path(conn, :index_unsubscribed, project.id))
+      |> html_response(200)
+
+    assert html =~ "No unsubscribed contacts."
+    refute html =~ "Wow, such empty!"
+
+    html =
+      conn
+      |> get(Routes.contact_path(conn, :index_unreachable, project.id))
+      |> html_response(200)
+
+    assert html =~ "No unreachable contacts."
+  end
+
+  # Eventletter: editing a contact keeps the place in the list
+  @tag :contact_controller
+  test "editing keeps tab, search, page and sorting", %{conn: conn} do
+    {conn, project} = with_login_and_project(conn)
+
+    contact =
+      insert!(:contact, project_id: project.id, status: :unsubscribed, last_name: "Muster")
+
+    context = %{
+      "search" => "Must",
+      "sort_by" => "last_name",
+      "sort_order" => "1",
+      "page" => "2"
+    }
+
+    list = Routes.contact_path(conn, :index_unsubscribed, project.id, context)
+
+    # Page two holds no hit, so the last page is shown
+    document = conn |> get(list) |> html_response(200) |> Floki.parse_document!()
+
+    edit =
+      Routes.contact_path(
+        conn,
+        :edit,
+        project.id,
+        contact.id,
+        Map.put(context, "return", "unsubscribed")
+      )
+
+    assert [_, _] = Floki.find(document, "a[href='#{edit}']")
+
+    document = conn |> get(edit) |> html_response(200) |> Floki.parse_document!()
+    assert [_] = Floki.find(document, "a[href='#{list}']")
+    assert [action] = Floki.attribute(document, "form#form", "action")
+
+    conn = put(conn, action, contact: %{"last_name" => "Musterfrau"})
+    assert redirected_to(conn, 302) == list
+  end
+
+  @tag :contact_controller
+  test "the way back from a contact ignores unknown values", %{conn: conn} do
+    {conn, project} = with_login_and_project(conn)
+    contact = insert!(:contact, project_id: project.id)
+
+    path =
+      Routes.contact_path(conn, :post_edit, project.id, contact.id, %{
+        "return" => "https://example.org",
+        "sort_by" => "password",
+        "page" => "abc",
+        "sort_order" => "7"
+      })
+
+    conn = put(conn, path, contact: %{"last_name" => "Muster"})
+    assert redirected_to(conn, 302) == Routes.contact_path(conn, :index, project.id)
+  end
 end

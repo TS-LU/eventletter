@@ -257,7 +257,8 @@ defmodule KeilaWeb.PollControllerTest do
 
     show = Routes.poll_path(conn, :show, project.id, poll.id)
     body = conn |> get(show) |> html_response(200)
-    assert body =~ "1 of 3 invited people has not answered yet."
+    assert body =~ "3 people on the list"
+    assert body =~ "1 answer open"
     assert body =~ "entered by an organiser"
     assert body =~ "“after 8 pm”"
     assert body =~ "best date"
@@ -388,6 +389,31 @@ defmodule KeilaWeb.PollControllerTest do
 
     body = conn |> get(show) |> html_response(200)
     refute body =~ ~s(id="poll-remind-now")
+  end
+
+  test "people who were not invited are not counted as invited", %{
+    conn: conn,
+    project: project
+  } do
+    poll = create_poll(conn, project)
+    contact = insert!(:contact, project_id: project.id)
+    {:ok, 1} = Polls.add_participants(poll, [contact.id])
+    {:ok, poll} = Polls.open_poll(poll)
+    [first | _] = poll.options
+
+    body = conn |> get(Routes.poll_path(conn, :show, project.id, poll.id)) |> html_response(200)
+    assert body =~ "1 person on the list"
+    assert body =~ "0 invitations sent"
+    assert body =~ "1 answer open"
+    refute body =~ "invited people"
+
+    fix = Routes.poll_path(conn, :fix, project.id, poll.id, option_id: first.id)
+    body = conn |> get(fix) |> html_response(200)
+    assert body =~ "there is nobody to tell"
+
+    counts = Polls.participant_counts([poll])[poll.id]
+    assert %{total: 1, invited: 0, answered: 0} = counts
+    refute body =~ "Tell all 0"
   end
 
   test "fixing the date in one step", %{conn: conn, project: project, sender: sender} do

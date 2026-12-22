@@ -3906,3 +3906,17 @@ msgstr "Quellcode (AGPL-3.0)"
 #, elixir-autogen, elixir-format
 msgid "Check campaign settings and recipients."
 msgstr "Prüfe die Einstellungen der Kampagne und die Empfänger."
+
+#: lib/keila_web/templates/segment/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "A group without a rule contains all contacts, currently %{count} contact. You add rules after saving."
+msgid_plural "A group without a rule contains all contacts, currently %{count} contacts. You add rules after saving."
+msgstr[0] "Eine Gruppe ohne Regel enthält alle Kontakte, derzeit %{count} Kontakt. Regeln fügst du nach dem Speichern hinzu."
+msgstr[1] "Eine Gruppe ohne Regel enthält alle Kontakte, derzeit %{count} Kontakte. Regeln fügst du nach dem Speichern hinzu."
+
+#: lib/keila_web/templates/segment/edit_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This group has no rule and contains all contacts, currently %{count} contact."
+msgid_plural "This group has no rule and contains all contacts, currently %{count} contacts."
+msgstr[0] "Diese Gruppe hat keine Regel und enthält alle Kontakte, derzeit %{count} Kontakt."
+msgstr[1] "Diese Gruppe hat keine Regel und enthält alle Kontakte, derzeit %{count} Kontakte."

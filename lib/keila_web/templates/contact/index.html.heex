@@ -31,9 +31,38 @@
   {render("_tabs.html", assigns)}
   {render("_search.html", assigns)}
 
+  <%!-- Eventletter: no hits and empty tabs say so --%>
   <%= cond do %>
+    <% @contacts.count == 0 and @search not in [nil, ""] -> %>
+      <div class="container">
+        <div class="p-4 sm:p-8 bg-gray-800 flex flex-col items-start gap-4" role="status">
+          <p class="break-words max-w-full">
+            {dgettext("eventletter", "No contacts found for “%{search}”.", search: @search)}
+          </p>
+          <a
+            class="button"
+            href={
+              list_path(@conn, @current_project.id, Map.drop(@list_context, ["search", "page"]))
+            }
+          >
+            {dgettext("eventletter", "Clear search")}
+          </a>
+        </div>
+      </div>
     <% @contacts.count > 0 -> %>
       {render("_list.html", assigns)}
+    <% @contacts_status == :unsubscribed -> %>
+      <div class="container">
+        <p class="p-4 sm:p-8 bg-gray-800">
+          {dgettext("eventletter", "No unsubscribed contacts.")}
+        </p>
+      </div>
+    <% @contacts_status == :unreachable -> %>
+      <div class="container">
+        <p class="p-4 sm:p-8 bg-gray-800">
+          {dgettext("eventletter", "No unreachable contacts.")}
+        </p>
+      </div>
     <% @contacts_stats.active == 0 -> %>
       <div class="mt-4">
         {render("_empty_state.html", assigns)}

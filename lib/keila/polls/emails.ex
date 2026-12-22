@@ -83,7 +83,9 @@ defmodule Keila.Polls.Emails do
         {:paragraphs, greeting(participant)},
         {:paragraphs,
          dgettext("polls", "Thank you for helping. This is what you signed up for tomorrow:")},
-        {:box, poll.title, Enum.map(shifts, &OptionText.text(&1, poll)) ++ (location || [])},
+        {:box, poll.title,
+         Enum.map(shifts, &OptionText.text(&1, poll)) ++
+           Enum.reject([time_zone_note(poll, shifts)], &is_nil/1) ++ (location || [])},
         {:paragraphs,
          dgettext("polls", "If you cannot come, please tell the organisers in good time.")},
         {:button, dgettext("polls", "See your sign-up"), Polls.answer_url(participant),
@@ -102,9 +104,25 @@ defmodule Keila.Polls.Emails do
     [
       option &&
         EventEmails.format_span(option.starts_at, option.ends_at, option.all_day, poll.time_zone),
+      option && time_zone_note(poll, [option]),
       if(poll.location, do: dgettext("polls", "Where: %{location}", location: poll.location))
     ]
     |> Enum.reject(&is_nil/1)
+  end
+
+  @doc """
+  The line that names the time zone of the poll, for the times of the given
+  options and the closing time. `nil` when no time of day is shown.
+  """
+  @spec time_zone_note(Poll.t(), [Keila.Polls.Option.t()], DateTime.t() | nil) :: String.t() | nil
+  def time_zone_note(%Poll{} = poll, options, closes_at \\ nil) do
+    times =
+      for option <- options,
+          not option.all_day,
+          datetime <- [option.starts_at, option.ends_at],
+          do: datetime
+
+    EventEmails.time_zone_note([closes_at | times], poll.time_zone)
   end
 
   @doc "Runs `fun` with the Gettext locale of the poll."
@@ -177,7 +195,8 @@ defmodule Keila.Polls.Emails do
           dgettext("polls", "Please answer by %{date}.",
             date: EventEmails.format_datetime(poll.closes_at, poll.time_zone)
           )
-      )
+      ),
+      time_zone_note(poll, poll.options, poll.closes_at)
     ]
     |> List.flatten()
     |> Enum.reject(&is_nil/1)

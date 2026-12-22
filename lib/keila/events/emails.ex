@@ -387,11 +387,15 @@ defmodule Keila.Events.Emails do
         &~s(<p style="margin:4px 0 0;">#{escape(&1)}</p>)
       )
 
+    zone =
+      if note = event_time_zone_note(event),
+        do: ~s(<p style="margin:4px 0 0;font-size:14px;">#{escape(note)}</p>)
+
     """
     <div style="margin:8px 0 24px;padding:16px;border-left:4px solid #{style.accent};background:#{style.box_background};">
     <p style="margin:0 0 4px;font-weight:bold;">#{escape(event.title)}</p>
     <p style="margin:0;font-size:20px;font-weight:bold;color:#{style.accent};">#{escape(format_when(event))}</p>
-    #{where}#{more}
+    #{zone}#{where}#{more}
     </div>
     """
   end
@@ -487,6 +491,7 @@ defmodule Keila.Events.Emails do
     [
       event.title,
       ">> " <> format_when(event),
+      event_time_zone_note(event),
       if(event.location, do: dgettext("events", "Where:") <> " " <> event.location),
       meeting_lines(event)
     ]
@@ -596,6 +601,59 @@ defmodule Keila.Events.Emails do
   def format_datetime(datetime, tz) do
     local = shift(datetime, tz)
     format_day(local) <> ", " <> format_time(local)
+  end
+
+  @doc """
+  The line that names the time zone of the times shown for an event, or `nil`
+  when no time of day is shown (an all-day event without a reply deadline).
+  """
+  @spec event_time_zone_note(Event.t()) :: String.t() | nil
+  def event_time_zone_note(%Event{} = event) do
+    times = if event.all_day, do: [], else: [event.starts_at, event.ends_at]
+    time_zone_note([event.reply_deadline | times], event.time_zone)
+  end
+
+  @doc """
+  Names the time zone `tz` with its offset from UTC on the dates shown. `nil`
+  values are ignored; `nil` is returned when nothing is left.
+  """
+  @spec time_zone_note([DateTime.t() | nil], String.t()) :: String.t() | nil
+  def time_zone_note(datetimes, tz) do
+    case Enum.reject(datetimes, &is_nil/1) do
+      [] ->
+        nil
+
+      _datetimes when tz in ["Etc/UTC", "UTC"] ->
+        dgettext("events", "All times are in UTC.")
+
+      datetimes ->
+        offsets =
+          datetimes
+          |> Enum.map(&utc_offset(shift(&1, tz)))
+          |> Enum.uniq()
+          |> Enum.sort()
+          |> Enum.map_join(" / ", &format_offset/1)
+
+        dgettext("events", "All times are local time in %{zone} (%{offset}).",
+          zone: tz |> String.split("/") |> List.last() |> String.replace("_", " "),
+          offset: offsets
+        )
+    end
+  end
+
+  defp utc_offset(datetime), do: datetime.utc_offset + datetime.std_offset
+
+  defp format_offset(seconds) do
+    sign = if seconds < 0, do: "−", else: "+"
+    minutes = div(abs(seconds), 60)
+
+    rest =
+      case rem(minutes, 60) do
+        0 -> ""
+        rest -> ":" <> String.pad_leading(to_string(rest), 2, "0")
+      end
+
+    "UTC" <> sign <> to_string(div(minutes, 60)) <> rest
   end
 
   defp same_day?(a, b), do: Date.compare(DateTime.to_date(a), DateTime.to_date(b)) == :eq

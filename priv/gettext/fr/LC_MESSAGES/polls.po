@@ -183,16 +183,8 @@ msgstr "Clôturer le sondage"
 msgid "Save chosen date"
 msgstr "Enregistrer la date choisie"
 
-msgid "%{count} invited person"
-msgid_plural "%{count} invited people"
-msgstr[0] "%{count} personne invitée"
-msgstr[1] "%{count} personnes invitées"
-
 msgid "Anonymous poll: you see who has answered, but not what."
 msgstr "Sondage anonyme : tu vois qui a répondu, mais pas quoi."
-
-msgid "Nobody is invited yet."
-msgstr "Personne n’est encore invité."
 
 msgid "Name"
 msgstr "Nom"
@@ -482,11 +474,6 @@ msgstr "Par date"
 
 msgid "By agreement"
 msgstr "Par accord"
-
-msgid "%{count} of %{total} invited people has not answered yet."
-msgid_plural "%{count} of %{total} invited people have not answered yet."
-msgstr[0] "%{count} des %{total} invités n’a pas encore répondu."
-msgstr[1] "%{count} des %{total} invités n’ont pas encore répondu."
 
 msgid "best date"
 msgstr "meilleure date"
@@ -1166,3 +1153,33 @@ msgstr "Heure pour tous les jours choisis"
 #, elixir-autogen, elixir-format
 msgid "The options have changed. Please open the form again."
 msgstr "Les options ont changé. Veuillez rouvrir le formulaire."
+
+#, elixir-autogen, elixir-format
+msgid "Nobody is on the list yet. Add invitees to get answers."
+msgstr "Personne n’est encore sur la liste. Ajoutez des invités pour recevoir des réponses."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} person on the list"
+msgid_plural "%{count} people on the list"
+msgstr[0] "%{count} personne sur la liste"
+msgstr[1] "%{count} personnes sur la liste"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} invitation sent"
+msgid_plural "%{count} invitations sent"
+msgstr[0] "%{count} invitation envoyée"
+msgstr[1] "%{count} invitations envoyées"
+
+#, elixir-autogen, elixir-format
+msgid "%{count} answer open"
+msgid_plural "%{count} answers open"
+msgstr[0] "%{count} réponse attendue"
+msgstr[1] "%{count} réponses attendues"
+
+#, elixir-autogen, elixir-format
+msgid "Tell invited people the date by email, with a calendar file"
+msgstr "Communiquer la date aux invités par e-mail, avec un fichier d’agenda"
+
+#, elixir-autogen, elixir-format
+msgid "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
+msgstr "Aucune personne ayant reçu une invitation n’est joignable par e-mail, il n’y a donc personne à prévenir."

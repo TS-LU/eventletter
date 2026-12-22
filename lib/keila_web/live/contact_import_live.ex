@@ -25,6 +25,11 @@ defmodule KeilaWeb.ContactImportLive do
     {:noreply, assign(socket, :import_replace, import_options["replace"] == "true")}
   end
 
+  # Eventletter: sent by the ImportFile hook after a reconnect
+  def handle_event("selection_lost", _params, socket) do
+    {:noreply, assign(socket, :selection_lost, true)}
+  end
+
   def handle_event("import", %{"import" => import_options}, socket) do
     [{csv_filename, import_task}] =
       consume_uploaded_entries(socket, :csv, fn %{path: upload_path}, _entry ->
@@ -105,5 +110,6 @@ defmodule KeilaWeb.ContactImportLive do
     |> assign(:import_total, 0)
     |> assign(:import_error, nil)
     |> assign(:import_replace, true)
+    |> assign(:selection_lost, false)
   end
 end

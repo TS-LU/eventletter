@@ -29,5 +29,12 @@
         )}
       <% end %>
     </div>
+    <p class="border border-amber-500 rounded p-4 text-sm">
+      {ngettext(
+        "A group without a rule contains all contacts, currently %{count} contact. You add rules after saving.",
+        "A group without a rule contains all contacts, currently %{count} contacts. You add rules after saving.",
+        @contact_count
+      )}
+    </p>
   </.form>
 </div>

@@ -2,7 +2,9 @@
 <% poll = @poll %>
 <% id = to_string(@option.id) %>
 <% can_create? = is_nil(poll.event_id) %>
-<% inform? = (not can_create? or @changes_date?) and not is_nil(poll.sender_id) %>
+<% nobody_to_tell? = @recipient_count == 0 %>
+<% inform? =
+  (not can_create? or @changes_date?) and not is_nil(poll.sender_id) and not nobody_to_tell? %>
 <div class="container flex py-8 sm:py-11 mb-4">
   <div class="flex-grow gap-2 flex flex-col">
     <p class="text-sm text-gray-400">{poll.title}</p>
@@ -104,7 +106,7 @@
             checked
             class="mt-1"
             x-model="create"
-            @change={if poll.sender_id, do: "inform = !create"}
+            @change={if poll.sender_id && not nobody_to_tell?, do: "inform = !create"}
           />
           <span>
             {dgettext("polls", "Create the draft event and open it")}
@@ -124,19 +126,28 @@
           name="inform"
           value="true"
           checked={inform?}
-          disabled={is_nil(poll.sender_id)}
+          disabled={is_nil(poll.sender_id) or nobody_to_tell?}
           class="mt-1"
           x-model="inform"
         />
         <span>
-          {dngettext(
-            "polls",
-            "Tell %{count} invited person the date by email, with a calendar file",
-            "Tell all %{count} invited people the date by email, with a calendar file",
-            @recipient_count
-          )}
+          <%= if nobody_to_tell? do %>
+            {dgettext("polls", "Tell invited people the date by email, with a calendar file")}
+          <% else %>
+            {dngettext(
+              "polls",
+              "Tell %{count} invited person the date by email, with a calendar file",
+              "Tell all %{count} invited people the date by email, with a calendar file",
+              @recipient_count
+            )}
+          <% end %>
           <span class="block text-sm text-gray-400">
             <%= cond do %>
+              <% nobody_to_tell? -> %>
+                {dgettext(
+                  "polls",
+                  "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
+                )}
               <% is_nil(poll.sender_id) -> %>
                 {dgettext("polls", "Please choose a sender for this poll first.")}
               <% @changes_date? -> %>

@@ -53,6 +53,18 @@
         {text_input(f, :name, class: "text-black")}
       <% end %>
     </div>
+    <p
+      :if={@valid_filter && no_rule?(@filter)}
+      id="segment-no-rule"
+      class="border border-amber-500 rounded p-4 text-sm max-w-xl"
+      role="status"
+    >
+      {ngettext(
+        "This group has no rule and contains all contacts, currently %{count} contact.",
+        "This group has no rule and contains all contacts, currently %{count} contacts.",
+        @contacts.count
+      )}
+    </p>
     <br />
     <%= if @use_editor do %>
       <div class="form-row">

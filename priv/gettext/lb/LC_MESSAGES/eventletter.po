@@ -728,3 +728,32 @@ msgstr "Geschéckt vu %{name}. Dëse Link kann nëmmen eemol benotzt ginn."
 
 msgid "Sent by %{name}."
 msgstr "Geschéckt vu %{name}."
+
+#, elixir-autogen, elixir-format
+msgid "On the list"
+msgstr ""
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "No contacts found for “%{search}”."
+msgstr ""
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Clear search"
+msgstr ""
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "No unsubscribed contacts."
+msgstr ""
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "No unreachable contacts."
+msgstr ""
+
+#: lib/keila_web/templates/contact/import_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "The connection is back. Please choose the file again."
+msgstr ""

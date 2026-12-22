@@ -5,6 +5,14 @@
     <p><span class="font-semibold">{dgettext("polls", "Where")}:</span> {@poll.location}</p>
   <% end %>
 
+  <p
+    :if={note = Keila.Polls.Emails.time_zone_note(@poll, @poll.options, @poll.closes_at)}
+    class="text-sm text-gray-600"
+    data-test="time-zone"
+  >
+    {note}
+  </p>
+
   <%= if @poll.description do %>
     <p class="whitespace-pre-line">{@poll.description}</p>
   <% end %>
@@ -119,7 +127,7 @@
                     </span>
                   <% end %>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <%= for value <- answer_values() do %>
                     <label class="flex">
                       <input

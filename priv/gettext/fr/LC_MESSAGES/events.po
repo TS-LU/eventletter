@@ -426,3 +426,11 @@ msgid "%{count} month"
 msgid_plural "%{count} months"
 msgstr[0] "%{count} mois"
 msgstr[1] "%{count} mois"
+
+#, elixir-autogen, elixir-format
+msgid "All times are in UTC."
+msgstr "Toutes les heures sont en UTC."
+
+#, elixir-autogen, elixir-format
+msgid "All times are local time in %{zone} (%{offset})."
+msgstr "Toutes les heures sont à l’heure locale de %{zone} (%{offset})."

@@ -126,6 +126,36 @@ defmodule KeilaWeb.EventControllerTest do
     assert updated.ends_at == event.ends_at
   end
 
+  test "the date fields have labels and name their errors", context do
+    %{conn: conn, project: project} = context
+
+    params = %{
+      "title" => "Meeting",
+      "starts_at_local" => "2099-03-02T19:30",
+      "ends_at_local" => "2099-03-02T18:00",
+      "time_zone" => "Europe/Luxembourg",
+      "reply_mode" => "opt_out"
+    }
+
+    new = conn |> get(Routes.event_path(conn, :new, project.id)) |> html_response(200)
+    failed = conn |> post(Routes.event_path(conn, :create, project.id), %{"event" => params})
+
+    for html <- [new, html_response(failed, 200)],
+        field <- ~w[starts_at ends_at reply_deadline change_deadline] do
+      document = Floki.parse_document!(html)
+      assert [_] = Floki.find(document, "label[for='event_#{field}_local']")
+      assert [_] = Floki.find(document, "input#event_#{field}_local")
+    end
+
+    document = failed.resp_body |> Floki.parse_document!()
+
+    assert Floki.attribute(document, "#event_ends_at_local", "aria-describedby") ==
+             ["event_ends_at_errors"]
+
+    assert [_] = Floki.find(document, "#event_ends_at_errors")
+    assert Floki.attribute(document, "#event_starts_at_local", "aria-describedby") == []
+  end
+
   test "invalid input renders the form with errors", %{conn: conn, project: project} do
     conn =
       post(conn, Routes.event_path(conn, :create, project.id), %{"event" => %{"title" => ""}})

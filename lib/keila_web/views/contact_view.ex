@@ -2,6 +2,21 @@ defmodule KeilaWeb.ContactView do
   use KeilaWeb, :view
   use PhoenixHTMLHelpers
 
+  @doc """
+  Eventletter: the contact list a context built by the contact controller
+  points to.
+  """
+  def list_path(conn, project_id, context) do
+    action =
+      case context["return"] do
+        "unsubscribed" -> :index_unsubscribed
+        "unreachable" -> :index_unreachable
+        _other -> :index
+      end
+
+    Routes.contact_path(conn, action, project_id, Map.delete(context, "return"))
+  end
+
   def table_sort_button(assigns) do
     assigns = assign(assigns, :active?, assigns[:current_key] == assigns[:key])
 

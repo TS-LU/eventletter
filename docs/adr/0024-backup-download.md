@@ -28,7 +28,7 @@ leak a backup).
 
 ## Decision
 
-Option 1, built after the code check (roadmap 0.5.9). Option 3 stays possible
+Option 1, built after the code check (roadmap 0.9.x). Option 3 stays possible
 and is the default: without the folder nothing is offered.
 
 - Only administrators. The page asks for the password again and, where the user

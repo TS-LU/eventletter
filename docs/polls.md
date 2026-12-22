@@ -81,7 +81,8 @@ form also works without JavaScript, then with plain fields.
 - A poll has a title, a description, an optional location, a time zone and
   a language (English, German, French or Luxembourgish, like events).
 - Each proposed date has a start time and an optional end time, or covers a
-  whole day. Dates are shown in the poll's time zone.
+  whole day. Dates are shown in the poll's time zone, and the answer page and the
+  emails name it with its offset from UTC.
 - A poll is a draft until it is opened. Open polls accept answers until they
   are closed or their closing time has passed. Closing can record the chosen
   date.

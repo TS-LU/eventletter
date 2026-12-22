@@ -32,8 +32,8 @@ defmodule KeilaWeb.PublicPollView do
   @doc "Classes of an answer button: neutral, and coloured once it is chosen."
   def answer_button_class(value) do
     base =
-      "flex items-center justify-center gap-2 min-h-12 px-2 py-3 rounded-lg border-2 " <>
-        "font-semibold text-center bg-white peer-focus-visible:ring-4 " <>
+      "flex items-center justify-center gap-2 min-h-12 min-w-0 px-2 py-3 rounded-lg " <>
+        "border-2 break-words font-semibold text-center bg-white peer-focus-visible:ring-4 " <>
         "peer-focus-visible:ring-blue-300 peer-disabled:opacity-70 peer-enabled:cursor-pointer"
 
     colour =

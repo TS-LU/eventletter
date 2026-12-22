@@ -80,7 +80,7 @@ defmodule Keila.Exports.ReportsTest do
     {:ok, _} =
       Polls.answer(participant, %{to_string(first.id) => "yes", to_string(second.id) => "no"})
 
-    assert [{_, [["Invited", 2], ["Answered", 1]]}, {_, [_header | dates]}] =
+    assert [{_, [["On the list", 2], ["Invited", 0], ["Answered", 1]]}, {_, [_header | dates]}] =
              sheets = Reports.poll(poll)
 
     assert dates == [["2099-03-02 19:00", 1, 0, 0], ["2099-03-03 19:00", 0, 0, 1]]

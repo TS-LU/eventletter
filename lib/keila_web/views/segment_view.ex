@@ -1,6 +1,20 @@
 defmodule KeilaWeb.SegmentView do
   use KeilaWeb, :view
 
+  @doc """
+  Eventletter: whether a filter restricts nothing, so that the group contains
+  every contact of the project.
+  """
+  def no_rule?(filter) when filter in [nil, %{}], do: true
+
+  def no_rule?(%{"$or" => filters} = filter) when map_size(filter) == 1 and is_list(filters),
+    do: Enum.all?(filters, &no_rule?/1)
+
+  def no_rule?(%{"$and" => filters} = filter) when map_size(filter) == 1 and is_list(filters),
+    do: Enum.all?(filters, &no_rule?/1)
+
+  def no_rule?(_filter), do: false
+
   defp render_widget(index, field_form_data)
 
   defp render_widget(index, condition = %{"widget" => widget, "type" => "date"})

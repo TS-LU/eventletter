@@ -3818,3 +3818,17 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Check campaign settings and recipients."
 msgstr ""
+
+#: lib/keila_web/templates/segment/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "A group without a rule contains all contacts, currently %{count} contact. You add rules after saving."
+msgid_plural "A group without a rule contains all contacts, currently %{count} contacts. You add rules after saving."
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/keila_web/templates/segment/edit_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This group has no rule and contains all contacts, currently %{count} contact."
+msgid_plural "This group has no rule and contains all contacts, currently %{count} contacts."
+msgstr[0] ""
+msgstr[1] ""

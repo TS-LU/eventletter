@@ -88,7 +88,9 @@
           <td class="p-2">
             <a
               class="button button--text overflow-x-hidden"
-              href={Routes.contact_path(@conn, :edit, @current_project.id, contact.id)}
+              href={
+                Routes.contact_path(@conn, :edit, @current_project.id, contact.id, @list_context)
+              }
             >
               {contact.email}
             </a>
@@ -118,7 +120,9 @@
             <a
               class="button button--text"
               aria-label={gettext("Edit")}
-              href={Routes.contact_path(@conn, :edit, @current_project.id, contact.id)}
+              href={
+                Routes.contact_path(@conn, :edit, @current_project.id, contact.id, @list_context)
+              }
             >
               {render_icon(:pencil_alt)}
             </a>

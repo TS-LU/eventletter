@@ -206,14 +206,36 @@
           @participants,
           &(&1.contact && (not @delivery_failed? or @delivery[&1.id] == :failed))
         ) %>
-      <p class="text-sm text-gray-300" id="poll-unanswered">
-        {dngettext(
-          "polls",
-          "%{count} of %{total} invited people has not answered yet.",
-          "%{count} of %{total} invited people have not answered yet.",
-          unanswered_count(people),
-          total: length(people)
-        )}
+      <p :if={@participants == []} class="text-sm text-gray-300" id="poll-unanswered">
+        {dgettext("polls", "Nobody is on the list yet. Add invitees to get answers.")}
+      </p>
+      <p :if={@participants != []} class="text-sm text-gray-300" id="poll-unanswered">
+        <span class="flex flex-wrap gap-x-2">
+          <span>
+            {dngettext(
+              "polls",
+              "%{count} person on the list",
+              "%{count} people on the list",
+              length(people)
+            )} ·
+          </span>
+          <span>
+            {dngettext(
+              "polls",
+              "%{count} invitation sent",
+              "%{count} invitations sent",
+              invited_count(people)
+            )} ·
+          </span>
+          <span>
+            {dngettext(
+              "polls",
+              "%{count} answer open",
+              "%{count} answers open",
+              unanswered_count(people)
+            )}
+          </span>
+        </span>
         <%= if poll.anonymous do %>
           {dgettext("polls", "Anonymous poll: you see who has answered, but not what.")}
         <% end %>
@@ -609,16 +631,18 @@
     <% end %>
   </section>
 
-  <%= if @participants == [] do %>
-    <p class="text-gray-400">{dgettext("polls", "Nobody is invited yet.")}</p>
+  <%= if options == [] and @participants == [] do %>
+    <p class="text-gray-400">
+      {dgettext("polls", "Nobody is on the list yet. Add invitees to get answers.")}
+    </p>
   <% end %>
   <%= if options == [] and @participants != [] do %>
     <section>
       <h2 class="text-xl mb-2">
         {dngettext(
           "polls",
-          "%{count} invited person",
-          "%{count} invited people",
+          "%{count} person on the list",
+          "%{count} people on the list",
           length(@participants)
         )}
       </h2>

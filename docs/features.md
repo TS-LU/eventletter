@@ -285,9 +285,9 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Privacy by default for the open registration: controller named first, explicit consent for special purposes with withdrawal, deletion after a retention period | 0.4.1 | Available |
 | Meeting point and external organiser of an event | 0.4.1 | Available |
 | Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
-| Event block in newsletters | 0.5.7 | Planned |
+| Event block in newsletters | 0.9.x | Planned |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
-| Calendar attachment (ICS) in emails | 0.5.7 | Planned |
+| Calendar attachment (ICS) in emails | 0.9.x | Planned |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-later) |
 | XLSX export of the participant list | 0.3.16 | Available |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
@@ -311,7 +311,11 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Votes (yes, no, abstain) and choices with single or multiple answers | 0.4.0 | Available |
 | A number of places per option, results hidden until closing | 0.4.0 | Available |
 | Helper lists with shifts, reminder on the day before, print list, link to an event | 0.4.0 | Available |
-| Poll block in newsletters | 0.6.0 | Planned |
+| Time zone named on the answer page and in the emails of date polls | 0.5.7 | Available |
+| Link for the online meeting, "if need be" per poll, email to the organiser about new answers, progress on phones | 0.6.0 | Planned |
+| Open poll without a contact | 0.7.0 | Planned |
+| Taken times from a calendar subscription | 0.8.0 | Planned |
+| Poll block in newsletters | 0.9.x | Planned |
 
 ## Newsletters
 
@@ -341,14 +345,15 @@ These come unchanged from Keila.
 
 | Feature | Status |
 |---|---|
+| Contact list: notice for a search without hits, way back from a contact to the same search | 0.5.7, Available |
 | PDF attachments for campaigns, also on the archive page with optional download | Available |
 | Segment and number of recipients in the campaign list | Available |
 | Send a sent campaign to more recipients, without duplicates, with a hint on changed addresses | Available |
 | Campaign templates: reusable texts and files outside the campaign list, new campaign from a template, "Save as template" | Available |
 | Layouts without HTML: header, logo and signature in a form with a live preview | Available |
 | API endpoint to copy a campaign with its files (`actions/clone`) | Available |
-| Clicks per link counted without knowing who clicked, no pixel, off unless chosen | Next release |
-| Opens and clicks per person removed after 90 days (7 to 365), the numbers stay | Next release |
+| Clicks per link counted without knowing who clicked, no pixel, off unless chosen | 0.4.4, Available |
+| Opens and clicks per person removed after 90 days (7 to 365), the numbers stay | 0.4.5, Available |
 | API keys with rights (read, write, send) that expire after 90 days | 0.4.3, Available |
 | A command that sets up the first project and its responsible person, without open registration | 0.4.3, Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
@@ -368,8 +373,9 @@ These come unchanged from Keila.
 | Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | 0.3.10, Available |
 | Page "Backups" (last run, status) and project export as a ZIP file (administrators) | 0.3.10, Available |
-| Download of the encrypted full backup from the page "Backups" (administrators, with confirmation again, warning, log entry and email to the owner), ADR 0024 (draft) | Planned (0.5.9, after the code check) |
+| Download of the encrypted full backup from the page "Backups" (administrators, with confirmation again, warning, log entry and email to the owner), ADR 0024 (draft) | Planned (0.9.x) |
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
+| A hint on new contact groups and on groups without a rule that they contain all contacts, with their number | 0.5.7, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
 | Tile overview as the start page of the project, built from the same list as the menu, with numbers where the page already counts them | 0.3.9, Available |
 | Dossiers chosen or created in the forms of emails, events and date polls | 0.3.16, Available |
@@ -399,12 +405,12 @@ These come unchanged from Keila.
 | Numbers of emails, events, date polls, dossiers and campaign statistics as XLSX and CSV, without names; lists of participants and results also as XLSX | 0.3.16, Available |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | 0.3.16, Available |
 | Roles per project (responsible, editing, helping, reading) | 0.3.18, Available |
-| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.5.7, after the code check) |
+| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.9.x) |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | 0.4.0, Available |
 | Helper lists: tasks or shifts with places, sign-up by personal link | 0.4.0, Available |
 | Automatic export of archive PDFs to Nextcloud | Later, frozen |
-| Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.5.9, after the code check) |
-| Sign-in with a passkey alone | Planned (0.5.9, after the code check) |
+| Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.9.x) |
+| Sign-in with a passkey alone | Planned (0.9.x) |
 | Preview, test email and check before sending for event emails | Available |
 | All EventLetter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
 | Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |

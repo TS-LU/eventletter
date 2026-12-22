@@ -18,10 +18,24 @@
         for={%{}}
         as={:import}
         id="import-form"
+        phx-hook="ImportFile"
+        data-selected={to_string(not Enum.empty?(@uploads.csv.entries))}
         phx-submit="import"
         phx-change="validate"
         class="flex flex-col items-start gap-4"
       >
+        <%!-- Eventletter: the connection was lost after a file had been chosen --%>
+        <p
+          :if={@selection_lost and Enum.empty?(@uploads.csv.entries)}
+          id="import-selection-lost"
+          class="border border-yellow-500 rounded p-3 max-w-md"
+          role="alert"
+          tabindex="-1"
+          phx-mounted={Phoenix.LiveView.JS.focus()}
+        >
+          {dgettext("eventletter", "The connection is back. Please choose the file again.")}
+        </p>
+
         <% class =
           "button #{if Enum.empty?(@uploads.csv.entries), do: "button--cta button--large"}" %>
         <label class={class}>

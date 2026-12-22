@@ -10,6 +10,24 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-22
+
+Fixes for date polls, events, contacts and the CSV import. Based on Keila 0.40.2.
+
+### Changed
+
+- The results of a date poll or vote count the people on the list, the invitations sent and the open answers separately. When no invitation has been sent by email, the page for choosing a date says that there is nobody to tell. The table export of a date poll or vote lists the people on the list and the people invited separately.
+
+### Fixed
+
+- On narrow phones, the answers of a date poll ("if need be", in French "Si nécessaire") no longer run out of their buttons: the three answers are stacked.
+- The answer page of a poll, the reply and registration pages of an event and the emails that show a time name the time zone and its offset from UTC.
+- A contact group without a rule contains every contact of the project. The form for a new group and the editor of a group without a rule now say so and show how many contacts that is. Which contacts a group contains is unchanged.
+- The four date fields of the event form (start, end, reply deadline, changes allowed until) have their label attached, and an error message is announced with its field.
+- A contact search without hits says so and offers to clear the search. Empty tabs for unsubscribed and unreachable contacts say that there are none.
+- After saving or cancelling a contact, the list opens again with the same tab, search, page and sorting.
+- If the connection is lost after a CSV file was chosen for the import, the page asks to choose the file again.
+
 ## [0.5.6] - 2026-12-20
 
 Phone sign-in pages without the logo tile. Based on Keila 0.40.2.
@@ -1516,7 +1534,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.6...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.7...main
+[0.5.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.7
 [0.5.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.6
 [0.5.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.5
 [0.5.4]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.4

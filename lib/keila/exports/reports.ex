@@ -94,12 +94,14 @@ defmodule Keila.Exports.Reports do
       dgettext("eventletter", "No")
     ]
 
-    counts = Map.get(Polls.participant_counts([poll]), poll.id, %{total: 0, answered: 0})
+    counts =
+      Map.get(Polls.participant_counts([poll]), poll.id, %{total: 0, invited: 0, answered: 0})
 
     [
       {dgettext("eventletter", "Poll"),
        [
-         [dgettext("eventletter", "Invited"), counts.total],
+         [dgettext("eventletter", "On the list"), counts.total],
+         [dgettext("eventletter", "Invited"), counts.invited],
          [dgettext("eventletter", "Answered"), counts.answered]
        ]},
       {dgettext("eventletter", "Dates"), [header | rows]}

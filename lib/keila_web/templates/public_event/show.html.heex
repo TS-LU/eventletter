@@ -3,7 +3,16 @@
 
   <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
     <dt class="font-semibold">{dgettext("events", "When")}</dt>
-    <dd>{format_when(@event)}</dd>
+    <dd>
+      {format_when(@event)}
+      <span
+        :if={note = Keila.Events.Emails.event_time_zone_note(@event)}
+        class="block text-sm text-gray-600"
+        data-test="time-zone"
+      >
+        {note}
+      </span>
+    </dd>
     <%= if @event.location do %>
       <dt class="font-semibold">{dgettext("events", "Where")}</dt>
       <dd>{@event.location}</dd>

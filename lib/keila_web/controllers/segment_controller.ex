@@ -18,7 +18,7 @@ defmodule KeilaWeb.SegmentController do
   def new(conn, _params) do
     conn
     |> assign(:changeset, change(%Segment{}))
-    |> render("new.html")
+    |> render_new()
   end
 
   def create(conn, %{"segment" => params}) do
@@ -27,8 +27,15 @@ defmodule KeilaWeb.SegmentController do
     with {:ok, segment = %Segment{}} <- Contacts.create_segment(project.id, params) do
       redirect(conn, to: Routes.segment_path(conn, :edit, project.id, segment.id))
     else
-      {:error, changeset} -> conn |> assign(:changeset, changeset) |> render("new.html")
+      {:error, changeset} -> conn |> assign(:changeset, changeset) |> render_new()
     end
+  end
+
+  # Eventletter: a new group has no rule yet, so the form says whom it contains
+  defp render_new(conn) do
+    conn
+    |> assign(:contact_count, Contacts.get_project_contacts_count(current_project(conn).id))
+    |> render("new.html")
   end
 
   @spec edit(Plug.Conn.t(), map()) :: Plug.Conn.t()

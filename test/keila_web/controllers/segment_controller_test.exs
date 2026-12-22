@@ -1,6 +1,7 @@
 defmodule KeilaWeb.SegmentControllerTest do
   use KeilaWeb.ConnCase
   alias Keila.Contacts
+  import Phoenix.LiveViewTest
   @endpoint KeilaWeb.Endpoint
 
   describe "GET /segments" do
@@ -121,5 +122,66 @@ defmodule KeilaWeb.SegmentControllerTest do
 
     assert contact_row ==
              "test1@keila.io,#{contact.first_name},#{contact.last_name},,unreachable,#{contact.external_id}"
+  end
+
+  describe "group without a rule" do
+    @no_rule "This group has no rule and contains all contacts, currently 2 contacts."
+
+    defp with_two_contacts(conn) do
+      {conn, project} = with_login_and_project(conn)
+      insert_n!(:contact, 2, fn _ -> %{project_id: project.id} end)
+      insert!(:contact, project_id: insert!(:project, group_id: project.group_id).id)
+      {conn, project}
+    end
+
+    @tag :segment_controller
+    test "the form for a new group says that it contains all contacts", %{conn: conn} do
+      {conn, project} = with_two_contacts(conn)
+      conn = get(conn, Routes.segment_path(conn, :new, project.id))
+
+      assert html_response(conn, 200) =~
+               "A group without a rule contains all contacts, currently 2 contacts."
+    end
+
+    @tag :segment_controller
+    test "keeps the hint when the name is refused", %{conn: conn} do
+      {conn, project} = with_two_contacts(conn)
+
+      conn =
+        post(conn, Routes.segment_path(conn, :create, project.id), %{"segment" => %{"name" => ""}})
+
+      assert html_response(conn, 200) =~ "currently 2 contacts."
+    end
+
+    @tag :segment_controller
+    test "the edit page says so as long as no condition applies", %{conn: conn} do
+      {conn, project} = with_two_contacts(conn)
+
+      for filter <- [%{}, %{"$or" => []}, %{"$or" => [%{"$and" => []}]}] do
+        segment = insert!(:contacts_segment, project_id: project.id, filter: filter)
+        conn = get(conn, Routes.segment_path(conn, :edit, project.id, segment.id))
+        assert html_response(conn, 200) =~ @no_rule
+      end
+
+      filter = %{"$or" => [%{"$and" => [%{"email" => "nobody@example.com"}]}]}
+      segment = insert!(:contacts_segment, project_id: project.id, filter: filter)
+      conn = get(conn, Routes.segment_path(conn, :edit, project.id, segment.id))
+      refute html_response(conn, 200) =~ "has no rule"
+    end
+
+    @tag :segment_controller
+    test "an existing group keeps all contacts when it is opened and saved", %{conn: conn} do
+      {conn, project} = with_two_contacts(conn)
+      segment = insert!(:contacts_segment, project_id: project.id, filter: %{})
+
+      {:ok, view, _html} = live(conn, Routes.segment_path(conn, :edit, project.id, segment.id))
+      assert Contacts.get_project_segment(project.id, segment.id).filter == %{}
+
+      view |> form("#form", %{"segment" => %{"name" => "Everyone"}}) |> render_submit()
+
+      saved = Contacts.get_project_segment(project.id, segment.id)
+      assert saved.name == "Everyone"
+      assert Contacts.get_project_contacts_count(project.id, filter: saved.filter) == 2
+    end
   end
 end

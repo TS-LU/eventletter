@@ -3672,3 +3672,32 @@ msgstr "Gesendet von %{name}. Dieser Link kann einmal verwendet werden."
 #, elixir-autogen, elixir-format
 msgid "Sent by %{name}."
 msgstr "Gesendet von %{name}."
+
+#, elixir-autogen, elixir-format
+msgid "On the list"
+msgstr "Auf der Liste"
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "No contacts found for “%{search}”."
+msgstr "Keine Kontakte für „%{search}“ gefunden."
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Clear search"
+msgstr "Suche löschen"
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "No unsubscribed contacts."
+msgstr "Keine abgemeldeten Kontakte."
+
+#: lib/keila_web/templates/contact/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "No unreachable contacts."
+msgstr "Keine unerreichbaren Kontakte."
+
+#: lib/keila_web/templates/contact/import_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "The connection is back. Please choose the file again."
+msgstr "Die Verbindung ist wieder da. Bitte wähle die Datei erneut aus."

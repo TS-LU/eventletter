@@ -512,9 +512,13 @@ defmodule KeilaWeb.PollView do
   def organiser_answer_class(:no),
     do: "border-red-700 peer-checked:bg-red-800 peer-checked:text-white"
 
-  @doc "Number of invited people (with a contact) who have not answered yet."
+  @doc "Number of people on the list (with a contact) who have not answered yet."
   def unanswered_count(participants),
     do: Enum.count(participants, &(&1.contact && is_nil(&1.answered_at)))
+
+  @doc "Number of people (with a contact) who were sent an invitation."
+  def invited_count(participants),
+    do: Enum.count(participants, &(&1.contact && &1.invited_at))
 
   @doc "Names of the people with the given answer to an option, for the phone cards."
   def names_with(participants, answers, option, answer) do

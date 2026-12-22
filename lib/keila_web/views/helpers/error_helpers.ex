@@ -25,6 +25,24 @@ defmodule KeilaWeb.ErrorHelpers do
   end
 
   @doc """
+  Eventletter: like `with_validation/3`, with an id on the list of errors so
+  that the input can point to it with `aria-describedby`.
+  """
+  def with_validation(form, field, id, [{:do, content}]) do
+    case get_errors(form, field) do
+      [] ->
+        [content]
+
+      errors ->
+        [
+          content_tag(:span, nil, class: "form-error-indicator"),
+          content,
+          content_tag(:p, errors, class: "form-errors", id: id)
+        ]
+    end
+  end
+
+  @doc """
   Generates a tag only if there is a form/changeset error.
   """
   def with_errors(form, field, [{:do, content}]) do

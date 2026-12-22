@@ -16,7 +16,7 @@
     </h1>
     <div class="flex-grow flex flex-row justify-end gap-4 sm:flex-row" x-data>
       <a
-        href={Routes.contact_path(@conn, :index, @current_project.id)}
+        href={list_path(@conn, @current_project.id, @list_context)}
         class="button button--large button--text"
         @click="setUnsavedReminder(false)"
       >
@@ -52,8 +52,11 @@
   <div class="flex">
     <% path =
       case assigns[:contact] do
-        nil -> Routes.contact_path(@conn, :post_new, @current_project.id)
-        contact -> Routes.contact_path(@conn, :post_edit, @current_project.id, contact.id)
+        nil ->
+          Routes.contact_path(@conn, :post_new, @current_project.id)
+
+        contact ->
+          Routes.contact_path(@conn, :post_edit, @current_project.id, contact.id, @list_context)
       end %>
     <.form
       :let={f}

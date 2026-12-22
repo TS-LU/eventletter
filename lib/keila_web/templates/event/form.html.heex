@@ -65,12 +65,18 @@
 
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="form-row">
-        {label(f, :starts_at_local, dgettext("eventletter", "Start"))}
-        <%= with_validation(f, :starts_at) do %>
+        {label(f, :starts_at_local, dgettext("eventletter", "Start"),
+          for: "event_starts_at_local"
+        )}
+        <%= with_validation(f, :starts_at, "event_starts_at_errors") do %>
           <input
             type="datetime-local"
             name="event[starts_at_local]"
             id="event_starts_at_local"
+            aria-invalid={@changeset.action && @changeset.errors[:starts_at] && "true"}
+            aria-describedby={
+              @changeset.action && @changeset.errors[:starts_at] && "event_starts_at_errors"
+            }
             value={local_value(@changeset, :starts_at)}
             class="text-black"
             required
@@ -78,12 +84,18 @@
         <% end %>
       </div>
       <div class="form-row">
-        {label(f, :ends_at_local, dgettext("eventletter", "End (optional)"))}
-        <%= with_validation(f, :ends_at) do %>
+        {label(f, :ends_at_local, dgettext("eventletter", "End (optional)"),
+          for: "event_ends_at_local"
+        )}
+        <%= with_validation(f, :ends_at, "event_ends_at_errors") do %>
           <input
             type="datetime-local"
             name="event[ends_at_local]"
             id="event_ends_at_local"
+            aria-invalid={@changeset.action && @changeset.errors[:ends_at] && "true"}
+            aria-describedby={
+              @changeset.action && @changeset.errors[:ends_at] && "event_ends_at_errors"
+            }
             value={local_value(@changeset, :ends_at)}
             class="text-black"
           />
@@ -200,12 +212,22 @@
 
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="form-row">
-        {label(f, :reply_deadline_local, dgettext("eventletter", "Reply deadline (optional)"))}
-        <%= with_validation(f, :reply_deadline) do %>
+        {label(
+          f,
+          :reply_deadline_local,
+          dgettext("eventletter", "Reply deadline (optional)"),
+          for: "event_reply_deadline_local"
+        )}
+        <%= with_validation(f, :reply_deadline, "event_reply_deadline_errors") do %>
           <input
             type="datetime-local"
             name="event[reply_deadline_local]"
             id="event_reply_deadline_local"
+            aria-invalid={@changeset.action && @changeset.errors[:reply_deadline] && "true"}
+            aria-describedby={
+              @changeset.action && @changeset.errors[:reply_deadline] &&
+                "event_reply_deadline_errors"
+            }
             value={deadline_local_value(@changeset, :reply_deadline)}
             class="text-black"
           />
@@ -227,13 +249,19 @@
         {label(
           f,
           :change_deadline_local,
-          dgettext("eventletter", "Changes allowed until (optional)")
+          dgettext("eventletter", "Changes allowed until (optional)"),
+          for: "event_change_deadline_local"
         )}
-        <%= with_validation(f, :change_deadline) do %>
+        <%= with_validation(f, :change_deadline, "event_change_deadline_errors") do %>
           <input
             type="datetime-local"
             name="event[change_deadline_local]"
             id="event_change_deadline_local"
+            aria-invalid={@changeset.action && @changeset.errors[:change_deadline] && "true"}
+            aria-describedby={
+              @changeset.action && @changeset.errors[:change_deadline] &&
+                "event_change_deadline_errors"
+            }
             value={deadline_local_value(@changeset, :change_deadline)}
             class="text-black"
           />

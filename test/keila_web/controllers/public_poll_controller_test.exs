@@ -54,6 +54,23 @@ defmodule KeilaWeb.PublicPollControllerTest do
     assert body =~ "--accent-500: 51 102 204"
   end
 
+  test "the page names the time zone and lets long answers stack", %{
+    conn: conn,
+    poll: poll,
+    p1: p
+  } do
+    conn = get(conn, link_path(p))
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+    assert body =~ ~r/All times are local time in Luxembourg \(UTC\+[12]( \/ UTC\+2)?\)\./
+    assert body =~ "grid-cols-1 sm:grid-cols-3"
+  end
+
+  test "the invitation email names the time zone", %{poll: poll, p1: p} do
+    content = Keila.Polls.Emails.build(:invitation, poll, Polls.get_participant(p.id))
+    assert content.text_body =~ "All times are local time in Luxembourg (UTC+"
+    assert content.html_body =~ "All times are local time in Luxembourg (UTC+"
+  end
+
   test "opening the link only shows the form", %{conn: conn, poll: poll, p1: p} do
     conn = get(conn, link_path(p))
     assert redirected_to(conn) == "/p/r/#{poll.id}"

@@ -74,8 +74,23 @@ defmodule KeilaWeb.ContactController do
 
     contacts = Contacts.get_project_contacts(project_id, query_opts)
 
+    # Eventletter: a page past the end, for example after the last hit of a
+    # page was edited, shows the last page instead of an empty one
+    contacts =
+      if contacts.data == [] and contacts.count > 0 do
+        paginate = Keyword.put(query_opts[:paginate], :page, contacts.page_count - 1)
+
+        Contacts.get_project_contacts(
+          project_id,
+          Keyword.put(query_opts, :paginate, paginate)
+        )
+      else
+        contacts
+      end
+
     conn
     |> assign(:contacts, contacts)
+    |> assign(:list_context, list_context(params, to_string(conn.assigns.contacts_status)))
     |> assign(:search, search)
     |> assign(:sort_by, sort_by)
     |> assign(:sort_order, sort_order)
@@ -91,6 +106,21 @@ defmodule KeilaWeb.ContactController do
   end
 
   defp get_page(_), do: 0
+
+  # Eventletter: where in the list a contact was opened from. It travels with
+  # the edit page as query parameters. Only known values are kept, so the way
+  # back is always the contact list of this project.
+  defp list_context(params, return) do
+    [
+      {"return", return in ["unsubscribed", "unreachable"] && return},
+      {"search", is_binary(params["search"]) && params["search"] != "" && params["search"]},
+      {"page", get_page(params) > 0 && get_page(params) + 1},
+      {"sort_by", get_sort_by(params)},
+      {"sort_order", params["sort_order"] in ["1", "-1"] && params["sort_order"]}
+    ]
+    |> Enum.filter(fn {_key, value} -> value end)
+    |> Map.new()
+  end
 
   defp build_search_filter(empty) when empty in [nil, ""], do: %{}
 
@@ -215,11 +245,15 @@ defmodule KeilaWeb.ContactController do
   end
 
   @spec post_edit(Plug.Conn.t(), map()) :: Plug.Conn.t()
-  def post_edit(conn, %{"contact" => params}) do
+  def post_edit(conn, %{"contact" => params} = all_params) do
     contact = conn.assigns.contact
 
     with {:ok, _} <- Contacts.update_contact(contact.id, params, update_status: true) do
-      redirect(conn, to: Routes.contact_path(conn, :index, current_project(conn).id))
+      context = list_context(all_params, all_params["return"])
+
+      redirect(conn,
+        to: KeilaWeb.ContactView.list_path(conn, current_project(conn).id, context)
+      )
     else
       {:error, changeset} -> render_edit(conn, 400, changeset)
     end
@@ -230,6 +264,7 @@ defmodule KeilaWeb.ContactController do
     |> put_status(status)
     |> put_meta(:title, gettext("Edit Contact"))
     |> assign(:changeset, changeset)
+    |> assign(:list_context, list_context(conn.query_params, conn.query_params["return"]))
     |> render("edit.html")
   end
 

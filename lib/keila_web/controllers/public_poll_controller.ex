@@ -93,19 +93,24 @@ defmodule KeilaWeb.PublicPollController do
   defp render_show(conn, poll, participant, error) do
     put_poll_locale(poll)
     totals = Polls.totals(poll)
+    open? = Polls.accepts_answers?(poll)
+    counts_shown? = Polls.counts_shown?(poll)
 
     render(conn, "show.html",
       poll: poll,
       participant: participant,
       answers: Polls.answers_of(participant),
       totals: totals,
+      counts_shown?: counts_shown?,
+      # For "Full", also while the numbers of an anonymous poll are hidden
+      taken: if(open? or counts_shown?, do: Polls.taken_places(poll), else: %{}),
       best: Polls.best_option_ids(totals),
       people:
         if(poll.show_names and not (poll.results_hidden and Polls.accepts_answers?(poll)),
           do: Polls.answers_by_person(poll),
           else: []
         ),
-      open?: Polls.accepts_answers?(poll),
+      open?: open?,
       form_token: PublicLinks.form_token(participant, Polls.shown_options(poll)),
       error: error
     )

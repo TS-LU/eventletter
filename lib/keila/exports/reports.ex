@@ -76,12 +76,18 @@ defmodule Keila.Exports.Reports do
   def poll(poll) do
     poll = Keila.Repo.preload(poll, :options)
     totals = Polls.totals(poll)
+    missing? = Enum.any?(poll.options, &is_nil(totals[to_string(&1.id)]))
 
     rows =
       poll.options
       |> Enum.zip(Polls.option_labels(poll))
       |> Enum.map(fn {option, date} ->
-        [date | Enum.map(Vote.answers(), &get_in(totals, [to_string(option.id), &1]))]
+        [
+          date
+          | Enum.map(Vote.answers(), fn answer ->
+              get_in(totals, [to_string(option.id), answer]) || "–"
+            end)
+        ]
       end)
 
     header = [
@@ -103,10 +109,14 @@ defmodule Keila.Exports.Reports do
          [dgettext("eventletter", "On the list"), counts.total],
          [dgettext("eventletter", "Invited"), counts.invited],
          [dgettext("eventletter", "Answered"), counts.answered]
-       ]},
+       ] ++ hidden_result_row(poll, missing?)},
       {dgettext("eventletter", "Dates"), [header | rows]}
     ]
   end
+
+  # Explains the dashes in the table below.
+  defp hidden_result_row(_poll, false), do: []
+  defp hidden_result_row(poll, true), do: [["–", KeilaWeb.PollView.hidden_result_note(poll)]]
 
   @doc "A dossier: its campaigns, events and date polls."
   @spec dossier(Keila.CampaignGroups.Group.t()) :: [Keila.Tables.sheet()]

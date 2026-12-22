@@ -43,7 +43,10 @@ defmodule KeilaWeb.Endpoint do
     cookie_key: "request_logger"
 
   plug Plug.RequestId
-  plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
+
+  plug Plug.Telemetry,
+    event_prefix: [:phoenix, :endpoint],
+    log: {__MODULE__, :request_log_level, []}
 
   # Eventletter: requests to the instance interface stay small (ADR 0036)
   @instance_api_parsers Plug.Parsers.init(
@@ -66,6 +69,19 @@ defmodule KeilaWeb.Endpoint do
   # Eventletter: maintenance mode (ADR 0036)
   plug KeilaWeb.MaintenancePlug
   plug KeilaWeb.Router
+
+  # Eventletter: personal links of polls and events stay out of the request log.
+  # Whoever has one sees and changes the person's answer.
+  @doc false
+  def request_log_level(%{path_info: ["p", _participant_id, _link_version, _hmac]}), do: false
+  def request_log_level(%{path_info: ["e", "withdraw", _id, _link_version, _hmac]}), do: false
+  def request_log_level(%{path_info: ["e", "confirm", _token]}), do: false
+
+  def request_log_level(%{path_info: ["e", first, _link_version, _hmac]})
+      when first not in ["r", "register"],
+      do: false
+
+  def request_log_level(_conn), do: :info
 
   # Eventletter: a secure cookie when the public address uses HTTPS
   @session Plug.Session.init(@session_options)

@@ -86,7 +86,7 @@
       </p>
     <% end %>
 
-    <% show_totals? = results_visible?(@poll, @participant, @open?) %>
+    <% show_totals? = @counts_shown? and results_visible?(@poll, @participant, @open?) %>
 
     <form
       method="post"
@@ -137,7 +137,7 @@
                         checked={Map.get(@answers, date.id) == value}
                         disabled={
                           not @open? or
-                            (value == :yes and places_left(date.option, @totals) == 0 and
+                            (value == :yes and places_left(date.option, @taken) == 0 and
                                Map.get(@answers, date.id) != :yes)
                         }
                         class="peer sr-only"
@@ -150,7 +150,10 @@
                   <% end %>
                 </div>
               </fieldset>
-              <%= if show_totals? do %>
+              <p :if={show_totals? and is_nil(totals)} class="text-sm text-gray-700">
+                {KeilaWeb.PollView.hidden_result_note(@poll)}
+              </p>
+              <%= if show_totals? and totals != nil do %>
                 <p class="text-sm text-gray-700">
                   {answer_label(:yes)}: {totals.yes} · {answer_label(:maybe)}: {totals.maybe} · {answer_label(
                     :no
@@ -277,11 +280,28 @@
     {render("_choices.html", assigns)}
   <% end %>
 
+  <p
+    :if={@poll.anonymous and @poll.state in [:closed, :archived] and not @counts_shown?}
+    class="text-sm text-gray-700"
+    id="poll-result-hidden"
+  >
+    {KeilaWeb.PollView.hidden_result_note(@poll)}
+  </p>
+
+  <p
+    :if={KeilaWeb.PollView.anonymous_limit?(@poll)}
+    class="text-sm text-gray-700"
+    id="poll-limit-note"
+  >
+    {KeilaWeb.PollView.anonymous_limit_note()}
+  </p>
+
   <p class="text-sm text-gray-600">
     <%= if @poll.anonymous do %>
       {dgettext(
         "polls",
-        "This poll is anonymous: the organisers see how many people answered what, but not who."
+        "This poll is anonymous. Your answer is stored without your name; the organisers only see that you have answered. The result appears only after the poll is closed and from %{count} answers on. If everyone answers the same, it can still be seen what each person chose.",
+        count: Keila.Polls.min_anonymous_answers()
       )}
     <% end %>
     {dgettext(

@@ -10,6 +10,22 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-22
+
+A privacy release: anonymous polls name nobody, in the stored data and in the numbers. Read [the upgrade notes](docs/upgrading.md#058) before updating. Based on Keila 0.40.2.
+
+### Changed
+
+- Anonymous polls show the counts only after the poll is closed and only from three answers on: on the poll page, the answer page, the list of polls, in downloads, the archive PDF and the project export. This also applies to polls that are already running. The hint on the answer page says so. While such a poll runs, a date cannot be chosen from the poll page. An option that fewer than three people have answered, for example a date added later, shows no numbers; in a vote or a choice this hides all numbers, and an answered anonymous choice takes no new option. Anonymous polls no longer take a limit of places, because a full option tells what a person chose. Existing limits stay until they are removed, and both the answer page and the form say what they can reveal; a draft with a limit cannot be opened before it is removed.
+
+### Security
+
+- Anonymous polls: the stored answers no longer carry the time or the order in which they were given, and the stored emails of such a poll no longer contain the personal answer link. Answers already stored are rewritten by a migration on update; no answer changes. The log of the application no longer contains personal links of polls and events. What the protection covers and what not is described in [docs/polls.md](docs/polls.md#anonymous-polls).
+
+### Fixed
+
+- Luxembourgish: texts of the contact list, of contact groups without a rule, of the invitation counts of a date poll and of the confirmation of a date were still shown in English.
+
 ## [0.5.7] - 2026-12-22
 
 Fixes for date polls, events, contacts and the CSV import. Based on Keila 0.40.2.
@@ -1534,7 +1550,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.7...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.8...main
+[0.5.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.8
 [0.5.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.7
 [0.5.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.6
 [0.5.5]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.5

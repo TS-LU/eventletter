@@ -74,7 +74,9 @@ events, and a message to participants.
 | Helper list | Sign up for tasks or shifts with a limited number of places |
 
 Invitations, personal links, reminders, closing and archiving work the same
-for all four. Polls can be anonymous. Results can be exported as CSV.
+for all four. Polls can be anonymous: the result then appears only after closing
+and from three answers on, and places cannot be limited. Results can be exported
+as CSV.
 
 ## 6. Exports and reports
 

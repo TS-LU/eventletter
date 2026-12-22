@@ -43,8 +43,8 @@ msgstr "Ihre Antworten konnten nicht gespeichert werden."
 msgid "Your answers have been saved."
 msgstr "Ihre Antworten wurden gespeichert."
 
-msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
-msgstr "Diese Umfrage ist anonym: Die Organisatoren sehen, wie viele Personen was geantwortet haben, aber nicht wer."
+msgid "This poll is anonymous. Your answer is stored without your name; the organisers only see that you have answered. The result appears only after the poll is closed and from %{count} answers on. If everyone answers the same, it can still be seen what each person chose."
+msgstr "Diese Umfrage ist anonym. Ihre Antwort wird ohne Namen gespeichert, die Organisatoren sehen nur, dass Sie geantwortet haben. Das Ergebnis erscheint erst nach dem Schließen und ab %{count} Antworten. Antworten alle gleich, lässt sich trotzdem erkennen, was jede Person gewählt hat."
 
 msgid "Where"
 msgstr "Wo"
@@ -1183,3 +1183,21 @@ msgstr "Eingeladenen den Termin per E-Mail mitteilen, mit Kalenderdatei"
 #, elixir-autogen, elixir-format
 msgid "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
 msgstr "Niemand, der eine Einladung bekommen hat, ist per E-Mail erreichbar, daher gibt es niemanden zu benachrichtigen."
+
+msgid "You will see the result once the poll is closed and at least %{count} people have answered."
+msgstr "Das Ergebnis siehst du, wenn die Umfrage geschlossen ist und mindestens %{count} Personen geantwortet haben."
+
+msgid "Fewer than %{count} answers. The result stays hidden so that nobody can be recognised."
+msgstr "Weniger als %{count} Antworten. Das Ergebnis bleibt verborgen, damit niemand erkennbar ist."
+
+msgid "You see the result only after you close the poll, and only from %{count} answers on."
+msgstr "Das Ergebnis siehst du erst, wenn du die Umfrage geschlossen hast, und erst ab %{count} Antworten."
+
+msgid "An anonymous poll cannot limit the places: “Full” would reveal what a person chose."
+msgstr "In einer anonymen Umfrage lassen sich die Plätze nicht begrenzen, weil „Voll“ verraten würde, was eine Person gewählt hat."
+
+msgid "Once someone has answered an anonymous poll, no option can be added."
+msgstr "Sobald jemand in einer anonymen Umfrage geantwortet hat, lässt sich keine Option mehr hinzufügen."
+
+msgid "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
+msgstr "Die Plätze sind hier begrenzt: „Voll“ erscheint schon während der Umfrage und kann verraten, was eine Person gewählt hat."

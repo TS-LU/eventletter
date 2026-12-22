@@ -90,8 +90,9 @@ einmal gewählt:
 | Helferliste | sich für Aufgaben oder Schichten mit begrenzter Platzzahl einzutragen |
 
 Einladungen, persönliche Links, Erinnerungen, Abschliessen und Archivieren
-funktionieren bei allen vier gleich. Umfragen können anonym sein. Ergebnisse
-lassen sich als CSV exportieren.
+funktionieren bei allen vier gleich. Umfragen können anonym sein: Das Ergebnis
+erscheint dann erst nach dem Schliessen und ab drei Antworten, und Plätze lassen
+sich nicht begrenzen. Ergebnisse lassen sich als CSV exportieren.
 
 ## 6. Exporte und Berichte
 

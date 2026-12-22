@@ -15,7 +15,7 @@ defmodule Keila.Polls.NotificationWorker do
 
   alias Keila.Events.{EmailMessage, Emails}
   alias Keila.Mailings.TransactionalMessage
-  alias Keila.Polls.{Mailer, Notification, Participant, Poll}
+  alias Keila.Polls.{AnswerLink, Mailer, Notification, Participant, Poll}
 
   @impl true
   def perform(%Oban.Job{args: %{"notification_id" => id}} = job) do
@@ -71,6 +71,7 @@ defmodule Keila.Polls.NotificationWorker do
       notification
       |> content(poll, participant, colors)
       |> Emails.with_closing(poll.project_id, template)
+      |> AnswerLink.hide(poll, participant)
 
     params = EmailMessage.content_params(poll, template, participant.contact_id, content)
 

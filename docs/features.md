@@ -312,6 +312,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | A number of places per option, results hidden until closing | 0.4.0 | Available |
 | Helper lists with shifts, reminder on the day before, print list, link to an event | 0.4.0 | Available |
 | Time zone named on the answer page and in the emails of date polls | 0.5.7 | Available |
+| Anonymous polls: counts only after closing and from three answers per option, no limit of places, answers stored without time or order | 0.5.8 | Available |
 | Link for the online meeting, "if need be" per poll, email to the organiser about new answers, progress on phones | 0.6.0 | Planned |
 | Open poll without a contact | 0.7.0 | Planned |
 | Taken times from a calendar subscription | 0.8.0 | Planned |

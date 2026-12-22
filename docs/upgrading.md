@@ -20,6 +20,28 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.5.8
+
+The update changes stored data of anonymous polls: their answers are written
+anew in random order, without the times they had, and the personal link is
+removed from the stored emails of these polls. No answer is lost or changed.
+The migration cannot be undone. Backups made before the update still hold the
+old form; they age out with your retention.
+
+Anonymous polls show their counts only after they are closed and only with at
+least three answers, also polls that are already running or closed. A closed
+anonymous poll with fewer answers no longer shows numbers. The same applies to
+a single option that fewer than three people have answered.
+
+Anonymous polls no longer take a limit of places. A poll that has one keeps it
+until it is removed, and says what it can reveal. Remove the limit from such a
+draft before you open it.
+
+Before going back to an earlier version, make sure that no email of an
+anonymous poll is still waiting to be sent: earlier versions would send a
+placeholder instead of the personal link. Or restore the backup made before the
+update.
+
 ### 0.5.0
 
 The update adds indexes on `poll_notifications.message_id` and `tokens` and

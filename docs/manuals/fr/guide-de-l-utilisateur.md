@@ -58,7 +58,7 @@ Les [sondages](../../polls.md) posent une question aux contacts invités. Le typ
 | Choix | Laisser les personnes choisir un ou plusieurs textes |
 | Liste de bénévoles | S'inscrire à des tâches ou à des permanences avec un nombre de places limité |
 
-Les invitations, liens personnels, rappels, clôture et archivage fonctionnent de la même manière pour les quatre types. Les sondages peuvent être anonymes. Les résultats peuvent être exportés en CSV.
+Les invitations, liens personnels, rappels, clôture et archivage fonctionnent de la même manière pour les quatre types. Les sondages peuvent être anonymes : le résultat n'apparaît alors qu'après la clôture et à partir de trois réponses, et les places ne peuvent pas être limitées. Les résultats peuvent être exportés en CSV.
 
 ## 6. Exports et rapports
 

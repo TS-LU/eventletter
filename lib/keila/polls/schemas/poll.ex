@@ -87,10 +87,11 @@ defmodule Keila.Polls.Poll do
 
     changeset
     |> validate_required([:project_id, :kind])
-    |> put_options(params, kind)
     |> named_helpers(kind)
+    |> put_options(params, kind)
     |> cast_event(params, kind)
     |> validate_common()
+    |> validate_anonymous_limits()
   end
 
   @doc """
@@ -99,7 +100,8 @@ defmodule Keila.Polls.Poll do
   The time of an option in `answered_option_ids` cannot be changed: the
   answers were given for that time. Such an option can still be removed.
   `taken` maps option ids to the number of people with a place: a limit cannot
-  go below it.
+  go below it. In an anonymous poll no limit can be set or changed, only
+  removed, and a choice with answers takes no new option.
   """
   @spec update_changeset(t(), map(), MapSet.t(), map()) :: Ecto.Changeset.t(t())
   def update_changeset(
@@ -112,10 +114,16 @@ defmodule Keila.Polls.Poll do
 
     poll
     |> cast(params, fields)
-    |> update_options(poll.kind, answered_option_ids, taken)
     |> named_helpers(poll.kind)
+    |> update_options(
+      poll.kind,
+      answered_option_ids,
+      &Keila.Polls.Option.validate_places_kept(&1, taken)
+    )
     |> cast_event(params, poll.kind)
     |> validate_common()
+    |> validate_anonymous_limits()
+    |> validate_options_added(answered_option_ids)
   end
 
   # A helper list is there to see who helps, so it is never anonymous.
@@ -151,15 +159,15 @@ defmodule Keila.Polls.Poll do
     )
   end
 
-  defp update_options(changeset, :vote, _answered_option_ids, _taken), do: changeset
+  defp update_options(changeset, :vote, _answered_option_ids, _check_places), do: changeset
 
-  defp update_options(changeset, kind, answered_option_ids, taken) do
+  defp update_options(changeset, kind, answered_option_ids, check_places) do
     cast_assoc(changeset, :options,
       with: fn option, params, position ->
         option
         |> Keila.Polls.Option.changeset(params, position, kind)
         |> Keila.Polls.Option.validate_time_kept(answered_option_ids)
-        |> Keila.Polls.Option.validate_places_kept(taken)
+        |> check_places.()
       end
     )
   end
@@ -182,6 +190,49 @@ defmodule Keila.Polls.Poll do
     |> validate_assoc_project(:template, Keila.Templates.Template)
   end
 
+  # "Full" tells at once what a person chose, whatever the limit is. An
+  # anonymous poll therefore takes no limit; one from an earlier version stays
+  # as it is until it is removed. The error has the validation
+  # `:anonymous_limit`.
+  defp validate_anonymous_limits(changeset) do
+    switched_on? = is_nil(changeset.data.id) or Map.has_key?(changeset.changes, :anonymous)
+
+    limited? =
+      get_field(changeset, :anonymous) == true and
+        Enum.any?(kept_options(changeset), fn option ->
+          not is_nil(get_field(option, :capacity)) and
+            (switched_on? or Map.has_key?(option.changes, :capacity))
+        end)
+
+    if limited?,
+      do: add_error(changeset, :options, "cannot be limited", validation: :anonymous_limit),
+      else: changeset
+  end
+
+  # In an anonymous choice the counts add up to the number of people, so a new
+  # option would hide the whole result unless enough people answered again. The
+  # error has the validation `:anonymous_option`.
+  defp validate_options_added(
+         %{data: %{anonymous: true, kind: :choice}} = changeset,
+         answered_option_ids
+       ) do
+    added? =
+      MapSet.size(answered_option_ids) > 0 and
+        Enum.any?(kept_options(changeset), &is_nil(&1.data.id))
+
+    if added?,
+      do: add_error(changeset, :options, "cannot be added", validation: :anonymous_option),
+      else: changeset
+  end
+
+  defp validate_options_added(changeset, _answered_option_ids), do: changeset
+
+  defp kept_options(changeset) do
+    changeset
+    |> get_assoc(:options, :changeset)
+    |> Enum.reject(&(&1.action in [:replace, :delete]))
+  end
+
   defp validate_time_zone(changeset) do
     validate_change(changeset, :time_zone, fn :time_zone, tz ->
       case DateTime.now(tz) do
@@ -192,12 +243,7 @@ defmodule Keila.Polls.Poll do
   end
 
   defp validate_options(changeset) do
-    options =
-      changeset
-      |> get_assoc(:options, :changeset)
-      |> Enum.reject(&(&1.action in [:replace, :delete]))
-
-    if length(options) > @max_options do
+    if length(kept_options(changeset)) > @max_options do
       add_error(changeset, :options, "can be at most %{count}", count: @max_options)
     else
       changeset

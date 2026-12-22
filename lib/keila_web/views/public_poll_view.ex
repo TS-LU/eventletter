@@ -5,10 +5,10 @@ defmodule KeilaWeb.PublicPollView do
     do: Keila.Polls.OptionText.text(option, poll)
 
   @doc "How many places of an option are free, or `nil` without a limit."
-  def places_left(%{capacity: nil}, _totals), do: nil
+  def places_left(%{capacity: nil}, _taken), do: nil
 
-  def places_left(option, totals),
-    do: max(option.capacity - totals[to_string(option.id)].yes, 0)
+  def places_left(option, taken),
+    do: max(option.capacity - Map.get(taken, to_string(option.id), 0), 0)
 
   @doc "Whether the person sees the numbers and names of the others."
   def results_visible?(%{results_hidden: true}, _participant, true = _open?), do: false

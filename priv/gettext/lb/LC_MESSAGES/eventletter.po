@@ -731,29 +731,29 @@ msgstr "Geschéckt vu %{name}."
 
 #, elixir-autogen, elixir-format
 msgid "On the list"
-msgstr ""
+msgstr "Op der Lëscht"
 
 #: lib/keila_web/templates/contact/index.html.heex
 #, elixir-autogen, elixir-format
 msgid "No contacts found for “%{search}”."
-msgstr ""
+msgstr "Keng Kontakter fir „%{search}“ fonnt."
 
 #: lib/keila_web/templates/contact/index.html.heex
 #, elixir-autogen, elixir-format
 msgid "Clear search"
-msgstr ""
+msgstr "Sich läschen"
 
 #: lib/keila_web/templates/contact/index.html.heex
 #, elixir-autogen, elixir-format
 msgid "No unsubscribed contacts."
-msgstr ""
+msgstr "Keng ofgemellt Kontakter."
 
 #: lib/keila_web/templates/contact/index.html.heex
 #, elixir-autogen, elixir-format
 msgid "No unreachable contacts."
-msgstr ""
+msgstr "Keng Kontakter, déi net erreechbar sinn."
 
 #: lib/keila_web/templates/contact/import_live.html.heex
 #, elixir-autogen, elixir-format
 msgid "The connection is back. Please choose the file again."
-msgstr ""
+msgstr "D’Verbindung ass erëm do. Wielt wgl. d’Datei nach eng Kéier aus."

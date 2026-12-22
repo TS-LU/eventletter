@@ -148,6 +148,15 @@
             "A limit cannot be lower than the number of people who have already signed up."
           )}
         </p>
+        <p :if={refused?(@changeset, :anonymous_limit)} class="form-errors">
+          {error_message(:anonymous_limit)}
+        </p>
+        <p :if={refused?(@changeset, :anonymous_option)} class="form-errors">
+          {error_message(:anonymous_option)}
+        </p>
+        <p :if={editing? and anonymous_limit?(@changeset.data)} class="text-sm text-amber-300">
+          {anonymous_limit_note()}
+        </p>
         <p :if={options_answered?(@changeset)} class="form-errors">
           {dgettext("polls", "An option that already has answers cannot be renamed.")}
         </p>
@@ -472,6 +481,11 @@
             {dgettext(
               "polls",
               "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+            )}
+            {dgettext(
+              "polls",
+              "You see the result only after you close the poll, and only from %{count} answers on.",
+              count: Keila.Polls.min_anonymous_answers()
             )}
           </p>
         <% else %>

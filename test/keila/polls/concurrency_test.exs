@@ -104,6 +104,47 @@ defmodule Keila.Polls.ConcurrencyTest do
     assert unboxed(fn -> Polls.taken_places(poll) end) == %{to_string(option.id) => 1}
   end
 
+  test "anonymous answers given at the same time are all kept", %{project: project} do
+    {poll, participants} =
+      unboxed(fn ->
+        {:ok, poll} =
+          Polls.create_poll(project.id, %{
+            "title" => "Secret ballot",
+            "time_zone" => "Europe/Luxembourg",
+            "anonymous" => true,
+            "options" => [
+              %{"starts_at" => ~U[2099-03-02 18:00:00Z]},
+              %{"starts_at" => ~U[2099-03-03 18:00:00Z]}
+            ]
+          })
+
+        contacts = insert_n!(:contact, @parallel, fn _ -> [project_id: project.id] end)
+        {:ok, @parallel} = Polls.add_participants(poll, Enum.map(contacts, & &1.id))
+        {:ok, poll} = Polls.open_poll(poll)
+        {Polls.get_poll(poll.id), Polls.get_poll_participants(poll)}
+      end)
+
+    [a, b] = Enum.map(poll.options, &to_string(&1.id))
+    answer = %{a => "yes", b => "no"}
+
+    # Each answer writes all votes anew: nothing may get lost or doubled
+    for _round <- 1..3 do
+      results =
+        in_parallel(
+          for participant <- participants,
+              do: fn -> Polls.answer(participant, answer) end
+        )
+
+      assert Enum.all?(results, &match?({:ok, _}, &1))
+
+      unboxed(fn ->
+        votes = from(v in Keila.Polls.Vote, where: v.poll_id == ^poll.id)
+        assert Repo.aggregate(votes, :count) == 2 * @parallel
+        assert Enum.all?(participants, &(Polls.answers_of(&1) == %{a => :yes, b => :no}))
+      end)
+    end
+  end
+
   test "no answer is saved after the poll was closed", %{poll: poll} do
     participants = unboxed(fn -> Polls.get_poll_participants(poll) end)
     [option | _] = poll.options

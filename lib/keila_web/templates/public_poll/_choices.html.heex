@@ -63,11 +63,11 @@
   <input type="hidden" name="form" value={@form_token} />
   <fieldset class="flex flex-col gap-3">
     <legend class="sr-only">{dgettext("polls", "Options")}</legend>
-    <% show_results? = results_visible?(@poll, @participant, @open?) %>
+    <% show_results? = @counts_shown? and results_visible?(@poll, @participant, @open?) %>
     <%= for option <- @poll.options do %>
       <% id = to_string(option.id) %>
       <% mine? = Map.get(@answers, id) == :yes %>
-      <% left = places_left(option, @totals) %>
+      <% left = places_left(option, @taken) %>
       <% full? = left == 0 and not mine? %>
       <div
         id={"poll-option-#{id}"}
@@ -92,7 +92,10 @@
           <span class="flex flex-col flex-grow">
             <span class="font-semibold">{format_option(option, @poll)}</span>
             <span
-              :if={option.capacity && (left == 0 or not (@poll.results_hidden and @open?))}
+              :if={
+                option.capacity &&
+                  (left == 0 or (@counts_shown? and not (@poll.results_hidden and @open?)))
+              }
               class="text-sm"
             >
               <%= if left == 0 do %>
@@ -123,7 +126,10 @@
     <% end %>
   </fieldset>
 
-  <p :if={@poll.results_hidden and @open?} class="text-sm text-gray-600">
+  <p
+    :if={@poll.results_hidden and @open? and not @poll.anonymous}
+    class="text-sm text-gray-600"
+  >
     {dgettext("polls", "The results are shown when the poll is closed.")}
   </p>
 

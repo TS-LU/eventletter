@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/keila_web/templates/segment/new.html.heex
+#, elixir-autogen, elixir-format
+msgid "A group without a rule contains all contacts, currently %{count} contact. You add rules after saving."
+msgid_plural "A group without a rule contains all contacts, currently %{count} contacts. You add rules after saving."
+msgstr[0] "An enger Grupp ouni Reegel sinn all Kontakter, am Moment %{count} Kontakt. Reegele setzt Dir nom Späicheren bäi."
+msgstr[1] "An enger Grupp ouni Reegel sinn all Kontakter, am Moment %{count} Kontakter. Reegele setzt Dir nom Späicheren bäi."
+
+#: lib/keila_web/templates/segment/edit_live.html.heex
+#, elixir-autogen, elixir-format
+msgid "This group has no rule and contains all contacts, currently %{count} contact."
+msgid_plural "This group has no rule and contains all contacts, currently %{count} contacts."
+msgstr[0] "Dës Grupp huet keng Reegel an huet all Kontakter dran, am Moment %{count} Kontakt."
+msgstr[1] "Dës Grupp huet keng Reegel an huet all Kontakter dran, am Moment %{count} Kontakter."

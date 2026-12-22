@@ -22,12 +22,20 @@
 
 <div class="container max-w-3xl flex flex-col gap-6">
   <section class="grid sm:grid-cols-2 gap-4" id="poll-fix-people">
+    <p
+      :if={is_nil(@totals[id])}
+      class="sm:col-span-2 text-sm text-gray-300"
+      id="poll-result-hidden"
+    >
+      {hidden_result_note(poll)}
+    </p>
     <%= for {answer, title} <- [
           {:yes, dgettext("polls", "Can come")},
           {:maybe, dgettext("polls", "Can come if need be")},
           {:no, dgettext("polls", "Cannot come")},
           {nil, dgettext("polls", "Have not answered")}
-        ] do %>
+        ],
+        @totals[id] != nil or is_nil(answer) do %>
       <div class="p-3 rounded bg-gray-800">
         <h2 class="font-semibold">
           <span aria-hidden="true">{answer_symbol(answer)}</span> {title}

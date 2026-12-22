@@ -14,6 +14,13 @@ defmodule Keila.Polls do
   instead: an HMAC of the participant id with a key derived from
   `SECRET_KEY_BASE`. The person can change their own answers through their
   link, while the database alone does not tell who answered what.
+
+  For that to hold, the votes must not say when they were cast either. Their
+  times are the time the poll was created, and each answer writes all votes of
+  the poll anew in random order, so that neither their numbers, their place in
+  the table nor the writing transaction point to one person. The personal link
+  is not stored in the emails (`Keila.Polls.AnswerLink`), and queries with a
+  ballot key are not logged.
   """
   use Keila.Repo
   import Ecto.Query
@@ -22,8 +29,20 @@ defmodule Keila.Polls do
   alias Keila.PersonalLinks
   alias Keila.Polls.{Option, Participant, Poll, Vote}
 
+  # Fewer answers than this are not counted in an anonymous poll
+  @min_anonymous_answers 3
+
   @link_purpose "poll-answer"
   @ballot_purpose "poll-ballot"
+  @ballot_fields [
+    :poll_id,
+    :option_id,
+    :participant_id,
+    :ballot_key,
+    :answer,
+    :inserted_at,
+    :updated_at
+  ]
 
   # ---------------------------------------------------------------------------
   # Polls
@@ -76,11 +95,13 @@ defmodule Keila.Polls do
 
   @doc """
   The best options so far of each poll (see `best_option_ids/1`), for the
-  poll list: `%{poll_id => [option_id]}`, with one query for all polls.
+  poll list: `%{poll_id => [option_id]}`, with one query for all polls. Options
+  whose numbers may not be shown (see `counted_option_ids/1`) are left out.
   """
   @spec best_options([Poll.t()]) :: %{Poll.id() => [String.t()]}
   def best_options(polls) do
     ids = Enum.map(polls, & &1.id)
+    counted = counted_options(polls)
 
     counts =
       from(v in Vote,
@@ -95,7 +116,9 @@ defmodule Keila.Polls do
       poll_counts = Map.get(counts, poll.id, [])
 
       totals =
-        Map.new(poll.options, fn option ->
+        for option <- poll.options,
+            MapSet.member?(counted[poll.id], to_string(option.id)),
+            into: %{} do
           {to_string(option.id),
            Map.new(Vote.answers(), fn answer ->
              {answer,
@@ -103,7 +126,7 @@ defmodule Keila.Polls do
                 if option_id == option.id and a == answer, do: n
               end)}
            end)}
-        end)
+        end
 
       {poll.id, best_option_ids(totals)}
     end)
@@ -274,7 +297,7 @@ defmodule Keila.Polls do
       poll
       |> Repo.preload(:options)
       |> Map.fetch!(:options)
-      |> Enum.map(&%{"label" => &1.label, "capacity" => &1.capacity})
+      |> Enum.map(&%{"label" => &1.label, "capacity" => if(not poll.anonymous, do: &1.capacity)})
 
     params |> stringify() |> Map.put("options", options)
   end
@@ -299,8 +322,10 @@ defmodule Keila.Polls do
       if poll.state in [:closed, :archived] do
         {:error, :poll_closed}
       else
-        changeset =
-          Poll.update_changeset(poll, params, answered_option_ids(poll), taken_places(poll))
+        # A limit checked against the sign-ups of an anonymous poll would tell
+        # their number by trial and error.
+        taken = if poll.anonymous, do: %{}, else: taken_places(poll)
+        changeset = Poll.update_changeset(poll, params, answered_option_ids(poll), taken)
 
         answered =
           from(p in Participant, where: p.poll_id == ^poll.id and not is_nil(p.answered_at))
@@ -325,14 +350,23 @@ defmodule Keila.Polls do
     |> MapSet.new()
   end
 
-  @doc "Opens a poll for answers. It needs at least one option."
+  @doc """
+  Opens a poll for answers. It needs at least one option, and an anonymous poll
+  no limit.
+  """
   @spec open_poll(Poll.t()) :: {:ok, Poll.t()} | {:error, atom()}
   def open_poll(%Poll{state: :draft} = poll) do
     with_locked_draft(poll, fn current ->
-      if current.options == [] do
-        {:error, :no_options}
-      else
-        current |> Poll.state_changeset(%{state: :open, opened_at: now()}) |> Repo.update()
+      cond do
+        current.options == [] ->
+          {:error, :no_options}
+
+        # A draft from an earlier version may still have one
+        current.anonymous and Enum.any?(current.options, & &1.capacity) ->
+          {:error, :anonymous_limit}
+
+        true ->
+          current |> Poll.state_changeset(%{state: :open, opened_at: now()}) |> Repo.update()
       end
     end)
   end
@@ -992,9 +1026,12 @@ defmodule Keila.Polls do
       Repo.transaction(fn ->
         owner = vote_owner(poll, participant)
         now = now()
+        # An anonymous vote says nothing about when it was cast
+        cast_at = if poll.anonymous, do: poll.inserted_at, else: now
+        log = log_opts(poll)
 
         for {option_id, answer} <- answers do
-          owner |> vote_query(option_id) |> Repo.delete_all()
+          owner |> vote_query(option_id) |> Repo.delete_all(log)
 
           if answer do
             Repo.insert!(
@@ -1004,13 +1041,16 @@ defmodule Keila.Polls do
                   poll_id: poll.id,
                   option_id: option_id,
                   answer: answer,
-                  inserted_at: now,
-                  updated_at: now
+                  inserted_at: cast_at,
+                  updated_at: cast_at
                 })
-              )
+              ),
+              log
             )
           end
         end
+
+        if poll.anonymous, do: mix_ballots(poll)
 
         participant
         |> Ecto.Changeset.change(Map.put(changes, :answered_at, now))
@@ -1021,12 +1061,36 @@ defmodule Keila.Polls do
 
   # Choice limits can change while an answer waits for the poll lock.
   # Decide from the immutable kind, not from an earlier capacity snapshot.
+  # Anonymous answers write all votes of the poll anew (`mix_ballots/1`), so
+  # they come one after the other, too. Anonymity is fixed once a poll is open.
   defp lock_for_answers(poll_id) do
-    may_have_limits? =
-      Repo.exists?(from(p in Poll, where: p.id == ^poll_id and p.kind in [:choice, :helpers]))
-
-    if may_have_limits?, do: lock_poll!(poll_id), else: share_lock_poll(poll_id)
+    from(p in Poll, where: p.id == ^poll_id, select: {p.kind, p.anonymous})
+    |> Repo.one()
+    |> case do
+      {kind, _anonymous?} when kind in [:choice, :helpers] -> lock_poll!(poll_id)
+      {_kind, true} -> lock_ballots(poll_id)
+      _ -> share_lock_poll(poll_id)
+    end
   end
+
+  # Deletes all votes of an anonymous poll and writes them again in random
+  # order. Without this, the numbers of the rows, their place in the table and
+  # the transaction that wrote them (`xmin`) would say whose vote a row is.
+  defp mix_ballots(%Poll{id: poll_id}) do
+    {_count, votes} =
+      from(v in Vote, where: v.poll_id == ^poll_id, select: map(v, ^@ballot_fields))
+      |> Repo.delete_all(log: false)
+
+    votes
+    |> Enum.sort_by(fn _vote -> :crypto.strong_rand_bytes(16) end)
+    |> Enum.chunk_every(1_000)
+    |> Enum.each(&Repo.insert_all(Vote, &1, log: false))
+  end
+
+  # A logged ballot key next to the participant of the same request would undo
+  # the anonymity (`LOG_LEVEL=debug`).
+  defp log_opts(%Poll{anonymous: true}), do: [log: false]
+  defp log_opts(%Poll{}), do: []
 
   # A vote takes one option, a choice at most `max_choices`.
   defp check_choices(%Poll{kind: kind} = poll, _participant, answers)
@@ -1097,7 +1161,7 @@ defmodule Keila.Polls do
     query
     |> group_by([v], v.option_id)
     |> select([v], {v.option_id, count(v.id)})
-    |> Repo.all()
+    |> Repo.all(log_opts(poll))
     |> Map.new(fn {id, count} -> {to_string(id), count} end)
   end
 
@@ -1164,7 +1228,7 @@ defmodule Keila.Polls do
     end
     |> where([v], v.poll_id == ^poll.id)
     |> select([v], {v.option_id, v.answer})
-    |> Repo.all()
+    |> Repo.all(log_opts(poll))
     |> Map.new(fn {option_id, answer} -> {to_string(option_id), answer} end)
   end
 
@@ -1172,13 +1236,69 @@ defmodule Keila.Polls do
   # Results
   # ---------------------------------------------------------------------------
 
+  @doc "How many people must have answered an anonymous poll before it is counted."
+  @spec min_anonymous_answers() :: pos_integer()
+  def min_anonymous_answers, do: @min_anonymous_answers
+
+  @doc """
+  The ids of the options whose numbers may be shown, to anybody and in any
+  export. In a poll with names these are all options.
+
+  In an anonymous poll only once it is closed, and only options that at least
+  `min_anonymous_answers/0` people have answered: counts that move while a poll
+  runs, next to the list of who has answered, tell what a person answered, and
+  so does the count of a date that was added late and that one person answered.
+  In a vote or a choice the counts add up to the number of people, so one
+  option below the minimum keeps all of them hidden. A closed poll cannot be
+  opened again, so the counts do not change any more.
+  """
+  @spec counted_option_ids(Poll.t()) :: MapSet.t(String.t())
+  def counted_option_ids(%Poll{} = poll) do
+    poll = Repo.preload(poll, :options)
+    [poll] |> counted_options() |> Map.fetch!(poll.id)
+  end
+
+  @doc "Whether the numbers of any option may be shown (see `counted_option_ids/1`)."
+  @spec counts_shown?(Poll.t()) :: boolean()
+  def counts_shown?(%Poll{anonymous: false}), do: true
+  def counts_shown?(%Poll{} = poll), do: MapSet.size(counted_option_ids(poll)) > 0
+
+  # `%{poll_id => ids of the counted options}`; `polls` need their options.
+  defp counted_options(polls) do
+    closed = for poll <- polls, poll.anonymous, poll.state in [:closed, :archived], do: poll.id
+
+    enough =
+      from(v in Vote,
+        where: v.poll_id in ^closed,
+        group_by: [v.poll_id, v.option_id],
+        having: count(v.ballot_key, :distinct) >= ^@min_anonymous_answers,
+        select: {v.poll_id, v.option_id}
+      )
+      |> Repo.all()
+      |> Enum.group_by(&elem(&1, 0), &to_string(elem(&1, 1)))
+
+    Map.new(polls, fn poll ->
+      all = MapSet.new(poll.options, &to_string(&1.id))
+      answered = MapSet.new(Map.get(enough, poll.id, []))
+
+      cond do
+        not poll.anonymous -> {poll.id, all}
+        poll.kind == :date -> {poll.id, MapSet.intersection(all, answered)}
+        MapSet.subset?(all, answered) -> {poll.id, all}
+        true -> {poll.id, MapSet.new()}
+      end
+    end)
+  end
+
   @doc """
   Counts the answers per option: a map of option id to
-  `%{yes: n, maybe: n, no: n}`.
+  `%{yes: n, maybe: n, no: n}`. Options whose numbers may not be shown (see
+  `counted_option_ids/1`) have no entry.
   """
   @spec totals(Poll.t()) :: %{String.t() => %{atom() => non_neg_integer()}}
   def totals(%Poll{} = poll) do
     poll = Repo.preload(poll, :options)
+    counted = counted_option_ids(poll)
 
     counts =
       from(v in votes_of_people(poll),
@@ -1187,7 +1307,9 @@ defmodule Keila.Polls do
       )
       |> Repo.all()
 
-    Map.new(poll.options, fn option ->
+    for option <- poll.options,
+        MapSet.member?(counted, to_string(option.id)),
+        into: %{} do
       {to_string(option.id),
        Map.new(Vote.answers(), fn answer ->
          {answer,
@@ -1195,7 +1317,7 @@ defmodule Keila.Polls do
             if option_id == option.id and a == answer, do: n
           end)}
        end)}
-    end)
+    end
   end
 
   @doc """
@@ -1243,7 +1365,8 @@ defmodule Keila.Polls do
   email, name, invitation and answer time, whether an organiser entered the
   answers, the remark and the answer per date
   (`yes`, `maybe`, `no` or empty), then one row each with the totals. In an
-  anonymous poll, the rows of people stay without answers.
+  anonymous poll, the rows of people stay without answers, and the totals of an
+  option stay empty while they may not be shown (see `counted_option_ids/1`).
   """
   @spec results_csv(Poll.t()) :: String.t()
   def results_csv(%Poll{} = poll), do: poll |> results_table() |> Keila.Events.to_csv()
@@ -1338,6 +1461,14 @@ defmodule Keila.Polls do
   defp lock_poll!(poll_id) do
     from(p in Poll, where: p.id == ^poll_id, lock: "FOR UPDATE")
     |> Repo.one!()
+    |> Repo.preload(:options)
+  end
+
+  # One anonymous answer at a time. Unlike `lock_poll!/1` it lets rows that
+  # belong to the poll, such as email notifications, be added meanwhile.
+  defp lock_ballots(poll_id) do
+    from(p in Poll, where: p.id == ^poll_id, lock: "FOR NO KEY UPDATE")
+    |> Repo.one()
     |> Repo.preload(:options)
   end
 

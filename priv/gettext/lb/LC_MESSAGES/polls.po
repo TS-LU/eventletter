@@ -43,8 +43,8 @@ msgstr "Är Äntwerte konnten net gespäichert ginn."
 msgid "Your answers have been saved."
 msgstr "Är Äntwerte goufe gespäichert."
 
-msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
-msgstr "Dës Ëmfro ass anonym: D'Organisateure gesinn, wéi vill Leit wat geäntwert hunn, awer net wien."
+msgid "This poll is anonymous. Your answer is stored without your name; the organisers only see that you have answered. The result appears only after the poll is closed and from %{count} answers on. If everyone answers the same, it can still be seen what each person chose."
+msgstr "Dës Ëmfro ass anonym. Är Äntwert gëtt ouni Ären Numm gespäichert, d’Organisateure gesinn nëmmen, datt Dir geäntwert hutt. D’Resultat erschéngt eréischt, wann d’Ëmfro zou ass, an ab %{count} Äntwerten. Wann all Mënsch d’selwecht äntwert, kann een trotzdem erkennen, wat jidderee gewielt huet."
 
 msgid "Where"
 msgstr "Wou"
@@ -587,30 +587,54 @@ msgstr "D’Méiglechkeeten hu sech geännert. Maacht wgl. de Formulaire nei op.
 
 #, elixir-autogen, elixir-format
 msgid "Nobody is on the list yet. Add invitees to get answers."
-msgstr ""
+msgstr "Et steet nach keen op der Lëscht. Setzt Leit bäi, fir Äntwerten ze kréien."
 
 #, elixir-autogen, elixir-format
 msgid "%{count} person on the list"
 msgid_plural "%{count} people on the list"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} Persoun op der Lëscht"
+msgstr[1] "%{count} Persounen op der Lëscht"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} invitation sent"
 msgid_plural "%{count} invitations sent"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} Invitatioun verschéckt"
+msgstr[1] "%{count} Invitatioune verschéckt"
 
 #, elixir-autogen, elixir-format
 msgid "%{count} answer open"
 msgid_plural "%{count} answers open"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%{count} Äntwert steet nach aus"
+msgstr[1] "%{count} Äntwerte stinn nach aus"
 
 #, elixir-autogen, elixir-format
 msgid "Tell invited people the date by email, with a calendar file"
-msgstr ""
+msgstr "Den Invitéierten den Datum per E-Mail matdeelen, mat enger Kalennerdatei"
+
+#, elixir-autogen, elixir-format
+msgid "Tell %{count} invited person the date by email, with a calendar file"
+msgid_plural "Tell all %{count} invited people the date by email, with a calendar file"
+msgstr[0] "Den Invitéierten den Datum per E-Mail matdeelen, mat enger Kalennerdatei"
+msgstr[1] "All %{count} Invitéierten den Datum per E-Mail matdeelen, mat enger Kalennerdatei"
 
 #, elixir-autogen, elixir-format
 msgid "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
-msgstr ""
+msgstr "Vun deenen, déi eng Invitatioun kritt hunn, ass kee per E-Mail z’erreechen. Dofir gëtt et keen ze informéieren."
+
+msgid "You will see the result once the poll is closed and at least %{count} people have answered."
+msgstr "D’Resultat gesitt Dir, wann d’Ëmfro zou ass an op d’mannst %{count} Persounen geäntwert hunn."
+
+msgid "Fewer than %{count} answers. The result stays hidden so that nobody can be recognised."
+msgstr "Manner wéi %{count} Äntwerten. D’Resultat bleift verstoppt, fir datt keen erkannt ka ginn."
+
+msgid "You see the result only after you close the poll, and only from %{count} answers on."
+msgstr "D’Resultat gesitt Dir eréischt, wann Dir d’Ëmfro zougemaach hutt, an eréischt ab %{count} Äntwerten."
+
+msgid "An anonymous poll cannot limit the places: “Full” would reveal what a person chose."
+msgstr "An enger anonymer Ëmfro kann een d’Plazen net begrenzen, well „Voll“ verrode géif, wat eng Persoun gewielt huet."
+
+msgid "Once someone has answered an anonymous poll, no option can be added."
+msgstr "Soubal een op eng anonym Ëmfro geäntwert huet, kann keng Optioun méi bäigesat ginn."
+
+msgid "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
+msgstr "D’Plaze sinn hei begrenzt: „Voll“ erschéngt scho, wann d’Ëmfro nach leeft, a ka verroden, wat eng Persoun gewielt huet."

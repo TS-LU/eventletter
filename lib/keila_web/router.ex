@@ -582,30 +582,38 @@ defmodule KeilaWeb.Router do
   scope "/e", KeilaWeb do
     pipe_through [:public_event]
 
+    # Not logged: routes with a personal link or token in their parameters
+
     get "/r/:event_id", PublicEventController, :show
     post "/r/:event_id", PublicEventController, :reply
     get "/r/:event_id/calendar.ics", PublicEventController, :ics
     get "/r/:event_id/files/:id", PublicEventController, :attachment
     # Eventletter: withdraw the consent for special categories of data (ADR 0032)
     post "/r/:event_id/withdraw", PublicEventController, :withdraw_own
-    get "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :withdraw
-    post "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :post_withdraw
+
+    get "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :withdraw,
+      log: false
+
+    post "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :post_withdraw,
+      log: false
+
     # Eventletter: open registration (ADR 0031)
     get "/register/:event_id", PublicRegistrationController, :new
     get "/register/:event_id/privacy", PublicRegistrationController, :privacy
     post "/register/:event_id", PublicRegistrationController, :create
-    get "/confirm/:token", PublicRegistrationController, :confirm
-    post "/confirm/:token", PublicRegistrationController, :post_confirm
-    get "/:participant_id/:link_version/:hmac", PublicEventController, :link
+    get "/confirm/:token", PublicRegistrationController, :confirm, log: false
+    post "/confirm/:token", PublicRegistrationController, :post_confirm, log: false
+    get "/:participant_id/:link_version/:hmac", PublicEventController, :link, log: false
   end
 
   # Eventletter: public answer pages of date polls (ADR 0007)
   scope "/p", KeilaWeb do
     pipe_through [:public_event]
 
-    get "/r/:poll_id", PublicPollController, :show
-    post "/r/:poll_id", PublicPollController, :answer
-    get "/:participant_id/:link_version/:hmac", PublicPollController, :link
+    # Not logged: the parameters would say what a person answered
+    get "/r/:poll_id", PublicPollController, :show, log: false
+    post "/r/:poll_id", PublicPollController, :answer, log: false
+    get "/:participant_id/:link_version/:hmac", PublicPollController, :link, log: false
   end
 
   # Theme logos and instance fonts (ADR 0004)

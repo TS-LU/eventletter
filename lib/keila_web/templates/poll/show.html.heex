@@ -168,6 +168,7 @@
               else: dgettext("polls", "In order")}
           </a>
           <a
+            :if={@counts_shown?}
             href={Routes.poll_path(@conn, :show, project_id, poll.id, sort: "agreement")}
             class={[
               "button button--text button--small",
@@ -293,16 +294,25 @@
         <% end %>
       </p>
 
+      <p
+        :if={Enum.any?(options, &is_nil(@totals[to_string(&1.id)]))}
+        class="text-sm text-gray-300"
+        id="poll-result-hidden"
+      >
+        <span :if={@counts_shown?} aria-hidden="true">–</span>
+        {hidden_result_note(poll)}
+      </p>
+
       <ul :if={poll.kind != :date} class="flex flex-col gap-2" id="poll-bars">
         <li :for={option <- sorted} class="flex flex-col gap-1">
           <% id = to_string(option.id) %>
           <span class="flex justify-between gap-3">
             <span>{format_option(option, poll)}</span>
-            <span class="font-semibold whitespace-nowrap">
+            <span :if={@counts_shown?} class="font-semibold whitespace-nowrap">
               {@totals[id].yes}<span :if={option.capacity}> / {option.capacity}</span>
             </span>
           </span>
-          <span class="block h-2 rounded bg-gray-700" aria-hidden="true">
+          <span :if={@counts_shown?} class="block h-2 rounded bg-gray-700" aria-hidden="true">
             <span
               class="block h-2 rounded bg-green-500"
               style={"width: #{bar_width(@totals, id, option.capacity)}%"}
@@ -344,7 +354,7 @@
                   <%= if poll.kind == :date and id in @best do %>
                     <span class="block text-green-200">{dgettext("polls", "best date")}</span>
                   <% end %>
-                  <%= if poll.kind == :date and poll.state in [:open, :closed] and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
+                  <%= if fix_link?(poll) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
                     <a
                       href={
                         Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)
@@ -361,7 +371,8 @@
             </tr>
           </thead>
           <tbody>
-            <%= for answer <- if(poll.kind == :date, do: [:yes, :maybe], else: [:yes]) do %>
+            <% total_rows = if poll.kind == :date, do: [:yes, :maybe], else: [:yes] %>
+            <%= for answer <- if(@counts_shown?, do: total_rows, else: []) do %>
               <tr class="border-t border-gray-700 font-semibold">
                 <th class="p-2">{answer_symbol(answer)} {answer_label(answer)}</th>
                 <%= for option <- sorted do %>
@@ -370,7 +381,7 @@
                     "p-2 text-center",
                     if(id in @best, do: "bg-green-900")
                   ]}>
-                    {@totals[id][answer]}
+                    {@totals[id][answer] || "–"}
                   </td>
                 <% end %>
                 <td></td>
@@ -542,12 +553,18 @@
                 <span class="text-sm text-green-300">· {dgettext("polls", "best date")}</span>
               <% end %>
             </p>
-            <p :if={poll.kind == :date} class="text-sm text-gray-300">
+            <p
+              :if={poll.kind == :date and @counts_shown? and is_nil(t)}
+              class="text-sm text-gray-300"
+            >
+              –
+            </p>
+            <p :if={poll.kind == :date and t != nil} class="text-sm text-gray-300">
               {answer_symbol(:yes)} {t.yes} · {answer_symbol(:maybe)} {t.maybe} · {answer_symbol(
                 :no
               )} {t.no}
             </p>
-            <%= if poll.kind == :date and poll.state in [:open, :closed] and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
+            <%= if fix_link?(poll) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
               <a
                 href={Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)}
                 class="text-sm underline touch-target"

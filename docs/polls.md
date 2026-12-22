@@ -23,7 +23,8 @@ described in [ADR 0007](adr/0007-date-polls.md) and
   can take. Empty means no limit, 1 makes it a single choice.
 - **Places.** Each option of a choice or a helper list can have a number of
   places. A full option cannot be chosen any more. People who already have a
-  place keep it, and signing off frees it.
+  place keep it, and signing off frees it. Not in
+  [anonymous polls](#anonymous-polls).
 - **Hide the results until the poll is closed.** Participants see no counts
   and no names while the poll is open. With limited places they still see when
   an option is full.
@@ -143,7 +144,9 @@ form also works without JavaScript, then with plain fields.
   stores them as **no**, so the totals have no gaps.
 - After saving, the page shows the person's own answers and until when they
   can be changed, the totals per date (yes, if need be, no) and the best
-  dates so far: most yes, then most yes and if need be.
+  dates so far: most yes, then most yes and if need be. In an anonymous poll,
+  totals and best dates appear only as described under
+  [Anonymous polls](#anonymous-polls).
 - Names of other people are only shown when the organisers choose
   "show names" for the poll. On a computer they appear in a grid with the
   dates as columns, the person's own row first and a row with the totals; on
@@ -161,15 +164,56 @@ form also works without JavaScript, then with plain fields.
 In an anonymous poll, the system records that a person answered, but the
 answers carry no link to the person. Instead they carry a ballot key, an
 HMAC of the participant with the instance secret, which lets the person change
-their own answers through their link. The database alone does not tell who
-answered what. Anonymity can only be changed while the poll is a draft.
+their own answers through their link. Anonymity can only be changed while the
+poll is a draft.
+
+**The counts appear only after the poll is closed, and only from three answers
+on.** This holds for the poll page, the answer page, the list of polls, the
+downloads, the archive PDF and the project export, for organisers and invited
+people alike. Numbers that move while a poll runs, next to the list of who has
+answered, would tell what a person answered. A passed deadline alone does not
+show them: an organiser closes the poll, and a closed poll cannot be opened
+again. With fewer than three answers the counts stay hidden for good. While the
+poll runs, organisers cannot choose a date from the poll page; after closing
+they can, also when the counts stay hidden.
+
+The same minimum holds for each option. A date that was added after answers
+came in and that fewer than three people have answered shows no numbers. In a
+vote or a choice the numbers add up to the number of people, so one such option
+keeps all of them hidden. Once someone has answered an anonymous choice, no
+option can be added to it.
+
+Three answers are no guarantee: when everybody answered the same, the result
+says what each of them answered.
+
+**Anonymous polls take no limit of places.** An option is shown as **Full** as
+soon as it is, also while the poll runs, and next to the list of who has
+answered that tells what a person chose. A poll that got a limit before version
+0.5.8 keeps it: the limit can only be removed, and the answer page and the form
+say what it can reveal. A draft with such a limit cannot be opened before the
+limit is removed. A copy made with **Use as new poll** has no limits.
+
+So that the database alone does not tell who answered what:
+
+- The stored answers carry no time of their own. Each answer writes all answers
+  of the poll anew in random order.
+- The stored emails of the poll do not contain the personal link. It is added
+  when the email is sent.
+- The log of the application does not contain the personal link of any poll,
+  nor what was sent with an answer page.
+
+This protects against reading the database. It does not protect against the
+people who run the server: with the instance secret they can work out which
+answers are whose. Several copies of the database taken while a poll runs, or
+copies and logs from before version 0.5.8, can also show it. A web server in
+front of the application may write the personal links to its own log.
 
 ## Screens for organisers
 
 The menu entry **Polls** lists the current polls, drafts first;
 archived polls are on a second tab. Each card shows how many of the invited
 people answered, the closing time, and the best date so far or the chosen
-date.
+date (in an anonymous poll, no best date until the counts appear).
 
 - **Create and edit.** The form has three parts: what, dates, and who and
   until when; rarely changed settings are under **More options**. Each date

@@ -41,7 +41,9 @@ defmodule Keila.Mailings.DeliveryWorker do
          :ok <- ensure_sender(message.sender),
          # Eventletter: the contact may have changed since the message was queued
          :ok <- ensure_recipient(message),
-         {:ok, email} <- email_from_message(message),
+         # Eventletter: the link of an anonymous poll is not stored
+         {:ok, filled} <- Keila.Polls.AnswerLink.fill(message),
+         {:ok, email} <- email_from_message(filled),
          # Eventletter: the contact may have been deleted while the email was built
          :ok <- ensure_still_queued(message) do
       Keila.Mailer.deliver_with_sender(email, message.sender)

@@ -322,7 +322,9 @@ defmodule KeilaWeb.PollView do
     changeset.changes
     |> Map.get(:options, [])
     |> Enum.flat_map(& &1.errors)
-    |> Enum.any?(fn {_field, {_message, meta}} -> meta[:validation] != :answered end)
+    |> Enum.any?(fn {_field, {_message, meta}} ->
+      meta[:validation] != :answered
+    end)
   end
 
   @doc "True if the time of an option with answers was changed."
@@ -342,6 +344,26 @@ defmodule KeilaWeb.PollView do
     |> Map.get(:options, [])
     |> Enum.flat_map(& &1.errors)
     |> Enum.any?(fn {_field, {_message, meta}} -> meta[:validation] == :below_taken end)
+  end
+
+  @doc "True if the poll as a whole was refused for this reason."
+  def refused?(%Ecto.Changeset{errors: errors}, validation),
+    do: Enum.any?(errors, fn {_field, {_message, meta}} -> meta[:validation] == validation end)
+
+  @doc """
+  Whether this anonymous poll still has a limit from an earlier version, which
+  people have to be told about.
+  """
+  def anonymous_limit?(%Poll{anonymous: true, options: options}) when is_list(options),
+    do: Enum.any?(options, & &1.capacity)
+
+  def anonymous_limit?(%Poll{}), do: false
+
+  def anonymous_limit_note do
+    dgettext(
+      "polls",
+      "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
+    )
   end
 
   def closes_at_value(changeset) do
@@ -442,6 +464,31 @@ defmodule KeilaWeb.PollView do
         "A vote here shows what people think. It is a binding decision only if your statutes allow online votes."
       )
 
+  @doc "Why the numbers of an anonymous poll are not shown (yet)."
+  def hidden_result_note(%Poll{state: state}) when state in [:closed, :archived],
+    do:
+      dgettext(
+        "polls",
+        "Fewer than %{count} answers. The result stays hidden so that nobody can be recognised.",
+        count: Keila.Polls.min_anonymous_answers()
+      )
+
+  def hidden_result_note(%Poll{}),
+    do:
+      dgettext(
+        "polls",
+        "You will see the result once the poll is closed and at least %{count} people have answered.",
+        count: Keila.Polls.min_anonymous_answers()
+      )
+
+  @doc """
+  Whether the poll page offers to fix a date. A running anonymous poll shows no
+  counts to choose by; it is closed first.
+  """
+  def fix_link?(%Poll{kind: :date, state: :closed}), do: true
+  def fix_link?(%Poll{kind: :date, state: :open, anonymous: false}), do: true
+  def fix_link?(%Poll{}), do: false
+
   @doc "The share of the answers of an option, in percent, for the result bars."
   def share(totals, id) do
     most = totals |> Map.values() |> Enum.map(& &1.yes) |> Enum.max(fn -> 0 end)
@@ -491,9 +538,12 @@ defmodule KeilaWeb.PollView do
 
   def sorted_options(options, _totals, _sort), do: options
 
+  # Options without shown numbers come last.
   defp agreement(option, totals) do
-    t = totals[to_string(option.id)]
-    {t.yes, t.yes + t.maybe}
+    case totals[to_string(option.id)] do
+      nil -> {-1, -1}
+      t -> {t.yes, t.yes + t.maybe}
+    end
   end
 
   @doc "Classes of a cell in the results grid."
@@ -545,6 +595,16 @@ defmodule KeilaWeb.PollView do
     do: dgettext("polls", "The options have changed. Please open the form again.")
 
   def error_message(:no_options), do: dgettext("polls", "Add at least one option first.")
+
+  def error_message(:anonymous_limit),
+    do:
+      dgettext(
+        "polls",
+        "An anonymous poll cannot limit the places: “Full” would reveal what a person chose."
+      )
+
+  def error_message(:anonymous_option),
+    do: dgettext("polls", "Once someone has answered an anonymous poll, no option can be added.")
 
   def error_message(:nothing_chosen), do: dgettext("polls", "Please choose an option.")
 

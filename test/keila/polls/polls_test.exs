@@ -318,21 +318,24 @@ defmodule Keila.PollsTest do
     end
 
     test "anonymous polls do not link answers to people", %{project: project} do
-      {poll, [p1, p2]} = open_with!(project, 2, %{"anonymous" => true})
+      {poll, [p1, p2, p3]} = open_with!(project, 3, %{"anonymous" => true})
       [a, b, _] = ids(poll)
 
       {:ok, p1} = Polls.answer(p1, %{a => "yes"})
       {:ok, _} = Polls.answer(p2, %{a => "no", b => "yes"})
       {:ok, p1} = Polls.answer(p1, %{a => "maybe"})
+      {:ok, _} = Polls.answer(p3, %{a => "no"})
 
       assert p1.answered_at
       assert Polls.answers_of(p1) == %{a => :maybe}
-      assert Polls.totals(poll)[a] == %{yes: 0, maybe: 1, no: 1}
       assert Polls.answers_by_person(poll) == []
 
       votes = Repo.all(Vote)
-      assert length(votes) == 3
+      assert length(votes) == 4
       assert Enum.all?(votes, &(is_nil(&1.participant_id) and is_binary(&1.ballot_key)))
+
+      {:ok, poll} = Polls.close_poll(poll)
+      assert Polls.totals(poll)[a] == %{yes: 0, maybe: 1, no: 2}
     end
 
     test "closing with a chosen option", %{project: project} do

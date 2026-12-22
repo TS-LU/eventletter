@@ -43,8 +43,8 @@ msgstr "Vos réponses n’ont pas pu être enregistrées."
 msgid "Your answers have been saved."
 msgstr "Vos réponses ont été enregistrées."
 
-msgid "This poll is anonymous: the organisers see how many people answered what, but not who."
-msgstr "Ce sondage est anonyme : les organisateurs voient combien de personnes ont répondu quoi, mais pas qui."
+msgid "This poll is anonymous. Your answer is stored without your name; the organisers only see that you have answered. The result appears only after the poll is closed and from %{count} answers on. If everyone answers the same, it can still be seen what each person chose."
+msgstr "Ce sondage est anonyme. Votre réponse est enregistrée sans votre nom ; les organisateurs voient seulement que vous avez répondu. Le résultat n'apparaît qu'après la clôture et à partir de %{count} réponses. Si tout le monde répond la même chose, on peut tout de même reconnaître le choix de chaque personne."
 
 msgid "Where"
 msgstr "Où"
@@ -1183,3 +1183,21 @@ msgstr "Communiquer la date aux invités par e-mail, avec un fichier d’agenda"
 #, elixir-autogen, elixir-format
 msgid "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
 msgstr "Aucune personne ayant reçu une invitation n’est joignable par e-mail, il n’y a donc personne à prévenir."
+
+msgid "You will see the result once the poll is closed and at least %{count} people have answered."
+msgstr "Vous verrez le résultat une fois le sondage clos, si au moins %{count} personnes ont répondu."
+
+msgid "Fewer than %{count} answers. The result stays hidden so that nobody can be recognised."
+msgstr "Moins de %{count} réponses. Le résultat reste masqué pour que personne ne soit reconnaissable."
+
+msgid "You see the result only after you close the poll, and only from %{count} answers on."
+msgstr "Vous ne verrez le résultat qu'après avoir clos le sondage, et seulement à partir de %{count} réponses."
+
+msgid "An anonymous poll cannot limit the places: “Full” would reveal what a person chose."
+msgstr "Un sondage anonyme ne peut pas limiter les places : « Complet » révélerait ce qu'une personne a choisi."
+
+msgid "Once someone has answered an anonymous poll, no option can be added."
+msgstr "Dès qu'une personne a répondu à un sondage anonyme, plus aucune option ne peut être ajoutée."
+
+msgid "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
+msgstr "Les places sont limitées ici : la mention « Complet » apparaît pendant le sondage et peut révéler ce qu'une personne a choisi."

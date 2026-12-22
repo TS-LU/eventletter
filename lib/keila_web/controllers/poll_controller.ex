@@ -147,6 +147,7 @@ defmodule KeilaWeb.PollController do
     |> assign(:reminder_count, length(Polls.Mailer.manual_reminder_recipients(poll)))
     |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
     |> assign(:totals, totals)
+    |> assign(:counts_shown?, Polls.counts_shown?(poll))
     |> assign(:best, Polls.best_option_ids(totals))
     |> assign(:sort, if(params["sort"] == "agreement", do: "agreement", else: "date"))
     |> put_meta(:title, poll.title)

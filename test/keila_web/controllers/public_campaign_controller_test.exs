@@ -81,6 +81,29 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
       assert csp =~ ~r/^sandbox /
     end
 
+    test "greets nobody by name", %{conn: conn, project: project} do
+      campaign =
+        insert!(:mailings_campaign,
+          project_id: project.id,
+          public_link_enabled: true,
+          subject: "%Vorname%, are you coming?",
+          text_body:
+            "Hello %Vorname%, welcome\n\nDear {{ contact.first_name | default: \"all\" }}\n\n%E-Mail%{{ contact.email }}",
+          settings: %{type: :markdown},
+          sent_at: DateTime.utc_now(:second)
+        )
+
+      insert!(:contact, project_id: project.id, first_name: "Ada", email: "ada@example.org")
+
+      response =
+        conn |> get(Routes.public_campaign_path(conn, :show, campaign.id)) |> html_response(200)
+
+      assert response =~ "<title>are you coming?</title>"
+      assert response =~ "Hello, welcome"
+      assert response =~ "Dear all"
+      for text <- ["Jane", "jane.doe", "Ada", "ada@", "%"], do: refute(body(response) =~ text)
+    end
+
     test "returns 404 if there was a rendering error", %{conn: conn, project: project} do
       campaign =
         insert!(:mailings_campaign,
@@ -98,4 +121,6 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
       end
     end
   end
+
+  defp body(html), do: html |> Floki.parse_document!() |> Floki.find("body") |> Floki.text()
 end

@@ -7,7 +7,15 @@ defmodule Keila.Events.Ics do
   never included.
   """
 
-  alias Keila.Events.Event
+  alias Keila.Events.{Emails, Event, Participant}
+
+  @doc """
+  The file for one participant. It names the online meeting only for those who
+  may get it.
+  """
+  @spec build_for(Event.t(), Participant.t()) :: String.t()
+  def build_for(%Event{} = event, %Participant{} = participant),
+    do: build(%{event | online_meeting_url: Emails.online_meeting_url(event, participant)})
 
   @spec build(Event.t()) :: String.t()
   def build(%Event{} = event) do
@@ -29,7 +37,7 @@ defmodule Keila.Events.Ics do
         location_line(event),
         description(event),
         url_line(event.external_url || event.online_meeting_url),
-        "STATUS:#{if event.state == :cancelled, do: "CANCELLED", else: "CONFIRMED"}",
+        "STATUS:#{if cancelled?(event), do: "CANCELLED", else: "CONFIRMED"}",
         "END:VEVENT",
         "END:VCALENDAR"
       ]
@@ -38,6 +46,12 @@ defmodule Keila.Events.Ics do
 
     Enum.map_join(lines, "", &(fold(&1) <> "\r\n"))
   end
+
+  @doc "Whether the event is cancelled. It stays so when it is archived."
+  @spec cancelled?(Event.t()) :: boolean()
+  def cancelled?(%Event{state: :cancelled}), do: true
+  def cancelled?(%Event{state: :archived, cancelled_at: at}), do: not is_nil(at)
+  def cancelled?(_event), do: false
 
   # Without a place, the online meeting is the place: calendar apps offer to
   # join from there.
@@ -49,12 +63,12 @@ defmodule Keila.Events.Ics do
   # their calendar.
   defp description(event) do
     meeting =
-      Keila.Events.Emails.with_event_locale(event, fn ->
+      Emails.with_event_locale(event, fn ->
         online =
           if url = event.online_meeting_url,
-            do: Keila.Events.Emails.online_meeting_line(url)
+            do: Emails.online_meeting_line(url)
 
-        [online | Keila.Events.Emails.meeting_lines(event)]
+        [online | Emails.meeting_lines(event)]
       end)
 
     text = [event.description | meeting] |> Enum.reject(&is_nil/1) |> Enum.join("\n")

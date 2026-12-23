@@ -31,6 +31,8 @@ defmodule Keila.Operations.Status do
       maintenance: Keila.Operations.Maintenance.view(),
       activity: activity(queues),
       backup: backup(now),
+      polls: %{deletion_overdue: Keila.Polls.Retention.overdue_count(now, @query_options)},
+      open_polls: %{deletion_overdue: Keila.Polls.Open.overdue_count(now, @query_options)},
       update: update()
     }
   end

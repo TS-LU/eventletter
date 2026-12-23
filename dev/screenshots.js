@@ -7,7 +7,7 @@ const ids = JSON.parse(process.env.SCREENSHOT_IDS);
 const out = path.join(__dirname, "..", "docs", "images");
 const desktop = { width: 1180, height: 820 };
 const phone = { width: 375, height: 740 };
-const heights = { resend: 880, "poll-results": 1060 };
+const heights = { attachments: 960, resend: 880, "poll-results": 1060 };
 const project = `/projects/${ids.project}`;
 
 // Name, path and, where needed, the steps before the picture is taken.
@@ -26,7 +26,7 @@ const pages = [
 
 // Pages of recipients: no login, light or dark is not theirs to pick.
 const publicPages = [
-  ["reply", ids.reply, { width: 430, height: 500 }],
+  ["reply", ids.reply, { width: 430, height: 590 }],
   ["poll-answer", ids.answer, { width: 390, height: 664 }, answerFirstDate],
 ];
 

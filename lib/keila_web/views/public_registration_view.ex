@@ -27,7 +27,7 @@ defmodule KeilaWeb.PublicRegistrationView do
     text =
       dgettext(
         "events",
-        "We need your name and email address to register you and send you the confirmation and messages about this event. We delete contacts kept solely for registrations %{period} after their last event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object.",
+        "We need your name and email address to register you and send you the confirmation and messages about this event. We delete contacts kept solely for registrations %{period} after their last event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction.",
         period: period_text(settings),
         controller: controller_line(settings)
       )
@@ -39,6 +39,20 @@ defmodule KeilaWeb.PublicRegistrationView do
     else
       text
     end
+  end
+
+  @doc "The right to object, set apart from the other rights (Art. 21(4) GDPR)."
+  def objection(assigns) do
+    ~H"""
+    <p id="registration-objection" class="p-3 border-2 border-gray-300 rounded break-words">
+      <strong>{dgettext("events", "Your right to object")}</strong>
+      – {dgettext(
+        "events",
+        "Where we process data on the basis of legitimate interests, you can object at any time on grounds relating to your particular situation. To do so, write to %{contact}.",
+        contact: Privacy.contact(@privacy)
+      )}
+    </p>
+    """
   end
 
   # The consent for special categories of data.

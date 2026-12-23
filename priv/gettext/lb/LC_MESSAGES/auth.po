@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Activation required"
+msgstr "Aktivéierung néideg"
+
+msgid "Activation successful"
+msgstr "Aktivéierung gelongen"
+
+msgid "Check your inbox!"
+msgstr "Kuckt an Är Mailbox!"
+
+msgid "Don’t have an account?"
+msgstr "Nach kee Kont?"
+
+msgid "Forgot your password?"
+msgstr "Passwuert vergiess?"
+
+msgid "Get started!"
+msgstr "Elo geet et lass!"
+
+msgid "Hey there,\n\nplease confirm your new email address by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to change your email address, simply ignore this message.\n"
+msgstr "Moien,\n\nbestätegt wgl. Är nei E-Mail-Adress iwwer dëse Link:\n\n%{url}\n\nWann Dir Är E-Mail-Adress net ännere wollt, ignoréiert dës Noriicht einfach.\n"
+
+msgid "Hey there,\n\nyou can login to Keila with the following link:\n\n%{url}\n\nIf you haven’t requested a login, simply ignore this message.\n"
+msgstr "Moien,\n\nmat dësem Link kënnt Dir Iech bei EventLetter umellen:\n\n%{url}\n\nWann Dir keen Umeldungslink ugefrot hutt, ignoréiert dës Noriicht einfach.\n"
+
+msgid "Hey there,\n\nyou have requested a password reset for your Keila account.\n\nYou can set a new password by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to reset your password, simply ignore this message.\n"
+msgstr "Moien,\n\nDir hutt fir Äre Kont bei EventLetter en neit Passwuert ugefrot.\n\nIwwer dëse Link kënnt Dir en neit Passwuert festleeën:\n\n%{url}\n\nWann Dir Äert Passwuert net zerécksetze wollt, ignoréiert dës Noriicht einfach.\n"
+
+msgid "If you have an account, we’ve sent you a verification link to %{email}."
+msgstr "Wann et e Kont fir %{email} gëtt, hu mir Iech e Link fir d’Bestätegung geschéckt."
+
+msgid "It seems like your link has expired or is invalid."
+msgstr "Dëse Link ass ofgelaf oder net gülteg."
+
+msgid "Manage Account"
+msgstr "Kont verwalten"
+
+msgid "New password saved."
+msgstr "Dat neit Passwuert gouf gespäichert."
+
+msgid "Not found"
+msgstr "Net fonnt"
+
+msgid "Password reset"
+msgstr "Passwuert zerécksetzen"
+
+msgid "Password reset successful"
+msgstr "Passwuert zeréckgesat"
+
+msgid "Please Verify Your Account"
+msgstr "Bestätegt wgl. Äre Kont"
+
+msgid "Please Verify Your Email"
+msgstr "Bestätegt wgl. Är E-Mail-Adress"
+
+msgid "Please activate your account first."
+msgstr "Aktivéiert wgl. fir d’éischt Äre Kont."
+
+msgid "Please complete the captcha."
+msgstr "Léist wgl. d’Captcha."
+
+msgid "Resend activation link"
+msgstr "Aktivéierungslink nach eng Kéier schécken"
+
+msgid "Reset your password."
+msgstr "Passwuert zerécksetzen."
+
+msgid "Sign in"
+msgstr "Umellen"
+
+msgid "Sign in with your email address and password here."
+msgstr "Mellt Iech hei mat Ärer E-Mail-Adress a mat Ärem Passwuert un."
+
+msgid "Sign in."
+msgstr "Umellen."
+
+msgid "Sign up"
+msgstr "Kont erstellen"
+
+msgid "Sign up successful"
+msgstr "Kont erstallt"
+
+msgid "Sign up."
+msgstr "Kont erstellen."
+
+msgid "Thanks for verifying your email."
+msgstr "Merci, datt Dir Är E-Mail-Adress bestätegt hutt."
+
+msgid "That didn’t work :-("
+msgstr "Dat huet net geklappt :-("
+
+msgid "Welcome to Keila!"
+msgstr "Wëllkomm bei EventLetter!"
+
+msgid "Welcome to Keila,\n\nplease confirm your new account by visiting the following link:\n\n%{url}\n\nIf you weren’t trying to create an account, simply ignore this message.\n"
+msgstr "Wëllkomm bei EventLetter,\n\nbestätegt wgl. Äre neie Kont iwwer dëse Link:\n\n%{url}\n\nWann Dir kee Kont erstelle wollt, ignoréiert dës Noriicht einfach.\n"
+
+msgid "We’ve resent your verification link to %{email}."
+msgstr "Mir hunn Iech de Link fir d’Bestätegung nach eng Kéier un %{email} geschéckt."
+
+msgid "We’ve sent you a verification link to %{email}."
+msgstr "Mir hunn Iech e Link fir d’Bestätegung un %{email} geschéckt."
+
+msgid "You can now continue using Keila."
+msgstr "Elo kënnt Dir EventLetter weider benotzen."
+
+msgid "You need to verify your email before you can use Keila. Please check your inbox."
+msgstr "Éier Dir EventLetter benotze kënnt, musst Dir Är E-Mail-Adress bestätegen. Kuckt wgl. an Är Mailbox."
+
+msgid "Your Account Reset Link"
+msgstr "Äre Link fir en neit Passwuert"
+
+msgid "Your Login Link"
+msgstr "Ären Umeldungslink"
+
+msgid "Log in with your new password"
+msgstr "Mellt Iech mat Ärem neie Passwuert un"
+
+msgid "Hey there,\n\nplease verify your sender email address by visiting the following link:\n\n%{url}\n\nIf you didn't request this verification, please ignore this message and\ndo not click on the link.\n"
+msgstr "Moien,\n\nbestätegt wgl. Är Ofsender-Adress iwwer dëse Link:\n\n%{url}\n\nWann Dir dës Bestätegung net ugefrot hutt, ignoréiert wgl. dës Noriicht\na klickt net op de Link.\n"
+
+msgid "Please Verify Your Email for Keila"
+msgstr "Bestätegt wgl. Är E-Mail-Adress fir EventLetter"

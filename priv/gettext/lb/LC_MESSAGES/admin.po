@@ -1,0 +1,98 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%{remaining} / %{total} credits"
+msgstr "%{remaining} / %{total} Credits"
+
+msgid "Activation"
+msgstr "Aktivéierung"
+
+msgid "Add credits"
+msgstr "Credits bäisetzen"
+
+msgid "Administer Credits for %{email}"
+msgstr "Credits fir %{email} verwalten"
+
+msgid "Administrate Users"
+msgstr "Benotzer verwalten"
+
+msgid "Amount"
+msgstr "Unzuel"
+
+msgid "Campaigns associated with this sender will not be deleted."
+msgstr "Campagnen, déi mat dësem Ofsender verbonne sinn, ginn net geläscht."
+
+msgid "Create a new Shared Sender"
+msgstr "Neie gemeinsamen Ofsender erstellen"
+
+msgid "Credits"
+msgstr "Credits"
+
+msgid "Credits for account %{account}"
+msgstr "Credits fir de Kont %{account}"
+
+msgid "Delete Shared Sender %{sender}?"
+msgstr "Gemeinsamen Ofsender %{sender} läschen?"
+
+msgid "Deleting a shared sender cannot be undone."
+msgstr "E gemeinsamen Ofsender läschen, dat kann een net réckgängeg maachen."
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Here you can manage other users on your Keila instance."
+msgstr "Hei kënnt Dir aner Benotzer vun Ärer EventLetter-Installatioun verwalten."
+
+msgid "New Shared Sender"
+msgstr "Neie gemeinsamen Ofsender"
+
+msgid "Shared Sender Name"
+msgstr "Numm vum gemeinsamen Ofsender"
+
+msgid "My Shared Sender"
+msgstr "Mäi gemeinsamen Ofsender"
+
+msgid "Shared Senders"
+msgstr "Gemeinsam Ofsender"
+
+msgid "Shared Senders are available to all users on this instance of Keila."
+msgstr "Gemeinsam Ofsender stinn alle Benotzer vun dëser EventLetter-Installatioun zur Verfügung."
+
+msgid "Sign-up"
+msgstr "Kont erstallt"
+
+msgid "Type in the shared sender name to confirm its deletion:"
+msgstr "Gitt den Numm vum gemeinsamen Ofsender an, fir d’Läschen ze bestätegen:"
+
+msgid "Login as"
+msgstr "Umellen als"
+
+msgid "A new version of Keila is available."
+msgstr "Eng nei Versioun vun EventLetter ass disponibel."
+
+msgid "Read more"
+msgstr "Méi gewuer ginn"
+
+msgid "System Info"
+msgstr "Systeminfo"
+
+msgid "You are currently running Keila %{version} on %{host}."
+msgstr "Dir benotzt de Moment EventLetter %{version} op %{host}."
+
+msgid "There are updates available for your Keila instance!"
+msgstr "Fir Är EventLetter-Installatioun gëtt et Updates!"
+
+msgid "Update checks are disabled."
+msgstr "D’Sich no Updates ass ausgeschalt."
+
+msgid "You seem to be running the most recent version of Keila!"
+msgstr "Dir benotzt anscheinend déi neist Versioun vun EventLetter!"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Update status"
+msgstr "Status aktualiséieren"

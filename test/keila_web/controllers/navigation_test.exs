@@ -15,6 +15,7 @@ defmodule KeilaWeb.NavigationTest do
 
   defp project_links(conn, project_id) do
     [
+      Routes.project_search_path(conn, :index, project_id),
       Routes.campaign_group_path(conn, :index, project_id),
       Routes.contact_path(conn, :index, project_id),
       Routes.segment_path(conn, :index, project_id),

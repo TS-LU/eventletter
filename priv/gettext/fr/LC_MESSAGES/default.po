@@ -3899,3 +3899,12 @@ msgid "This group has no rule and contains all contacts, currently %{count} cont
 msgid_plural "This group has no rule and contains all contacts, currently %{count} contacts."
 msgstr[0] "Ce groupe n'a aucune règle et contient tous les contacts, actuellement %{count} contact."
 msgstr[1] "Ce groupe n'a aucune règle et contient tous les contacts, actuellement %{count} contacts."
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Ready to send your campaign?"
+msgstr "Prêt à envoyer ta campagne ?"
+
+#, elixir-autogen, elixir-format
+msgid "A shared project blocks the deletion. No users were deleted."
+msgstr "Un projet partagé empêche la suppression. Aucun utilisateur n’a été supprimé."

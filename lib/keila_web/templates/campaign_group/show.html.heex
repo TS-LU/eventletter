@@ -14,7 +14,7 @@
     <div>
       <a
         href={Routes.campaign_path(@conn, :index, @current_project.id, dossier: @group.id)}
-        class="button button--text"
+        class="button button--text !whitespace-normal"
       >
         {render_icon(:at_symbol)}
         {dgettext("eventletter", "Show in campaign list")}

@@ -653,6 +653,11 @@ defmodule Keila.TwoFactor do
   end
 
   @doc false
+  # Waits for an attempt at the second factor that is under way. Must be called
+  # inside a transaction.
+  def lock_attempts(user_id), do: get_second_factor(user_id, lock: true)
+
+  @doc false
   def lock_code_step_token(key) when is_binary(key) do
     Token.find_token_query(key, "auth.two_factor")
     |> lock("FOR UPDATE")

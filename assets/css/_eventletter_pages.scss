@@ -264,3 +264,31 @@ html[data-theme="light"] .el-sending-band {
   background: #fde68a;
   color: #1c1917;
 }
+
+// Reply modes: of the explanations only the one of the selected mode is shown.
+// Without :has() all of them stay, each with the name of its mode.
+@supports selector(:has(option:checked)) {
+  .reply-mode-choice {
+    .reply-mode-name,
+    [data-reply-mode] {
+      display: none;
+    }
+
+    &:has(option[value="opt_in"]:checked) [data-reply-mode="opt_in"],
+    &:has(option[value="opt_out"]:checked) [data-reply-mode="opt_out"],
+    &:has(option[value="explicit"]:checked) [data-reply-mode="explicit"],
+    &:has(option[value="info"]:checked) [data-reply-mode="info"] {
+      display: block;
+    }
+  }
+}
+
+// Attendance list: the search stays in view while the list is scrolled.
+.attendance-tools {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--el-bg);
+  padding-block: 0.5rem;
+  margin-bottom: 0.5rem;
+}

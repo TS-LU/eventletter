@@ -308,8 +308,38 @@ html[data-theme] .auth-page-theme {
     }
 }
 
-.auth-actions + .auth-link {
+.auth-actions + .auth-link,
+[data-passkey="sign-in"] + .auth-link {
     margin-top: -0.5rem;
+}
+
+// Sign-in with a passkey (ADR 0039): a quiet second button under the main one
+.auth-passkey {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .button {
+        width: 100%;
+        min-height: 3rem;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+.auth-passkey__or {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--el-muted);
+
+    &::before,
+    &::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--el-border-control);
+    }
 }
 
 .auth-link + .auth-link {

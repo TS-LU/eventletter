@@ -8,6 +8,8 @@
 @import "_eventletter_footer.scss";
 // Eventletter: touch targets of at least 44 px on touch screens
 @import "_eventletter_touch.scss";
+// Eventletter: dialogs for inserting events and polls into a newsletter
+@import "_eventletter_insert_block.scss";
 // Eventletter: side menu in collapsible groups
 @import "_eventletter_menu.scss";
 @import "_eventletter_home.scss";
@@ -21,6 +23,8 @@
 @import "_eventletter_auth.scss";
 // Eventletter: visual email editor (ADR 0017)
 @import "_eventletter_visual_editor.scss";
+// Eventletter: buttons for placeholders such as %Vorname%
+@import "_eventletter_placeholders.scss";
 
 /*
 Theme (ADR 0004). The layouts set these properties inline on the root
@@ -227,6 +231,12 @@ input[disabled] {
 
 .bg-onboarding {
     @apply bg-gradient-to-r from-red-900 via-indigo-900 to-emerald-900;
+
+    /* Long labels wrap on narrow phones instead of widening the page */
+    .button {
+        /* shrink: on touch devices buttons otherwise keep the width of their text */
+        @apply whitespace-normal text-center shrink;
+    }
 }
 
 /*

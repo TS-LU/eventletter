@@ -99,21 +99,23 @@ defmodule Keila.Events do
       |> preload(:type)
 
     case period do
-      :upcoming ->
-        query
-        |> where([e], effective_end(e) >= type(^now, :utc_datetime_usec))
-        |> order_by([e], asc: e.starts_at)
-
-      :past ->
-        query
-        |> where([e], effective_end(e) < type(^now, :utc_datetime_usec))
-        |> order_by([e], desc: e.starts_at)
-
-      :all ->
-        order_by(query, [e], desc: e.starts_at)
+      :upcoming -> query |> by_period(:upcoming, now) |> order_by([e], asc: e.starts_at)
+      :past -> query |> by_period(:past, now) |> order_by([e], desc: e.starts_at)
+      :all -> order_by(query, [e], desc: e.starts_at)
     end
     |> Repo.all()
   end
+
+  @doc """
+  Narrows a query of events to those that are not over at `now` (`:upcoming`)
+  or are over (`:past`).
+  """
+  @spec by_period(Ecto.Queryable.t(), :upcoming | :past, DateTime.t()) :: Ecto.Query.t()
+  def by_period(queryable, :upcoming, now),
+    do: where(queryable, [e], effective_end(e) >= type(^now, :utc_datetime_usec))
+
+  def by_period(queryable, :past, now),
+    do: where(queryable, [e], effective_end(e) < type(^now, :utc_datetime_usec))
 
   # Filters of the event list. Type and series ids must already be checked
   # against the project by the caller.
@@ -184,6 +186,69 @@ defmodule Keila.Events do
   def get_next_event(project_id, now \\ DateTime.utc_now()) do
     from(e in next_event_candidates(now), where: e.project_id == ^project_id, limit: 1)
     |> Repo.one()
+  end
+
+  @doc """
+  The published events of a project that are on today in their own time zone:
+  those that start today and have not ended, and those still running since an
+  earlier day. An event without an end lasts until the end of its start day.
+  Sorted by start.
+  """
+  @spec list_events_today(Keila.Projects.Project.id(), DateTime.t()) :: [Event.t()]
+  def list_events_today(project_id, now \\ DateTime.utc_now()) do
+    now = DateTime.truncate(now, :second)
+
+    from(e in Event,
+      where: e.project_id == ^project_id and e.state == :published,
+      # This only narrows the rows; what is "today" depends on the time zone.
+      where: e.starts_at <= ^DateTime.add(now, 1, :day),
+      where:
+        e.starts_at >= ^DateTime.add(now, -2, :day) or e.ends_at >= ^DateTime.add(now, -1, :day),
+      order_by: [asc: e.starts_at, asc: e.id]
+    )
+    |> Repo.all()
+    |> Enum.filter(&on_today?(&1, now))
+  end
+
+  defp on_today?(%Event{} = event, now) do
+    today = local_date(now, event.time_zone)
+    first_day = local_date(event.starts_at, event.time_zone)
+
+    cond do
+      Date.compare(first_day, today) == :gt ->
+        false
+
+      event.all_day ->
+        Date.compare(local_date(event.ends_at || event.starts_at, event.time_zone), today) != :lt
+
+      event.ends_at ->
+        DateTime.compare(event.ends_at, now) != :lt
+
+      true ->
+        first_day == today
+    end
+  end
+
+  defp local_date(datetime, time_zone) do
+    case DateTime.shift_zone(datetime, time_zone) do
+      {:ok, local} -> DateTime.to_date(local)
+      {:error, _} -> DateTime.to_date(datetime)
+    end
+  end
+
+  @doc "The number of people on the list of each of these events."
+  @spec list_sizes([Event.t()]) :: %{Event.id() => pos_integer()}
+  def list_sizes(events) do
+    ids = Enum.map(events, & &1.id)
+
+    from(p in Participant,
+      where: p.event_id in ^ids,
+      where: not is_nil(p.contact_id) and p.state != :cancelled_by_organiser,
+      group_by: p.event_id,
+      select: {p.event_id, count(p.id)}
+    )
+    |> Repo.all()
+    |> Map.new()
   end
 
   @doc "Next or current event per project for the overview."

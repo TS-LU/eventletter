@@ -27,6 +27,27 @@ defmodule KeilaWeb.ProjectView do
     ]
   end
 
+  @doc """
+  When an event of today starts, in its time zone: the time, "All day", or the
+  date for an event that began on an earlier day.
+  """
+  def today_time(%{starts_at: starts_at, time_zone: time_zone} = event, now \\ DateTime.utc_now()) do
+    {starts, now} = {local(starts_at, time_zone), local(now, time_zone)}
+
+    cond do
+      DateTime.to_date(starts) != DateTime.to_date(now) -> Calendar.strftime(starts, "%d.%m.")
+      event.all_day -> dgettext("eventletter", "All day")
+      true -> Calendar.strftime(starts, "%H:%M")
+    end
+  end
+
+  defp local(datetime, time_zone) do
+    case DateTime.shift_zone(datetime, time_zone) do
+      {:ok, local} -> local
+      {:error, _} -> datetime
+    end
+  end
+
   @doc "The page an entry of the activity list leads to."
   def activity_path(conn, project_id, %{kind: :campaign_sent, id: id}),
     do: Routes.campaign_path(conn, :stats, project_id, id)

@@ -146,7 +146,8 @@ bother the members.
 - Email address: 5 wrong passwords lock it for 5 minutes. Each further lock
   while the window is open doubles the time, up to 60 minutes. A successful
   sign-in clears the counter. IP address: 30 wrong passwords lock it for 15
-  minutes.
+  minutes. An IPv6 address counts with its whole /64 network, because one
+  connection usually has that many addresses.
 - The lock is checked before the password, so a locked address is refused
   even with the right password. The answer says how many minutes are left;
   it takes about as long as a password check.

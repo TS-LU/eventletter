@@ -26,10 +26,10 @@ msgid "All options"
 msgstr "All Optiounen"
 
 msgid "How do you want to write?"
-msgstr "Wéi wëlls du schreiwen?"
+msgstr "Wéi wëllt Dir schreiwen?"
 
 msgid "Texts, pictures and buttons in the look of your project. Good on the phone too."
-msgstr "Texter, Biller a Knäpp am Look vun dengem Projet. Och um Handy gutt ze benotzen."
+msgstr "Texter, Biller a Knäpp am Look vun Ärem Projet. Och um Handy gutt ze benotzen."
 
 msgid "Simple text"
 msgstr "Einfachen Text"
@@ -44,7 +44,7 @@ msgid "There is no sender yet."
 msgstr "Et gëtt nach keen Ofsender."
 
 msgid "Write the email in the editor. Save there, then use the link back to the assistant."
-msgstr "Schreif d'E-Mail am Editor. Späicher do a gitt dann iwwer de Link zréck bei den Assistent."
+msgstr "Schreift d'E-Mail am Editor. Späichert do a gitt dann iwwer de Link zeréck bei den Assistent."
 
 msgid "Write the email"
 msgstr "E-Mail schreiwen"
@@ -56,7 +56,7 @@ msgid "No sender chosen yet."
 msgstr "Nach keen Ofsender gewielt."
 
 msgid "Nothing is sent yet. In the editor you can send yourself a test email and then send it."
-msgstr "Et gëtt nach näischt verschéckt. Am Editor kanns du dir eng Test-E-Mail schécken an d'E-Mail dann verschécken."
+msgstr "Et gëtt nach näischt verschéckt. Am Editor kënnt Dir Iech eng Test-E-Mail schécken an d’E-Mail dann verschécken."
 
 msgid "Test and send"
 msgstr "Testen a verschécken"
@@ -86,17 +86,17 @@ msgid "Reply until, days before the start (optional)"
 msgstr "Äntwert bis, Deeg virum Ufank (fakultativ)"
 
 msgid "Date, time and place are added below the text."
-msgstr "Datum, Zäit a Plaz ginn ënnert dem Text derbäigesat."
+msgstr "Datum, Zäit a Plaz ginn ënnert dem Text bäigesat."
 
 msgid "Nobody is invited yet. On the page of the event you choose who is invited, look at the email and send it."
-msgstr "Et ass nach keen agelueden. Op der Säit vum Event wiels du aus, wie agelueden ass, kucks dir d'E-Mail un a verschécks se."
+msgstr "Et ass nach keen invitéiert. Op der Säit vum Evenement wielt Dir aus, wien invitéiert ass, kuckt Iech d’E-Mail un a verschéckt se."
 
 msgid "Open the event and invite"
 msgstr "Event opmaachen an alueden"
 
 #, elixir-autogen, elixir-format
 msgid "A data protection officer is appointed"
-msgstr "E Dateschutzbeoptraagten ass benannt"
+msgstr "En Dateschutzbeoptraagten ass benannt"
 
 #, elixir-autogen, elixir-format
 msgid "Address"
@@ -148,7 +148,7 @@ msgstr "Protokoll vun den Ännerungen"
 
 #, elixir-autogen, elixir-format
 msgid "Months to keep registrations after the event"
-msgstr "Méint, déi Umeldunge no dem Evenement gespäichert ginn"
+msgstr "Méint, déi Umeldungen no dem Evenement gespäichert ginn"
 
 #, elixir-autogen, elixir-format
 msgid "Months to keep registrations: %{old} → %{new}"
@@ -160,7 +160,7 @@ msgstr "Keen dovun"
 
 #, elixir-autogen, elixir-format
 msgid "Optional. Shown next to the built-in privacy notice."
-msgstr "Optional. Gëtt niewent dem agebaute Dateschutzhiweis ugewisen."
+msgstr "Optional. Gëtt niewent dem agebauten Dateschutzhiweis ugewisen."
 
 #, elixir-autogen, elixir-format
 msgid "Other special categories (for example health or origin)"
@@ -216,11 +216,11 @@ msgstr "D’Autoritéit vun Ärem Land, bei där sech d’Persoune beschwéiere 
 
 #, elixir-autogen, elixir-format
 msgid "The last name is optional on the registration form. Otherwise it is required, for the list of participants and the entry."
-msgstr "De Familljennumm ass am Umeldeformular optional. Soss ass en obligatoresch, fir d’Lëscht vun den Participanten an den Abléck."
+msgstr "De Familljennumm ass am Umeldeformular optional. Soss ass en obligatoresch, fir d’Lëscht vun de Participanten an den Abléck."
 
 #, elixir-autogen, elixir-format
 msgid "These details appear in the privacy notice of the public registration of events. The registration can open only when they are complete. The protections cannot be switched off."
-msgstr "Dës Angabe stinn am Dateschutzhiweis vun der ëffentlecher Umeldung fir Evenementer. D’Umeldung kann nëmmen opgoen, wann si komplett sinn. D’Schutzfunktioune kënnen net ausgeschalt ginn."
+msgstr "Dës Angabe stinn am Dateschutzhiweis vun der ëffentlecher Umeldung fir Evenementer. D’Umeldung kann nëmmen opgoen, wa si komplett sinn. D’Schutzfunktioune kënnen net ausgeschalt ginn."
 
 #, elixir-autogen, elixir-format
 msgid "Trade union"
@@ -272,7 +272,7 @@ msgstr "Wichteg Hiweiser virum Start"
 
 #, elixir-autogen, elixir-format
 msgid "Please read these notes once to the end. They are information, not terms of use."
-msgstr "Liest wgl. dës Hiweiser eemol bis zum Enn. Si si Informatioun, keng Benotzungsbedéngungen."
+msgstr "Liest wgl. dës Hiweiser eemol bis zum Enn. Si sinn Informatioun, keng Benotzungsbedéngungen."
 
 #, elixir-autogen, elixir-format
 msgid "Please read the text and tick the box to continue."
@@ -308,7 +308,7 @@ msgstr "Liest wgl. d’Benotzungsbedéngungen a kräizt d’Këschtchen un, fir 
 
 #, elixir-autogen, elixir-format
 msgid "I have read the terms of use and accept them."
-msgstr "Ech hunn d’Benotzungsbedéngungen gelies an akzeptéieren se."
+msgstr "Ech hunn d’Benotzungsbedéngunge gelies an akzeptéiere se."
 
 #, elixir-autogen, elixir-format
 msgid "New poll"
@@ -394,10 +394,10 @@ msgid "Opens: %{opens}, clicks: %{clicks}"
 msgstr "Opgemaach: %{opens}, Klicken: %{clicks}"
 
 msgid "Instance keys"
-msgstr "Schlëssele vun der Instanz"
+msgstr "Schlëssele vun der Installatioun"
 
 msgid "State of the instance"
-msgstr "Zoustand vun der Instanz"
+msgstr "Zoustand vun der Installatioun"
 
 msgid "Numbers (without personal data)"
 msgstr "Zuelen (ouni perséinlech Daten)"
@@ -421,13 +421,13 @@ msgid "Choose how long the key is valid."
 msgstr "Wielt, wéi laang de Schlëssel gëllt."
 
 msgid "An address range is not valid. Example: 192.0.2.0/24"
-msgstr "Ee Adressberäich ass net gülteg. Beispill: 192.0.2.0/24"
+msgstr "Een Adressberäich ass net gülteg. Beispill: 192.0.2.0/24"
 
 msgid "Key created"
 msgstr "Schlëssel ugeluecht"
 
 msgid "Key revoked"
-msgstr "Schlëssel zréckgezunn"
+msgstr "Schlëssel zeréckgezunn"
 
 msgid "Expired key used"
 msgstr "Ofgelafene Schlëssel benotzt"
@@ -436,7 +436,7 @@ msgid "Refused requests"
 msgstr "Ofgeleent Ufroen"
 
 msgid "Keys for monitoring and operating this instance. They give no access to contacts, emails or accounts."
-msgstr "Schlësselen, fir dës Instanz ze iwwerwaachen an ze bedreiwen. Si ginn keen Zougang zu Kontakter, E-Mailen oder Konten."
+msgstr "Schlësselen, fir dës Installatioun ze iwwerwaachen an ze bedreiwen. Si gi keen Zougang zu Kontakter, E-Mailen oder Konten."
 
 msgid "The interface is switched off. Keys work once ADMIN_API_ENABLED is set to true."
 msgstr "D’Schnëttstell ass ausgeschalt. D’Schlëssele funktionéieren, soubal ADMIN_API_ENABLED op true steet."
@@ -531,13 +531,13 @@ msgid "Let them wait"
 msgstr "Waarde loossen"
 
 msgid "Nothing is sent now. Each newsletter waits until someone sends it, gives it a new time or removes the time."
-msgstr "Elo gëtt näischt geschéckt. All Campagne waart, bis een se schéckt, nei plangt oder den Termin ewechhëlt."
+msgstr "Elo gëtt näischt geschéckt. All Campagne waart, bis ee se schéckt, nei plangt oder den Termin ewechhëlt."
 
 msgid "Send them now"
 msgstr "Elo schécken"
 
 msgid "The newsletters that were due are sent right away."
-msgstr "Déi fälleg Campagne gi direkt geschéckt."
+msgstr "Déi fälleg Campagne ginn direkt geschéckt."
 
 msgid "Do not send them"
 msgstr "Net schécken"
@@ -570,7 +570,7 @@ msgid "This page is being maintained and is not available at the moment. Please 
 msgstr "Dës Säit gëtt grad gewaart an ass am Moment net erreechbar. Probéiert w.e.g. e bësse méi spéit nach eng Kéier."
 
 msgid "Sign in for administrators"
-msgstr "Aloggen fir Administrateuren"
+msgstr "Alogge fir Administrateuren"
 
 msgid "The instance is not in maintenance."
 msgstr "D’Installatioun ass net am Ënnerhalt."
@@ -607,10 +607,10 @@ msgid "The project could not be saved."
 msgstr "De Projet konnt net gespäichert ginn."
 
 msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored. Campaigns come back as drafts."
-msgstr "D'Auswiel bleift bis zu %{days} Deeg an der Poubelle. De Verlaf an d'Unhäng kënnen net zréckgeholl ginn. Campagnen kommen als Brouillon zréck."
+msgstr "D'Auswiel bleift bis zu %{days} Deeg an der Poubelle. De Verlaf an d'Unhäng kënnen net zeréckgeholl ginn. Campagne kommen als Brouillon zeréck."
 
 msgid "The selection stays in the trash for up to %{days} days. History and attachments cannot be restored."
-msgstr "D'Auswiel bleift bis zu %{days} Deeg an der Poubelle. De Verlaf an d'Unhäng kënnen net zréckgeholl ginn."
+msgstr "D'Auswiel bleift bis zu %{days} Deeg an der Poubelle. De Verlaf an d'Unhäng kënnen net zeréckgeholl ginn."
 
 msgid "Move up"
 msgstr "Erop réckelen"
@@ -768,7 +768,7 @@ msgstr "Link fir d’Online-Reunioun (fakultativ)"
 
 #, elixir-autogen, elixir-format
 msgid "Shown on the reply page, in the emails and in the calendar entry. The public registration page does not show it."
-msgstr "Steet op der Äntwertsäit, an den E-Mailen an am Kalennerandrag. Op der ëffentlecher Umeldungssäit steet en net."
+msgstr "Steet op der Äntwertsäit, an den E-Mailen a beim Termin am Kalenner. Op der ëffentlecher Umeldungssäit steet en net."
 
 #, elixir-autogen, elixir-format
 msgid "Online meeting:"
@@ -808,7 +808,7 @@ msgstr "Äntwerten ukucken"
 #: lib/keila/polls/organizer_notice.ex
 #, elixir-autogen, elixir-format
 msgid "You get this email because you are responsible for the project “%{project}”. It comes at most once an hour. It can be switched off in the settings of the poll, then for everyone."
-msgstr "Dir kritt dës E-Mail, well Dir fir de Projet „%{project}“ verantwortlech sidd. Si kënnt héchstens eemol an der Stonn. An den Astellunge vun der Ëmfro kann ee se ausschalten, dann fir all."
+msgstr "Dir kritt dës E-Mail, well Dir fir de Projet „%{project}“ verantwortlech sidd. Si kënnt héchstens eemol an der Stonn. An den Astellunge vun der Ëmfro kann ee se ausschalten, da fir all."
 
 #: lib/keila/polls/organizer_notice.ex
 #, elixir-autogen, elixir-format
@@ -819,3 +819,3576 @@ msgstr "Et gëtt nei Äntwerten an „%{title}“."
 #, elixir-autogen, elixir-format
 msgid "View the poll"
 msgstr "D’Ëmfro ukucken"
+
+#: lib/keila/exports/reports.ex
+#, elixir-autogen, elixir-format
+msgid "fewer than %{count}"
+msgstr "manner wéi %{count}"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "One person has answered so far."
+msgid_plural "%{count} people have answered so far."
+msgstr[0] "Bis elo huet eng Persoun geäntwert."
+msgstr[1] "Bis elo hunn %{count} Persoune geäntwert."
+
+msgid "Insert a placeholder"
+msgstr "Plazhalter afügen"
+
+msgid "If the name is missing, the placeholder is left out: “Hello %{placeholder},” becomes “Hello,”."
+msgstr "Wann den Numm feelt, gëtt de Plazhalter ewechgelooss: „Moien %{placeholder},“ gëtt „Moien,“."
+
+msgid "Click into the subject or the text first."
+msgstr "Klickt fir d’éischt an de Sujet oder an den Text."
+
+msgid "First name"
+msgstr "Virnumm"
+
+msgid "Full name"
+msgstr "Vir- a Familljennumm"
+
+msgid "Email address"
+msgstr "E-Mail-Adress"
+
+msgid "Unknown placeholders: %{list}. They are sent as written."
+msgstr "Onbekannt Plazhalter: %{list}. Si gi sou verschéckt, wéi se do stinn."
+
+msgid "Placeholders do not work in the preview text: %{list}."
+msgstr "Plazhalter funktionéieren net am Virschautext: %{list}."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Insert an event"
+msgstr "Evenement afügen"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "You can edit the text afterwards. If the event changes later, update it here yourself."
+msgstr "Dir kënnt den Text duerno änneren. Wann d’Evenement sech méi spéit ännert, passt en hei selwer un."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Language of the block"
+msgstr "Sprooch vum Block"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Same as the event"
+msgstr "Wéi d’Evenement"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "With button “Register”"
+msgstr "Mam Knäppchen „Umellen“"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "With button “More information”"
+msgstr "Mam Knäppche „Méi Informatiounen“"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: invited people only"
+msgstr "Ouni Knäppchen: nëmme fir invitéiert Leit"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: still a draft"
+msgstr "Ouni Knäppchen: nach e Brouillon"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: no registration"
+msgstr "Ouni Knäppchen: ouni Umeldung"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: registration closed"
+msgstr "Ouni Knäppchen: Umeldung zou"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: fully booked"
+msgstr "Ouni Knäppchen: komplett"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No upcoming events."
+msgstr "Keng Evenementer, déi nach kommen."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "The next 50 events."
+msgstr "Déi nächst 50 Evenementer."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "The events could not be loaded. Please try again."
+msgstr "D’Evenementer konnten net geluede ginn. Probéiert wgl. nach eng Kéier."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” inserted."
+msgstr "„%{title}“ agefüügt."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Undo"
+msgstr "Réckgängeg maachen"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” no longer exists."
+msgstr "„%{title}“ gëtt et net méi."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” is cancelled."
+msgstr "„%{title}“ ass ofgesot."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” will have started when this is sent."
+msgstr "„%{title}“ huet beim Verschécke schonn ugefaangen."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” was changed after it was inserted. Now: %{details}."
+msgstr "„%{title}“ gouf nom Afüge geännert. Elo: %{details}."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” no longer takes registrations."
+msgstr "„%{title}“ hëlt keng Umeldunge méi un."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "View event"
+msgstr "Evenement ukucken"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Something has changed since you opened this. Check the marked rows and confirm again."
+msgstr "Zanter Dir dat opgemaach hutt, huet sech eppes geännert. Kontrolléiert déi markéiert Zeilen a bestätegt nach eng Kéier."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "From"
+msgstr "Vun"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change sender"
+msgstr "Ofsender änneren"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "No sender chosen."
+msgstr "Keen Ofsender gewielt."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change recipients"
+msgstr "Empfänger änneren"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Subject"
+msgstr "Sujet"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change subject"
+msgstr "Sujet änneren"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "No subject yet."
+msgstr "Nach kee Sujet."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change content"
+msgstr "Inhalt änneren"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Attachments"
+msgstr "Unhäng"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change attachments"
+msgstr "Unhäng änneren"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "None"
+msgstr "Keng"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "When"
+msgstr "Wéini"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Immediately"
+msgstr "Direkt"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Send a test email"
+msgstr "Test-E-Mail schécken"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "The chosen contact group was deleted."
+msgstr "Déi gewielt Kontaktgrupp gouf geläscht."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "The rules of the group %{group} cannot be read."
+msgstr "D’Reegele vun der Grupp %{group} kann een net liesen."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} person"
+msgid_plural "%{count} people"
+msgstr[0] "%{count} Persoun"
+msgstr[1] "%{count} Persounen"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Group: %{group}"
+msgstr "Grupp: %{group}"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "All contacts"
+msgstr "All Kontakter"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Not included: %{list}"
+msgstr "Net dobäi: %{list}"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "changed"
+msgstr "geännert"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Edit"
+msgstr "Änneren"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Reading sender and recipients…"
+msgstr "Ofsender an Empfänger gi gelies …"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Read again"
+msgstr "Nach eng Kéier liesen"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a sender first."
+msgstr "Wielt fir d’éischt en Ofsender aus."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a subject first."
+msgstr "Gitt fir d’éischt e Sujet an."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Nobody would receive this campaign."
+msgstr "Kee géif dës Campagne kréien."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Choose another contact group first."
+msgstr "Wielt fir d’éischt eng aner Kontaktgrupp aus."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Correct the rules of the contact group first."
+msgstr "Verbessert fir d’éischt d’Reegele vun der Kontaktgrupp."
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Schedule for %{count} person"
+msgid_plural "Schedule for %{count} people"
+msgstr[0] "Fir %{count} Persoun plangen"
+msgstr[1] "Fir %{count} Persoune plangen"
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Counted now. At the chosen time it goes to those who are then in the group."
+msgstr "Elo gezielt. Zum gewielten Zäitpunkt geet se un all déi, déi dann an der Grupp sinn."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} unsubscribed contact"
+msgid_plural "%{count} unsubscribed contacts"
+msgstr[0] "%{count} ofgemellt"
+msgstr[1] "%{count} ofgemellt"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} unreachable contact"
+msgid_plural "%{count} unreachable contacts"
+msgstr[0] "%{count} net erreechbar"
+msgstr[1] "%{count} net erreechbar"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} only registered for events"
+msgid_plural "%{count} only registered for events"
+msgstr[0] "%{count} nëmme fir Evenementer ugemellt"
+msgstr[1] "%{count} nëmme fir Evenementer ugemellt"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Sender"
+msgstr "Ofsender"
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Only people who accept count. Anyone who does not reply is not planned."
+msgstr "Et zielen nëmmen déi, déi zousoen. Wien net äntwert, ass net ageplangt."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Everyone is planned, currently %{count} person. People who cannot come decline. Anyone who does not reply counts as coming."
+msgid_plural "Everyone is planned, currently %{count} people. People who cannot come decline. Anyone who does not reply counts as coming."
+msgstr[0] "All sinn ageplangt, am Moment %{count} Persoun. Wien net komme kann, seet of. Wien net äntwert, zielt als dobäi."
+msgstr[1] "All sinn ageplangt, am Moment %{count} Persounen. Wien net komme kann, seet of. Wien net äntwert, zielt als dobäi."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Everyone is planned. People who cannot come decline. Anyone who does not reply counts as coming."
+msgstr "All sinn ageplangt. Wien net komme kann, seet of. Wien net äntwert, zielt als dobäi."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Everyone is asked to accept or decline. Anyone who does not reply stays open and does not count."
+msgstr "All sollen zou- oder ofsoen. Wien net äntwert, bleift op an zielt net."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Nobody has to reply. There are no acceptances or refusals, and no public registration."
+msgstr "Kee muss äntweren. Et gëtt keng Zousoen oder Ofsoen a keng ëffentlech Umeldung."
+
+#: lib/keila_web/templates/project/_eventletter_home.html.heex
+#, elixir-autogen, elixir-format
+msgid "Today"
+msgstr "Haut"
+
+#: lib/keila_web/templates/project/_eventletter_home.html.heex
+#, elixir-autogen, elixir-format
+msgid "Record attendance"
+msgstr "Presenz notéieren"
+
+#: lib/keila_web/templates/project/_eventletter_home.html.heex
+#, elixir-autogen, elixir-format
+msgid "More events today"
+msgstr "Méi Evenementer haut"
+
+#: lib/keila_web/templates/event/attendance.html.heex
+#, elixir-autogen, elixir-format
+msgid "Still to record: %{count}"
+msgstr "Nach ze notéieren: %{count}"
+
+#: lib/keila_web/templates/event/attendance.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nobody with this name on the list."
+msgstr "Kee mat dësem Numm op der Lëscht."
+
+#: lib/keila_web/templates/event/attendance.html.heex
+#, elixir-autogen, elixir-format
+msgid "Everyone who was planned has been recorded."
+msgstr "Jiddereen, deen ageplangt war, ass notéiert."
+
+#: lib/keila_web/campaign_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "This could not be inserted. Please try again."
+msgstr "Dat konnt net agefüügt ginn. Probéiert wgl. nach eng Kéier."
+
+#: lib/keila_web/campaign_blocks.ex
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Insert a poll"
+msgstr "Ëmfro afügen"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No running or drafted polls."
+msgstr "Keng lafend Ëmfroen a keng Brouillonen."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Not running yet: start it before you send"
+msgstr "Leeft nach net: virum Verschécke starten"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Only the first 50 polls."
+msgstr "Nëmmen déi éischt 50 Ëmfroen."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Same as the poll"
+msgstr "Wéi d’Ëmfro"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "The polls could not be loaded. Please try again."
+msgstr "D’Ëmfroe konnten net geluede ginn. Probéiert wgl. nach eng Kéier."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "View poll"
+msgstr "Ëmfro ukucken"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "You can edit the text afterwards. If the poll changes later, update it here yourself. A newsletter never contains a personal answer link."
+msgstr "Dir kënnt den Text duerno änneren. Wann d’Ëmfro sech méi spéit ännert, passt en hei selwer un. An engem Newsletter steet ni e perséinlechen Äntwertlink."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” is not running yet. Start the poll before you send."
+msgstr "„%{title}“ leeft nach net. Start d’Ëmfro, ier Dir verschéckt."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” was changed after it was inserted. Please check the text."
+msgstr "„%{title}“ gouf nom Afüge geännert. Kontrolléiert wgl. den Text."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” will take no more answers when this is sent."
+msgstr "„%{title}“ hëlt beim Verschécke keng Äntwerte méi un."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "With a button to the answer page"
+msgstr "Mat engem Knäppchen op d’Äntwertsäit"
+
+#, elixir-autogen, elixir-format
+msgid "Download the backup"
+msgstr "Sécherung eroflueden"
+
+#, elixir-autogen, elixir-format
+msgid "Copy from:"
+msgstr "Kopie vum:"
+
+#, elixir-autogen, elixir-format
+msgid "The last run of the backup script could not make a new copy, so this one is older than the last backup. The messages of the script on the server say why."
+msgstr "De leschte Laf vum Sécherungsskript konnt keng nei Kopie maachen. Dës hei ass dofir méi al wéi déi lescht Sécherung. D’Meldunge vum Skript um Server soen, firwat."
+
+#, elixir-autogen, elixir-format
+msgid "The file holds all data of this instance: contacts, replies, uploaded files, the password hashes of the accounts and the access data of your senders, including SMTP passwords. Keep it as safe as the server itself."
+msgstr "An der Datei sinn all d’Donnéeë vun dëser Installatioun: Kontakter, Äntwerten, eropgeluede Fichieren, d’Passwuert-Hashe vun de Konten an d’Zougangsdate vun Ären Ofsender, och d’SMTP-Passwierder. Haalt se sou sécher ewéi de Server selwer."
+
+#, elixir-autogen, elixir-format
+msgid "To open it you need the private key that belongs to the public key on the server. EventLetter does not know it, and your password does not open the file."
+msgstr "Fir se opzemaachen, braucht Dir de private Schlëssel, deen zum ëffentleche Schlëssel um Server gehéiert. EventLetter kennt en net, an Äert Passwuert mécht d’Datei net op."
+
+#, elixir-autogen, elixir-format
+msgid "The limit of %{count} downloads per hour is reached. Please try again later."
+msgstr "D’Limitt vun %{count} Downloade pro Stonn ass erreecht. Probéiert wgl. méi spéit nach eng Kéier."
+
+#, elixir-autogen, elixir-format
+msgid "All administrators get an email about every download. At most %{count} downloads per hour are possible."
+msgstr "All Administrateure kréien iwwer all Download eng E-Mail. Héchstens %{count} Downloade pro Stonn si méiglech."
+
+#, elixir-autogen, elixir-format
+msgid "Download the encrypted backup"
+msgstr "Verschlësselt Sécherung eroflueden"
+
+#, elixir-autogen, elixir-format
+msgid "The download appears in the list after you reload the page."
+msgstr "Den Download steet an der Lëscht, wann Dir d’Säit nei luet."
+
+#, elixir-autogen, elixir-format
+msgid "There is no copy to download. The last run of the backup script could not make one. Its messages on the server say why."
+msgstr "Et gëtt keng Kopie fir erofzelueden. De leschte Laf vum Sécherungsskript konnt keng maachen. Seng Meldungen um Server soen, firwat."
+
+#, elixir-autogen, elixir-format
+msgid "Recent downloads and attempts"
+msgstr "Lescht Downloaden a Versich"
+
+#, elixir-autogen, elixir-format
+msgid "No download yet."
+msgstr "Nach keen Download."
+
+#, elixir-autogen, elixir-format
+msgid "Entries are deleted after %{count} months."
+msgstr "D’Zeile vun der Lëscht ginn no %{count} Méint geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+msgstr "Sécherunge ginn um Server gemaach an do vu sengem Administrateur restauréiert, net an EventLetter. D’Uleedung steet an der Datei docs/backup.md vum Projet."
+
+#, elixir-autogen, elixir-format
+msgid "downloaded"
+msgstr "erofgelueden"
+
+#, elixir-autogen, elixir-format
+msgid "refused: wrong password or code"
+msgstr "ofgeleent: falscht Passwuert oder falsche Code"
+
+#, elixir-autogen, elixir-format
+msgid "refused: hourly limit"
+msgstr "ofgeleent: Limitt pro Stonn"
+
+#, elixir-autogen, elixir-format
+msgid "The backup was downloaded"
+msgstr "D’Sécherung gouf erofgelueden"
+
+#, elixir-autogen, elixir-format
+msgid "The encrypted backup of this instance was downloaded by %{email} on %{time} (UTC). The file can only be opened with the private key that belongs to the public key on the server. If this download was not expected, change the password of that account and check the page \"Backups\"."
+msgstr "Déi verschlësselt Sécherung vun dëser Installatioun gouf den %{time} (UTC) vum %{email} erofgelueden. D’Datei léisst sech nëmme mam private Schlëssel opmaachen, deen zum ëffentleche Schlëssel um Server gehéiert. Wann dësen Download net erwaart war, ännert d’Passwuert vun deem Kont a kuckt d’Säit „Datesécherungen“ no."
+
+msgid "Backups"
+msgstr "Datesécherungen"
+
+#: lib/keila_web/controllers/project_search_controller.ex
+#, elixir-autogen, elixir-format
+msgctxt "menu entry"
+msgid "Search"
+msgstr "Sich"
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgctxt "button"
+msgid "Search"
+msgstr "Sichen"
+
+#: lib/keila_web/controllers/project_search_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Search: %{query}"
+msgstr "Sich: %{query}"
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter at least two characters."
+msgstr "Gitt op d’mannst zwee Zeechen an."
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Searches the titles of events and polls, the subjects of email campaigns and the locations of events."
+msgstr "Gesicht gëtt an den Titele vun Evenementer an Ëmfroen, am Sujet vun E-Mail-Campagnen an an der Plaz vun den Evenementer."
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nothing found for “%{query}”."
+msgstr "Näischt fonnt fir „%{query}“."
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "There are more results. Add a word."
+msgstr "Et gëtt nach méi Resultater. Setzt e Wuert derbäi."
+
+#: lib/keila_web/views/project_search_view.ex
+#, elixir-autogen, elixir-format
+msgid "All polls"
+msgstr "All Ëmfroen"
+
+#: lib/keila_web/views/project_search_view.ex
+#, elixir-autogen, elixir-format
+msgid "All email campaigns"
+msgstr "All E-Mail-Campagnen"
+
+#: lib/keila_web/views/project_search_view.ex
+#, elixir-autogen, elixir-format
+msgid "Created:"
+msgstr "Erstallt:"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Sections"
+msgstr "Abschnitter"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Places and registration"
+msgstr "Plazen an Umeldung"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Please check: %{sections}"
+msgstr "Kontrolléiert wgl.: %{sections}"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Place"
+msgstr "Plaz"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr "Beschreiwung"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Emails"
+msgstr "E-Mailen"
+
+msgid "Change history"
+msgstr "Verlaf vun den Ännerungen"
+
+msgid "No changes yet."
+msgstr "Nach keng Ännerungen."
+
+msgid "by an organiser"
+msgstr "vun den Organisateuren"
+
+#: lib/keila_web/templates/trash/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Deleted contacts, campaigns, event drafts and polls stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again. A restored poll has the answers of the people who were invited, but not their remarks."
+msgstr "Geläscht Kontakter, Kampagnen, Entwërf vun Evenementer an Ëmfroe bleiwen hei %{days} Deeg. Wat Dir zeréckhuelt, kënnt ouni säi Verlaf zeréck: Aktivitéitsprotokoll, geschéckt E-Mailen, Statistiken a Fichiere si fort. Eng zeréckgeholl Kampagne ass erëm en Entworf. Eng zeréckgeholl Ëmfro huet d’Äntwerte vun den invitéierte Persounen, awer net hir Bemierkungen."
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "Months until the names and answers of a poll are deleted"
+msgstr "Méint, bis d’Nimm an d’Äntwerte vun enger Ëmfro geläscht ginn"
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "Counted from the end of the poll, or from the last answer if it has no end. For a helper list the time never starts before its last shift. An anonymous poll without an end has to be closed first. After that time the names and answers are deleted for good. The title, the chosen date and the numbers stay. This also applies to polls that have already ended. Open date polls have their own period."
+msgstr "Gezielt vum Enn vun der Ëmfro un oder, wa se keen Enn huet, vun der leschter Äntwert un. Bei enger Hëllefslëscht fänkt d’Frist ni virun der leschter Schicht un. Eng anonym Ëmfro ouni Enn muss fir d’éischt zougemaach ginn. No där Zäit ginn d’Nimm an d’Äntwerten definitiv geläscht. Den Titel, de gewielten Datum an d’Zuele bleiwen. Dat gëllt och fir Ëmfroen, déi schonn eriwwer sinn. Oppen Ëmfroen iwwer en Datum hunn hir eege Frist."
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "Empty means that they stay until somebody deletes them."
+msgstr "Eidel heescht, datt se bleiwen, bis ee se läscht."
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "This project has no period yet, so the names and answers stay without a limit. Keep them only as long as you need them; new projects start with %{count} month."
+msgid_plural "This project has no period yet, so the names and answers stay without a limit. Keep them only as long as you need them; new projects start with %{count} months."
+msgstr[0] "Dëse Projet huet nach keng Frist, d’Nimm an d’Äntwerte bleiwen also ouni Limitt. Haalt se nëmme sou laang, wéi Dir se braucht; nei Projete fänke mat %{count} Mount un."
+msgstr[1] "Dëse Projet huet nach keng Frist, d’Nimm an d’Äntwerte bleiwen also ouni Limitt. Haalt se nëmme sou laang, wéi Dir se braucht; nei Projete fänke mat %{count} Méint un."
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Password"
+msgstr "Passwuert"
+
+msgid "Stay signed in on this device"
+msgstr "Op dësem Apparat ugemellt bleiwen"
+
+msgid "Appearance"
+msgstr "Ausgesinn"
+
+msgid "Automatic"
+msgstr "Auto"
+
+msgid "Dark"
+msgstr "Däischter"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Files sent with this email"
+msgstr "Fichieren, déi mat dëser E-Mail geschéckt goufen"
+
+msgid "The files are only available to the recipients of the email."
+msgstr "D’Fichiere sinn nëmme fir d’Empfänger vun der E-Mail disponibel."
+
+msgid "Button"
+msgstr "Knäppchen"
+
+msgid "Cancel"
+msgstr "Ofbriechen"
+
+msgid "Friday"
+msgstr "Freideg"
+
+msgid "Monday"
+msgstr "Méindeg"
+
+msgid "Monthly meeting"
+msgstr "Méintlech Reunioun"
+
+msgid "Name"
+msgstr "Numm"
+
+msgid "Reply"
+msgstr "Äntwert"
+
+msgid "Saturday"
+msgstr "Samschdeg"
+
+msgid "Sunday"
+msgstr "Sonndeg"
+
+msgid "Thursday"
+msgstr "Donneschdeg"
+
+msgid "Tuesday"
+msgstr "Dënschdeg"
+
+msgid "Wednesday"
+msgstr "Mëttwoch"
+
+msgid "or"
+msgstr "oder"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "What's new in version %{version}"
+msgstr "Wat ass nei an der Versioun %{version}"
+
+msgid "All changes"
+msgstr "All Ännerungen"
+
+msgid "Close"
+msgstr "Zoumaachen"
+
+msgid "What's new"
+msgstr "Wat ass nei"
+
+msgid "There are no notes yet."
+msgstr "Et gëtt nach keng Hiweiser."
+
+msgid "Version %{version}"
+msgstr "Versioun %{version}"
+
+msgid "Sign-in is not possible. Please try again in %{count} minute."
+msgid_plural "Sign-in is not possible. Please try again in %{count} minutes."
+msgstr[0] "D’Umeldung ass net méiglech. Probéiert et wgl. an %{count} Minutt nach eng Kéier."
+msgstr[1] "D’Umeldung ass net méiglech. Probéiert et wgl. an %{count} Minutten nach eng Kéier."
+
+msgid "You were signed out. Please sign in again."
+msgstr "Dir sidd ofgemellt ginn. Mellt Iech wgl. erëm un."
+
+msgid "Locked in the demo."
+msgstr "An der Demo gespaart."
+
+msgid "Everything here is invented, and no email is sent. The data is reset at %{time} (UTC)."
+msgstr "Alles hei ass erfonnt, an et gëtt keng E-Mail geschéckt. D’Date ginn um %{time} Auer (UTC) zeréckgesat."
+
+msgid "Sign in with %{email} and the password %{password}."
+msgstr "Mellt Iech mat %{email} an dem Passwuert %{password} un."
+
+msgid "contact"
+msgid_plural "contacts"
+msgstr[0] "Kontakt"
+msgstr[1] "Kontakter"
+
+#, elixir-autogen, elixir-format
+msgid "The PDF could not be made."
+msgstr "De PDF konnt net erstallt ginn."
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together are larger than %{size} MB, too much for one PDF. Download the emails and events one by one."
+msgstr "D’Fichieren am Unhang sinn zesumme méi grouss wéi %{size} MB, dat ass ze vill fir ee PDF. Luet d’E-Mailen an d’Evenementer eenzel erof."
+
+#, elixir-autogen, elixir-format
+msgid "The attached files together have more than %{count} pages, too much for one PDF. Download the emails and events one by one."
+msgstr "D’Fichieren am Unhang hunn zesumme méi wéi %{count} Säiten, dat ass ze vill fir ee PDF. Luet d’E-Mailen an d’Evenementer eenzel erof."
+
+#, elixir-autogen, elixir-format
+msgid "Your role in this project does not allow this. A person responsible for the project can change it."
+msgstr "Är Roll an dësem Projet erlaabt dat net. Eng Persoun, déi fir de Projet verantwortlech ass, kann dat änneren."
+
+msgid "%{count} contact added."
+msgid_plural "%{count} contacts added."
+msgstr[0] "%{count} Kontakt bäigesat."
+msgstr[1] "%{count} Kontakter bäigesat."
+
+msgid "%{count} contact will be added"
+msgid_plural "%{count} contacts will be added"
+msgstr[0] "%{count} Kontakt gëtt bäigesat"
+msgstr[1] "%{count} Kontakter gi bäigesat"
+
+msgid "%{count} invitation is being sent."
+msgid_plural "%{count} invitations are being sent."
+msgstr[0] "%{count} Invitatioun gëtt geschéckt."
+msgstr[1] "%{count} Invitatioune gi geschéckt."
+
+msgid "%{count} update is being sent."
+msgid_plural "%{count} updates are being sent."
+msgstr[0] "%{count} E-Mail iwwer d’Ännerung gëtt geschéckt."
+msgstr[1] "%{count} E-Mailen iwwer d’Ännerung gi geschéckt."
+
+msgid "%{expected} of %{total} expected"
+msgstr "%{expected} vun %{total} erwaart"
+
+msgid "%{file} was added."
+msgstr "%{file} gouf bäigesat."
+
+msgid "Accept"
+msgstr "Zousoen"
+
+msgid "Actions"
+msgstr "Aktiounen"
+
+msgid "Add reminder"
+msgstr "Erënnerung bäisetzen"
+
+msgid "Add to event"
+msgstr "An d’Evenement bäisetzen"
+
+msgid "All-day event"
+msgstr "De ganzen Dag"
+
+msgid "Allow \"maybe\" (explicit reply only)"
+msgstr "„Vläicht“ erlaben (nëmme mat ausdrécklecher Äntwert)"
+
+msgid "Also include unsubscribed and unreachable contacts"
+msgstr "Och ofgemellt an net erreechbar Kontakter mathuelen"
+
+msgid "An event can have at most 5 files."
+msgstr "En Evenement kann héchstens 5 Fichieren hunn."
+
+msgid "Apply to following dates"
+msgstr "Op déi folgend Terminer iwwerdroen"
+
+msgid "Archive"
+msgstr "Archivéieren"
+
+msgid "Archive this event? It will no longer be shown in the lists."
+msgstr "Dëst Evenement archivéieren? Et erschéngt dann net méi an de Lëschten."
+
+msgid "Cancel event"
+msgstr "Evenement ofsoen"
+
+msgid "Cancel event?"
+msgstr "Evenement ofsoen?"
+
+msgid "Cancelled events take no more replies. This cannot be undone."
+msgstr "Op ofgesot Evenementer kann een net méi äntweren. Dat kann een net réckgängeg maachen."
+
+msgid "Changes allowed until"
+msgstr "Ännerunge méiglech bis"
+
+msgid "Changes allowed until (optional)"
+msgstr "Ännerunge méiglech bis (fakultativ)"
+
+msgid "Choose a sender (Edit) before sending invitations."
+msgstr "Wielt ënner „Änneren“ en Ofsender, ier Dir Invitatioune schéckt."
+
+msgid "Choose one or more segments:"
+msgstr "Wielt eng oder méi Gruppen:"
+
+msgid "Copy created. Check the date before inviting."
+msgstr "Kopie erstallt. Kontrolléiert den Datum, ier Dir invitéiert."
+
+msgid "Decline"
+msgstr "Ofsoen"
+
+msgid "Delete this draft?"
+msgstr "Dëse Brouillon läschen?"
+
+msgid "Delete this reminder?"
+msgstr "Dës Erënnerung läschen?"
+
+msgid "Edit event"
+msgstr "Evenement änneren"
+
+msgid "Empty fields below are filled from the event type."
+msgstr "Eidel Felder hei drënner ginn aus der Zort vum Evenement iwwerholl."
+
+msgid "End (optional)"
+msgstr "Enn (fakultativ)"
+
+msgid "Enter a date or a number of days. With days, the deadline is at the same time as the start, that many days earlier, and moves with the event. If both are filled in, the date is used."
+msgstr "Gitt en Datum oder eng Zuel vun Deeg un. Mat Deeg leit de Schluss zur selwechter Auerzäit wéi den Ufank, esou vill Deeg virdrun, a réckelt mam Evenement mat. Wa béid ausgefëllt sinn, zielt den Datum."
+
+msgid "Entry code"
+msgstr "Code fir eran"
+
+msgid "Entry code (optional)"
+msgstr "Code fir eran (fakultativ)"
+
+msgid "Event saved."
+msgstr "Evenement gespäichert."
+
+msgid "Files sent with the emails"
+msgstr "Fichieren, déi mat den E-Maile geschéckt ginn"
+
+msgid "For example the door code of the room. It is shown at the end of the emails and on the reply page, only to invited people, until the event has ended."
+msgstr "Zum Beispill de Code fir d’Dier vum Raum. E steet um Enn vun den E-Mailen an op der Äntwertsäit, nëmme fir Invitéiert, bis d’Evenement eriwwer ass."
+
+msgid "Hours"
+msgstr "Stonnen"
+
+msgid "Invitation text"
+msgstr "Text vun der Invitatioun"
+
+msgid "Invitation text (optional)"
+msgstr "Text vun der Invitatioun (fakultativ)"
+
+msgid "Invite"
+msgstr "Invitéieren"
+
+msgid "Last change"
+msgstr "Lescht Ännerung"
+
+msgid "Link with more information (optional)"
+msgstr "Link mat méi Informatiounen (fakultativ)"
+
+msgid "Maximum number of participants (optional)"
+msgstr "Maximal Zuel vu Participanten (fakultativ)"
+
+msgid "New link"
+msgstr "Neie Link"
+
+msgid "No email is sent yet."
+msgstr "Et gëtt nach keng E-Mail geschéckt."
+
+msgid "No events here yet."
+msgstr "Hei gëtt et nach keng Evenementer."
+
+msgid "No files yet."
+msgstr "Nach keng Fichieren."
+
+msgid "No one is invited yet. Use \"Add invitees\" to choose segments."
+msgstr "Nach keen ass invitéiert. Wielt Gruppen iwwer „Invitéiert bäisetzen“."
+
+msgid "No participants yet."
+msgstr "Nach keng Participanten."
+
+msgid "No reminders."
+msgstr "Keng Erënnerungen."
+
+msgid "Only PDF files can be attached."
+msgstr "Et kënnen nëmme PDF-Fichieren ugehaange ginn."
+
+msgid "Only people without a reply"
+msgstr "Nëmme Persounen ouni Äntwert"
+
+msgid "Optional HTML template. Its slots are filled with: main (greeting or invitation text), infos (date, place, entry code), dagesuerdnung (description and files), schluss (reply button). Content for a missing slot goes into main. The template can use {{ signatur }} and {{ unsubscribe_link }}."
+msgstr "Fakultativ HTML-Virlag. Hir Beräicher gi gefëllt mat: main (Begréissung oder Text vun der Invitatioun), infos (Datum, Plaz, Code fir eran), dagesuerdnung (Beschreiwung a Fichieren), schluss (Knäppche fir ze äntweren). Den Inhalt fir e Beräich, dee feelt, kënnt a main. D’Virlag kann {{ signatur }} an {{ unsubscribe_link }} benotzen."
+
+msgid "PDF only, up to 5 files and 10 MB together. Files are attached to invitations, updates and reminders."
+msgstr "Nëmme PDF, bis zu 5 Fichieren an zesummen 10 MB. D’Fichieren hänken un Invitatiounen, E-Mailen iwwer Ännerungen an Erënnerungen."
+
+msgid "Part of a series"
+msgstr "Deel vun enger Serie"
+
+msgid "Participant removed."
+msgstr "Participant ewechgeholl."
+
+msgid "Participants"
+msgstr "Participanten"
+
+msgid "Past"
+msgstr "Vergaangen"
+
+msgid "Please choose a PDF file."
+msgstr "Wielt wgl. e PDF-Fichier."
+
+msgid "Print"
+msgstr "Drécken"
+
+msgid "Print list"
+msgstr "Lëscht drécken"
+
+msgid "Reminder added."
+msgstr "Erënnerung bäigesat."
+
+msgid "Reminders go out automatically to invited participants who have not declined, checked every 15 minutes. They use the invitation layout with the files and the entry code."
+msgstr "D’Erënnerunge ginn automatesch un invitéiert Participante geschéckt, déi net ofgesot hunn; all 15 Minutte gëtt gekuckt. Si gesinn aus wéi d’Invitatioun, mat de Fichieren an dem Code fir eran."
+
+msgid "Remove this participant?"
+msgstr "Dës Persoun ewechhuelen?"
+
+msgid "Repeat"
+msgstr "Widderhuelen"
+
+msgid "Reply deadline"
+msgstr "Äntwertfrist"
+
+msgid "Reply deadline (optional)"
+msgstr "Äntwertfrist (fakultativ)"
+
+msgid "Reply mode"
+msgstr "Äntwertmodus"
+
+msgid "Reply saved."
+msgstr "Äntwert gespäichert."
+
+msgid "Revoke the personal link of this participant? Old links stop working."
+msgstr "De perséinleche Link vun dëser Persoun spären? Al Linke funktionéieren dann net méi."
+
+msgid "Search by name"
+msgstr "No Numm sichen"
+
+msgid "Send a cancellation email to everyone who has not declined"
+msgstr "All deenen, déi net ofgesot hunn, eng Ofso per E-Mail schécken"
+
+msgid "Send invitations"
+msgstr "Invitatioune schécken"
+
+msgid "Send update"
+msgstr "Ännerung schécken"
+
+msgid "Short key passed to the template as {{ signatur }}, for example the name of the person who signs. Leave empty for no signature."
+msgstr "Kuerze Schlëssel, deen d’Virlag als {{ signatur }} kritt, zum Beispill den Numm vun der Persoun, déi ënnerschreift. Eidel loossen, wann et keng Ënnerschrëft soll ginn."
+
+msgid "Show list"
+msgstr "Lëscht weisen"
+
+msgid "Show the entry code in emails"
+msgstr "De Code fir eran an den E-Maile weisen"
+
+msgid "Signature (optional)"
+msgstr "Ënnerschrëft (fakultativ)"
+
+msgid "Skip this date"
+msgstr "Termin ausloossen"
+
+msgid "Skip this date? A draft used as the series template is cancelled without sending email. Other drafts are deleted. Invited participants receive a cancellation."
+msgstr "Dësen Termin ausloossen? E Brouillon, deen als Virlag vun der Serie déngt, gëtt ofgesot, ouni datt eng E-Mail geschéckt gëtt. Aner Brouillone gi geläscht. Invitéiert Participante kréien eng Ofso."
+
+msgid "Switch off"
+msgstr "Ausschalten"
+
+msgid "Switch on"
+msgstr "Aschalten"
+
+msgid "The attendance could not be saved."
+msgstr "D’Presenz konnt net gespäichert ginn."
+
+msgid "The event has been archived."
+msgstr "D’Evenement gouf archivéiert."
+
+msgid "The event has been cancelled."
+msgstr "D’Evenement gouf ofgesot."
+
+msgid "The event has changed. Send an update email to the participants if needed."
+msgstr "D’Evenement gouf geännert. Schéckt de Participanten, wann néideg, eng E-Mail iwwer d’Ännerung."
+
+msgid "The file was removed."
+msgstr "De Fichier gouf ewechgeholl."
+
+msgid "The files of an event can be at most 10 MB together."
+msgstr "D’Fichiere vun engem Evenement däerfen zesummen héchstens 10 MB grouss sinn."
+
+msgid "The list is fixed when you add it. Later changes to the segments do not invite anyone automatically. Contacts who are already invited are not listed."
+msgstr "D’Lëscht steet fest, soubal Dir se bäisetzt. Wann d’Gruppen duerno änneren, gëtt keen automatesch invitéiert. Kontakter, déi schonn invitéiert sinn, stinn net drop."
+
+msgid "The old link no longer works. The next email contains a new link."
+msgstr "Den ale Link funktionéiert net méi. An der nächster E-Mail steet en neie Link."
+
+msgid "The reply mode cannot be changed after invitations were sent."
+msgstr "Den Äntwertmodus léisst sech net méi änneren, wann d’Invitatioune geschéckt sinn."
+
+msgid "There are no segments yet."
+msgstr "Et gëtt nach keng Gruppen."
+
+msgid "Upcoming"
+msgstr "Kommend"
+
+msgid "Use this date's content and time for the following dates?"
+msgstr "Inhalt an Auerzäit vun dësem Termin fir déi folgend Terminer iwwerhuelen?"
+
+msgid "Your own salutation and text for the invitation, e.g. with the agenda. Date, time and place are added below it automatically and highlighted. Without a text, a standard text in the language of the emails is used."
+msgstr "Är eegen Uried an Ären Text fir d’Invitatioun, zum Beispill mat der Dagesuerdnung. Datum, Auerzäit a Plaz ginn automatesch drënner bäigesat an ervirgehuewen. Ouni Text gëtt e Standardtext an der Sprooch vun den E-Maile benotzt."
+
+msgid "also dates with invitations (sends update emails)"
+msgstr "och Terminer mat Invitatiounen (et ginn E-Mailen iwwer d’Ännerung geschéckt)"
+
+msgid "before"
+msgstr "virun"
+
+msgid "days before the start"
+msgstr "Deeg virum Ufank"
+
+msgid "Preview email"
+msgstr "E-Mail ukucken"
+
+msgid "Please go through the check before sending."
+msgstr "Maacht wgl. d’Kontroll, ier Dir verschéckt."
+
+msgid "Shown: %{shown} of %{total}"
+msgstr "Gewisen: %{shown} vun %{total}"
+
+msgid "Show all"
+msgstr "All weisen"
+
+msgid "Nobody matches."
+msgstr "Kee passt dozou."
+
+msgid "More"
+msgstr "Méi"
+
+msgid "Remind now"
+msgstr "Elo erënneren"
+
+msgid "%{count} reminder is being sent."
+msgid_plural "%{count} reminders are being sent."
+msgstr[0] "%{count} Erënnerung gëtt geschéckt."
+msgstr[1] "%{count} Erënnerunge gi geschéckt."
+
+msgid "sent on %{date}"
+msgstr "geschéckt den %{date}"
+
+msgid "Email arrives again"
+msgstr "E-Mail kënnt nees un"
+
+msgid "Email did not arrive"
+msgstr "E-Mail ass net ukomm"
+
+msgid "Marked: the email did not arrive."
+msgstr "Markéiert: D’E-Mail ass net ukomm."
+
+msgid "The mark was removed."
+msgstr "D’Markéierung gouf ewechgeholl."
+
+msgid "%{count} email did not arrive"
+msgid_plural "%{count} emails did not arrive"
+msgstr[0] "%{count} E-Mail ass net ukomm"
+msgstr[1] "%{count} E-Maile sinn net ukomm"
+
+msgid "Remove the mark? The person will count as reachable again."
+msgstr "Markéierung ewechhuelen? D’Persoun gëllt dann nees als erreechbar."
+
+msgid "Mark that the emails do not reach this person? The contact stays unchanged."
+msgstr "Markéieren, datt d’E-Mailen dës Persoun net erreechen? De Kontakt bleift onverännert."
+
+msgid "Filter events"
+msgstr "Evenementer filteren"
+
+msgid "All"
+msgstr "All"
+
+msgid "All types"
+msgstr "All Zorten"
+
+msgid "All events"
+msgstr "All Evenementer"
+
+msgid "All except archived"
+msgstr "All ausser déi archivéiert"
+
+msgid "Search by title"
+msgstr "Am Titel sichen"
+
+msgid "Show"
+msgstr "Weisen"
+
+msgid "Reset filters"
+msgstr "Filter zerécksetzen"
+
+msgid "No events match these filters."
+msgstr "Keen Evenement passt zu dëse Filteren."
+
+msgid "No messages yet."
+msgstr "Nach keng Noriichten."
+
+msgid "Sections of the event"
+msgstr "Beräicher vum Evenement"
+
+#, elixir-autogen, elixir-format
+msgid "Keep a waiting list"
+msgstr "Waardelëscht féieren"
+
+#, elixir-autogen, elixir-format
+msgid "When all places are taken, further acceptances go on the waiting list. A place that becomes free goes to the next person, who gets an email."
+msgstr "Wann all Plaze besat sinn, kommen déi nächst Zousoen op d’Waardelëscht. Eng Plaz, déi fräi gëtt, geet un déi nächst Persoun; si kritt eng E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "Guests each person may bring"
+msgstr "Gäscht, déi all Persoun matbréngen däerf"
+
+#, elixir-autogen, elixir-format
+msgid "Meeting point (optional)"
+msgstr "Treffpunkt (fakultativ)"
+
+#, elixir-autogen, elixir-format
+msgid "Organised by, if not by you (optional)"
+msgstr "Organiséiert vun, wann net vun Iech (fakultativ)"
+
+#, elixir-autogen, elixir-format
+msgid "The registration is open."
+msgstr "D’Umeldung ass op."
+
+#, elixir-autogen, elixir-format
+msgid "Anyone can register through a public page"
+msgstr "Jidderee ka sech iwwer eng ëffentlech Säit umellen"
+
+#, elixir-autogen, elixir-format
+msgid "People enter their name and address and confirm by email. They then become contacts of this project. Not for events that only inform."
+msgstr "D’Leit ginn hiren Numm an hir Adress un a bestätegen dat per E-Mail. Duerno si si Kontakter vun dësem Projet. Net fir Evenementer, déi nëmmen informéieren."
+
+#, elixir-autogen, elixir-format
+msgid "The public registration page is not open yet."
+msgstr "Déi ëffentlech Umeldungssäit ass nach net op."
+
+#, elixir-autogen, elixir-format
+msgid "Link to the public registration page"
+msgstr "Link op déi ëffentlech Umeldungssäit"
+
+#, elixir-autogen, elixir-format
+msgid "The registration is closed."
+msgstr "D’Umeldung ass zou."
+
+#, elixir-autogen, elixir-format
+msgid "Open the registration"
+msgstr "Umeldung opmaachen"
+
+#, elixir-autogen, elixir-format
+msgid "Empty means three with a public registration page, otherwise none."
+msgstr "Eidel heescht dräi bei enger ëffentlecher Umeldungssäit, soss keng."
+
+msgid "%{date} (1 day before)"
+msgid_plural "%{date} (%{count} days before)"
+msgstr[0] "%{date} (1 Dag virdrun)"
+msgstr[1] "%{date} (%{count} Deeg virdrun)"
+
+msgid "%{date}, currently %{count} recipients"
+msgstr "%{date}, am Moment %{count} Empfänger"
+
+msgid "1 date"
+msgid_plural "%{count} dates"
+msgstr[0] "1 Termin"
+msgstr[1] "%{count} Terminer"
+
+msgid "1 date is ready to send."
+msgid_plural "%{count} dates are ready to send."
+msgstr[0] "1 Termin ka verschéckt ginn."
+msgstr[1] "%{count} Terminer kënne verschéckt ginn."
+
+msgid "1 following date was changed."
+msgid_plural "%{count} following dates were changed."
+msgstr[0] "1 folgenden Termin gouf geännert."
+msgstr[1] "%{count} folgend Terminer goufe geännert."
+
+msgid "1 hour before the reply deadline"
+msgid_plural "%{count} hours before the reply deadline"
+msgstr[0] "1 Stonn virun der Äntwertfrist"
+msgstr[1] "%{count} Stonne virun der Äntwertfrist"
+
+msgid "1 hour before the start"
+msgid_plural "%{count} hours before the start"
+msgstr[0] "1 Stonn virum Ufank"
+msgstr[1] "%{count} Stonne virum Ufank"
+
+msgid "Cancelled"
+msgstr "Ofgesot"
+
+msgid "Changing the rule removes future drafts that no longer match it and creates the missing dates. Dates with invitations are kept."
+msgstr "Wann Dir d’Reegel ännert, ginn zukünfteg Brouillonen, déi net méi passen, geläscht an déi feelend Terminer erstallt. Terminer mat Invitatioune bleiwen."
+
+msgid "Choose a sender"
+msgstr "En Ofsender wielen"
+
+msgid "Create dates … days ahead"
+msgstr "Terminer … Deeg am Viraus erstellen"
+
+msgid "Create event"
+msgstr "Evenement erstellen"
+
+msgid "Create event type"
+msgstr "Zort vun Evenement erstellen"
+
+msgid "Create series"
+msgstr "Serie erstellen"
+
+msgid "Date skipped."
+msgstr "Termin ausgelooss."
+
+msgid "Default (English)"
+msgstr "Standard (Englesch)"
+
+msgid "Delete event type"
+msgstr "Zort vun Evenement läschen"
+
+msgid "Deleted contact"
+msgstr "Geläschte Kontakt"
+
+msgid "Edit event type"
+msgstr "Zort vun Evenement änneren"
+
+msgid "Ends on (optional)"
+msgstr "Bis (fakultativ)"
+
+msgid "Event type"
+msgstr "Zort vun Evenement"
+
+msgid "Event type saved."
+msgstr "Zort vun Evenement gespäichert."
+
+msgid "Event types"
+msgstr "Zorte vun Evenementer"
+
+msgid "Event types store default settings, for example for a monthly meeting. They are copied into a new event; later changes to a type do not change existing events."
+msgstr "Zorte vun Evenementer späichere Standardastellungen, zum Beispill fir eng méintlech Reunioun. Si ginn an en neit Evenement iwwerholl; wann Dir eng Zort méi spéit ännert, bleiwen déi bestoend Evenementer, wéi se sinn."
+
+msgid "Events with sent invitations cannot be deleted. Cancel or archive them instead."
+msgstr "Evenementer mat verschéckten Invitatioune kënnen net geläscht ginn. Sot se of oder archivéiert se amplaz."
+
+msgid "Every month on day %{day}"
+msgid_plural "Every %{count} months on day %{day}"
+msgstr[0] "All Mount um Dag %{day}"
+msgstr[1] "All %{count} Méint um Dag %{day}"
+
+msgid "Every month on the %{ordinal} %{weekday}"
+msgid_plural "Every %{count} months on the %{ordinal} %{weekday}"
+msgstr[0] "All Mount: %{weekday} (%{ordinal} am Mount)"
+msgstr[1] "All %{count} Méint: %{weekday} (%{ordinal} am Mount)"
+
+msgid "Every week on %{weekday}"
+msgid_plural "Every %{count} weeks on %{weekday}"
+msgstr[0] "All Woch um %{weekday}"
+msgstr[1] "All %{count} Wochen um %{weekday}"
+
+msgid "Every year on %{date}"
+msgid_plural "Every %{count} years on %{date}"
+msgstr[0] "All Joer um %{date}"
+msgstr[1] "All %{count} Joer um %{date}"
+
+msgid "Every … (1 = every time)"
+msgstr "All … (1 = all Kéier)"
+
+msgid "Expected (accepted)"
+msgstr "Erwaart (zougesot)"
+
+msgid "Expected (planned or accepted)"
+msgstr "Erwaart (ageplangt oder zougesot)"
+
+msgid "Explicit reply"
+msgstr "Ausdrécklech Äntwert"
+
+msgid "Explicit: everyone is asked to accept or decline"
+msgstr "Ausdrécklech: all sollen zou- oder ofsoen"
+
+msgid "Information events take no replies."
+msgstr "Op Evenementer, déi nëmmen informéieren, kann een net äntweren."
+
+msgid "Information only"
+msgstr "Nëmmen Informatioun"
+
+msgid "Information only: no reply"
+msgstr "Nëmmen Informatioun: keng Äntwert"
+
+msgid "Monthly on the same day"
+msgstr "All Mount um selwechten Dag"
+
+msgid "Monthly on the same weekday"
+msgstr "All Mount um selwechte Wochendag"
+
+msgid "New event type"
+msgstr "Nei Zort vun Evenement"
+
+msgid "No event types yet."
+msgstr "Nach keng Zorte vun Evenementer."
+
+msgid "No reply"
+msgstr "Keng Äntwert"
+
+msgid "No type"
+msgstr "Keng Zort"
+
+msgid "Not marked"
+msgstr "Net markéiert"
+
+msgid "Not sent: the event has no reply deadline"
+msgstr "Net geschéckt: d’Evenement huet keng Äntwertfrist"
+
+msgid "Open registration"
+msgstr "Oppen Umeldung"
+
+msgid "Opt-in"
+msgstr "Umeldung"
+
+msgid "Opt-in: invited people reply if they come"
+msgstr "Umeldung: déi Invitéiert äntweren, wa si kommen"
+
+msgid "Opt-out"
+msgstr "Ofmeldung"
+
+msgid "Opt-out events with a capacity cannot have more invitations than places."
+msgstr "Bei Evenementer mat Ofmeldung a begrenzte Plaze kann et net méi Invitatioune wéi Plaze ginn."
+
+msgid "Opt-out: everyone is planned, people decline if they cannot come"
+msgstr "Ofmeldung: all sinn ageplangt, wien net komme kann, seet of"
+
+msgid "Please choose a sender for this event first."
+msgstr "Wielt wgl. fir d’éischt en Ofsender fir dëst Evenement."
+
+msgid "Reminders of the type are copied into each new event of this type."
+msgstr "D’Erënnerunge vun der Zort ginn an all neit Evenement vun dëser Zort iwwerholl."
+
+msgid "Repeat event"
+msgstr "Evenement widderhuelen"
+
+msgid "Reply deadline (hours before the start, optional)"
+msgstr "Äntwertfrist (Stonne virum Ufank, fakultativ)"
+
+msgid "Reply deadline: %{hours} hours before the start"
+msgstr "Äntwertfrist: %{hours} Stonne virum Ufank"
+
+msgid "Rule"
+msgstr "Reegel"
+
+msgid "Sent to 1 person"
+msgid_plural "Sent to %{count} people"
+msgstr[0] "Un 1 Persoun geschéckt"
+msgstr[1] "Un %{count} Persoune geschéckt"
+
+msgid "Series"
+msgstr "Serie"
+
+msgid "Series created. The next dates are drafts."
+msgstr "Serie erstallt. Déi nächst Terminer si Brouillonen."
+
+msgid "Series saved."
+msgstr "Serie gespäichert."
+
+msgid "Skipped"
+msgstr "Ausgelooss"
+
+msgid "Switched off"
+msgstr "Ausgeschalt"
+
+msgid "Template for new dates"
+msgstr "Virlag fir nei Terminer"
+
+msgid "The action could not be completed."
+msgstr "D’Aktioun konnt net ausgefouert ginn."
+
+msgid "The event is full."
+msgstr "D’Evenement ass voll."
+
+msgid "The following dates copy this event: content, time, deadlines and invitees. They are created as drafts; nothing is sent until you send the invitations of a date."
+msgstr "Déi folgend Terminer iwwerhuelen dëst Evenement: Inhalt, Auerzäit, Fristen an Invitéiert. Si ginn als Brouillonen erstallt; et gëtt näischt geschéckt, bis Dir d’Invitatioune vun engem Termin schéckt."
+
+msgid "The reminder could not be added. Enter between 1 and 8760 hours."
+msgstr "D’Erënnerung konnt net bäigesat ginn. Gitt tëscht 1 a 8760 Stonnen un."
+
+msgid "This event cannot be repeated."
+msgstr "Dëst Evenement kann net widderholl ginn."
+
+msgid "This event is cancelled or archived."
+msgstr "Dëst Evenement ass ofgesot oder archivéiert."
+
+msgid "This is not supported yet."
+msgstr "Dat gëtt nach net ënnerstëtzt."
+
+msgid "This participant has been removed."
+msgstr "Dëse Participant gouf ewechgeholl."
+
+msgid "This reply is not possible for this event."
+msgstr "Dës Äntwert ass bei dësem Evenement net méiglech."
+
+msgid "To send"
+msgstr "Nach ze schécken"
+
+msgid "Weekly"
+msgstr "All Woch"
+
+msgid "Which weekday of the month (monthly on the same weekday)"
+msgstr "Wéi ee Wochendag am Mount (bei „um selwechte Wochendag“)"
+
+msgid "Yearly"
+msgstr "All Joer"
+
+msgid "automatically"
+msgstr "automatesch"
+
+msgid "by the participant"
+msgstr "vum Participant"
+
+msgid "first"
+msgstr "1."
+
+msgid "fourth"
+msgstr "4."
+
+msgid "last"
+msgstr "leschten"
+
+msgid "only people without a reply"
+msgstr "nëmme Persounen ouni Äntwert"
+
+msgid "or after … dates"
+msgstr "oder no … Terminer"
+
+msgid "second"
+msgstr "2."
+
+msgid "the reply deadline"
+msgstr "der Äntwertfrist"
+
+msgid "the start of the event"
+msgstr "dem Ufank vum Evenement"
+
+msgid "third"
+msgstr "3."
+
+msgid "until %{date}"
+msgstr "bis den %{date}"
+
+msgid "Invitees added: %{count}"
+msgstr "Invitéiert bäigesat: %{count}"
+
+msgid "Personal link revoked"
+msgstr "Perséinleche Link gespaart"
+
+msgid "Invitations sent: %{count}"
+msgstr "Invitatioune geschéckt: %{count}"
+
+msgid "Updates sent: %{count}"
+msgstr "E-Mailen iwwer Ännerunge geschéckt: %{count}"
+
+msgid "File added: %{file}"
+msgstr "Fichier bäigesat: %{file}"
+
+msgid "File removed: %{file}"
+msgstr "Fichier ewechgeholl: %{file}"
+
+msgid "Email preview"
+msgstr "Virschau vun der E-Mail"
+
+msgid "Update"
+msgstr "Ännerung"
+
+msgid "Desktop"
+msgstr "Computer"
+
+msgid "Phone"
+msgstr "Handy"
+
+msgid "Send test email to me"
+msgstr "Test-E-Mail u mech schécken"
+
+msgid "A test email is being sent to %{email}."
+msgstr "Eng Test-E-Mail gëtt un %{email} geschéckt."
+
+msgid "Shown for %{name}. The reply link in the preview and in test emails does not work."
+msgstr "Gewise fir %{name}. De Link fir ze äntwere funktionéiert an der Virschau an an Test-E-Mailen net."
+
+msgid "The invitation goes to %{count} person."
+msgid_plural "The invitation goes to %{count} people."
+msgstr[0] "D’Invitatioun geet un %{count} Persoun."
+msgstr[1] "D’Invitatioun geet un %{count} Persounen."
+
+msgid "The update goes to %{count} person."
+msgid_plural "The update goes to %{count} people."
+msgstr[0] "D’Ännerung geet un %{count} Persoun."
+msgstr[1] "D’Ännerung geet un %{count} Persounen."
+
+msgid "There are recipients."
+msgstr "Et gëtt Empfänger."
+
+msgid "Nobody is waiting for this email. Add invitees first."
+msgstr "Kee waart op dës E-Mail. Setzt fir d’éischt Invitéiert bäi."
+
+msgid "A sender is set."
+msgstr "En Ofsender ass gewielt."
+
+msgid "No sender is set. Choose one in the event form."
+msgstr "Et ass keen Ofsender gewielt. Wielt een am Formulaire vum Evenement."
+
+msgid "The event starts in the future."
+msgstr "D’Evenement fänkt an der Zukunft un."
+
+msgid "The start of the event has passed. Check the date."
+msgstr "Den Ufank vum Evenement ass eriwwer. Kontrolléiert den Datum."
+
+msgid "Date with weekday: %{when}. Is the weekday right?"
+msgstr "Datum mam Wochendag: %{when}. Stëmmt de Wochendag?"
+
+msgid "The deadlines are before the start."
+msgstr "D’Friste leie virum Ufank."
+
+msgid "A deadline is after the start. Check the deadlines."
+msgstr "Eng Frist läit nom Ufank. Kontrolléiert d’Fristen."
+
+msgid "No file is missing."
+msgstr "Et feelt kee Fichier."
+
+msgid "The text mentions an attachment, but no file is attached."
+msgstr "Am Text steet eppes vun engem Unhang, awer et ass kee Fichier ugehaangen."
+
+msgid "Check before sending"
+msgstr "Kontroll virum Schécken"
+
+msgid "For example: %{names}"
+msgstr "Zum Beispill: %{names}"
+
+msgid "Segments: %{names}"
+msgstr "Gruppen: %{names}"
+
+msgid "Sender: %{sender}"
+msgstr "Ofsender: %{sender}"
+
+msgid "Language: %{language}"
+msgstr "Sprooch: %{language}"
+
+msgid "This email was already sent on %{date} to %{count} person."
+msgid_plural "This email was already sent on %{date} to %{count} people."
+msgstr[0] "Dës E-Mail gouf schonn den %{date} un %{count} Persoun geschéckt."
+msgstr[1] "Dës E-Mail gouf schonn den %{date} un %{count} Persoune geschéckt."
+
+msgid "Look at the email and send a test email to yourself"
+msgstr "Kuckt Iech d’E-Mail un a schéckt Iech eng Test-E-Mail"
+
+msgid "I have read the warnings and want to send anyway."
+msgstr "Ech hunn d’Warnunge gelies a wëll trotzdeem schécken."
+
+msgid "Fix the points marked ✗ before sending."
+msgstr "Korrigéiert d’Punkte mat ✗, ier Dir verschéckt."
+
+msgid "Invitees added: %{count} (%{source})"
+msgstr "Invitéiert bäigesat: %{count} (%{source})"
+
+msgid "The reminder goes to %{count} person without a reply."
+msgid_plural "The reminder goes to %{count} people without a reply."
+msgstr[0] "D’Erënnerung geet un %{count} Persoun ouni Äntwert."
+msgstr[1] "D’Erënnerung geet un %{count} Persounen ouni Äntwert."
+
+msgid "Reminders sent by hand: %{count}"
+msgstr "Vun Hand geschéckt Erënnerungen: %{count}"
+
+msgid "Message to participants"
+msgstr "Noriicht un d’Participanten"
+
+msgid "For example a new place, parking hints, the minutes or a thank-you. Each person gets their own email; nobody sees the other recipients."
+msgstr "Zum Beispill eng nei Plaz, Hiweiser zum Parken, de Protokoll oder e Merci. All Persoun kritt hir eegen E-Mail; kee gesäit déi aner Empfänger."
+
+msgid "Text"
+msgstr "Text"
+
+msgid "The email starts with a greeting and ends with the date, time and place of the event."
+msgstr "D’E-Mail fänkt mat enger Begréissung un a schléisst mam Datum, der Auerzäit an der Plaz vum Evenement of."
+
+msgid "PDF (optional)"
+msgstr "PDF (fakultativ)"
+
+msgid "One PDF up to 10 MB. A new file replaces the old one."
+msgstr "Ee PDF bis 10 MB. En neie Fichier ersetzt den alen."
+
+msgid "Save and check"
+msgstr "Späicheren a kontrolléieren"
+
+msgid "Sent on %{date} to %{count} person (%{group})."
+msgid_plural "Sent on %{date} to %{count} people (%{group})."
+msgstr[0] "Den %{date} un %{count} Persoun geschéckt (%{group})."
+msgstr[1] "Den %{date} un %{count} Persoune geschéckt (%{group})."
+
+msgid "File: %{name}"
+msgstr "Fichier: %{name}"
+
+msgid "Shown for %{name}."
+msgstr "Gewise fir %{name}."
+
+msgid "Delete draft"
+msgstr "Brouillon läschen"
+
+msgid "The draft was deleted."
+msgstr "De Brouillon gouf geläscht."
+
+msgid "The message is being sent to %{count} person."
+msgid_plural "The message is being sent to %{count} people."
+msgstr[0] "D’Noriicht gëtt un %{count} Persoun geschéckt."
+msgstr[1] "D’Noriicht gëtt un %{count} Persoune geschéckt."
+
+msgid "The file is larger than 10 MB."
+msgstr "De Fichier ass méi grouss wéi 10 MB."
+
+msgid "This message was already sent."
+msgstr "Dës Noriicht gouf scho geschéckt."
+
+msgid "Everyone who is coming"
+msgstr "Jiddereen, dee kënnt"
+
+msgid "Everyone without a reply"
+msgstr "Jiddereen ouni Äntwert"
+
+msgid "Everyone who has not declined"
+msgstr "Jiddereen, deen net ofgesot huet"
+
+msgid "Everyone who declined"
+msgstr "Jiddereen, deen ofgesot huet"
+
+msgid "The message goes to %{count} person."
+msgid_plural "The message goes to %{count} people."
+msgstr[0] "D’Noriicht geet un %{count} Persoun."
+msgstr[1] "D’Noriicht geet un %{count} Persounen."
+
+msgid "The invitations have been sent."
+msgstr "D’Invitatioune goufe geschéckt."
+
+msgid "Messages can only be sent for events whose invitations went out and that are not cancelled."
+msgstr "Noriichte kënnen nëmme fir Evenementer geschéckt ginn, deenen hir Invitatiounen eraus sinn an déi net ofgesot sinn."
+
+msgid "The text mentions an attachment, but no PDF is added."
+msgstr "Am Text steet eppes vun engem Unhang, awer et ass kee PDF bäigesat."
+
+msgid "Message sent (%{group}): %{count}"
+msgstr "Noriicht geschéckt (%{group}): %{count}"
+
+msgid "Template saved."
+msgstr "Virlag gespäichert."
+
+msgid "%{count} minute"
+msgid_plural "%{count} minutes"
+msgstr[0] "%{count} Minutt"
+msgstr[1] "%{count} Minutten"
+
+msgid "All day"
+msgstr "De ganzen Dag"
+
+msgid "Allow \"maybe\" as reply"
+msgstr "„Vläicht“ als Äntwert erlaben"
+
+msgid "An event template keeps everything of a recurring meeting except the date: title, texts, place, time, duration, reply mode and files. Choose a date to create a draft event; invitees are added and invitations sent from the event as usual. To keep an existing event, use \"Save as template\" on its page."
+msgstr "Eng Virlag fir Evenementer behält alles vun enger Reunioun, déi sech widderhëlt, ausser den Datum: Titel, Texter, Plaz, Auerzäit, Dauer, Äntwertmodus a Fichieren. Wielt en Datum, fir e Brouillon vum Evenement ze erstellen; Invitéiert setzt Dir wéi gewinnt am Evenement bäi a schéckt d’Invitatioune vun do aus. Fir e bestoend Evenement ze behalen, benotzt op senger Säit „Als Virlag späicheren“."
+
+msgid "Created from template: %{name}"
+msgstr "Aus der Virlag erstallt: %{name}"
+
+msgid "Delete this template? Events made from it stay as they are."
+msgstr "Dës Virlag läschen? Evenementer, déi doraus erstallt goufen, bleiwen, wéi se sinn."
+
+msgid "Draft event created from the template. Check it, add invitees and send the invitations."
+msgstr "Brouillon vum Evenement aus der Virlag erstallt. Kontrolléiert en, setzt Invitéiert bäi a schéckt d’Invitatiounen."
+
+msgid "Duration (minutes)"
+msgstr "Dauer (Minutten)"
+
+msgid "Edit event template"
+msgstr "Virlag fir Evenementer änneren"
+
+msgid "Event template"
+msgstr "Virlag fir Evenementer"
+
+msgid "Event templates"
+msgstr "Virlage fir Evenementer"
+
+msgid "New event template"
+msgstr "Nei Virlag fir Evenementer"
+
+msgid "PDF only, up to %{count} files and %{max} together. Every new event from this template gets its own copy of the files."
+msgstr "Nëmme PDF, bis zu %{count} Fichieren an zesummen %{max}. All neit Evenement aus dëser Virlag kritt seng eege Kopie vun de Fichieren."
+
+msgid "Places (optional)"
+msgstr "Plazen (fakultativ)"
+
+msgid "Please choose a date."
+msgstr "Wielt wgl. en Datum."
+
+msgid "Reply deadline (days before)"
+msgstr "Äntwertfrist (Deeg virdrun)"
+
+msgid "Saved as template. The event is unchanged."
+msgstr "Als Virlag gespäichert. D’Evenement ass onverännert."
+
+msgid "Start time"
+msgstr "Ufankszäit"
+
+msgid "The event could not be created. Open the template and check it."
+msgstr "D’Evenement konnt net erstallt ginn. Maacht d’Virlag op a kontrolléiert se."
+
+msgid "Marked: email did not arrive"
+msgstr "Markéiert: E-Mail ass net ukomm"
+
+msgid "Mark \"email did not arrive\" removed"
+msgstr "Markéierung „E-Mail ass net ukomm“ ewechgeholl"
+
+msgid "Files"
+msgstr "Fichieren"
+
+msgid "Reply until"
+msgstr "Äntwerte bis"
+
+#, elixir-autogen, elixir-format
+msgid "Sending needs the role of a responsible member of the project."
+msgstr "Fir ze schécken, braucht een d’Roll „Verantwortlech“ am Projet."
+
+#, elixir-autogen, elixir-format
+msgid "Published"
+msgstr "Verëffentlecht"
+
+#: lib/keila_web/views/event_view.ex
+#, elixir-autogen, elixir-format
+msgid "Skip this date or choose another series template before deleting it."
+msgstr "Loosst dësen Termin aus oder wielt eng aner Virlag fir d’Serie, ier Dir e läscht."
+
+msgid "Make attachments downloadable in the archive"
+msgstr "Unhäng am Archiv erofluede loossen"
+
+msgid "The archive page always lists the attached files. With this option, anyone who has the public link can also download them."
+msgstr "D’Archivsäit weist ëmmer d’Lëscht vun den ugehaangene Fichieren. Mat dëser Optioun kann och jiddereen, deen den ëffentleche Link huet, se eroflueden."
+
+msgid "%{count} recipient"
+msgid_plural "%{count} recipients"
+msgstr[0] "%{count} Empfänger"
+msgstr[1] "%{count} Empfänger"
+
+msgid "currently %{count} recipient"
+msgid_plural "currently %{count} recipients"
+msgstr[0] "am Moment %{count} Empfänger"
+msgstr[1] "am Moment %{count} Empfänger"
+
+msgid "A heading"
+msgstr "Eng Iwwerschrëft"
+
+msgid "Absent"
+msgstr "Net do"
+
+msgid "Accent"
+msgstr "Akzent"
+
+msgid "Accent colour"
+msgstr "Akzentfaarf"
+
+msgid "Accepted"
+msgstr "Zougesot"
+
+msgid "Add PDF"
+msgstr "PDF bäisetzen"
+
+msgid "Back"
+msgstr "Zeréck"
+
+msgid "Colours as #rrggbb. Buttons are filled with the accent colour. A text colour of your own needs a contrast of at least %{text}:1 to it; without one, white or a dark shade is used. The dark accent is used for text on white and needs at least %{ratio}:1."
+msgstr "Faarwen als #rrggbb. D’Knäppercher ginn an der Akzentfaarf gefierft. Eng eege Textfaarf brauch e Kontrast vun op d’mannst %{text}:1 zu dëser Faarf; ouni eege Faarf gëtt wäiss oder en donkelen Toun benotzt. Den donkelen Akzent gëtt fir Text op Wäiss benotzt a brauch op d’mannst %{ratio}:1."
+
+msgid "Dark accent"
+msgstr "Donkelen Akzent"
+
+msgid "Dates"
+msgstr "Terminer"
+
+msgid "Declined"
+msgstr "Ofgesot"
+
+msgid "Duplicate"
+msgstr "Kopéieren"
+
+msgid "Excused"
+msgstr "Entschëllegt"
+
+msgid "Font for headings"
+msgstr "Schrëft fir Iwwerschrëften"
+
+msgid "Font for text"
+msgstr "Schrëft fir den Text"
+
+msgid "Instance default"
+msgstr "Standard vun der Installatioun"
+
+msgid "Logo (PNG or SVG, at most 500 KB)"
+msgstr "Logo (PNG oder SVG, héchstens 500 KB)"
+
+msgid "Logo removed."
+msgstr "Logo ewechgeholl."
+
+msgid "Logo, colours and fonts of the interface and of the public pages of this project (forms, unsubscribe and event reply pages). Empty fields use the instance settings. Emails use their templates and are not changed."
+msgstr "Logo, Faarwen a Schrëfte vun der Uewerfläch a vun den ëffentleche Säite vun dësem Projet (Formulairen, Ofmellen an Äntwertsäite vun Evenementer). Eidel Felder iwwerhuelen d’Astellunge vun der Installatioun. D’E-Maile benotzen hir Virlagen a ginn net geännert."
+
+msgid "Maybe"
+msgstr "Vläicht"
+
+msgid "Name shown in titles and the footer"
+msgstr "Numm an den Titelen an am Footer"
+
+msgid "No template"
+msgstr "Keng Virlag"
+
+msgid "Open"
+msgstr "Opmaachen"
+
+msgid "PDF only, up to %{count} files and %{max} together. The files are sent with every email of this campaign and with test emails. Attached files make each email about a third larger than the files themselves, and many providers refuse emails above 10 to 25 MB."
+msgstr "Nëmme PDF, bis zu %{count} Fichieren an zesummen %{max}. D’Fichiere gi mat all E-Mail vun dëser Campagne a mat den Test-E-Maile geschéckt. Duerch d’Unhäng gëtt all E-Mail ongeféier en Drëttel méi grouss wéi d’Fichieren eleng, a vill Provider refuséieren E-Mailen iwwer 10 bis 25 MB."
+
+msgid "Planned"
+msgstr "Ageplangt"
+
+msgid "Present"
+msgstr "Present"
+
+msgid "Remove logo"
+msgstr "Logo ewechhuelen"
+
+msgid "Remove this file?"
+msgstr "Dëse Fichier ewechhuelen?"
+
+msgid "Removed"
+msgstr "Ewechgeholl"
+
+msgid "Some text with"
+msgstr "E bëssen Text mat"
+
+msgid "System fonts are loaded from the visitor's device. The instance fonts are font files provided by the operator of this installation; without them, a similar system font is used."
+msgstr "Systemschrëfte komme vum Apparat vun de Visiteuren. D’Schrëfte vun der Installatioun si Fichieren, déi de Bedreiwer bereetstellt; ouni si gëtt eng änlech Systemschrëft benotzt."
+
+msgid "Text on accent"
+msgstr "Text op der Akzentfaarf"
+
+msgid "The logo could not be saved."
+msgstr "De Logo konnt net gespäichert ginn."
+
+msgid "The logo is too large (at most 500 KB)."
+msgstr "De Logo ass ze grouss (héchstens 500 KB)."
+
+msgid "The logo must be a PNG or SVG file."
+msgstr "De Logo muss e PNG- oder SVG-Fichier sinn."
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "Theme saved."
+msgstr "Design gespäichert."
+
+msgid "Total: %{size} of %{max}"
+msgstr "Zesummen: %{size} vun %{max}"
+
+msgid "Waiting list"
+msgstr "Waardelëscht"
+
+msgid "a link"
+msgstr "engem Link"
+
+msgid "Instance font for headings"
+msgstr "Schrëft vun der Installatioun fir Iwwerschrëften"
+
+msgid "Instance font for text"
+msgstr "Schrëft vun der Installatioun fir den Text"
+
+msgid "Send to %{count} person"
+msgid_plural "Send to %{count} people"
+msgstr[0] "Un %{count} Persoun schécken"
+msgstr[1] "Un %{count} Persoune schécken"
+
+msgid "Send to more recipients"
+msgstr "U méi Empfänger schécken"
+
+msgid "The campaign is being sent to %{count} more recipient."
+msgid_plural "The campaign is being sent to %{count} more recipients."
+msgstr[0] "D’Campagne gëtt un %{count} weideren Empfänger geschéckt."
+msgstr[1] "D’Campagne gëtt un %{count} weider Empfänger geschéckt."
+
+msgid "Nobody to send to: everyone selected already got this campaign."
+msgstr "Et ass keen do, un deen ze schécken ass: jiddereen, deen ausgewielt ass, huet dës Campagne scho kritt."
+
+msgid "The campaign is still being sent. Try again when all emails are out."
+msgstr "D’Campagne gëtt nach geschéckt. Probéiert nach eng Kéier, wann all E-Mailen eraus sinn."
+
+msgid "Not enough credits to send to more recipients."
+msgstr "Net genuch Credits, fir u méi Empfänger ze schécken."
+
+msgid "The campaign could not be sent to more recipients."
+msgstr "D’Campagne konnt net u méi Empfänger geschéckt ginn."
+
+msgid "Sends <em>%{subject}</em> with its files once more, only to the contacts you choose here. Contacts that already got it, also under the same address, are left out."
+msgstr "Schéckt <em>%{subject}</em> mat de Fichieren nach eng Kéier, nëmmen un d’Kontakter, déi Dir hei auswielt. Kontakter, déi se scho kritt hunn, och ënner der selwechter Adress, ginn ausgelooss."
+
+msgid "No segment"
+msgstr "Keng Grupp"
+
+msgid "And/or email addresses of contacts"
+msgstr "An/oder E-Mail-Adresse vu Kontakter"
+
+msgid "One per line or separated by commas, up to %{count}."
+msgstr "Eng pro Zeil oder mat Komma getrennt, bis zu %{count}."
+
+msgid "Show recipients"
+msgstr "Empfänger weisen"
+
+msgid "%{count} new recipient"
+msgid_plural "%{count} new recipients"
+msgstr[0] "%{count} neien Empfänger"
+msgstr[1] "%{count} nei Empfänger"
+
+msgid "and %{count} more"
+msgstr "an nach %{count}"
+
+msgid "Left out because they already got it: %{count} contact."
+msgid_plural "Left out because they already got it: %{count} contacts."
+msgstr[0] "Ausgelooss, well se d’E-Mail scho kritt hunn: %{count} Kontakt."
+msgstr[1] "Ausgelooss, well se d’E-Mail scho kritt hunn: %{count} Kontakter."
+
+msgid "Not an active contact of this project: %{list}"
+msgstr "Keen aktive Kontakt vun dësem Projet: %{list}"
+
+msgid "Addresses changed since sending"
+msgstr "Adressen, déi zanter dem Schécke geännert goufen"
+
+msgid "These contacts got the campaign at their old address. Tick those who should get it again at the new one."
+msgstr "Dës Kontakter hunn d’Campagne op hir al Adress kritt. Kräizt déi un, déi se op déi nei Adress nach eng Kéier kréie sollen."
+
+msgid "Send the campaign to the selected recipients now?"
+msgstr "D’Campagne elo un déi ausgewielt Empfänger schécken?"
+
+msgid "Send now"
+msgstr "Elo schécken"
+
+msgid "A project can have up to %{count} templates."
+msgstr "E Projet kann héchstens %{count} Virlagen hunn."
+
+msgid "Campaign created from the template. Check the date and texts before sending."
+msgstr "Campagne aus der Virlag erstallt. Kontrolléiert den Datum an d’Texter virum Schécken."
+
+msgid "Campaign templates"
+msgstr "Virlage fir Campagnen"
+
+msgid "Create and edit"
+msgstr "Erstellen an änneren"
+
+msgid "Create template"
+msgstr "Virlag erstellen"
+
+msgid "Delete this template? Campaigns made from it stay as they are."
+msgstr "Dës Virlag läschen? Campagnen, déi doraus erstallt goufen, bleiwen, wéi se sinn."
+
+msgid "Description (optional)"
+msgstr "Beschreiwung (fakultativ)"
+
+msgid "Edit campaign template"
+msgstr "Virlag fir Campagnen änneren"
+
+msgid "e.g. Invitation to the general meeting"
+msgstr "zum Beispill Invitatioun op d’Generalversammlung"
+
+msgid "%{name} (copy)"
+msgstr "%{name} (Kopie)"
+
+msgid "New campaign"
+msgstr "Nei Campagne"
+
+msgid "New campaign template"
+msgstr "Nei Virlag fir Campagnen"
+
+msgid "New template"
+msgstr "Nei Virlag"
+
+msgid "No templates yet."
+msgstr "Nach keng Virlagen."
+
+msgid "Save as template"
+msgstr "Als Virlag späicheren"
+
+msgid "Saved as template. The campaign is unchanged."
+msgstr "Als Virlag gespäichert. D’Campagne ass onverännert."
+
+msgid "Sending a text you have sent before?"
+msgstr "Schéckt Dir en Text, deen Dir scho verschéckt hutt?"
+
+msgid "Start from a campaign template"
+msgstr "Mat enger Virlag fir Campagnen ufänken"
+
+msgid "Subject of the campaign, e.g. Invitation [DATE]"
+msgstr "Sujet vun der Campagne, zum Beispill Invitatioun [DATUM]"
+
+msgid "Template deleted."
+msgstr "Virlag geläscht."
+
+msgid "Template duplicated."
+msgstr "Virlag kopéiert."
+
+msgid "Template name"
+msgstr "Numm vun der Virlag"
+
+msgid "Templates keep texts you send again and again. A new campaign from a template is an ordinary campaign: later changes to the template do not change it. To keep an existing campaign, use \"Save as template\" in its editor."
+msgstr "Virlagen halen Texter fest, déi Dir ëmmer erëm schéckt. Eng nei Campagne aus enger Virlag ass eng normal Campagne: wann Dir d’Virlag méi spéit ännert, ännert sech d’Campagne net. Fir eng bestoend Campagne ze behalen, benotzt an hirem Editor „Als Virlag späicheren“."
+
+msgid "The campaign could not be created. Open the template and check its subject."
+msgstr "D’Campagne konnt net erstallt ginn. Maacht d’Virlag op a kontrolléiert hire Sujet."
+
+msgid "The template could not be saved."
+msgstr "D’Virlag konnt net gespäichert ginn."
+
+msgid "PDF only, up to %{count} files and %{max} together. Every new campaign from this template gets its own copy of the files."
+msgstr "Nëmme PDF, bis zu %{count} Fichieren an zesummen %{max}. All nei Campagne aus dëser Virlag kritt hir eege Kopie vun de Fichieren."
+
+msgid "Create templates from drafts"
+msgstr "Virlagen aus Brouillonen erstellen"
+
+msgid "%{count} template created."
+msgid_plural "%{count} templates created."
+msgstr[0] "%{count} Virlag erstallt."
+msgstr[1] "%{count} Virlagen erstallt."
+
+msgid "Stopped after %{count} template: %{reason}"
+msgid_plural "Stopped after %{count} templates: %{reason}"
+msgstr[0] "No %{count} Virlag ugehalen: %{reason}"
+msgstr[1] "No %{count} Virlagen ugehalen: %{reason}"
+
+msgid "From drafts"
+msgstr "Aus Brouillonen"
+
+msgid "Tick the draft campaigns that you keep as reusable texts. Each one becomes a campaign template with its content and files. A prefix such as \"TEMPLATE\" is removed from name and subject."
+msgstr "Kräizt d’Brouillonen un, déi Dir als Texter fir méi dacks ze benotze behaalt. Aus all Brouillon gëtt eng Virlag mat sengem Inhalt a senge Fichieren. E Präfix wéi „VIRLAG“ gëtt aus dem Numm an dem Sujet ewechgeholl."
+
+msgid "Prefix in the subject (optional)"
+msgstr "Präfix am Sujet (fakultativ)"
+
+msgid "e.g. TEMPLATE"
+msgstr "zum Beispill VIRLAG"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "No unsent drafts found."
+msgstr "Keng Brouillone fonnt, déi net verschéckt sinn."
+
+msgid "Delete the drafts afterwards"
+msgstr "D’Brouillonen duerno läschen"
+
+msgid "Create templates"
+msgstr "Virlagen erstellen"
+
+msgid "Still contains placeholders: %{list}. Replace them before sending."
+msgstr "Et sinn nach Plazhalter dran: %{list}. Ersetzt se, ier Dir verschéckt."
+
+msgid "Signature"
+msgstr "Ënnerschrëft"
+
+msgid "Layouts"
+msgstr "Layouten"
+
+msgid "Create a new layout"
+msgstr "Neie Layout erstellen"
+
+msgid "New layout"
+msgstr "Neie Layout"
+
+msgid "Clone layout"
+msgstr "Layout kopéieren"
+
+msgid "Edit layout"
+msgstr "Layout änneren"
+
+msgid "Delete layouts"
+msgstr "Layoute läschen"
+
+msgid "Create your first layout"
+msgstr "Erstellt Ären éischte Layout"
+
+msgid "No layout"
+msgstr "Kee Layout"
+
+msgid "New layout without HTML"
+msgstr "Neie Layout ouni HTML"
+
+msgid "New layout from this one"
+msgstr "Neie Layout aus dësem"
+
+msgid "Classic layout (default)"
+msgstr "Klassesche Layout (Standard)"
+
+msgid "Layout created."
+msgstr "Layout erstallt."
+
+msgid "The logo must be a link starting with https://."
+msgstr "De Logo muss e Link sinn, dee mat https:// ufänkt."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Link to an image, starting with https://. It is shown centred above the text. Leave empty for no logo."
+msgstr "Link op e Bild, dee mat https:// ufänkt. D’Bild steet zentréiert iwwer dem Text. Eidel loossen, wann et kee Logo soll ginn."
+
+msgid "Header"
+msgstr "Header"
+
+msgid "Text above the content of every email with this layout, for example the name of your club. Markdown works here. Leave empty for no header."
+msgstr "Text iwwer dem Inhalt vun all E-Mail mat dësem Layout, zum Beispill den Numm vun Ärem Veräin. Markdown geet hei. Eidel loossen, wann et keen Header soll ginn."
+
+msgid "Start from an existing layout and change the texts. Colours and fonts are taken from that layout; you can change them later in the layout editor."
+msgstr "Fänkt mat engem bestoende Layout un an ännert d’Texter. Faarwen a Schrëfte ginn aus deem Layout iwwerholl; Dir kënnt se méi spéit am Editor vum Layout änneren."
+
+msgid "Start from"
+msgstr "Ufänke mat"
+
+msgid "Text below every email. Markdown works here. Keep the line with {{ unsubscribe_link }} so that recipients can unsubscribe."
+msgstr "Text ënner all E-Mail. Markdown geet hei. Loosst d’Zeil mat {{ unsubscribe_link }} stoen, fir datt d’Empfänger sech ofmelle kënnen."
+
+msgid "This layout has no content slots, so there are no texts to change here. The new layout is a copy under the new name."
+msgstr "Dëse Layout huet keng Beräicher fir Inhalt, dofir gëtt et hei keng Texter ze änneren. Deen neie Layout ass eng Kopie mam neien Numm."
+
+msgid "Default texts of the content slots. A campaign with this layout starts with these texts."
+msgstr "Standardtexter vun de Beräicher fir Inhalt. Eng Campagne mat dësem Layout fänkt mat dësen Texter un."
+
+msgid "Waiting"
+msgstr "Waart"
+
+msgid "Did not arrive (marked)"
+msgstr "Net ukomm (markéiert)"
+
+msgid "Checking connection …"
+msgstr "Verbindung gëtt kontrolléiert …"
+
+msgid "Check connection"
+msgstr "Verbindung kontrolléieren"
+
+msgid "Connects to the server and signs in with the values above. No email is sent and nothing is saved."
+msgstr "Verbënnt sech mam Server a mellt sech mat den Angaben uewen un. Et gëtt keng E-Mail geschéckt an näischt gespäichert."
+
+msgid "The encrypted connection works. Sign-in was not checked."
+msgstr "Déi verschlësselt Verbindung funktionéiert. D’Umeldung gouf net kontrolléiert."
+
+msgid "Connection and sign-in work."
+msgstr "Verbindung an Umeldung funktionéieren."
+
+msgid "The server can be reached. The connection is not encrypted, so the sign-in was not checked."
+msgstr "De Server ass erreechbar. D’Verbindung ass net verschlësselt, dofir gouf d’Umeldung net kontrolléiert."
+
+msgid "Too many checks. Please wait 15 minutes."
+msgstr "Ze vill Kontrollen. Waart wgl. 15 Minutten."
+
+msgid "Only SMTP senders can be checked."
+msgstr "Nëmmen SMTP-Ofsender kënne kontrolléiert ginn."
+
+msgid "Please fill in the server and the connection security."
+msgstr "Gitt wgl. de Server an d’Sécherheet vun der Verbindung un."
+
+msgid "Only the ports 25, 465, 587 and 2525 can be checked."
+msgstr "Nëmmen d’Porte 25, 465, 587 an 2525 kënne kontrolléiert ginn."
+
+msgid "Please enter the password again. The saved password is only used for the saved server, port, user name and connection security."
+msgstr "Gitt wgl. d’Passwuert nach eng Kéier an. Dat gespäichert Passwuert gëtt nëmme fir de gespäicherte Server, Port, Benotzernumm an d’Sécherheet vun der Verbindung benotzt."
+
+msgid "The server cannot be reached. Check the server and the port."
+msgstr "De Server ass net erreechbar. Kontrolléiert de Server an de Port."
+
+msgid "The server did not answer in time. Check the server and the port."
+msgstr "De Server huet net séier genuch geäntwert. Kontrolléiert de Server an de Port."
+
+msgid "The encryption could not be set up. Check the connection security and the port."
+msgstr "D’Verschlësslung konnt net opgebaut ginn. Kontrolléiert d’Sécherheet vun der Verbindung an de Port."
+
+msgid "The server refused the user name or the password."
+msgstr "De Server huet de Benotzernumm oder d’Passwuert refuséiert."
+
+msgid "The server does not offer a sign-in on this connection. Check the connection security."
+msgstr "De Server bitt op dëser Verbindung keng Umeldung un. Kontrolléiert d’Sécherheet vun der Verbindung."
+
+msgid "The check failed. Please try again later."
+msgstr "D’Kontroll huet net geklappt. Probéiert wgl. méi spéit nach eng Kéier."
+
+msgid "Period"
+msgstr "Zäitraum"
+
+msgid "Type"
+msgstr "Zort"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Overview"
+msgstr "Iwwersiicht"
+
+msgid "Campaigns"
+msgstr "Campagnen"
+
+msgid "Select all"
+msgstr "All auswielen"
+
+msgid "Dossiers"
+msgstr "Dossieren"
+
+msgid "Dossier created."
+msgstr "Dossier erstallt."
+
+msgid "Dossier saved."
+msgstr "Dossier gespäichert."
+
+msgid "The dossier now has %{count} campaign."
+msgid_plural "The dossier now has %{count} campaigns."
+msgstr[0] "Den Dossier huet elo %{count} Campagne."
+msgstr[1] "Den Dossier huet elo %{count} Campagnen."
+
+msgid "A dossier with this name exists already."
+msgstr "Et gëtt schonn en Dossier mat dësem Numm."
+
+msgid "Please enter a name of up to 80 characters."
+msgstr "Gitt wgl. en Numm mat héchstens 80 Zeechen an."
+
+msgid "New dossier"
+msgstr "Neien Dossier"
+
+msgid "Club newsletter"
+msgstr "Newsletter vum Veräin"
+
+msgid "Create dossier"
+msgstr "Dossier erstellen"
+
+msgid "No dossiers yet."
+msgstr "Nach keng Dossieren."
+
+msgid "%{count} campaign"
+msgid_plural "%{count} campaigns"
+msgstr[0] "%{count} Campagne"
+msgstr[1] "%{count} Campagnen"
+
+msgid "Show in campaign list"
+msgstr "An der Lëscht vun de Campagne weisen"
+
+msgid "Delete dossier"
+msgstr "Dossier läschen"
+
+msgid "Campaigns in this dossier"
+msgstr "Campagnen an dësem Dossier"
+
+msgid "No campaigns in this dossier yet. Choose them below."
+msgstr "Nach keng Campagnen an dësem Dossier. Wielt se hei drënner aus."
+
+msgid "Choose campaigns"
+msgstr "Campagnen auswielen"
+
+msgid "The project has no campaigns yet."
+msgstr "De Projet huet nach keng Campagnen."
+
+msgid "Campaigns of the project"
+msgstr "Campagne vum Projet"
+
+msgid "Save selection"
+msgstr "Auswiel späicheren"
+
+msgid "Rename dossier"
+msgstr "Dossier ëmbenennen"
+
+msgid "All campaigns"
+msgstr "All Campagnen"
+
+msgid "Manage dossiers"
+msgstr "Dossiere verwalten"
+
+msgid "No campaigns in this dossier yet."
+msgstr "Nach keng Campagnen an dësem Dossier."
+
+msgid "Hard bounces"
+msgstr "Endgülteg zeréckkomm"
+
+msgid "Complaints"
+msgstr "Reklamatiounen"
+
+msgid "Hard bounces and complaints"
+msgstr "Endgülteg zeréckkomm a Reklamatiounen"
+
+msgid "Not available"
+msgstr "Net disponibel"
+
+msgid "SMTP senders do not report them"
+msgstr "SMTP-Ofsender mellen dat net"
+
+msgid "Rates are based on the sent emails. Opens are not reliable: some email apps load images in advance, others block them. Clicks are more reliable."
+msgstr "D’Quote bezéie sech op déi geschéckt E-Mailen. Wéi dacks opgemaach gouf, ass net zouverlässeg: verschidden E-Mail-Programmer lueden d’Biller am Viraus, anerer blockéiere se. D’Klicke si méi zouverlässeg."
+
+msgid "%{count} campaign does not track opens and clicks and is left out of these rates."
+msgid_plural "%{count} campaigns do not track opens and clicks and are left out of these rates."
+msgstr[0] "%{count} Campagne erfaasst net, wéi dacks opgemaach a geklickt gëtt, a feelt an dëse Quoten."
+msgstr[1] "%{count} Campagnen erfaassen net, wéi dacks opgemaach a geklickt gëtt, a feelen an dëse Quoten."
+
+msgid "Sent on"
+msgstr "Geschéckt den"
+
+msgid "No campaign of this dossier was sent yet."
+msgstr "Nach keng Campagne vun dësem Dossier gouf verschéckt."
+
+msgid "Rates per month"
+msgstr "Quote pro Mount"
+
+msgid "Per campaign"
+msgstr "Pro Campagne"
+
+msgid "Campaign statistics"
+msgstr "Statistik vun de Campagnen"
+
+msgid "Last 30 days"
+msgstr "Déi lescht 30 Deeg"
+
+msgid "Last 12 months"
+msgstr "Déi lescht 12 Méint"
+
+msgid "All time"
+msgstr "Vun Ufank un"
+
+msgid "All campaigns of this project sent in the chosen period, added up. For a part of the campaigns, use a dossier."
+msgstr "All Campagne vun dësem Projet, déi am gewielten Zäitraum geschéckt goufen, zesummegezielt. Fir nëmmen en Deel vun de Campagnen, benotzt en Dossier."
+
+msgid "No campaign was sent in this period."
+msgstr "An dësem Zäitraum gouf keng Campagne verschéckt."
+
+msgid "Numbers per project for campaigns sent in the chosen period. Only administrators see this page. It shows no people."
+msgstr "Zuele pro Projet fir Campagnen, déi am gewielten Zäitraum geschéckt goufen. Nëmmen d’Administrateure gesinn dës Säit. Si weist keng Persounen."
+
+msgid "Main menu"
+msgstr "Haaptmenü"
+
+msgid "Collapse sidebar"
+msgstr "Säitemenü zouklappen"
+
+msgid "Expand sidebar"
+msgstr "Säitemenü opklappen"
+
+msgid "The export could not be created."
+msgstr "Den Export konnt net erstallt ginn."
+
+#, elixir-autogen, elixir-format
+msgid "Dossier deleted. What was in it stays."
+msgstr "Dossier geläscht. Wat dra war, bleift."
+
+#, elixir-autogen, elixir-format
+msgid "Delete this dossier? What is in it stays. The dossier does not go to the trash."
+msgstr "Dësen Dossier läschen? Wat dran ass, bleift. Den Dossier kënnt net an d’Poubelle."
+
+#, elixir-autogen, elixir-format
+msgid "Sections of the dossier"
+msgstr "Beräicher vum Dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Timeline"
+msgstr "Chronologie"
+
+#, elixir-autogen, elixir-format
+msgid "Email sent"
+msgstr "E-Mail geschéckt"
+
+#, elixir-autogen, elixir-format
+msgid "Email scheduled"
+msgstr "E-Mail geplangt"
+
+#, elixir-autogen, elixir-format
+msgid "Email draft"
+msgstr "Brouillon vun enger E-Mail"
+
+#, elixir-autogen, elixir-format
+msgid "Date of the event"
+msgstr "Datum vum Evenement"
+
+#, elixir-autogen, elixir-format
+msgid "Poll, draft"
+msgstr "Ëmfro, Brouillon"
+
+#, elixir-autogen, elixir-format
+msgid "Poll started"
+msgstr "Ëmfro gestart"
+
+#, elixir-autogen, elixir-format
+msgid "Poll ends"
+msgstr "Schluss vun der Ëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "Nothing in this dossier yet. Choose emails, events and polls in the tabs."
+msgstr "Nach näischt an dësem Dossier. Wielt E-Mailen, Evenementer an Ëmfroen an de jeeweilege Beräicher aus."
+
+#, elixir-autogen, elixir-format
+msgid "Events in this dossier"
+msgstr "Evenementer an dësem Dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Choose events"
+msgstr "Evenementer auswielen"
+
+#, elixir-autogen, elixir-format
+msgid "No events in this dossier yet. Choose them below."
+msgstr "Nach keng Evenementer an dësem Dossier. Wielt se hei drënner aus."
+
+#, elixir-autogen, elixir-format
+msgid "The project has no events yet."
+msgstr "De Projet huet nach keng Evenementer."
+
+#, elixir-autogen, elixir-format
+msgid "Events of the project"
+msgstr "Evenementer vum Projet"
+
+#, elixir-autogen, elixir-format
+msgid "Polls in this dossier"
+msgstr "Ëmfroen an dësem Dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Choose polls"
+msgstr "Ëmfroen auswielen"
+
+#, elixir-autogen, elixir-format
+msgid "No polls in this dossier yet. Choose them below."
+msgstr "Nach keng Ëmfroen an dësem Dossier. Wielt se hei drënner aus."
+
+#, elixir-autogen, elixir-format
+msgid "The project has no polls yet."
+msgstr "De Projet huet nach keng Ëmfroen."
+
+#, elixir-autogen, elixir-format
+msgid "Polls of the project"
+msgstr "Ëmfroe vum Projet"
+
+#, elixir-autogen, elixir-format
+msgid "The dossier now has %{count} event."
+msgid_plural "The dossier now has %{count} events."
+msgstr[0] "Den Dossier huet elo %{count} Evenement."
+msgstr[1] "Den Dossier huet elo %{count} Evenementer."
+
+#, elixir-autogen, elixir-format
+msgid "The dossier now has %{count} poll."
+msgid_plural "The dossier now has %{count} polls."
+msgstr[0] "Den Dossier huet elo %{count} Ëmfro."
+msgstr[1] "Den Dossier huet elo %{count} Ëmfroen."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} event"
+msgid_plural "%{count} events"
+msgstr[0] "%{count} Evenement"
+msgstr[1] "%{count} Evenementer"
+
+#, elixir-autogen, elixir-format
+msgid "Statistics"
+msgstr "Statistik"
+
+#, elixir-autogen, elixir-format
+msgid "Day %{day}"
+msgstr "Dag %{day}"
+
+#, elixir-autogen, elixir-format
+msgid "The first seven days"
+msgstr "Déi éischt siwen Deeg"
+
+#, elixir-autogen, elixir-format
+msgid "Share of the sent emails that were opened or clicked within so many days after sending. Emails sent less than seven days ago still count."
+msgstr "Deel vun de geschéckten E-Mailen, déi bannent esou vill Deeg nom Schécken opgemaach oder ugeklickt goufen. E-Mailen, déi viru manner wéi siwen Deeg geschéckt goufen, zielen och mat."
+
+#, elixir-autogen, elixir-format
+msgid "Clicks per link"
+msgstr "Klicke pro Link"
+
+#, elixir-autogen, elixir-format
+msgid "Share of sent emails"
+msgstr "Deel vun de geschéckten E-Mailen"
+
+#, elixir-autogen, elixir-format
+msgid "No invitations of an event in this dossier were sent yet."
+msgstr "Nach keng Invitatioune vun engem Evenement an dësem Dossier goufe verschéckt."
+
+#, elixir-autogen, elixir-format
+msgid "Nobody was invited to a poll of this dossier yet."
+msgstr "Nach keen ass op eng Ëmfro vun dësem Dossier invitéiert ginn."
+
+#, elixir-autogen, elixir-format
+msgid "Invited"
+msgstr "Invitéiert"
+
+#, elixir-autogen, elixir-format
+msgid "Reply rate"
+msgstr "Äntwertquot"
+
+#, elixir-autogen, elixir-format
+msgid "Attendance rate"
+msgstr "Presenzquot"
+
+#, elixir-autogen, elixir-format
+msgid "Answered"
+msgstr "Geäntwert"
+
+#, elixir-autogen, elixir-format
+msgid "Participation"
+msgstr "Participatioun"
+
+#, elixir-autogen, elixir-format
+msgid "Comparison of the dossiers"
+msgstr "Dossieren am Verglach"
+
+msgid "Templates"
+msgstr "Virlagen"
+
+msgid "Settings"
+msgstr "Astellungen"
+
+msgid "campaign"
+msgid_plural "campaigns"
+msgstr[0] "Campagne"
+msgstr[1] "Campagnen"
+
+#, elixir-autogen, elixir-format
+msgid "Record to keep"
+msgstr "Fir an d’Archiv"
+
+#, elixir-autogen, elixir-format
+msgid "Source code"
+msgstr "Quellcode"
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Wait for the upload to finish."
+msgstr "Waart, bis de Fichier eropgelueden ass."
+
+msgid "Add invitees"
+msgstr "Invitéiert bäisetzen"
+
+msgid "Archived"
+msgstr "Archivéiert"
+
+msgid "Attendance"
+msgstr "Presenz"
+
+msgid "Delete"
+msgstr "Läschen"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Email template"
+msgstr "E-Mail-Virlag"
+
+msgid "Events"
+msgstr "Evenementer"
+
+msgid "Invitations sent"
+msgstr "Invitatioune geschéckt"
+
+msgid "Language of emails"
+msgstr "Sprooch vun den E-Mailen"
+
+msgid "Location"
+msgstr "Plaz"
+
+msgid "Preview"
+msgstr "Virschau"
+
+msgid "Reminders"
+msgstr "Erënnerungen"
+
+msgid "Remove"
+msgstr "Ewechhuelen"
+
+msgid "Save"
+msgstr "Späicheren"
+
+msgid "Time zone"
+msgstr "Zäitzon"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Event changed"
+msgstr "Evenement geännert"
+
+msgid "Event cancelled"
+msgstr "Evenement ofgesot"
+
+msgid "Event archived"
+msgstr "Evenement archivéiert"
+
+msgid "Reminder"
+msgstr "Erënnerung"
+
+msgid "draft"
+msgstr "Brouillon"
+
+msgid "Sent to more recipients"
+msgstr "U méi Empfänger geschéckt"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Event"
+msgstr "Evenement"
+
+msgid "Create layout"
+msgstr "Layout erstellen"
+
+msgid "Manage layouts"
+msgstr "Layoute verwalten"
+
+msgid "Events and polls"
+msgstr "Evenementer an Ëmfroen"
+
+msgid "Project"
+msgstr "Projet"
+
+msgid "%{count} upcoming event"
+msgid_plural "%{count} upcoming events"
+msgstr[0] "%{count} kommend Evenement"
+msgstr[1] "%{count} kommend Evenementer"
+
+msgid "%{count} open poll"
+msgid_plural "%{count} open polls"
+msgstr[0] "%{count} oppen Ëmfro"
+msgstr[1] "%{count} oppen Ëmfroen"
+
+msgid "Sent"
+msgstr "Geschéckt"
+
+msgid "Failed"
+msgstr "Feelgeschloen"
+
+msgid "Messages"
+msgstr "Noriichten"
+
+msgid "Messages to participants"
+msgstr "Noriichten un d’Participanten"
+
+msgid "Trash"
+msgstr "Poubelle"
+
+msgid "Nothing selected."
+msgstr "Näischt ausgewielt."
+
+msgid "%{count} item restored. Its history was not kept."
+msgid_plural "%{count} items restored. Their history was not kept."
+msgstr[0] "%{count} Element zeréckgeholl. Säi Verlaf gouf net gehalen."
+msgstr[1] "%{count} Elementer zeréckgeholl. Hire Verlaf gouf net gehalen."
+
+msgid "%{count} item deleted for good."
+msgid_plural "%{count} items deleted for good."
+msgstr[0] "%{count} Element endgülteg geläscht."
+msgstr[1] "%{count} Elementer endgülteg geläscht."
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Campaign"
+msgstr "Campagne"
+
+msgid "Event draft"
+msgstr "Brouillon vun engem Evenement"
+
+msgid "Contacts"
+msgstr "Kontakter"
+
+msgid "Event drafts"
+msgstr "Brouillone vun Evenementer"
+
+msgid "A contact with the same email address exists already. Delete or change it first, then restore again."
+msgstr "Et gëtt schonn e Kontakt mat der selwechter E-Mail-Adress. Läscht oder ännert e fir d’éischt an huelt en dann nees zeréck."
+
+msgid "The item could not be restored because it clashes with existing data."
+msgstr "D’Element konnt net zeréckgeholl ginn, well et net mat den Daten, déi schonn do sinn, zesummepasst."
+
+msgid "The item is no longer in the trash."
+msgstr "D’Element ass net méi an der Poubelle."
+
+msgid "Kinds of items"
+msgstr "Zorte vun Elementer"
+
+msgid "The trash is empty."
+msgstr "D’Poubelle ass eidel."
+
+msgid "Restore selected"
+msgstr "Ausgewielt zeréckhuelen"
+
+msgid "Delete the selected items for good? This cannot be undone."
+msgstr "Déi ausgewielt Elementer endgülteg läschen? Dat kann een net réckgängeg maachen."
+
+msgid "Delete selected for good"
+msgstr "Ausgewielt endgülteg läschen"
+
+msgid "Item"
+msgstr "Element"
+
+msgid "Kind"
+msgstr "Zort"
+
+msgid "Deleted"
+msgstr "Geläscht"
+
+msgid "Deleted for good in"
+msgstr "Endgülteg geläscht an"
+
+msgid "Restore"
+msgstr "Zeréckhuelen"
+
+msgid "Delete for good"
+msgstr "Endgülteg läschen"
+
+msgid "Delete this item for good? This cannot be undone."
+msgstr "Dëst Element endgülteg läschen? Dat kann een net réckgängeg maachen."
+
+msgid "Nothing of this project goes to the trash. The trash of the project is deleted as well."
+msgstr "Näischt vun dësem Projet kënnt an d’Poubelle. D’Poubelle vum Projet gëtt och geläscht."
+
+msgid "The item exists already and was not restored a second time."
+msgstr "D’Element gëtt et schonn a gouf net nach eng Kéier zeréckgeholl."
+
+msgid "Dossier deleted. Its campaigns stay."
+msgstr "Dossier geläscht. Seng Campagne bleiwen."
+
+msgid "A dossier collects campaigns that belong together, for example all issues of the club newsletter. A campaign can be in several dossiers. Deleting a dossier keeps its campaigns."
+msgstr "En Dossier sammelt Campagnen, déi zesummegehéieren, zum Beispill all Ausgabe vum Newsletter vum Veräin. Eng Campagne kann a méi Dossiere sinn. Wann Dir en Dossier läscht, bleiwe seng Campagnen."
+
+msgid "Delete this dossier? Its campaigns stay. The dossier does not go to the trash."
+msgstr "Dësen Dossier läschen? Seng Campagne bleiwen. Den Dossier kënnt net an d’Poubelle."
+
+msgid "Opened"
+msgstr "Opgemaach"
+
+msgid "Clicked"
+msgstr "Ugeklickt"
+
+msgid "Unsubscribed"
+msgstr "Ofgemellt"
+
+msgid "Statistics of the dossier"
+msgstr "Statistik vum Dossier"
+
+msgid "Campaign statistics of all projects"
+msgstr "Statistik vun de Campagne vun all Projeten"
+
+msgid "Account and info"
+msgstr "Kont an Informatiounen"
+
+msgid "Your session expired. Please sign in again."
+msgstr "Är Sessioun ass ofgelaf. Mellt Iech wgl. nees un."
+
+msgid "Settings saved."
+msgstr "Astellunge gespäichert."
+
+msgid "Project settings"
+msgstr "Astellunge vum Projet"
+
+msgid "General"
+msgstr "Allgemeng"
+
+msgid "Texts"
+msgstr "Texter"
+
+msgid "Language of the interface"
+msgstr "Sprooch vun der Uewerfläch"
+
+msgid "The settings of %{project} are on these pages."
+msgstr "D’Astellunge vun %{project} fannt Dir op dëse Säiten."
+
+msgid "Name and deleting the project"
+msgstr "Numm a Läsche vum Projet"
+
+msgid "Logo, colours and fonts"
+msgstr "Logo, Faarwen a Schrëften"
+
+msgid "Senders"
+msgstr "Ofsender"
+
+msgid "Texts of new emails"
+msgstr "Texter vun neien E-Mailen"
+
+msgid "These texts are used when you start a new visual email. Emails that already exist are not changed."
+msgstr "Dës Texter gi benotzt, wann Dir eng nei visuell E-Mail ufänkt. E-Mailen, déi et scho gëtt, ginn net geännert."
+
+msgid "Language of the texts"
+msgstr "Sprooch vun den Texter"
+
+msgid "Text in the footer"
+msgstr "Text am Footer"
+
+msgid "The link to unsubscribe always follows this text. Leave the field empty to use the standard text in the language above."
+msgstr "De Link fir sech ofzemelle kënnt ëmmer no dësem Text. Loosst d’Feld eidel, fir de Standardtext an der Sprooch hei driwwer ze benotzen."
+
+msgid "Best regards, the committee"
+msgstr "Mat beschte Gréiss, de Comité"
+
+msgid "Added at the end of the text of a new visual email. Line breaks are kept."
+msgstr "Gëtt um Enn vum Text vun enger neier visueller E-Mail bäigesat. Zeilenëmbréch bleiwen erhalen."
+
+msgid "Take your data along"
+msgstr "Huelt Är Date mat"
+
+msgid "A ZIP file with contacts, emails, events, polls and the lists of participants and results as CSV files. It holds personal data, so keep it in a safe place. It is not a backup of the instance."
+msgstr "En ZIP-Fichier mat Kontakter, E-Mailen, Evenementer, Ëmfroen an de Lëschte vun de Participanten a Resultater als CSV-Fichieren. Do sti perséinlech Daten dran, späichert en dofir op enger sécherer Plaz. Dat ass keng Sécherung vun der Installatioun."
+
+msgid "Download the data of this project"
+msgstr "D’Date vun dësem Projet eroflueden"
+
+msgid "The last backup worked"
+msgstr "Déi lescht Sécherung huet geklappt"
+
+msgid "The last backup is too old"
+msgstr "Déi lescht Sécherung ass ze al"
+
+msgid "The last backup failed"
+msgstr "Déi lescht Sécherung huet net geklappt"
+
+msgid "No backup found yet"
+msgstr "Nach keng Sécherung fonnt"
+
+msgid "Backups are not set up"
+msgstr "Sécherunge sinn net ageriicht"
+
+msgid "Last run:"
+msgstr "Leschten Duerchlaf:"
+
+msgid "The last successful backup is more than %{hours} hours old. Check the schedule on the server."
+msgstr "Déi lescht erfollegräich Sécherung ass méi wéi %{hours} Stonnen al. Kontrolléiert den Zäitplang um Server."
+
+msgid "Database"
+msgstr "Datebank"
+
+msgid "Uploads"
+msgstr "Eropgeluede Fichieren"
+
+msgid "The status file does not exist or cannot be read. Run the backup script once."
+msgstr "De Status-Fichier gëtt et net oder e kann net gelies ginn. Loosst de Sécherungsskript eemol lafen."
+
+msgid "Set the variable BACKUP_STATUS_FILE and run the backup script from cron."
+msgstr "Setzt d’Variabel BACKUP_STATUS_FILE a loosst de Sécherungsskript iwwer Cron lafen."
+
+msgid "Sending"
+msgstr "Verschécken"
+
+msgid "Appointments and polls"
+msgstr "Terminer an Ëmfroen"
+
+msgid "Same as the language of the texts"
+msgstr "Wéi d’Sprooch vun den Texter"
+
+msgid "None, ask each time"
+msgstr "Keen, all Kéier froen"
+
+msgid "Europe/Luxembourg (standard)"
+msgstr "Europe/Luxembourg (Standard)"
+
+msgid "A new email starts with the sender and the layout of the previous one. These two settings are used for the first email of the project, and for new events and polls without their own sender."
+msgstr "Eng nei E-Mail fänkt mam Ofsender a mam Layout vun der viregter un. Dës zwou Astellunge gi fir déi éischt E-Mail vum Projet benotzt, an och fir nei Evenementer an Ëmfroen ouni eegenen Ofsender."
+
+msgid "Default sender"
+msgstr "Standard-Ofsender"
+
+msgid "Manage senders"
+msgstr "Ofsender verwalten"
+
+msgid "Default layout"
+msgstr "Standard-Layout"
+
+msgid "New events and polls start with these values. An event type or the previous poll can set its own; existing events and polls are not changed."
+msgstr "Nei Evenementer an Ëmfroe fänke mat dëse Wäerter un. Eng Zort vun Evenement oder déi vireg Ëmfro kann eege festleeën; bestoend Evenementer an Ëmfroe ginn net geännert."
+
+msgid "Language of invitations and reply pages"
+msgstr "Sprooch vun Invitatiounen an Äntwertsäiten"
+
+msgid "Default sender and layout"
+msgstr "Standard-Ofsender a Standard-Layout"
+
+msgid "Time zone and language of events and polls"
+msgstr "Zäitzon a Sprooch vun Evenementer an Ëmfroen"
+
+msgid "Demo"
+msgstr "Demo"
+
+msgid "No emails are sent in the demo."
+msgstr "An der Demo gi keng E-Maile geschéckt."
+
+msgid "Progress"
+msgstr "Fortschrëtt"
+
+#, elixir-autogen, elixir-format
+msgid "A dossier collects what belongs together, for example the emails, the event and the poll of a general assembly. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr "En Dossier sammelt, wat zesummegehéiert, zum Beispill d’E-Mailen, d’Evenement an d’Ëmfro vun enger Generalversammlung. En Element kann a méi Dossiere sinn. Wann Dir en Dossier läscht, bleift alles, wat dran ass."
+
+#, elixir-autogen, elixir-format
+msgid "Clicks"
+msgstr "Klicken"
+
+#, elixir-autogen, elixir-format
+msgid "Emails with a click"
+msgstr "E-Maile mat engem Klick"
+
+#, elixir-autogen, elixir-format
+msgid "These texts are used when you start a new visual email, and at the end of the emails of events and polls without their own template. Emails that already exist are not changed."
+msgstr "Dës Texter gi benotzt, wann Dir eng nei visuell E-Mail ufänkt, an um Enn vun den E-Maile vun Evenementer an Ëmfroen ouni eege Virlag. E-Mailen, déi et scho gëtt, ginn net geännert."
+
+#, elixir-autogen, elixir-format
+msgid "Added at the end of the text of a new visual email and of the emails of events and polls. Line breaks are kept."
+msgstr "Gëtt um Enn vum Text vun enger neier visueller E-Mail an um Enn vun den E-Maile vun Evenementer an Ëmfroe bäigesat. Zeilenëmbréch bleiwen erhalen."
+
+#, elixir-autogen, elixir-format
+msgid "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+msgstr "Dës Säit weist nëmmen, ob déi automatesch Sécherung geklappt huet. Sécherunge ginn um Server gemaach an do vum Administrateur zeréckgespillt, net an EventLetter. D’Uleedung steet am Fichier docs/backup.md vum Projet."
+
+#, elixir-autogen, elixir-format
+msgid "What you can do yourself"
+msgstr "Wat Dir selwer maache kënnt"
+
+#, elixir-autogen, elixir-format
+msgid "Download the data of one project as a ZIP file with CSV files of contacts, emails, events, polls and participants: in the project settings, tab \"General\", \"Download the data of this project\"."
+msgstr "Luet d’Date vun engem Projet als ZIP-Fichier mat CSV-Fichiere vu Kontakter, E-Mailen, Evenementer, Ëmfroen a Participanten erof: an den Astellunge vum Projet, Reider „Allgemeng“, „D’Date vun dësem Projet eroflueden“."
+
+#, elixir-autogen, elixir-format
+msgid "That file is not a complete backup: images, layouts, senders and settings are missing."
+msgstr "Dëse Fichier ass keng komplett Sécherung: Biller, Layouten, Ofsender an Astellunge feelen."
+
+#, elixir-autogen, elixir-format
+msgid "Contacts can be imported again from a CSV file, on the page \"Contacts\". The export of a project cannot be imported as a whole."
+msgstr "Kontakter kënnen nees aus engem CSV-Fichier importéiert ginn, op der Säit „Kontakter“. Den Export vun engem Projet kann net als Ganzt importéiert ginn."
+
+#, elixir-autogen, elixir-format
+msgid "New versions and what changed in them:"
+msgstr "Nei Versiounen a wat sech do geännert huet:"
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter releases"
+msgstr "Versioune vun EventLetter"
+
+msgid "Account"
+msgstr "Kont"
+
+msgid "Types"
+msgstr "Zorten"
+
+msgid "All areas"
+msgstr "All Beräicher"
+
+msgid "Next event"
+msgstr "Nächst Evenement"
+
+msgid "The invitations have not been sent yet."
+msgstr "D’Invitatioune sinn nach net geschéckt."
+
+msgid "Everyone has answered."
+msgstr "Jiddereen huet geäntwert."
+
+msgid "What would you like to do?"
+msgstr "Wat wëllt Dir maachen?"
+
+msgid "Activity"
+msgstr "Aktivitéit"
+
+msgid "What is coming up?"
+msgstr "Wat steet un?"
+
+msgid "New"
+msgstr "Nei"
+
+msgid "Write a newsletter"
+msgstr "En Newsletter schreiwen"
+
+msgid "Send an invitation"
+msgstr "Eng Invitatioun schécken"
+
+msgid "Find a date"
+msgstr "En Termin fannen"
+
+msgid "Campaign “%{subject}” sent"
+msgstr "Campagne „%{subject}“ verschéckt"
+
+msgid "%{name} accepted “%{title}”"
+msgstr "%{name} huet fir „%{title}“ zougesot"
+
+msgid "%{name} declined “%{title}”"
+msgstr "%{name} huet fir „%{title}“ ofgesot"
+
+msgid "%{name} replied to “%{title}”"
+msgstr "%{name} huet op „%{title}“ geäntwert"
+
+msgid "%{answered} of %{total} have answered, 1 answer is missing."
+msgid_plural "%{answered} of %{total} have answered, %{count} answers are missing."
+msgstr[0] "%{answered} vun %{total} hu geäntwert, 1 Äntwert feelt."
+msgstr[1] "%{answered} vun %{total} hu geäntwert, %{count} Äntwerte feelen."
+
+msgid "open poll"
+msgid_plural "open polls"
+msgstr[0] "oppen Ëmfro"
+msgstr[1] "oppen Ëmfroen"
+
+msgid "Poll “%{title}”: 1 answer"
+msgid_plural "Poll “%{title}”: %{count} answers"
+msgstr[0] "Ëmfro „%{title}“: 1 Äntwert"
+msgstr[1] "Ëmfro „%{title}“: %{count} Äntwerten"
+
+msgid "None planned"
+msgstr "Näischt geplangt"
+
+msgid "Last email"
+msgstr "Lescht E-Mail"
+
+msgid "None sent yet"
+msgstr "Nach näischt geschéckt"
+
+msgid "Dossier"
+msgid_plural "Dossiers"
+msgstr[0] "Dossier"
+msgstr[1] "Dossieren"
+
+msgid "What is new in version %{version}"
+msgstr "Wat ass nei an der Versioun %{version}"
+
+#, elixir-autogen, elixir-format
+msgid "Created"
+msgstr "Erstallt"
+
+#, elixir-autogen, elixir-format
+msgid "Times in"
+msgstr "Auerzäiten an"
+
+#, elixir-autogen, elixir-format
+msgid "Files without a preview"
+msgstr "Fichieren ouni Virschau"
+
+#, elixir-autogen, elixir-format
+msgid "These files cannot be shown page by page. They are attached to this PDF."
+msgstr "Dës Fichiere kënnen net Säit fir Säit gewise ginn. Si sinn un dëse PDF ugehaangen."
+
+#, elixir-autogen, elixir-format
+msgid "Sent at"
+msgstr "Geschéckt um"
+
+#, elixir-autogen, elixir-format
+msgid "Segment"
+msgstr "Grupp"
+
+#, elixir-autogen, elixir-format
+msgid "Reply by"
+msgstr "Äntwert bis"
+
+#, elixir-autogen, elixir-format
+msgid "Places"
+msgstr "Plazen"
+
+#, elixir-autogen, elixir-format
+msgid "Sent at %{time} to %{count} people"
+msgstr "Den %{time} un %{count} Persoune geschéckt"
+
+#, elixir-autogen, elixir-format
+msgid "Invitation email"
+msgstr "E-Mail mat der Invitatioun"
+
+#, elixir-autogen, elixir-format
+msgid "Emails sent"
+msgstr "Geschéckt E-Mailen"
+
+#, elixir-autogen, elixir-format
+msgid "Answers until"
+msgstr "Äntwerte bis"
+
+#, elixir-autogen, elixir-format
+msgid "Fixed date"
+msgstr "Festgeluechten Termin"
+
+#, elixir-autogen, elixir-format
+msgid "Result"
+msgstr "Resultat"
+
+#, elixir-autogen, elixir-format
+msgid "Preview text"
+msgstr "Virschautext"
+
+#, elixir-autogen, elixir-format
+msgid "The text as written for a sample recipient. The original with its layout is attached to this PDF as an HTML file."
+msgstr "Den Text, wéi en un e Beispill-Empfänger geschriwwe gëtt. D’Original mat sengem Layout hänkt als HTML-Fichier un dësem PDF."
+
+#, elixir-autogen, elixir-format
+msgid "not tracked"
+msgstr "net erfaasst"
+
+#, elixir-autogen, elixir-format
+msgid "Time"
+msgstr "Auerzäit"
+
+#, elixir-autogen, elixir-format
+msgid "Change"
+msgstr "Ännerung"
+
+#, elixir-autogen, elixir-format
+msgid "Changes of single replies, not listed: %{count}"
+msgstr "Ännerungen un eenzelen Äntwerten, net opgelëscht: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "People added"
+msgstr "Persoune bäigesat"
+
+#, elixir-autogen, elixir-format
+msgid "Changes sent"
+msgstr "Ännerunge geschéckt"
+
+#, elixir-autogen, elixir-format
+msgid "Reminders sent"
+msgstr "Erënnerunge geschéckt"
+
+#, elixir-autogen, elixir-format
+msgid "Message sent"
+msgstr "Noriicht geschéckt"
+
+#, elixir-autogen, elixir-format
+msgid "File added"
+msgstr "Fichier bäigesat"
+
+#, elixir-autogen, elixir-format
+msgid "File removed"
+msgstr "Fichier ewechgeholl"
+
+#, elixir-autogen, elixir-format
+msgid "Cancellation"
+msgstr "Ofso"
+
+#, elixir-autogen, elixir-format
+msgid "Confirmation"
+msgstr "Bestätegung"
+
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr "Noriicht"
+
+#, elixir-autogen, elixir-format
+msgid "Date fixed"
+msgstr "Termin festgeluecht"
+
+#, elixir-autogen, elixir-format
+msgid "Date changed"
+msgstr "Termin geännert"
+
+#, elixir-autogen, elixir-format
+msgid "Last name"
+msgstr "Familljennumm"
+
+#, elixir-autogen, elixir-format
+msgid "Not sent yet"
+msgstr "Nach net geschéckt"
+
+#, elixir-autogen, elixir-format
+msgid "personal link"
+msgstr "perséinleche Link"
+
+#, elixir-autogen, elixir-format
+msgid "Licence and notices"
+msgstr "Lizenz an Hiweiser"
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter is free software under the GNU Affero General Public License, version 3 or later. You may use, change and pass it on under the terms of that licence."
+msgstr "EventLetter ass fräi Software ënner der GNU Affero General Public License, Versioun 3 oder méi spéit. Dir däerft se no de Bedéngunge vun där Lizenz benotzen, änneren a weiderginn."
+
+#, elixir-autogen, elixir-format
+msgid "Based on Keila, copyright © Pentacent (Philipp Schmieder) and the Keila contributors"
+msgstr "Baséiert op Keila, Copyright © Pentacent (Philipp Schmieder) an d’Leit, déi u Keila matschaffen"
+
+#, elixir-autogen, elixir-format
+msgid "This program is distributed in the hope that it will be useful, but without any warranty, without even the implied warranty of merchantability or fitness for a particular purpose."
+msgstr "Dëse Programm gëtt an der Hoffnung verdeelt, datt en nëtzlech ass, awer ouni all Garantie, och ouni déi stëllschweigend Garantie, datt e sech verkafe léisst oder fir e bestëmmten Zweck daagt."
+
+#, elixir-autogen, elixir-format
+msgid "Read the licence"
+msgstr "D’Lizenz liesen"
+
+#, elixir-autogen, elixir-format
+msgid "Notices about included software"
+msgstr "Hiweiser zur matgeliwwerter Software"
+
+#, elixir-autogen, elixir-format
+msgid "Not allowed"
+msgstr "Net erlaabt"
+
+#, elixir-autogen, elixir-format
+msgid "Members"
+msgstr "Memberen"
+
+#, elixir-autogen, elixir-format
+msgid "Editing"
+msgstr "Redaktioun"
+
+#, elixir-autogen, elixir-format
+msgid "Helping"
+msgstr "Hëllefer"
+
+#, elixir-autogen, elixir-format
+msgid "Reading"
+msgstr "Liesen"
+
+#, elixir-autogen, elixir-format
+msgid "Everything, also sending and the settings."
+msgstr "Alles, och d’Verschécken an d’Astellungen."
+
+#, elixir-autogen, elixir-format
+msgid "Prepares emails, events and polls and sends test emails. Does not send to the recipients."
+msgstr "Preparéiert E-Mailen, Evenementer an Ëmfroen a schéckt Test-E-Mailen. Schéckt näischt un d’Empfänger."
+
+#, elixir-autogen, elixir-format
+msgid "Sees replies and participant lists and records attendance."
+msgstr "Gesäit d’Äntwerten an d’Participantelëschten an notéiert d’Presenz."
+
+#, elixir-autogen, elixir-format
+msgid "Sees numbers, sent emails and the archive."
+msgstr "Gesäit Zuelen, geschéckt E-Mailen an d’Archiv."
+
+#, elixir-autogen, elixir-format
+msgid "Member added."
+msgstr "Member bäigesat."
+
+#, elixir-autogen, elixir-format
+msgid "Member removed."
+msgstr "Member ewechgeholl."
+
+#, elixir-autogen, elixir-format
+msgid "There is no account with this email address. Create the user first."
+msgstr "Et gëtt kee Kont mat dëser E-Mail-Adress. Erstellt fir d’éischt de Benotzer."
+
+#, elixir-autogen, elixir-format
+msgid "This user is already a member of the project."
+msgstr "Dëse Benotzer ass schonn e Member vum Projet."
+
+#, elixir-autogen, elixir-format
+msgid "A project needs at least one responsible member."
+msgstr "E Projet brauch op d’mannst ee verantwortleche Member."
+
+#, elixir-autogen, elixir-format
+msgid "This user is not a member of the project."
+msgstr "Dëse Benotzer ass kee Member vum Projet."
+
+#, elixir-autogen, elixir-format
+msgid "Only administrators add members."
+msgstr "Nëmmen d’Administrateure setze Membere bäi."
+
+#, elixir-autogen, elixir-format
+msgid "Role of %{email}"
+msgstr "Roll vun %{email}"
+
+#, elixir-autogen, elixir-format
+msgid "Remove %{email} from the project?"
+msgstr "%{email} aus dem Projet ewechhuelen?"
+
+#, elixir-autogen, elixir-format
+msgid "Add a member"
+msgstr "E Member bäisetzen"
+
+#, elixir-autogen, elixir-format
+msgid "Email address of the user"
+msgstr "E-Mail-Adress vum Benotzer"
+
+#, elixir-autogen, elixir-format
+msgid "Role"
+msgstr "Roll"
+
+#, elixir-autogen, elixir-format
+msgid "The user needs an account. Administrators create accounts."
+msgstr "De Benotzer brauch e Kont. D’Konte gi vun Administrateuren erstallt."
+
+#, elixir-autogen, elixir-format
+msgid "Add"
+msgstr "Bäisetzen"
+
+#, elixir-autogen, elixir-format
+msgid "Meeting point"
+msgstr "Treffpunkt"
+
+#, elixir-autogen, elixir-format
+msgid "Organised by"
+msgstr "Organiséiert vun"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible for personal data"
+msgstr "Responsabel fir perséinlech Daten"
+
+#, elixir-autogen, elixir-format
+msgid "Both are shown on the public registration form of events."
+msgstr "Béid stinn um ëffentlechen Umeldungsformulaire vun den Evenementer."
+
+#, elixir-autogen, elixir-format
+msgid "%{what} exported (%{purpose})"
+msgstr "%{what} exportéiert (%{purpose})"
+
+#, elixir-autogen, elixir-format
+msgid "Accounting"
+msgstr "Ofrechnung"
+
+#, elixir-autogen, elixir-format
+msgid "Administration"
+msgstr "Administratioun"
+
+#, elixir-autogen, elixir-format
+msgid "All data of the project"
+msgstr "All d’Date vum Projet"
+
+#, elixir-autogen, elixir-format
+msgid "Also lists of people"
+msgstr "Och Lëschte mat Persounen"
+
+#, elixir-autogen, elixir-format
+msgid "Answer rate in %"
+msgstr "Bedeelegung a %"
+
+#, elixir-autogen, elixir-format
+msgid "As the instance allows: %{level}"
+msgstr "Wéi d’Installatioun et erlaabt: %{level}"
+
+#, elixir-autogen, elixir-format
+msgid "Attendance rate in %"
+msgstr "Presenzquot a %"
+
+#, elixir-autogen, elixir-format
+msgid "Contact groups"
+msgstr "Kontaktgruppen"
+
+#, elixir-autogen, elixir-format
+msgid "Create campaign"
+msgstr "Campagne erstellen"
+
+#, elixir-autogen, elixir-format
+msgid "Create contact"
+msgstr "Kontakt erstellen"
+
+#, elixir-autogen, elixir-format
+msgid "Create form"
+msgstr "Formulaire erstellen"
+
+#, elixir-autogen, elixir-format
+msgid "Data"
+msgstr "Daten"
+
+#, elixir-autogen, elixir-format
+msgid "Days a deleted item stays in the trash"
+msgstr "Deeg, déi e geläscht Element an der Poubelle bleift"
+
+#, elixir-autogen, elixir-format
+msgid "Dossiers (optional)"
+msgstr "Dossieren (fakultativ)"
+
+#, elixir-autogen, elixir-format
+msgid "Email campaigns"
+msgstr "E-Mail-Campagnen"
+
+#, elixir-autogen, elixir-format
+msgid "Email layouts"
+msgstr "E-Mail-Layouten"
+
+#, elixir-autogen, elixir-format
+msgid "Empty means %{days} days, the longest this instance allows."
+msgstr "Eidel heescht %{days} Deeg, méi laang erlaabt dës Installatioun net."
+
+#, elixir-autogen, elixir-format
+msgid "Exports changed from \"%{old}\" to \"%{new}\""
+msgstr "Exporter vun „%{old}“ op „%{new}“ geännert"
+
+#, elixir-autogen, elixir-format
+msgid "Exports of this project"
+msgstr "Exporter vun dësem Projet"
+
+#, elixir-autogen, elixir-format
+msgid "Help and info"
+msgstr "Hëllef an Informatiounen"
+
+#, elixir-autogen, elixir-format
+msgid "If need be"
+msgstr "Wann et muss sinn"
+
+#, elixir-autogen, elixir-format
+msgid "Instance statistics"
+msgstr "Statistike vun der Installatioun"
+
+#, elixir-autogen, elixir-format
+msgid "Link"
+msgstr "Link"
+
+#, elixir-autogen, elixir-format
+msgid "Links"
+msgstr "Linken"
+
+#, elixir-autogen, elixir-format
+msgid "Lists of people are not exported in this project."
+msgstr "An dësem Projet gi keng Lëschte mat Persounen exportéiert."
+
+#, elixir-autogen, elixir-format
+msgid "Log of exports"
+msgstr "Protokoll vun den Exporter"
+
+#, elixir-autogen, elixir-format
+msgid "My account"
+msgstr "Mäi Kont"
+
+#, elixir-autogen, elixir-format
+msgid "Name of the new dossier"
+msgstr "Numm vum neien Dossier"
+
+#, elixir-autogen, elixir-format
+msgid "Needed to allow more than before: I know that exported files then contain more data, up to names, email addresses and replies of people, and that the club is responsible for these files."
+msgstr "Néideg, fir méi wéi bis elo z’erlaben: Mir ass kloer, datt exportéiert Fichieren dann méi Daten enthalen, bis hin zu Nimm, E-Mail-Adressen an Äntwerte vu Persounen, an datt de Veräin fir dës Fichiere verantwortlech ass."
+
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr "Nee"
+
+#, elixir-autogen, elixir-format
+msgid "No exports"
+msgstr "Keng Exporter"
+
+#, elixir-autogen, elixir-format
+msgid "No reply yet"
+msgstr "Nach keng Äntwert"
+
+#, elixir-autogen, elixir-format
+msgid "Not invited yet"
+msgstr "Nach net invitéiert"
+
+#, elixir-autogen, elixir-format
+msgid "Nothing yet."
+msgstr "Nach näischt."
+
+#, elixir-autogen, elixir-format
+msgid "Numbers and contents only"
+msgstr "Nëmmen Zuelen an Inhalter"
+
+#, elixir-autogen, elixir-format
+msgid "Numbers as a table"
+msgstr "Zuelen als Tabell"
+
+#, elixir-autogen, elixir-format
+msgid "Option"
+msgstr "Optioun"
+
+#, elixir-autogen, elixir-format
+msgid "Organise emails, events and polls together. An item can be in several dossiers. Deleting a dossier keeps what is in it."
+msgstr "E-Mailen, Evenementer an Ëmfroen zesummen organiséieren. En Element kann a méi Dossiere sinn. Wann een en Dossier läscht, bleift säin Inhalt erhalen."
+
+#, elixir-autogen, elixir-format
+msgid "Participant list"
+msgstr "Participantelëscht"
+
+#, elixir-autogen, elixir-format
+msgid "People"
+msgstr "Persounen"
+
+#, elixir-autogen, elixir-format
+msgid "Please choose what the list is for."
+msgstr "Wielt wgl. aus, fir wat d’Lëscht ass."
+
+#, elixir-autogen, elixir-format
+msgid "Please confirm that exports may contain more data."
+msgstr "Bestätegt wgl., datt d’Exporter méi Daten enthalen däerfen."
+
+#, elixir-autogen, elixir-format
+msgid "Poll results"
+msgstr "Resultat vun der Ëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "Project design"
+msgstr "Design vum Projet"
+
+#, elixir-autogen, elixir-format
+msgid "Proof"
+msgstr "Beleeg"
+
+#, elixir-autogen, elixir-format
+msgid "Removed by the organiser"
+msgstr "Vun der Organisatioun ewechgeholl"
+
+#, elixir-autogen, elixir-format
+msgid "Replied"
+msgstr "Geäntwert"
+
+#, elixir-autogen, elixir-format
+msgid "Reply rate in %"
+msgstr "Äntwertquot a %"
+
+#, elixir-autogen, elixir-format
+msgid "Sent at (UTC)"
+msgstr "Geschéckt um (UTC)"
+
+#, elixir-autogen, elixir-format
+msgid "Share of sent emails in %"
+msgstr "Deel vun de geschéckten E-Mailen a %"
+
+#, elixir-autogen, elixir-format
+msgid "The new dossier \"%{name}\" could not be created. A name has at most 80 characters."
+msgstr "Den neien Dossier „%{name}“ konnt net erstallt ginn. En Numm huet héchstens 80 Zeechen."
+
+#, elixir-autogen, elixir-format
+msgid "This project does not export lists of people."
+msgstr "Dëse Projet exportéiert keng Lëschte mat Persounen."
+
+#, elixir-autogen, elixir-format
+msgid "What is the list for?"
+msgstr "Fir wat ass d’Lëscht?"
+
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr "Jo"

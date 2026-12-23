@@ -11,7 +11,7 @@ defmodule KeilaWeb.CampaignSendGuard do
   import Phoenix.LiveView, only: [attach_hook: 4]
   alias Keila.Roles
 
-  @sending ["send", "schedule", "unschedule"]
+  @sending ["review", "send", "schedule", "unschedule"]
   # What leaves a campaign as it is.
   @harmless ["send-preview", "dismiss-preview-error"]
 

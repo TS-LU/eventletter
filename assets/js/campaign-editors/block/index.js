@@ -3,6 +3,7 @@ import Header from "@editorjs/header"
 import List from "@editorjs/nested-list"
 import Quote from "@editorjs/quote"
 import DOMPurify from "dompurify"
+import { insertIntoInput, registerInsertTarget } from "../../editor/insert-at-cursor.js"
 import Button from "./blocks/button"
 import Image from "./blocks/image"
 import Layout from "./blocks/layout"
@@ -11,6 +12,7 @@ import SocialIcons from "./blocks/social-icons"
 import Alignment from "./tools/alignment"
 import TextColor from "./tools/text-color"
 import AlignmentTune from "./tunes/alignment"
+import { insertEditorBlocks } from "./insert-blocks"
 
 const sanitizeConfig = {
   ADD_ATTR: ["target"],
@@ -139,6 +141,33 @@ export default class BlockEditor {
       })
     })
 
+    // Eventletter: insert text at the cursor. The buttons can take the focus
+    // when the keyboard is used, so the last selection is remembered.
+    let lastRange = null
+    let lastField = null
+    const rememberRange = () => {
+      const selection = document.getSelection()
+      if (!selection.rangeCount || !place.contains(selection.anchorNode)) return
+      lastRange = selection.getRangeAt(0).cloneRange()
+    }
+    document.addEventListener("selectionchange", rememberRange)
+    place.addEventListener("focusin", (event) => {
+      lastField = event.target.matches("input, textarea") ? event.target : null
+    })
+    registerInsertTarget(place, (text) => {
+      if (lastField?.isConnected) return insertIntoInput(lastField, text)
+      rememberRange()
+      if (!lastRange || !place.contains(lastRange.startContainer)) return false
+      const node = lastRange.startContainer
+      const editable = (node instanceof Element ? node : node.parentElement).closest("[contenteditable=true]")
+      if (!editable) return false
+      editable.focus()
+      const selection = document.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(lastRange)
+      return document.execCommand("insertText", false, text)
+    })
+
     // NOTE: This variable keeps track of whether
     // we've manually opened or closed the toolbar.
     // This is necessary because the API doesn't expose
@@ -154,5 +183,8 @@ export default class BlockEditor {
       if (!maybeOpen) editor.toolbar.open()
       maybeOpen = true
     })
+
+    // Eventletter: insert blocks, such as an event
+    insertEditorBlocks(editor, place)
   }
 }

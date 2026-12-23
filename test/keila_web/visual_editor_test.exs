@@ -107,7 +107,7 @@ defmodule KeilaWeb.VisualEditorTest do
       assert body =~ "Eis Fousszeil"
       assert body =~ "Ofmellen"
       assert body =~ "Moien {{ contact.first_name }}"
-      assert body =~ "Schreif hei däin Text."
+      assert body =~ "Schreift hei Ären Text."
       assert body =~ "Beschte Gruss<br/>De Comité"
       assert {:ok, _} = Mjml.to_html(body)
     end
@@ -115,7 +115,8 @@ defmodule KeilaWeb.VisualEditorTest do
     test "without a footer text the standard text comes in the language of the project" do
       club = %{VisualEditor.club(nil) | language: "lb"}
 
-      assert VisualEditor.starter_body(club) =~ "Du kriss dës E-Mail, well du dech ugemellt hues."
+      assert VisualEditor.starter_body(club) =~
+               "Dir kritt dës E-Mail, well Dir Iech ugemellt hutt."
     end
 
     test "the club settings are valid JSON" do
@@ -134,7 +135,7 @@ defmodule KeilaWeb.VisualEditorTest do
       body =
         Gettext.with_locale(KeilaWeb.Gettext.Backend, "lb", fn -> VisualEditor.starter_body() end)
 
-      assert body =~ "Du kriss dës E-Mail, well du dech ugemellt hues."
+      assert body =~ "Dir kritt dës E-Mail, well Dir Iech ugemellt hutt."
       assert body =~ "Ofmellen"
     end
 

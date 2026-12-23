@@ -19,6 +19,10 @@ no person.
 
 Each is offered as XLSX (one sheet per table) and CSV (UTF-8 with byte order
 mark, comma, one file; several tables follow each other under their names).
+Of an [open date poll](polls.md#open-date-polls) these numbers are only how
+many answered, below five as "fewer than 5", and the chosen date, because the
+answers are deleted and the file may be kept.
+
 Text is written as text, so nothing a person typed becomes a formula. The file
 name says what it holds, with the id of the item and the date of the download.
 Percentages have one decimal place.
@@ -52,6 +56,10 @@ what the list is for. Each download is written to the export log.
 
 - Participant list of an event
 - Results of a date poll with the invited people
-- ZIP file with the data of a project ([backup](backup.md#export-of-a-project))
+- Answers to an open date poll, with the names or initials and without email
+  addresses. The first line says by when the file has to be deleted, which is
+  the day on which the answers are deleted here.
+- ZIP file with the data of a project ([backup](backup.md#export-of-a-project)).
+  It leaves out the answers to open date polls.
 
 The contact export of Keila is separate and does not follow these rules.

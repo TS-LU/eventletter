@@ -41,6 +41,41 @@
     </div>
 
     <div class="form-row">
+      {label(
+        f,
+        :poll_retention_months,
+        dgettext("eventletter", "Months until the names and answers of a poll are deleted")
+      )}
+      <%= with_validation(f, :poll_retention_months) do %>
+        {number_input(f, :poll_retention_months,
+          min: 1,
+          max: Keila.Polls.Retention.max_months(),
+          class: "text-black min-h-[2.75rem]"
+        )}
+      <% end %>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Counted from the end of the poll, or from the last answer if it has no end. For a helper list the time never starts before its last shift. An anonymous poll without an end has to be closed first. After that time the names and answers are deleted for good. The title, the chosen date and the numbers stay. This also applies to polls that have already ended. Open date polls have their own period."
+        )}
+        {dgettext("eventletter", "Empty means that they stay until somebody deletes them.")}
+      </p>
+      <p
+        :if={is_nil(@changeset.data.poll_retention_months)}
+        id="poll-retention-missing"
+        class="text-sm text-amber-400"
+        role="note"
+      >
+        {dngettext(
+          "eventletter",
+          "This project has no period yet, so the names and answers stay without a limit. Keep them only as long as you need them; new projects start with %{count} month.",
+          "This project has no period yet, so the names and answers stay without a limit. Keep them only as long as you need them; new projects start with %{count} months.",
+          Keila.Polls.Retention.default_months()
+        )}
+      </p>
+    </div>
+
+    <div class="form-row">
       {label(f, :tracking_level, dgettext("eventletter", "What is measured in newsletters"))}
       <%= with_validation(f, :tracking_level) do %>
         {select(

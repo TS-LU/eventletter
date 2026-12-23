@@ -15,14 +15,14 @@ defmodule KeilaWeb.TrashView do
   def kind_label(:contact), do: dgettext("eventletter", "Contact")
   def kind_label(:campaign), do: dgettext("eventletter", "Campaign")
   def kind_label(:event), do: dgettext("eventletter", "Event draft")
-  def kind_label(:poll), do: dgettext("eventletter", "Poll draft")
+  def kind_label(:poll), do: dgettext("eventletter", "Poll")
 
   @spec kind_filter_label(atom() | nil) :: String.t()
   def kind_filter_label(nil), do: dgettext("eventletter", "All")
   def kind_filter_label(:contact), do: dgettext("eventletter", "Contacts")
   def kind_filter_label(:campaign), do: dgettext("eventletter", "Campaigns")
   def kind_filter_label(:event), do: dgettext("eventletter", "Event drafts")
-  def kind_filter_label(:poll), do: dgettext("eventletter", "Poll drafts")
+  def kind_filter_label(:poll), do: dgettext("eventletter", "Polls")
 
   @doc "Days until an entry is deleted for good, at least 0."
   @spec days_left(Entry.t(), DateTime.t()) :: non_neg_integer()

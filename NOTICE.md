@@ -97,6 +97,10 @@ Leandro Pereira), which uses the Rust library
 the comrak contributors). Its precompiled library is fetched when the image is
 built.
 
+Recurring entries of a calendar are worked out with
+[ical](https://github.com/expothecary/ical) 3.2.2 (MIT, Louis Pilfold, Aaron
+Seigo, Max Salminen and contributors).
+
 ## License
 
 EventLetter, including all changes, is licensed under the GNU Affero General

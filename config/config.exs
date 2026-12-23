@@ -33,9 +33,11 @@ config :keila, Keila.Files.StorageAdapters.Local,
 config :esbuild,
   version: "0.17.11",
   default: [
-    # Eventletter: the visual editor and its fill-in mode (ADR 0017) are bundles of their own
+    # Eventletter: the visual editor and its fill-in mode (ADR 0017), passkeys,
+    # the button that copies a link and the button that compares a calendar are
+    # bundles of their own
     args:
-      ~w(js/app.js js/visual-editor.js js/fill-in.js js/passkey.js --bundle --target=es2016 --outdir=../priv/static/js),
+      ~w(js/app.js js/visual-editor.js js/fill-in.js js/passkey.js js/copy-link.js js/calendar-check.js --bundle --target=es2016 --outdir=../priv/static/js),
     cd: Path.expand("../assets", __DIR__),
     env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
   ]
@@ -75,6 +77,21 @@ config :keila, Keila.Mailings.SenderAdapters,
     Keila.Mailings.SenderAdapters.Shared.SES
   ]
 
+# Eventletter: open date polls. On purpose there is no environment variable
+# for them.
+config :keila, Keila.Polls.Open, enabled: true
+
+# The module with the privacy notice of open date polls. Without one, their
+# public page takes no answers, see KeilaWeb.OpenPollNotice.
+config :keila, KeilaWeb.OpenPollNotice, texts: KeilaWeb.OpenPollNotice.Texts
+
+# Eventletter: comparing a date poll with a personal calendar (ADR 0038) is off
+# until whoever runs the instance switches it on with POLLS_CALENDAR_CHECK.
+config :keila, Keila.Polls.CalendarCheck, enabled: false
+
+# Counters of requests are kept for less than a day. The longest window is an hour.
+config :ex_rated, timeout: 23 * 60 * 60 * 1_000
+
 config :keila, Keila.Accounts,
   # Disable sending quotas by default
   credits_enabled: false
@@ -93,7 +110,7 @@ config :phoenix, :json_library, Jason
 # tokens out of the request log ("[FILTERED]"). Keys are matched by substring.
 config :phoenix,
        :filter_parameters,
-       ~w(password code secret token recovery hmac api_key access_key)
+       ~w(password code secret token recovery hmac api_key access_key calendar_url)
 
 config :keila, Oban,
   queues: [
@@ -118,15 +135,23 @@ config :keila, Oban,
        {"*/5 * * * *", Keila.Polls.OrganizerNoticeWorker},
        # Eventletter: remove expired open registrations (ADR 0031)
        {"7 * * * *", Keila.Events.RegistrationPurgeWorker},
+       # Eventletter: delete the answers of open polls after their time
+       {"37 * * * *", Keila.Polls.OpenPurgeWorker},
        # Eventletter: erase registrations after the retention period (ADR 0032)
        {"20 3 * * *", Keila.Events.RetentionWorker},
+       # Eventletter: delete the answers of polls after the period of the project
+       {"25 3 * * *", Keila.Polls.RetentionWorker},
        {"30 2 * * *", Keila.Events.SeriesWorker},
        # Eventletter: empty expired trash entries (ADR 0015)
        {"45 2 * * *", Keila.Trash.PurgeWorker},
+       # Eventletter: history of polls after twelve months
+       {"55 2 * * *", Keila.Polls.HistoryPurgeWorker},
        # Eventletter: reduce old opens and clicks to sums
        {"15 3 * * *", Keila.Tracking.RetentionWorker},
        # Eventletter: history of instance keys (ADR 0036)
-       {"35 3 * * *", Keila.InstanceKeys.PurgeWorker}
+       {"35 3 * * *", Keila.InstanceKeys.PurgeWorker},
+       # Eventletter: log of backup downloads (ADR 0024)
+       {"40 3 * * *", Keila.BackupDownload.PurgeWorker}
      ]}
   ]
 

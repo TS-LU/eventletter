@@ -15,12 +15,12 @@ msgstr ""
 msgid "%{remaining} / %{total} credits"
 msgstr ""
 
-#: lib/keila_web/templates/user_admin/index.html.heex:26
+#: lib/keila_web/templates/user_admin/index.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Activation"
 msgstr ""
 
-#: lib/keila_web/templates/user_admin/index.html.heex:54
+#: lib/keila_web/templates/user_admin/index.html.heex:55
 #: lib/keila_web/templates/user_admin/show_credits.html.heex:26
 #: lib/keila_web/templates/user_admin/show_credits.html.heex:85
 #, elixir-autogen, elixir-format
@@ -32,7 +32,7 @@ msgstr ""
 msgid "Administer Credits for %{email}"
 msgstr ""
 
-#: lib/keila_web/controllers/user_admin_controller.ex:25
+#: lib/keila_web/controllers/user_admin_controller.ex:26
 #, elixir-autogen, elixir-format
 msgid "Administrate Users"
 msgstr ""
@@ -47,12 +47,12 @@ msgstr ""
 msgid "Campaigns associated with this sender will not be deleted."
 msgstr ""
 
-#: lib/keila_web/templates/shared_sender_admin/index.html.heex:9
+#: lib/keila_web/templates/shared_sender_admin/index.html.heex:13
 #, elixir-autogen, elixir-format
 msgid "Create a new Shared Sender"
 msgstr ""
 
-#: lib/keila_web/templates/user_admin/index.html.heex:28
+#: lib/keila_web/templates/user_admin/index.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Credits"
 msgstr ""
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Deleting a shared sender cannot be undone."
 msgstr ""
 
-#: lib/keila_web/templates/user_admin/index.html.heex:24
+#: lib/keila_web/templates/user_admin/index.html.heex:25
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr ""
@@ -97,17 +97,18 @@ msgstr ""
 msgid "My Shared Sender"
 msgstr ""
 
-#: lib/keila_web/templates/shared_sender_admin/index.html.heex:4
+#: lib/keila_web/eventletter_menu.ex:281
+#: lib/keila_web/templates/shared_sender_admin/index.html.heex:5
 #, elixir-autogen, elixir-format
 msgid "Shared Senders"
 msgstr ""
 
-#: lib/keila_web/templates/shared_sender_admin/index.html.heex:17
+#: lib/keila_web/templates/shared_sender_admin/index.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Shared Senders are available to all users on this instance of Keila."
 msgstr ""
 
-#: lib/keila_web/templates/user_admin/index.html.heex:25
+#: lib/keila_web/templates/user_admin/index.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "Sign-up"
 msgstr ""
@@ -117,22 +118,25 @@ msgstr ""
 msgid "Type in the shared sender name to confirm its deletion:"
 msgstr ""
 
-#: lib/keila_web/templates/user_admin/index.html.heex:77
+#: lib/keila_web/controllers/user_admin_controller.ex:189
+#: lib/keila_web/templates/user_admin/impersonate.html.heex:2
+#: lib/keila_web/templates/user_admin/impersonate.html.heex:12
+#: lib/keila_web/templates/user_admin/index.html.heex:86
 #, elixir-autogen, elixir-format
 msgid "Login as"
 msgstr ""
 
-#: lib/keila_web/templates/layout/app.html.heex:16
+#: lib/keila_web/templates/layout/app.html.heex:28
 #, elixir-autogen, elixir-format
 msgid "A new version of Keila is available."
 msgstr ""
 
-#: lib/keila_web/templates/layout/app.html.heex:17
+#: lib/keila_web/templates/layout/app.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Read more"
 msgstr ""
 
-#: lib/keila_web/templates/layout/_menu.html.heex:163
+#: lib/keila_web/eventletter_menu.ex:305
 #, elixir-autogen, elixir-format
 msgid "System Info"
 msgstr ""
@@ -147,22 +151,7 @@ msgstr ""
 msgid "There are updates available for your Keila instance!"
 msgstr ""
 
-#: lib/keila_web/templates/instance_admin/show.html.heex:42
-#, elixir-autogen, elixir-format
-msgid "Update checks are disabled."
-msgstr ""
-
-#: lib/keila_web/templates/instance_admin/show.html.heex:37
+#: lib/keila_web/templates/instance_admin/show.html.heex:38
 #, elixir-autogen, elixir-format
 msgid "You seem to be running the most recent version of Keila!"
-msgstr ""
-
-#: extra/keila_cloud_web/templates/cloud_admin/user_account_status.html.heex:47
-#, elixir-autogen, elixir-format
-msgid "Status"
-msgstr ""
-
-#: extra/keila_cloud_web/templates/cloud_admin/user_account_status.html.heex:52
-#, elixir-autogen, elixir-format
-msgid "Update status"
 msgstr ""

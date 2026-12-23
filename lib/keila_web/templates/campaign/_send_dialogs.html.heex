@@ -7,190 +7,186 @@
   x-show.transition="['send', 'schedule', 'preview'].includes(activeDialog)"
   x-on:x-cancel.stop="activeDialog = null"
   x-on:phx:preview-sent.window="activeDialog = null"
-  x-on:x-show.window="activeDialog = ($event.detail && $event.detail.dialog); if (activeDialog) { $nextTick(() => {const el = $el.querySelector(`[data-dialog-for=${activeDialog}] input, [data-dialog-for=${activeDialog}] button`); el.focus()}) }"
+  x-on:x-show.window="activeDialog = ($event.detail && $event.detail.dialog); if (activeDialog) { setTimeout(() => {const el = $el.querySelector(`[data-dialog-for=${activeDialog}] [data-autofocus]`) || $el.querySelector(`[data-dialog-for=${activeDialog}] input, [data-dialog-for=${activeDialog}] button`); el && el.focus()}, 200) }"
+  x-on:phx:close-send-dialogs.window="activeDialog = null"
+  x-on:phx:campaign-sending.window="setUnsavedReminder(false)"
   @change.stop="false"
   @input.stop="false"
   @blur.stop="false"
 >
+  <% count = if @review, do: KeilaWeb.CampaignSendReview.count(@review), else: 0 %>
+  <% blocked = if @review, do: KeilaWeb.CampaignSendReview.blockers(@review), else: [] %>
   <div
     x-show="activeDialog == 'send'"
-    class="flex items-end justify-center h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+    class="flex items-center justify-center w-full min-h-full p-2 sm:p-4"
     @keydown.escape.prevent="$dispatch('x-cancel')"
     @click.away="$dispatch('x-cancel')"
     data-dialog-for="send"
   >
-    <%= if @recipient_count > 0 do %>
-      <div
-        class="inline-block align-bottom bg-gray-900 rounded-lg text-left overflow-hidden shadow-xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-8"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-headline"
-      >
-        <h2 class="text-3xl">Ready to send your campaign?</h2>
-        <%!-- Eventletter: placeholders left from a template (ADR 0010) --%>
-        <KeilaWeb.CampaignPlaceholders.warning changeset={@changeset} />
-        <br />
-        <p>
-          <%= if @segment_name do %>
-            {raw(
-              ngettext(
-                "Are you ready to send your campaign <em>%{subject}</em> to %{count} contact in the <em>%{segment}</em> segment?",
-                "Are you ready to send your campaign <em>%{subject}</em> to %{count} contacts in the <em>%{segment}</em> segment?",
-                @recipient_count,
-                subject: escape(Ecto.Changeset.get_field(@changeset, :subject)),
-                segment: escape(@segment_name)
-              )
-            )}
-          <% else %>
-            {raw(
-              ngettext(
-                "Are you ready to send your campaign <em>%{subject}</em> to %{count} contact?",
-                "Are you ready to send your campaign <em>%{subject}</em> to %{count} contacts?",
-                @recipient_count,
-                subject: escape(Ecto.Changeset.get_field(@changeset, :subject))
-              )
-            )}
-          <% end %>
-        </p>
+    <div
+      class="w-full max-w-xl max-h-[calc(100vh-1rem)] overflow-y-auto bg-gray-900 rounded-lg text-left shadow-xl p-4 sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="send-headline"
+    >
+      <h2 id="send-headline" class="text-2xl sm:text-3xl" tabindex="-1" data-autofocus>
+        {gettext("Ready to send your campaign?")}
+      </h2>
+      <%!-- Eventletter: placeholders left from a template (ADR 0010) --%>
+      <KeilaWeb.CampaignPlaceholders.warning changeset={@changeset} />
+      <%!-- Eventletter: events and polls in the text that have changed --%>
+      <KeilaWeb.CampaignBlocks.notes
+        id="block-notes-send"
+        mode="send"
+        changeset={@changeset}
+        events={@event_blocks}
+        polls={@poll_blocks}
+      />
+      <%!-- Eventletter: what goes out and to whom --%>
+      <%= if @review do %>
         <%= if get_field(@changeset, :scheduled_for) && !@missed_by_hold do %>
-          <br />
-          <p>
+          <p class="mt-4">
             {gettext(
               "This campaign has already been scheduled. You can manually send it up to five minutes before the scheduled sending time."
             )}
           </p>
         <% end %>
-        <br />
-        <div class="flex justify-end gap-8">
-          <button class="button button--text button--large" @click.prevent="$dispatch('x-cancel')">
+        <KeilaWeb.CampaignSendReview.overview review={@review} mode="send" />
+      <% else %>
+        <KeilaWeb.CampaignSendReview.pending />
+      <% end %>
+      <div class="sticky -bottom-4 -mb-4 sm:-bottom-8 sm:-mb-8 bg-inherit pt-3 pb-4 sm:pb-8">
+        <KeilaWeb.CampaignSendReview.blocked_note blockers={blocked} />
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-4">
+          <button
+            class="button button--text button--large justify-center"
+            @click.prevent="$dispatch('x-cancel')"
+          >
             {gettext("Cancel")}
           </button>
           <button
-            class="button button--cta button--large"
+            id="confirm-send"
+            class="button button--cta button--large justify-center"
             type="button"
-            @click="setUnsavedReminder(false); $dispatch('x-confirm')"
-            disabled={uploading?}
+            disabled={uploading? or is_nil(@review) or blocked != []}
             phx-click="send"
+            phx-disable-with={gettext("Send")}
           >
             {render_icon(:paper_airplane)}
-            {gettext("Send")}
+            <%= if count > 0 do %>
+              {dngettext(
+                "eventletter",
+                "Send to %{count} person",
+                "Send to %{count} people",
+                count
+              )}
+            <% else %>
+              {gettext("Send")}
+            <% end %>
           </button>
         </div>
       </div>
-    <% else %>
-      <div
-        class="inline-block align-bottom bg-gray-900 rounded-lg text-left overflow-hidden shadow-xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-8"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-headline"
-      >
-        <h2 class="text-3xl">{gettext("No Contacts, No Campaign.")}</h2>
-        <br />
-        <p>
-          {gettext("It looks like you don’t yet have any contacts to receive this campaign.")}
-        </p>
-        <br />
-        <div class="flex justify-end gap-8">
-          <button class="button button--cta button--large" @click.prevent="$dispatch('x-cancel')">
-            {gettext("Ok")}
-          </button>
-        </div>
-      </div>
-    <% end %>
+    </div>
   </div>
 
   <div
     x-show="activeDialog == 'schedule'"
-    class="flex items-end justify-center h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+    class="flex items-center justify-center w-full min-h-full p-2 sm:p-4"
     @keydown.esc.prevent="$dispatch('x-cancel')"
     @click.away="$dispatch('x-cancel')"
     data-dialog-for="schedule"
   >
-    <%= if @recipient_count > 0 do %>
-      <form
-        class="inline-block align-bottom bg-gray-900 rounded-lg text-left overflow-hidden shadow-xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-8"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-headline"
-        phx-submit="schedule"
-      >
-        <h2 class="text-3xl">{gettext("Ready to schedule your campaign?")}</h2>
-        <%!-- Eventletter: placeholders left from a template (ADR 0010) --%>
-        <KeilaWeb.CampaignPlaceholders.warning changeset={@changeset} />
-        <br />
-        <p>
-          <%= if get_field(@changeset, :scheduled_for) && !@missed_by_hold do %>
+    <form
+      id="schedule-form"
+      class="w-full max-w-xl max-h-[calc(100vh-1rem)] overflow-y-auto bg-gray-900 rounded-lg text-left shadow-xl p-4 sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="schedule-headline"
+      phx-submit="schedule"
+    >
+      <h2 id="schedule-headline" class="text-2xl sm:text-3xl" tabindex="-1" data-autofocus>
+        {gettext("Ready to schedule your campaign?")}
+      </h2>
+      <%!-- Eventletter: placeholders left from a template (ADR 0010) --%>
+      <KeilaWeb.CampaignPlaceholders.warning changeset={@changeset} />
+      <%!-- Eventletter: events and polls in the text that have changed --%>
+      <KeilaWeb.CampaignBlocks.notes
+        id="block-notes-schedule"
+        mode="schedule"
+        changeset={@changeset}
+        events={@event_blocks}
+        polls={@poll_blocks}
+      />
+      <%!-- Eventletter: what goes out and to whom --%>
+      <%= if @review do %>
+        <%= if get_field(@changeset, :scheduled_for) && !@missed_by_hold do %>
+          <p class="mt-4">
             {gettext(
               "This campaign has already been scheduled. You can reschedule or cancel it up to five minutes before the scheduled sending time."
             )}
-          <% else %>
-            <%= if @segment_name do %>
-              {raw(
-                ngettext(
-                  "Are you ready to schedule sending your campaign <em>%{subject}</em> to %{count} contact in the <em>%{segment}</em> segment?",
-                  "Are you ready to schedule sending your campaign <em>%{subject}</em> to %{count} contacts in the <em>%{segment}</em> segment?",
-                  @recipient_count,
-                  subject: escape(Ecto.Changeset.get_field(@changeset, :subject)),
-                  segment: escape(@segment_name)
-                )
-              )}
-            <% else %>
-              {raw(
-                ngettext(
-                  "Are you ready to schedule sending your campaign <em>%{subject}</em> to %{count} contact?",
-                  "Are you ready to schedule sending your campaign <em>%{subject}</em> to %{count} contacts?",
-                  @recipient_count,
-                  subject: escape(Ecto.Changeset.get_field(@changeset, :subject))
-                )
-              )}
-            <% end %>
-          <% end %>
+          </p>
+        <% end %>
+        <KeilaWeb.CampaignSendReview.overview review={@review} mode="schedule" />
+        <p class="text-sm text-gray-400 mt-2">
+          {dgettext(
+            "eventletter",
+            "Counted now. At the chosen time it goes to those who are then in the group."
+          )}
         </p>
-        <div class="grid gap-4 mt-4">
-          <div class="flex flex-col">
-            <label class="font-bold">{gettext("Date")}</label>
-            <input
-              type="date"
-              name="schedule[date]"
-              id="schedule[date]"
-              phx-hook="SetLocalDateValue"
-              data-value={raw(get_field(@changeset, :scheduled_for) |> maybe_print_datetime())}
-              class="bg-white hover:bg-emerald-100 text-black"
-            />
-          </div>
-          <div class="flex flex-col">
-            <label class="font-bold">{gettext("Time")}</label>
-            <input
-              type="time"
-              id="schedule[time]"
-              name="schedule[time]"
-              class="bg-white hover:bg-emerald-100 text-black"
-              phx-hook="SetLocalTimeValue"
-              data-value={raw(get_field(@changeset, :scheduled_for) |> maybe_print_datetime())}
-            />
-          </div>
-          <div class="flex flex-col">
-            <label class="font-bold">{gettext("Timezone")}</label>
-            <input
-              type="text"
-              name="schedule[timezone]"
-              readonly
-              value="Etc/UTC"
-              x-bind:value="Intl.DateTimeFormat().resolvedOptions().timeZone"
-              class="bg-transparent text-white"
-            />
-          </div>
+      <% else %>
+        <KeilaWeb.CampaignSendReview.pending />
+      <% end %>
+      <%!-- Not patched, so a typed date survives a new review --%>
+      <div id="schedule-fields" class="grid gap-4 mt-4" phx-update="ignore">
+        <div class="flex flex-col">
+          <label class="font-bold" for="schedule[date]">{gettext("Date")}</label>
+          <input
+            type="date"
+            name="schedule[date]"
+            id="schedule[date]"
+            phx-hook="SetLocalDateValue"
+            data-value={raw(get_field(@changeset, :scheduled_for) |> maybe_print_datetime())}
+            class="bg-white hover:bg-emerald-100 text-black"
+          />
         </div>
+        <div class="flex flex-col">
+          <label class="font-bold" for="schedule[time]">{gettext("Time")}</label>
+          <input
+            type="time"
+            id="schedule[time]"
+            name="schedule[time]"
+            class="bg-white hover:bg-emerald-100 text-black"
+            phx-hook="SetLocalTimeValue"
+            data-value={raw(get_field(@changeset, :scheduled_for) |> maybe_print_datetime())}
+          />
+        </div>
+        <div class="flex flex-col">
+          <label class="font-bold" for="schedule-timezone">{gettext("Timezone")}</label>
+          <input
+            type="text"
+            id="schedule-timezone"
+            name="schedule[timezone]"
+            readonly
+            value="Etc/UTC"
+            x-bind:value="Intl.DateTimeFormat().resolvedOptions().timeZone"
+            class="bg-transparent text-white"
+          />
+        </div>
+      </div>
 
-        <br />
-        <div class="flex justify-end gap-4">
-          <button class="button button--text button--large" @click.prevent="$dispatch('x-cancel')">
+      <div class="sticky -bottom-4 -mb-4 sm:-bottom-8 sm:-mb-8 bg-inherit pt-3 pb-4 sm:pb-8 mt-3">
+        <KeilaWeb.CampaignSendReview.blocked_note blockers={blocked} />
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end sm:gap-4">
+          <button
+            class="button button--text button--large justify-center"
+            @click.prevent="$dispatch('x-cancel')"
+          >
             {gettext("Cancel")}
           </button>
           <%= if get_field(@changeset, :scheduled_for) do %>
             <button
               id="unschedule-button"
-              class="button button--large"
+              class="button button--large justify-center"
               type="button"
               @click="setUnsavedReminder(false); $dispatch('x-confirm')"
               phx-click="unschedule"
@@ -200,38 +196,28 @@
             </button>
           <% end %>
           <button
-            class="button button--cta button--large"
+            id="confirm-schedule"
+            class="button button--cta button--large justify-center"
             type="submit"
-            disabled={uploading?}
+            disabled={uploading? or is_nil(@review) or blocked != []}
             name="schedule[schedule]"
             value="true"
-            @click="setUnsavedReminder(false); $dispatch('x-confirm')"
           >
             {render_icon(:clock)}
-            {gettext("Schedule")}
-          </button>
-        </div>
-      </form>
-    <% else %>
-      <div
-        class="inline-block align-bottom bg-gray-900 rounded-lg text-left overflow-hidden shadow-xl transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full p-8"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-headline"
-      >
-        <h2 class="text-3xl">{gettext("No Contacts, No Campaign.")}</h2>
-        <br />
-        <p>
-          {gettext("It looks like you don’t yet have any contacts to receive this campaign.")}
-        </p>
-        <br />
-        <div class="flex justify-end gap-8">
-          <button class="button button--cta button--large" @click.prevent="activeDialog = false">
-            {gettext("Ok")}
+            <%= if count > 0 do %>
+              {dngettext(
+                "eventletter",
+                "Schedule for %{count} person",
+                "Schedule for %{count} people",
+                count
+              )}
+            <% else %>
+              {gettext("Schedule")}
+            <% end %>
           </button>
         </div>
       </div>
-    <% end %>
+    </form>
   </div>
   <div
     x-show="activeDialog == 'preview'"

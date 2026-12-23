@@ -82,7 +82,7 @@ defmodule Keila.Events.AttachmentsTest do
     assert {:error, :event_closed} = Events.delete_attachment(event, a, :system)
   end
 
-  test "invitations carry the files, cancellations do not", %{project: project} do
+  test "invitations carry the PDF files, cancellations do not", %{project: project} do
     {event, _} = published_event!(project)
     {:ok, _} = Events.add_attachment(event, upload(@pdf), :system)
     run_all(event.id)
@@ -92,7 +92,10 @@ defmodule Keila.Events.AttachmentsTest do
     assert message.text_body =~ "agenda.pdf"
 
     assert {:ok,
-            [%Swoosh.Attachment{filename: "agenda.pdf", content_type: "application/pdf"} = file]} =
+            [
+              %Swoosh.Attachment{filename: "agenda.pdf", content_type: "application/pdf"} = file,
+              %Swoosh.Attachment{filename: "event.ics"}
+            ]} =
              Events.message_attachments(message.id)
 
     assert file.data == @pdf
@@ -101,10 +104,12 @@ defmodule Keila.Events.AttachmentsTest do
     run_all(event.id)
 
     cancellation = Repo.one!(from n in Notification, where: n.kind == :cancellation)
-    assert {:ok, []} == Events.message_attachments(cancellation.message_id)
+
+    assert {:ok, [%Swoosh.Attachment{filename: "event.ics"}]} =
+             Events.message_attachments(cancellation.message_id)
   end
 
-  test "confirmation content lists only files that are sent", %{project: project} do
+  test "confirmation content lists only PDF files that are sent", %{project: project} do
     {event, [participant]} = published_event!(project)
     {:ok, file} = Events.add_attachment(event, upload(@pdf), :system)
     Events.send_confirmation(event, participant)
@@ -112,7 +117,10 @@ defmodule Keila.Events.AttachmentsTest do
 
     confirmation = Repo.one!(from n in Notification, where: n.kind == :confirmation)
     message = Repo.get!(Message, confirmation.message_id)
-    assert {:ok, []} == Events.message_attachments(message.id)
+
+    assert {:ok, [%Swoosh.Attachment{filename: "event.ics"}]} =
+             Events.message_attachments(message.id)
+
     refute message.text_body =~ file.filename
     refute message.html_body =~ file.filename
   end
@@ -135,7 +143,7 @@ defmodule Keila.Events.AttachmentsTest do
     # A file added later is not attached to the message that already exists
     {:ok, _} = Events.add_attachment(event, upload(@pdf, "later.pdf"), :system)
 
-    assert {:ok, [%Swoosh.Attachment{filename: "agenda.pdf"}]} =
+    assert {:ok, [%{filename: "agenda.pdf"}, %{filename: "event.ics"}]} =
              Events.message_attachments(message_id)
   end
 
@@ -200,6 +208,9 @@ defmodule Keila.Events.AttachmentsTest do
 
     assert :ok = perform_job(Keila.Mailings.DeliveryWorker, %{"message_id" => message.id})
 
-    assert_receive {:email, %Swoosh.Email{attachments: [%{filename: "agenda.pdf"}]}}
+    assert_receive {:email,
+                    %Swoosh.Email{
+                      attachments: [%{filename: "agenda.pdf"}, %{filename: "event.ics"}]
+                    }}
   end
 end

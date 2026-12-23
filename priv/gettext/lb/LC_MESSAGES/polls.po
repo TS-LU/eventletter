@@ -50,7 +50,7 @@ msgid "Where"
 msgstr "Wou"
 
 msgid "This invitation has been withdrawn."
-msgstr "Dës Invitatioun gouf zréckgezunn."
+msgstr "Dës Invitatioun gouf zeréckgezunn."
 
 msgid "Link not valid"
 msgstr "Link net gülteg"
@@ -226,7 +226,7 @@ msgstr "Androen"
 
 #, elixir-autogen, elixir-format
 msgid "We would like to know your opinion. Please cast your vote."
-msgstr "Mir géifen gär Är Meenung wëssen. Stëmmt wgl. of."
+msgstr "Mir géife gär Är Meenung wëssen. Stëmmt wgl. of."
 
 #, elixir-autogen, elixir-format
 msgid "Please tell us what you choose."
@@ -250,7 +250,7 @@ msgstr "Ëmfroen"
 
 #, elixir-autogen, elixir-format
 msgid "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Options without a choice are saved as “No”."
-msgstr "Zum Beispill no engem Telefonsgespréich. D’Äntwerte ginn als vun den Organisateure agedroe markéiert, an d’Persoun kritt keng E-Mail. Optiounen ouni Wiel ginn als „Nee“ gespäichert."
+msgstr "Zum Beispill no engem Telefonsgespréich. D’Äntwerte ginn als vun den Organisateuren agedroe markéiert, an d’Persoun kritt keng E-Mail. Optiounen ouni Wiel ginn als „Nee“ gespäichert."
 
 #, elixir-autogen, elixir-format
 msgid "Kind of poll"
@@ -286,7 +286,7 @@ msgstr "Wéi vill däerf eng Persoun auswielen? (fräiwëlleg)"
 
 #, elixir-autogen, elixir-format
 msgid "Enter 1 for a single choice. Empty means as many as they like."
-msgstr "Gitt 1 fir eng eenzeg Wiel an. Eidel heescht: sou vill wéi een wëll."
+msgstr "Gitt 1 fir eng eenzeg Wiel an. Eidel heescht: sou vill wéi ee wëll."
 
 #, elixir-autogen, elixir-format
 msgid "Tasks and shifts"
@@ -322,7 +322,7 @@ msgstr "Nach keng Optiounen."
 
 #, elixir-autogen, elixir-format
 msgid "After closing, nobody can answer any more."
-msgstr "Nom Ofschléisse kann keen méi äntweren."
+msgstr "Nom Ofschléisse ka kee méi äntweren."
 
 #, elixir-autogen, elixir-format
 msgid "Result"
@@ -406,7 +406,7 @@ msgstr "D’Leit wielen eng oder méi vun Ären Optiounen."
 
 #, elixir-autogen, elixir-format
 msgid "People sign up for tasks or shifts with limited places."
-msgstr "D’Leit droe sech fir Aufgaben oder Schichten mat limitéierte Plazen an."
+msgstr "D’Leit droe sech fir Aufgaben oder Schichte mat limitéierte Plazen an."
 
 #, elixir-autogen, elixir-format
 msgid "A vote here shows what people think. It is a binding decision only if your statutes allow online votes."
@@ -418,7 +418,7 @@ msgstr "Setzt fir d’éischt mindestens eng Optioun derbäi."
 
 #, elixir-autogen, elixir-format
 msgid "Answers cannot be shared with other participants after someone has answered."
-msgstr "No der éischter Äntwert kanns du d’Äntwerten net méi mat deenen anere Participanten deelen."
+msgstr "No der éischter Äntwert kënnt Dir d’Äntwerten net méi mat deenen anere Participanten deelen."
 
 #, elixir-autogen, elixir-format
 msgid "Please choose an option."
@@ -480,7 +480,7 @@ msgstr "Drécken"
 
 #, elixir-autogen, elixir-format
 msgid "Up to %{count} shifts. Without a start time a shift lasts the whole day. Clear the day of a row to remove it."
-msgstr "Bis zu %{count} Schichten. Ouni Ufankszäit gëllt de ganzen Dag. Maach den Dag vun enger Zeil eidel, fir se ewechzehuelen."
+msgstr "Bis zu %{count} Schichten. Ouni Ufankszäit gëllt de ganzen Dag. Maacht den Dag vun enger Zeil eidel, fir se ewechzehuelen."
 
 #, elixir-autogen, elixir-format
 msgid "Add a shift"
@@ -508,11 +508,11 @@ msgstr "Dag"
 
 #, elixir-autogen, elixir-format
 msgid "A limit cannot be lower than the number of people who have already signed up."
-msgstr "D’Zuel vun de Plaze kann net méi kleng si wéi d’Zuel vun de Leit, déi scho ageschriwwe sinn."
+msgstr "D’Zuel vun de Plaze kann net méi kleng si wéi d’Zuel vun de Leit, déi schonn ageschriwwe sinn."
 
 #, elixir-autogen, elixir-format
 msgid "With limited places, people still see when an option is full."
-msgstr "Wann d’Plazen limitéiert sinn, gesinn d’Leit trotzdeem, wann eng Optioun voll ass."
+msgstr "Wann d’Plaze limitéiert sinn, gesinn d’Leit trotzdeem, wann eng Optioun voll ass."
 
 #, elixir-autogen, elixir-format
 msgid "Edit"
@@ -532,11 +532,11 @@ msgstr "Kucken & invitéieren"
 
 #, elixir-autogen, elixir-format
 msgid "Your own answers"
-msgstr "Eege Äntwerten"
+msgstr "Eegen Äntwerten"
 
 #, elixir-autogen, elixir-format
 msgid "For your own answers choose “Choice”."
-msgstr "Fir eege Äntwerte wielt wgl. „Auswiel“."
+msgstr "Fir eegen Äntwerte wielt wgl. „Auswiel“."
 
 #, elixir-autogen, elixir-format
 msgid "Limit the places"
@@ -544,7 +544,7 @@ msgstr "D’Plaze begrenzen"
 
 #, elixir-autogen, elixir-format
 msgid "Places: this many people may choose the row. Once it is full, nobody else can choose it. Empty means no limit."
-msgstr "Plazen: Esou vill Leit däerfen d’Zeil wielen. Wann se voll ass, kann se keen méi wielen. Eidel heescht ouni Limitt."
+msgstr "Plazen: Esou vill Leit däerfen d’Zeil wielen. Wa se voll ass, ka se kee méi wielen. Eidel heescht ouni Limitt."
 
 #, elixir-autogen, elixir-format
 msgid "Only one"
@@ -616,7 +616,7 @@ msgid "Nobody who was sent an invitation can be reached by email, so there is no
 msgstr "Vun deenen, déi eng Invitatioun kritt hunn, ass kee per E-Mail z’erreechen. Dofir gëtt et keen ze informéieren."
 
 msgid "You will see the result once the poll is closed and at least %{count} people have answered."
-msgstr "D’Resultat gesitt Dir, wann d’Ëmfro zou ass an op d’mannst %{count} Persounen geäntwert hunn."
+msgstr "D’Resultat gesitt Dir, wann d’Ëmfro zou ass an op d’mannst %{count} Persoune geäntwert hunn."
 
 msgid "Fewer than %{count} answers. The result stays hidden so that nobody can be recognised."
 msgstr "Manner wéi %{count} Äntwerten. D’Resultat bleift verstoppt, fir datt keen erkannt ka ginn."
@@ -628,7 +628,7 @@ msgid "An anonymous poll cannot limit the places: “Full” would reveal what a
 msgstr "An enger anonymer Ëmfro kann een d’Plazen net begrenzen, well „Voll“ verrode géif, wat eng Persoun gewielt huet."
 
 msgid "Once someone has answered an anonymous poll, no option can be added."
-msgstr "Soubal een op eng anonym Ëmfro geäntwert huet, kann keng Optioun méi bäigesat ginn."
+msgstr "Soubal een op eng anonym Ëmfro geäntwert huet, ka keng Optioun méi bäigesat ginn."
 
 msgid "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
 msgstr "D’Plaze sinn hei begrenzt: „Voll“ erschéngt scho, wann d’Ëmfro nach leeft, a ka verroden, wat eng Persoun gewielt huet."
@@ -639,7 +639,7 @@ msgstr "Link fir d’Online-Reunioun (fakultativ)"
 
 #, elixir-autogen, elixir-format
 msgid "Shown on the answer page, in the emails and in the calendar entry."
-msgstr "Steet op der Äntwertsäit, an den E-Mailen an am Kalennerandrag."
+msgstr "Steet op der Äntwertsäit, an den E-Mailen a beim Termin am Kalenner."
 
 #, elixir-autogen, elixir-format
 msgid "Online meeting:"
@@ -670,11 +670,11 @@ msgstr "„Wann et muss sinn“ als Äntwert ubidden"
 
 #, elixir-autogen, elixir-format
 msgid "Without it, people can only answer Yes or No. You can change this until the first person has answered."
-msgstr "Ouni dës Äntwert gëtt et nëmme Jo an Nee. Dat kann ee änneren, bis déi éischt Persoun geäntwert huet."
+msgstr "Ouni dës Äntwert gëtt et nëmme Jo an Nee. Dat kann een änneren, bis déi éischt Persoun geäntwert huet."
 
 #, elixir-autogen, elixir-format
 msgid "Possible answers: %{answers}. This is fixed because someone has already answered."
-msgstr "Méiglech Äntwerten: %{answers}. Dat steet fest, well scho ee geäntwert huet."
+msgstr "Méiglech Äntwerten: %{answers}. Dat steet fest, well schonn ee geäntwert huet."
 
 #, elixir-autogen, elixir-format
 msgid "Someone has answered in the meantime, so the possible answers stay as they are. Nothing was saved yet. Please check the form and save again."
@@ -765,3 +765,1993 @@ msgstr "Wielt wgl. fir déi markéiert Datumer nei."
 #, elixir-autogen, elixir-format
 msgid "%{label}: %{value}"
 msgstr "%{label}: %{value}"
+
+msgid "The answers have been deleted."
+msgstr "D’Äntwerte goufe geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "Send answer"
+msgstr "Äntwert schécken"
+
+#, elixir-autogen, elixir-format
+msgid "Name or initials"
+msgstr "Numm oder Initialen"
+
+#, elixir-autogen, elixir-format
+msgid "Initials are enough. The organisers see them with your answer."
+msgstr "Initiale ginn duer. D’Organisateure gesi se zesumme mat Ärer Äntwert."
+
+#, elixir-autogen, elixir-format
+msgid "The privacy notice will be shown here."
+msgstr "Hei steet méi spéit den Dateschutzhiweis."
+
+#, elixir-autogen, elixir-format
+msgid "The meeting takes place online. You get the link from the organisers."
+msgstr "D’Reunioun ass online. De Link kritt Dir vun den Organisateuren."
+
+#, elixir-autogen, elixir-format
+msgid "Fewer than %{count} answers, so no numbers are shown."
+msgstr "Manner wéi %{count} Äntwerten, dofir keng Zuelen."
+
+#, elixir-autogen, elixir-format
+msgid "No numbers are shown for this poll."
+msgstr "Bei dëser Ëmfro gi keng Zuele gewisen."
+
+#, elixir-autogen, elixir-format
+msgid "The answers are still being counted. Please reload this page in a minute."
+msgstr "D’Äntwerte ginn nach gezielt. Luet dës Säit wgl. an enger Minutt nei."
+
+#, elixir-autogen, elixir-format
+msgid "Copied"
+msgstr "Kopéiert"
+
+#, elixir-autogen, elixir-format
+msgid "Your personal link"
+msgstr "Äre perséinleche Link"
+
+#, elixir-autogen, elixir-format
+msgid "Copy link"
+msgstr "Link kopéieren"
+
+#, elixir-autogen, elixir-format
+msgid "Go to the name"
+msgstr "Bei den Numm"
+
+#, elixir-autogen, elixir-format
+msgid "Go to the first marked date"
+msgstr "Bei den éischte markéierten Datum"
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a name or initials."
+msgstr "Gitt wgl. en Numm oder Initialen un."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter only a name or initials, at most 100 characters, without the signs < > / : @."
+msgstr "Gitt wgl. nëmmen en Numm oder Initialen un, héchstens 100 Zeechen, ouni d’Zeechen < > / : @."
+
+#, elixir-autogen, elixir-format
+msgid "The poll has been changed in the meantime. Please check your answers and send them again. Nothing was saved."
+msgstr "An der Zwëschenzäit gouf d’Ëmfro geännert. Kontrolléiert wgl. Är Äntwerten a schéckt se nach eng Kéier. Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "The end of the poll, the time until deletion or whether numbers are shown has been changed in the meantime. Please read the details again and send your answer once more. Nothing was saved."
+msgstr "An der Zwëschenzäit gouf d’Enn vun der Ëmfro, d’Läschfrist oder d’Astellung, ob Zuele gewise ginn, geännert. Liest wgl. d’Angaben nach eng Kéier a schéckt Är Äntwert nei. Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "The title, the place or the description of the poll has been changed in the meantime. Please read them again and send your answer once more. Nothing was saved."
+msgstr "An der Zwëschenzäit gouf den Titel, d’Plaz oder d’Beschreiwung vun der Ëmfro geännert. Liest wgl. d’Angaben nach eng Kéier a schéckt Är Äntwert nei. Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "The form was open for too long. Please send it again. Nothing was saved."
+msgstr "De Formulaire war ze laang op. Schéckt e wgl. nach eng Kéier. Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "There are a lot of requests at the moment. Please try again in a few minutes. Nothing was saved."
+msgstr "Am Moment komme ganz vill Ufroen. Probéiert wgl. an e puer Minutten nach eng Kéier. Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "Another answer is now open in this browser. Nothing was changed. Please open your personal link again."
+msgstr "An dësem Browser ass elo eng aner Äntwert op. Et gouf näischt geännert. Maacht wgl. Äre perséinleche Link nach eng Kéier op."
+
+#, elixir-autogen, elixir-format
+msgid "Nothing was saved."
+msgstr "Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "Save changes"
+msgstr "Ännerunge späicheren"
+
+#, elixir-autogen, elixir-format
+msgid "Date poll"
+msgstr "Datumsëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "%{title} – date poll"
+msgstr "%{title} – Datumsëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "Answer deleted"
+msgstr "Äntwert geläscht"
+
+#, elixir-autogen, elixir-format
+msgid "Not available"
+msgstr "Net disponibel"
+
+#, elixir-autogen, elixir-format
+msgid "Your answer"
+msgstr "Är Äntwert"
+
+#, elixir-autogen, elixir-format
+msgid "Your answer has been deleted."
+msgstr "Är Äntwert ass geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "This link is not valid. Please ask the person who gave it to you."
+msgstr "Dëse Link gëllt net. Frot wgl. d’Persoun, vun där Dir en hutt."
+
+#, elixir-autogen, elixir-format
+msgid "This poll is not available at the moment. Please ask the person who gave you the link."
+msgstr "Dës Ëmfro ass am Moment net disponibel. Frot wgl. bei der Persoun no, vun där Dir de Link hutt."
+
+#, elixir-autogen, elixir-format
+msgid "There is no answer for this link. It may have been deleted."
+msgstr "Zu dësem Link gëtt et keng Äntwert. Vläicht gouf se geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "Please open your personal link again. If that does not help, allow cookies for this site."
+msgstr "Maacht wgl. Äre perséinleche Link nach eng Kéier op. Wann dat net hëlleft, erlaabt Cookië fir dës Säit."
+
+#, elixir-autogen, elixir-format
+msgid "Please try again in a few minutes."
+msgstr "Probéiert wgl. an e puer Minutten nach eng Kéier."
+
+#, elixir-autogen, elixir-format
+msgid "Delete your answer?"
+msgstr "Är Äntwert läschen?"
+
+#, elixir-autogen, elixir-format
+msgid "This cannot be undone."
+msgstr "Dat kann een net réckgängeg maachen."
+
+#, elixir-autogen, elixir-format
+msgid "Delete answer"
+msgstr "Äntwert läschen"
+
+#, elixir-autogen, elixir-format
+msgid "This poll takes no more answers."
+msgstr "Dës Ëmfro hëlt keng Äntwerte méi un."
+
+#, elixir-autogen, elixir-format
+msgid "This poll has ended."
+msgstr "Dës Ëmfro ass ofgeschloss."
+
+#, elixir-autogen, elixir-format
+msgid "Back to the poll"
+msgstr "Zeréck zur Ëmfro"
+
+#, elixir-autogen, elixir-format
+msgid "Your answer: %{title}"
+msgstr "Är Äntwert: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Thank you, your answer is saved."
+msgstr "Merci, Är Äntwert ass gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "Your changes are saved."
+msgstr "Är Ännerunge si gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "This answer is already saved. Changes from this form were not applied."
+msgstr "Dës Äntwert ass scho gespäichert. Ännerungen aus dësem Formulaire goufen net iwwerholl."
+
+#, elixir-autogen, elixir-format
+msgid "This poll has ended. You cannot change your answer any more, but you can still delete it."
+msgstr "Dës Ëmfro ass ofgeschloss. Är Äntwert kann een net méi änneren, mee nach läschen."
+
+#, elixir-autogen, elixir-format
+msgid "This poll is not available at the moment. You cannot change your answer, but you can delete it."
+msgstr "Dës Ëmfro ass am Moment net disponibel. Är Äntwert kann een net änneren, mee läschen."
+
+#, elixir-autogen, elixir-format
+msgid "With this link you can change or delete your answer until %{date}."
+msgstr "Mat dësem Link kënnt Dir Är Äntwert bis %{date} änneren oder läschen."
+
+#, elixir-autogen, elixir-format
+msgid "With this link you can change your answer until %{date} and still delete it after that."
+msgstr "Mat dësem Link kënnt Dir Är Äntwert bis %{date} änneren an och duerno nach läschen."
+
+#, elixir-autogen, elixir-format
+msgid "We delete all answers on %{date}."
+msgstr "Den %{date} läsche mir all Äntwerten."
+
+#, elixir-autogen, elixir-format
+msgid "Whoever has this link can open, change and delete your answer. Please keep it private."
+msgstr "Wien dëse Link huet, kann Är Äntwert opmaachen, änneren a läschen. Haalt e vertraulech."
+
+#, elixir-autogen, elixir-format
+msgid "Change answer"
+msgstr "Äntwert änneren"
+
+#, elixir-autogen, elixir-format
+msgid "Enter another answer"
+msgstr "Eng weider Äntwert aginn"
+
+#, elixir-autogen, elixir-format
+msgid "Delete this file by %{date}."
+msgstr "Dëse Fichier bis den %{date} läschen."
+
+#, elixir-autogen, elixir-format
+msgid "There is a new link. The old one no longer works."
+msgstr "Et gëtt en neie Link. Deen ale gëllt net méi."
+
+#, elixir-autogen, elixir-format
+msgid "The answer has been deleted."
+msgstr "D’Äntwert gouf geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} answer has been deleted."
+msgid_plural "%{count} answers have been deleted."
+msgstr[0] "%{count} Äntwert gouf geläscht."
+msgstr[1] "%{count} Äntwerte goufe geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "Anyone with the link can answer. This is fixed."
+msgstr "Jidderee mam Link kann äntweren. Dat steet fest."
+
+#, elixir-autogen, elixir-format
+msgid "Who can answer?"
+msgstr "Wie kann äntweren?"
+
+#, elixir-autogen, elixir-format
+msgid "Invited contacts"
+msgstr "Invitéiert Kontakter"
+
+#, elixir-autogen, elixir-format
+msgid "Each person gets a personal link by email."
+msgstr "All Persoun kritt e perséinleche Link per E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "One link to pass on. Nobody has to be in your contacts."
+msgstr "E Link fir weiderzeginn. Kee muss an Äre Kontakter stoen."
+
+#, elixir-autogen, elixir-format
+msgid "For “Anyone with the link” the project still needs privacy details before the poll can open."
+msgstr "Fir „Jidderee mam Link“ feelen dem Projet nach Angaben zum Dateschutz, ier d’Ëmfro opgoe kann."
+
+#, elixir-autogen, elixir-format
+msgid "Not possible because contacts are already on the list."
+msgstr "Net méiglech, well scho Kontakter op der Lëscht stinn."
+
+#, elixir-autogen, elixir-format
+msgid "Privacy settings"
+msgstr "Dateschutz-Astellungen"
+
+#, elixir-autogen, elixir-format
+msgid "Can taking part or an answer reveal something about health, origin, political opinion, religion or belief, trade union membership, sex life or sexual orientation?"
+msgstr "Kann d’Participatioun oder eng Äntwert eppes iwwer Gesondheet, Hierkonft, politesch Meenung, Relioun oder Weltanschauung, Memberschaft an enger Gewerkschaft, Sexualliewen oder sexuell Orientéierung verroden?"
+
+#, elixir-autogen, elixir-format
+msgid "Answered so far: %{answer}. Answer again only if you change the title, description, place, meeting link or dates."
+msgstr "Bis elo geäntwert mat: %{answer}. Dir musst nëmmen nei äntweren, wann Dir den Titel, d’Beschreiwung, d’Plaz, de Link fir d’Online-Reunioun oder d’Datumer ännert."
+
+#, elixir-autogen, elixir-format
+msgid "With “Yes” or “Not sure” nobody can answer any more after saving."
+msgstr "Bei „Jo“ oder „Net sécher“ kann nom Späichere kee méi äntweren."
+
+#, elixir-autogen, elixir-format
+msgid "With “Yes” or “Not sure” this poll cannot be opened. Invite contacts instead."
+msgstr "Bei „Jo“ oder „Net sécher“ kann dës Ëmfro net opgoen. Invitéiert da Kontakter."
+
+#, elixir-autogen, elixir-format
+msgid "You have changed details. Answer the question once more, then the poll is saved."
+msgstr "Dir hutt Informatioune geännert. Äntwert nach eng Kéier op d’Fro, da gëtt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "Not sure"
+msgstr "Net sécher"
+
+#, elixir-autogen, elixir-format
+msgid "Answers are deleted right after the end."
+msgstr "D’Äntwerte ginn direkt nom Enn geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "Delete the answers this many days after the end"
+msgstr "D’Äntwerten esou vill Deeg nom Enn läschen"
+
+#, elixir-autogen, elixir-format
+msgid "Someone has answered and was told this time. It can only be shortened."
+msgstr "Et huet schonn ee geäntwert an dës Frist gelies. Si kann nëmmen nach méi kuerz ginn."
+
+#, elixir-autogen, elixir-format
+msgid "0 to 90 days."
+msgstr "0 bis 90 Deeg."
+
+#, elixir-autogen, elixir-format
+msgid "Why longer than 30 days?"
+msgstr "Firwat méi laang wéi 30 Deeg?"
+
+#, elixir-autogen, elixir-format
+msgid "Only needed from 31 days on."
+msgstr "Nëmme vun 31 Deeg un néideg."
+
+#, elixir-autogen, elixir-format
+msgid "People with the link do not see any numbers. This is fixed because someone has already answered."
+msgstr "Wien de Link huet, gesäit keng Zuelen. Dat steet fest, well schonn ee geäntwert huet."
+
+#, elixir-autogen, elixir-format
+msgid "After the end, show everyone with the link how many people can come on which date"
+msgstr "Nom Enn jidderengem mam Link weisen, wéi vill Persounen op wéi engem Datum kënnen"
+
+#, elixir-autogen, elixir-format
+msgid "Only dates with at least 5 answers. After the first answer this can only be switched off."
+msgstr "Nëmmen Datumer mat op d’mannst 5 Äntwerten. No der éischter Äntwert kann een dat nëmmen nach ausschalten."
+
+#, elixir-autogen, elixir-format
+msgid "Maximum number of answers"
+msgstr "Maximal Zuel vun Äntwerten"
+
+#, elixir-autogen, elixir-format
+msgid "Up to 1,000."
+msgstr "Bis zu 1.000."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a number from 0 to 90."
+msgstr "Gitt wgl. eng Zuel vun 0 bis 90 an."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a number from 0 to %{days}."
+msgstr "Gitt wgl. eng Zuel vun 0 bis %{days} an."
+
+#, elixir-autogen, elixir-format
+msgid "Please say in up to 1,000 characters why you need more than 30 days."
+msgstr "Sot wgl. an héchstens 1.000 Zeechen, firwat méi wéi 30 Deeg néideg sinn."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a number from 1 to 1,000."
+msgstr "Gitt wgl. eng Zuel vun 1 bis 1.000 an."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has already answered, so this can no longer be switched on."
+msgstr "Et huet schonn ee geäntwert, dofir kann een dat net méi uschalten."
+
+#, elixir-autogen, elixir-format
+msgid "The end can be at the last date at the latest."
+msgstr "D’Enn ka spéitstens beim leschten Datum sinn."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has already answered. The end can only be moved to an earlier time."
+msgstr "Et huet schonn ee geäntwert. D’Enn kann nëmmen nach méi fréi geluecht ginn."
+
+#, elixir-autogen, elixir-format
+msgid "This time has passed. To end the poll now, close it on its page."
+msgstr "Dësen Zäitpunkt ass eriwwer. Fir d’Ëmfro elo ofzeschléissen, maacht dat op hirer Säit."
+
+#, elixir-autogen, elixir-format
+msgid "Enter an end or at least one date."
+msgstr "Gitt en Enn oder op d’mannst een Datum un."
+
+#, elixir-autogen, elixir-format
+msgid "Nobody can answer at the moment"
+msgstr "Am Moment ka keen äntweren"
+
+#, elixir-autogen, elixir-format
+msgid "This poll cannot be opened yet"
+msgstr "Dës Ëmfro kann nach net opgoen"
+
+#, elixir-autogen, elixir-format
+msgid "Because of the purpose of your organisation, taking part alone is sensitive information. Invite contacts with a personal link."
+msgstr "Wéinst dem Zweck vun Ärer Organisatioun ass schonn d’Participatioun eng sensibel Informatioun. Invitéiert Kontakter mat engem perséinleche Link."
+
+#, elixir-autogen, elixir-format
+msgid "The question about sensitive information is not answered."
+msgstr "D’Fro no sensibelen Informatiounen ass net beäntwert."
+
+#, elixir-autogen, elixir-format
+msgid "This poll can reveal sensitive information. Invite contacts with a personal link."
+msgstr "Dës Ëmfro ka sensibel Informatioune verroden. Invitéiert Kontakter mat engem perséinleche Link."
+
+#, elixir-autogen, elixir-format
+msgid "There is no date yet."
+msgstr "Et gëtt nach keen Datum."
+
+#, elixir-autogen, elixir-format
+msgid "In the demo, open polls can be viewed but not opened."
+msgstr "An der Demo kann een oppen Ëmfroen ukucken, awer net opmaachen."
+
+#, elixir-autogen, elixir-format
+msgid "Old answers in this installation were not deleted in time. Please tell the person who runs EventLetter."
+msgstr "An dëser Installatioun goufen al Äntwerten net zäitlech geläscht. Sot wgl. der Persoun Bescheed, déi EventLetter bedreift."
+
+#, elixir-autogen, elixir-format
+msgid "The link to your privacy policy is missing."
+msgstr "De Link op Är Dateschutzerklärung feelt."
+
+#, elixir-autogen, elixir-format
+msgid "Missing for the privacy notice: %{detail}."
+msgstr "Fir d’Dateschutzhiweiser feelt: %{detail}."
+
+#, elixir-autogen, elixir-format
+msgid "Link to pass on"
+msgstr "Link fir weiderzeginn"
+
+#, elixir-autogen, elixir-format
+msgid "The link appears here as soon as the poll is open."
+msgstr "De Link steet hei, soubal d’Ëmfro op ass."
+
+#, elixir-autogen, elixir-format
+msgid "View page"
+msgstr "Säit ukucken"
+
+#, elixir-autogen, elixir-format
+msgid "Create a new link"
+msgstr "Neie Link uleeën"
+
+#, elixir-autogen, elixir-format
+msgid "Ended on %{date}."
+msgstr "Ofgeschloss den %{date}."
+
+#, elixir-autogen, elixir-format
+msgid "Ends on %{date}."
+msgstr "Leeft bis den %{date}."
+
+#, elixir-autogen, elixir-format
+msgid "All answers are deleted on %{date}."
+msgstr "All Äntwerte ginn den %{date} geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "The maximum is reached. Nobody else can answer."
+msgstr "De Maximum ass erreecht. Kee ka méi äntweren."
+
+#, elixir-autogen, elixir-format
+msgid "Raise the maximum"
+msgstr "De Maximum eropsetzen"
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter does not see the addresses of visitors. The protection against misuse then only works for the poll as a whole. The person who runs EventLetter can set TRUSTED_PROXIES."
+msgstr "EventLetter gesäit d’Adresse vun de Visiteuren net. De Schutz géint Mëssbrauch wierkt dann nëmme fir déi ganz Ëmfro. Wien EventLetter bedreift, kann TRUSTED_PROXIES setzen."
+
+#, elixir-autogen, elixir-format
+msgid "Show answers"
+msgstr "Äntwerte weisen"
+
+#, elixir-autogen, elixir-format
+msgid "wants to know the date"
+msgstr "wëll den Datum gewuer ginn"
+
+#, elixir-autogen, elixir-format
+msgid "Delete the answer of %{name}, %{time}"
+msgstr "Äntwert vun %{name}, %{time}, läschen"
+
+#, elixir-autogen, elixir-format
+msgid "Pages of the answers"
+msgstr "Säite vun den Äntwerten"
+
+#, elixir-autogen, elixir-format
+msgid "Later answers"
+msgstr "Méi nei Äntwerten"
+
+#, elixir-autogen, elixir-format
+msgid "Page %{page} of %{pages}"
+msgstr "Säit %{page} vun %{pages}"
+
+#, elixir-autogen, elixir-format
+msgid "Earlier answers"
+msgstr "Méi al Äntwerten"
+
+#, elixir-autogen, elixir-format
+msgid "The event takes over the texts and the date. Nobody is signed up for it yet."
+msgstr "D’Evenement iwwerhëlt d’Texter an den Datum. Keen ass doduerch ugemellt."
+
+#, elixir-autogen, elixir-format
+msgid "At most %{count} answer."
+msgid_plural "At most %{count} answers."
+msgstr[0] "Héchstens %{count} Äntwert."
+msgstr[1] "Héchstens %{count} Äntwerten."
+
+#, elixir-autogen, elixir-format
+msgid "Answers are deleted %{count} day after the end."
+msgid_plural "Answers are deleted %{count} days after the end."
+msgstr[0] "D’Äntwerte ginn %{count} Dag nom Enn geläscht."
+msgstr[1] "D’Äntwerte ginn %{count} Deeg nom Enn geläscht."
+
+#, elixir-autogen, elixir-format
+msgid "%{answers} of at most %{count} answer."
+msgid_plural "%{answers} of at most %{count} answers."
+msgstr[0] "%{answers} vun héchstens %{count} Äntwert."
+msgstr[1] "%{answers} vun héchstens %{count} Äntwerten."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} person reported that an answer was not theirs."
+msgid_plural "%{count} people reported that an answer was not theirs."
+msgstr[0] "%{count} Persoun huet gemellt, datt eng Äntwert net vun hir ass."
+msgstr[1] "%{count} Persounen hu gemellt, datt eng Äntwert net vun hinnen ass."
+
+#, elixir-autogen, elixir-format
+msgid "There was %{count}."
+msgid_plural "There were %{count}."
+msgstr[0] "Et war %{count}."
+msgstr[1] "Et waren der %{count}."
+
+#, elixir-autogen, elixir-format
+msgid "Ended"
+msgstr "Ofgeschloss"
+
+#, elixir-autogen, elixir-format
+msgid "Anyone with the link"
+msgstr "Jidderee mam Link"
+
+#, elixir-autogen, elixir-format
+msgid "Anyone with the link can answer this poll. Nobody is invited to it."
+msgstr "Op dës Ëmfro ka jidderee mam Link äntweren. Dozou gëtt keen invitéiert."
+
+#, elixir-autogen, elixir-format
+msgid "This poll cannot be opened yet. The page lists what is missing."
+msgstr "Dës Ëmfro kann nach net opgoen. Op der Säit steet, wat feelt."
+
+#, elixir-autogen, elixir-format
+msgid "The end must be in the future and at the last date at the latest. Please edit the poll."
+msgstr "D’Enn muss an der Zukunft a spéitstens beim leschten Datum sinn. Ännert wgl. d’Ëmfro."
+
+#, elixir-autogen, elixir-format
+msgid "There is no such answer any more."
+msgstr "Dës Äntwert gëtt et net méi."
+
+#, elixir-autogen, elixir-format
+msgid "The poll has ended. Choose the date here."
+msgstr "D’Ëmfro ass ofgeschloss. Wielt hei den Datum."
+
+#, elixir-autogen, elixir-format
+msgid "View preview"
+msgstr "Virschau ukucken"
+
+#, elixir-autogen, elixir-format
+msgid "There are no answers."
+msgstr "Et gëtt keng Äntwerten."
+
+#, elixir-autogen, elixir-format
+msgid "No answers yet. Pass on the link."
+msgstr "Nach keng Äntwerten. Gitt de Link weider."
+
+#, elixir-autogen, elixir-format
+msgid "Delete all answers"
+msgstr "All Äntwerte läschen"
+
+#, elixir-autogen, elixir-format
+msgid "Create a new link?"
+msgstr "Neie Link uleeën?"
+
+#, elixir-autogen, elixir-format
+msgid "Delete the answer of “%{name}”?"
+msgstr "Äntwert vun „%{name}“ läschen?"
+
+#, elixir-autogen, elixir-format
+msgid "The current link then no longer works."
+msgstr "Deen ale Link gëllt dann net méi."
+
+#, elixir-autogen, elixir-format
+msgid "Personal links to answers stay valid."
+msgstr "Perséinlech Linken op Äntwerte gëlle weider."
+
+#, elixir-autogen, elixir-format
+msgid "Answered on %{time}"
+msgstr "Geäntwert den %{time}"
+
+#, elixir-autogen, elixir-format
+msgid "The chosen date stays."
+msgstr "De gewielten Datum bleift."
+
+#, elixir-autogen, elixir-format
+msgid "People with the link then no longer see any numbers. Otherwise they could tell what was deleted."
+msgstr "Wien de Link huet, gesäit duerno keng Zuele méi. Soss kéint een erkennen, wat geläscht gouf."
+
+#, elixir-autogen, elixir-format
+msgid "Delete %{count} answer?"
+msgid_plural "Delete all %{count} answers?"
+msgstr[0] "%{count} Äntwert läschen?"
+msgstr[1] "All %{count} Äntwerte läschen?"
+
+#, elixir-autogen, elixir-format
+msgid "Delete %{count} answer"
+msgid_plural "Delete %{count} answers"
+msgstr[0] "%{count} Äntwert läschen"
+msgstr[1] "%{count} Äntwerte läschen"
+
+#, elixir-autogen, elixir-format
+msgid "This is what people with the link see. Nothing can be sent here."
+msgstr "Esou gesäit jidderee mam Link d’Säit. Hei kann een näischt ofschécken."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} answer"
+msgid_plural "%{count} answers"
+msgstr[0] "%{count} Äntwert"
+msgstr[1] "%{count} Äntwerten"
+
+#, elixir-autogen, elixir-format
+msgid "If anyone with the link can answer: the link to the meeting is not on the open page. Pass it on yourself."
+msgstr "Wa jidderee mam Link äntwere kann: De Link fir d’Online-Reunioun steet net op der oppener Säit. Gitt e selwer weider."
+
+#, elixir-autogen, elixir-format
+msgid "The link to the meeting is not on the open page. Pass it on yourself."
+msgstr "De Link fir d’Online-Reunioun steet net op der oppener Säit. Gitt e selwer weider."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has answered and was told this end. It can only be moved to an earlier time."
+msgstr "Et huet schonn ee geäntwert an dëst Enn gelies. Et kann nëmmen nach méi fréi geluecht ginn."
+
+#, elixir-autogen, elixir-format
+msgid "At the last date at the latest. Empty means: at the last date."
+msgstr "Spéitstens beim leschten Datum. Eidel heescht: beim leschten Datum."
+
+#, elixir-autogen, elixir-format
+msgid "This is about what people with the link see"
+msgstr "Sou ongeféier gesäit et jidderee mam Link"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible: %{controller}."
+msgstr "Responsabel: %{controller}."
+
+#, elixir-autogen, elixir-format
+msgid "somebody, probably you, answered the date poll “%{title}” and entered this address."
+msgstr "een, wuel Dir, huet un der Datumsëmfro „%{title}“ deelgeholl an dës Adress uginn."
+
+#, elixir-autogen, elixir-format
+msgid "Please open the page and confirm that the answer is yours. Only then do we send you the date once it is fixed."
+msgstr "Maacht wgl. d’Säit op a bestätegt, datt d’Äntwert vun Iech ass. Nëmmen da schreiwe mir Iech, soubal den Datum feststeet."
+
+#, elixir-autogen, elixir-format
+msgid "Open answer"
+msgstr "Äntwert opmaachen"
+
+#, elixir-autogen, elixir-format
+msgid "This link is personal. Anyone who has it can open, change and delete the answer."
+msgstr "Dëse Link ass perséinlech. Wien en huet, kann d’Äntwert opmaachen, änneren a läschen."
+
+#, elixir-autogen, elixir-format
+msgid "Was it not you? Then choose “This was not me” on the page, and the answer is deleted. You can also ignore this message."
+msgstr "Waart Dir dat net? Da wielt op der Säit „Dat war ech net“, an d’Äntwert gëtt geläscht. Dir kënnt dës Noriicht och ignoréieren."
+
+#, elixir-autogen, elixir-format
+msgid "Without a confirmation we delete this address after %{count} hour."
+msgid_plural "Without a confirmation we delete this address after %{count} hours."
+msgstr[0] "Ouni Bestätegung läsche mir dës Adress no %{count} Stonn."
+msgstr[1] "Ouni Bestätegung läsche mir dës Adress no %{count} Stonnen."
+
+#, elixir-autogen, elixir-format
+msgid "You get this email because you asked for it when you answered. We now delete your address. If the date changes later, we cannot tell you."
+msgstr "Dir kritt dës E-Mail, well Dir dat bei Ärer Äntwert esou gewielt hutt. Mir läschen Är Adress elo. Wa sech den Datum méi spéit nach ännert, kënne mir Iech net méi Bescheed soen."
+
+#, elixir-autogen, elixir-format
+msgid "Emails to you"
+msgstr "E-Mailen un Iech"
+
+#, elixir-autogen, elixir-format
+msgid "Email address (optional)"
+msgstr "E-Mail-Adress (fräiwëlleg)"
+
+#, elixir-autogen, elixir-format
+msgid "Only for the emails that you choose here."
+msgstr "Nëmme fir d’E-Mailen, déi Dir hei auswielt."
+
+#, elixir-autogen, elixir-format
+msgid "Send me my personal link"
+msgstr "Mir mäi perséinleche Link schécken"
+
+#, elixir-autogen, elixir-format
+msgid "Tell me the date that was chosen"
+msgstr "Mir de gewielten Datum matdeelen"
+
+#, elixir-autogen, elixir-format
+msgid "Go to the email address"
+msgstr "Bei d’E-Mail-Adress"
+
+#, elixir-autogen, elixir-format
+msgid "Please enter the email address, or remove the ticks for the emails."
+msgstr "Gitt wgl. d’E-Mail-Adress an oder huelt d’Kräizercher bei den E-Mailen ewech."
+
+#, elixir-autogen, elixir-format
+msgid "Please check the email address."
+msgstr "Kontrolléiert wgl. d’E-Mail-Adress."
+
+#, elixir-autogen, elixir-format
+msgid "Please tick what we may send you, or leave the email address empty."
+msgstr "Kräizt wgl. un, wat mir Iech schécken däerfen, oder loosst d’E-Mail-Adress eidel."
+
+#, elixir-autogen, elixir-format
+msgid "This poll cannot send emails any more. Please send your answer again without an address. Nothing was saved."
+msgstr "Dës Ëmfro ka keng E-Maile méi verschécken. Schéckt wgl. Är Äntwert nach eng Kéier ouni Adress. Et gouf näischt gespäichert."
+
+#, elixir-autogen, elixir-format
+msgid "This poll has no sender, so nobody gets the date by email."
+msgstr "Dës Ëmfro huet keen Ofsender. Dofir kritt keen den Datum per E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} person asked for the date and gets an email with a calendar file, only once. We then delete the address."
+msgid_plural "%{count} people asked for the date and get an email with a calendar file, only once. We then delete the addresses."
+msgstr[0] "%{count} Persoun wëll den Datum gewuer ginn a kritt eng E-Mail mat enger Kalennerdatei, nëmmen eemol. Duerno läsche mir d’Adress."
+msgstr[1] "%{count} Persoune wëllen den Datum gewuer ginn a kréien eng E-Mail mat enger Kalennerdatei, nëmmen eemol. Duerno läsche mir d’Adressen."
+
+#, elixir-autogen, elixir-format
+msgid "Without a sender, people cannot leave an email address."
+msgstr "Ouni Ofsender ka keen eng E-Mail-Adress uginn."
+
+#, elixir-autogen, elixir-format
+msgid "If the address is correct, you get an email shortly. Please open the link in it and confirm that the answer is yours, otherwise we delete the address after %{count} hours."
+msgstr "Wann d’Adress stëmmt, kritt Dir direkt eng E-Mail. Maacht wgl. de Link dran op a bestätegt, datt d’Äntwert vun Iech ass. Soss läsche mir d’Adress no %{count} Stonnen."
+
+#, elixir-autogen, elixir-format
+msgid "Thank you. We send you an email once the date is fixed."
+msgstr "Merci. Mir schreiwen Iech, soubal den Datum feststeet."
+
+#, elixir-autogen, elixir-format
+msgid "Thank you. We have deleted your address, because it is no longer needed."
+msgstr "Merci. Mir hunn Är Adress geläscht, well se net méi gebraucht gëtt."
+
+#, elixir-autogen, elixir-format
+msgid "Is this answer yours?"
+msgstr "Ass dës Äntwert vun Iech?"
+
+#, elixir-autogen, elixir-format
+msgid "Somebody answered this date poll and entered your email address. Please tell us whether that was you."
+msgstr "Een huet un dëser Datumsëmfro deelgeholl an Är E-Mail-Adress uginn. Sot eis wgl., ob Dir dat waart."
+
+#, elixir-autogen, elixir-format
+msgid "Yes, open my answer"
+msgstr "Jo, meng Äntwert opmaachen"
+
+#, elixir-autogen, elixir-format
+msgid "This was not me"
+msgstr "Dat war ech net"
+
+#, elixir-autogen, elixir-format
+msgid "If it was not you, the answer and your address are deleted at once. The organisers only see that an answer was reported."
+msgstr "Wann Dir dat net waart, ginn d’Äntwert an Är Adress direkt geläscht. D’Organisateure gesinn nëmmen, datt eng Äntwert gemellt gouf."
+
+#, elixir-autogen, elixir-format
+msgid "Thank you for telling us. The answer and your address have been deleted."
+msgstr "Merci fir den Hiweis. D’Äntwert an Är Adress goufe geläscht."
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Answer"
+msgstr "Äntweren"
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Invited people answer through the personal link in their invitation email."
+msgstr "Wien invitéiert ass, äntwert iwwer de perséinleche Link an der Invitatiouns-E-Mail."
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Proposed dates:"
+msgstr "Proposéiert Datumer:"
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Tasks and shifts:"
+msgstr "Aufgaben a Schichten:"
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "To choose from:"
+msgstr "Zur Auswiel:"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Older entries are not shown."
+msgstr "Méi al Zeile ginn net gewisen."
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Changes are recorded since %{date}."
+msgstr "Ännerunge ginn zanter dem %{date} festgehalen."
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Entries are deleted after 12 months."
+msgstr "D’Zeile vum Verlaf ginn no 12 Méint geläscht."
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "deleted account"
+msgstr "geläschte Kont"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Poll created"
+msgstr "Ëmfro ugeluecht"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Opened for answers"
+msgstr "Fir Äntwerten opgemaach"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Poll closed"
+msgstr "Ëmfro ofgeschloss"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Poll archived"
+msgstr "Ëmfro archivéiert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Reminder sent"
+msgstr "Erënnerung verschéckt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Event created from the poll"
+msgstr "Evenement aus der Ëmfro ugeluecht"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "One person removed from the list"
+msgstr "Eng Persoun vun der Lëscht erofgeholl"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} person added to the list"
+msgid_plural "%{count} people added to the list"
+msgstr[0] "%{count} Persoun op d’Lëscht gesat"
+msgstr[1] "%{count} Persounen op d’Lëscht gesat"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Invitation sent to %{count} person"
+msgid_plural "Invitation sent to %{count} people"
+msgstr[0] "Invitatioun un %{count} Persoun verschéckt"
+msgstr[1] "Invitatioun un %{count} Persoune verschéckt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Date chosen"
+msgstr "Datum gewielt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Date chosen, %{count} person informed by email"
+msgid_plural "Date chosen, %{count} people informed by email"
+msgstr[0] "Datum gewielt, %{count} Persoun per E-Mail informéiert"
+msgstr[1] "Datum gewielt, %{count} Persoune per E-Mail informéiert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Changed: %{what}"
+msgstr "Geännert: %{what}"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} date added"
+msgid_plural "%{count} dates added"
+msgstr[0] "%{count} Datum bäigesat"
+msgstr[1] "%{count} Datumer bäigesat"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} date removed"
+msgid_plural "%{count} dates removed"
+msgstr[0] "%{count} Datum ewechgeholl"
+msgstr[1] "%{count} Datumer ewechgeholl"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} date changed"
+msgid_plural "%{count} dates changed"
+msgstr[0] "%{count} Datum geännert"
+msgstr[1] "%{count} Datumer geännert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} option added"
+msgid_plural "%{count} options added"
+msgstr[0] "%{count} Optioun bäigesat"
+msgstr[1] "%{count} Optioune bäigesat"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} option removed"
+msgid_plural "%{count} options removed"
+msgstr[0] "%{count} Optioun ewechgeholl"
+msgstr[1] "%{count} Optiounen ewechgeholl"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} option changed"
+msgid_plural "%{count} options changed"
+msgstr[0] "%{count} Optioun geännert"
+msgstr[1] "%{count} Optioune geännert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Title"
+msgstr "Titel"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Description"
+msgstr "Beschreiwung"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Location"
+msgstr "Plaz"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Online meeting link"
+msgstr "Link fir d’Online-Reunioun"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Deadline for answers"
+msgstr "Äntwertfrist"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Time zone"
+msgstr "Zäitzon"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Language of emails"
+msgstr "Sprooch vun den E-Mailen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Signature"
+msgstr "Ënnerschrëft"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Anonymity"
+msgstr "Anonymitéit"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Visibility of names"
+msgstr "Siichtbarkeet vun den Nimm"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Reminders"
+msgstr "Erënnerungen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Remarks"
+msgstr "Bemierkungen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "“If need be” as an answer"
+msgstr "„Wann et muss sinn“ als Äntwert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Email to the organisers"
+msgstr "E-Mail un déi Verantwortlech"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Number of choices"
+msgstr "Zuel vun de Méiglechkeeten zur Auswiel"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Visibility of results"
+msgstr "Siichtbarkeet vun de Resultater"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Sender"
+msgstr "Ofsender"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Email template"
+msgstr "E-Mail-Virlag"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Event"
+msgstr "Evenement"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "New public link"
+msgstr "Neien ëffentleche Link"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Who can answer"
+msgstr "Wien äntwere kann"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Numbers for others"
+msgstr "Zuele fir déi aner"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Time until answers are deleted"
+msgstr "Frist, bis d’Äntwerte geläscht ginn"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Reason for the longer time"
+msgstr "Begrënnung fir déi méi laang Frist"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Question about sensitive information"
+msgstr "Fro no sensibelen Informatiounen"
+
+msgid "%{organisation} processes your name or initials and your answers to find a common date (legitimate interest, Art. 6(1)(f) GDPR)."
+msgstr "%{organisation} veraarbecht Ären Numm oder Är Initialen an Är Äntwerten, fir e gemeinsamen Termin ze fannen (berechtegt Interessi, Art. 6 (1) f RGPD)."
+
+msgid "The organisers of this poll see your answer, other participants do not."
+msgstr "D’Organisateure vun dëser Ëmfro gesinn Är Äntwert, déi aner Participanten net."
+
+msgid "With your personal link you can change your answer until the poll ends and delete it at any time."
+msgstr "Mat Ärem perséinleche Link kënnt Dir Är Äntwert änneren, bis d’Ëmfro eriwwer ass, a se all Moment läschen."
+
+msgid "Your email address is optional. We use it only for the messages that you choose below, never for advertising or later invitations, and delete it shortly after the end of the poll."
+msgstr "Är E-Mail-Adress ass fakultativ. Mir benotze se nëmme fir d’Noriichten, déi Dir hei drënner auswielt, ni fir Reklamm oder spéider Invitatiounen, a läsche se kuerz nom Enn vun der Ëmfro."
+
+msgid "Your email address is optional. We use it only for the messages that you choose below, never for advertising or later invitations, and delete it about %{count} day after the end of the poll at the latest."
+msgid_plural "Your email address is optional. We use it only for the messages that you choose below, never for advertising or later invitations, and delete it about %{count} days after the end of the poll at the latest."
+msgstr[0] "Är E-Mail-Adress ass fakultativ. Mir benotze se nëmme fir d’Noriichten, déi Dir hei drënner auswielt, ni fir Reklamm oder spéider Invitatiounen, a läsche se spéitstens ongeféier %{count} Dag nom Enn vun der Ëmfro."
+msgstr[1] "Är E-Mail-Adress ass fakultativ. Mir benotze se nëmme fir d’Noriichten, déi Dir hei drënner auswielt, ni fir Reklamm oder spéider Invitatiounen, a läsche se spéitstens ongeféier %{count} Deeg nom Enn vun der Ëmfro."
+
+msgid "The poll ends at the latest on %{date}, and we delete your answer shortly after that."
+msgstr "D’Ëmfro ass spéitstens um %{date} eriwwer; Är Äntwert läsche mir kuerz dono."
+
+msgid "The poll ends at the latest on %{date}; we delete your answer about %{count} day after that at the latest."
+msgid_plural "The poll ends at the latest on %{date}; we delete your answer about %{count} days after that at the latest."
+msgstr[0] "D’Ëmfro ass spéitstens um %{date} eriwwer; Är Äntwert läsche mir spéitstens ongeféier %{count} Dag dono."
+msgstr[1] "D’Ëmfro ass spéitstens um %{date} eriwwer; Är Äntwert läsche mir spéitstens ongeféier %{count} Deeg dono."
+
+msgid "After the poll has ended, everybody with the link sees how many people can make which date, as long as at least %{count} have answered. If everybody answered the same, this shows what each person chose."
+msgstr "Wann d’Ëmfro eriwwer ass, gesinn all d’Leit mam Link, wéi vill Persoune wéini kënnen, wann op d’mannst %{count} geäntwert hunn. Wann all Mënsch d’selwecht geäntwert huet, kann een doraus erkennen, wat jidderee gewielt huet."
+
+msgid "More, also about your rights and how to complain:"
+msgstr "Méi, och iwwer Är Rechter an d’Méiglechkeet, Iech ze beschwéieren:"
+
+msgid "Privacy notice of this poll"
+msgstr "Dateschutzhiweis zu dëser Ëmfro"
+
+msgid "Your right to object"
+msgstr "Äert Recht op Widdersproch"
+
+msgid "You can object to this processing at any time on grounds relating to your particular situation. To do so, write to %{contact}."
+msgstr "Dir kënnt dëser Veraarbechtung all Moment aus Grënn widderspriechen, déi sech aus Ärer besonnescher Situatioun erginn. Schreift dofir un %{contact}."
+
+msgid "Who receives your details"
+msgstr "Wien Är Angabe kritt"
+
+msgid "Email address"
+msgstr "E-Mail-Adress"
+
+msgid "Protection against misuse"
+msgstr "Schutz viru Mëssbrauch"
+
+msgid "Backups"
+msgstr "Sécherungskopien"
+
+msgid "Complaints"
+msgstr "Reklamatioun"
+
+msgid "Taking part is voluntary. To take part, we need a name or initials and your answers for the dates, so that we can assign the answers and find the date. Without these details we cannot count your answer."
+msgstr "D’Participatioun ass fräiwëlleg. Fir matzemaachen, brauche mir en Numm oder Initialen an Är Äntwerten zu den Terminer, fir datt mir d’Äntwerten zouuerdne kënnen an den Termin fannen. Ouni dës Angabe kënne mir Är Äntwert net berücksichtegen."
+
+msgid "Giving an email address is optional."
+msgstr "Dir musst keng E-Mail-Adress uginn."
+
+msgid "On request we explain how we weighed our interests against yours."
+msgstr "Op Ufro erkläre mir Iech, wéi mir eis Interessi géint Är ofgewien hunn."
+
+msgid "The individual answers are open to the people at %{organisation} who are allowed to see this poll. For the technical operation and for sending emails we use service providers (hosting, email delivery). Your details are not used for newsletters or later invitations."
+msgstr "Zougrëff op déi eenzel Äntwerten hunn déi Leit bei %{organisation}, déi dës Ëmfro gesinn däerfen. Fir den technesche Betrib an d’Schécke vun E-Maile notze mir Déngschtleeschter (Hosting, Mailversand). Är Angabe ginn net fir Newsletter oder spéider Invitatioune benotzt."
+
+msgid "We send you a message in which you confirm your address."
+msgstr "Mir schécken Iech eng Noriicht, an där Dir Är Adress bestätegt."
+
+msgid "Without the confirmation we delete the address after about %{count} hour."
+msgid_plural "Without the confirmation we delete the address after about %{count} hours."
+msgstr[0] "Ouni Bestätegung läsche mir d’Adress no ongeféier %{count} Stonn."
+msgstr[1] "Ouni Bestätegung läsche mir d’Adress no ongeféier %{count} Stonnen."
+
+msgid "So that nobody can trigger messages with the addresses of others, we count the messages per address. For this we keep a value derived from the address for about 24 hours, from which alone the address cannot be read (legitimate interest, Art. 6(1)(f) GDPR)."
+msgstr "Fir datt kee mat den Adresse vun anere Leit Noriichten ausléise kann, ziele mir d’Noriichte pro Adress. Dofir späichere mir ongeféier 24 Stonne laang e Wäert, deen aus der Adress ofgeleet ass an aus deem eleng d’Adress net erausgelies ka ginn (berechtegt Interessi, Art. 6 (1) f RGPD)."
+
+msgid "To keep out automated or abusive entries, we process technical connection data. For this we briefly form a protected identifier from your IP address. It serves only to limit abusive requests and is deleted after about 24 hours. Our legitimate interest is the secure and reliable operation of the poll."
+msgstr "Fir automatiséiert oder mëssbräichlech Agaben ofzewieren, veraarbechte mir technesch Verbindungsdaten. Aus Ärer IP-Adress maache mir dofir fir eng kuerz Zäit eng geschützt Kennung. Si déngt nëmmen dozou, mëssbräichlech Ufroen ze begrenzen, a gëtt no ongeféier 24 Stonne geläscht. Eist berechtegt Interessi ass de sécheren a verlässleche Betrib vun der Ëmfro."
+
+msgid "The poll ends when the date is fixed, or at the latest on %{date}. We delete your answer shortly after that."
+msgstr "D’Ëmfro ass eriwwer, wann den Termin feststeet, oder spéitstens um %{date}. Är Äntwert gëtt kuerz dono geläscht."
+
+msgid "The poll ends when the date is fixed, or at the latest on %{date}. We delete your answer about %{count} day after that."
+msgid_plural "The poll ends when the date is fixed, or at the latest on %{date}. We delete your answer about %{count} days after that."
+msgstr[0] "D’Ëmfro ass eriwwer, wann den Termin feststeet, oder spéitstens um %{date}. Är Äntwert gëtt ongeféier %{count} Dag dono geläscht."
+msgstr[1] "D’Ëmfro ass eriwwer, wann den Termin feststeet, oder spéitstens um %{date}. Är Äntwert gëtt ongeféier %{count} Deeg dono geläscht."
+
+msgid "We delete your email address earlier, as soon as the messages you asked for are done, and shortly after the end of the poll at the latest."
+msgstr "Är E-Mail-Adress läsche mir scho méi fréi, soubal déi gefrot Noriichten erleedegt sinn, spéitstens awer kuerz nom Enn vun der Ëmfro."
+
+msgid "We delete your email address earlier, as soon as the messages you asked for are done, and about %{count} day after the end of the poll at the latest."
+msgid_plural "We delete your email address earlier, as soon as the messages you asked for are done, and about %{count} days after the end of the poll at the latest."
+msgstr[0] "Är E-Mail-Adress läsche mir scho méi fréi, soubal déi gefrot Noriichten erleedegt sinn, spéitstens awer ongeféier %{count} Dag nom Enn vun der Ëmfro."
+msgstr[1] "Är E-Mail-Adress läsche mir scho méi fréi, soubal déi gefrot Noriichten erleedegt sinn, spéitstens awer ongeféier %{count} Deeg nom Enn vun der Ëmfro."
+
+msgid "Deleted details can remain in protected backups for at most %{count} day. They are not used in the ordinary way during that time. When a backup is restored, earlier deletions are taken into account again."
+msgid_plural "Deleted details can remain in protected backups for at most %{count} days. They are not used in the ordinary way during that time. When a backup is restored, earlier deletions are taken into account again."
+msgstr[0] "A geschützte Sécherungskopie kënne geläscht Angaben nach héchstens %{count} Dag dra sinn. Wärend där Zäit sti se net fir den normale Gebrauch zur Verfügung. Bei enger Restauratioun ginn déi Läschunge vu virdrun nees berücksichtegt."
+msgstr[1] "A geschützte Sécherungskopie kënne geläscht Angaben nach héchstens %{count} Deeg dra sinn. Wärend där Zäit sti se net fir den normale Gebrauch zur Verfügung. Bei enger Restauratioun ginn déi Läschunge vu virdrun nees berücksichtegt."
+
+msgid "Where the legal requirements are met, you have the right of access, rectification, erasure, restriction of processing and data portability."
+msgstr "Dir hutt, wann d’gesetzlech Viraussetzungen erfëllt sinn, d’Recht op Informatioun, Korrektur, Läschung an Aschränkung vun der Veraarbechtung, souwéi d’Recht, Är Daten iwwerdroen ze kréien."
+
+msgid "You can delete your answer at any time with your personal link. For everything else, write to %{contact}."
+msgstr "Är Äntwert kënnt Dir all Moment mat Ärem perséinleche Link läschen. Fir alles anescht schreift un %{contact}."
+
+msgid "There is no automated decision-making, including profiling."
+msgstr "Et gëtt keng automatesch Entscheedung, och kee Profiling."
+
+msgid "You can complain to a data protection supervisory authority, in particular in the Member State where you live, where you work or where you believe the law was broken. One you can turn to is %{authority}."
+msgstr "Dir kënnt Iech bei enger Kontrollautoritéit fir den Dateschutz beschwéieren, besonnesch am Memberstaat, wou Dir wunnt, wou Dir schafft oder wou de méigleche Verstouss geschitt ass. Eng, un déi Dir Iech wende kënnt, ass %{authority}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "A new comparison replaces the notes."
+msgstr "En neie Verglach ersetzt d’Hiweiser."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "All-day entry in your calendar"
+msgstr "Termin fir de ganzen Dag am Kalenner"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Busy in your calendar"
+msgstr "Laut Kalenner besat"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compare"
+msgstr "Vergläichen"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compare again"
+msgstr "Nach eng Kéier vergläichen"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compare with my calendar"
+msgstr "Mat mengem Kalenner vergläichen"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compared. The calendar has nothing on these days. Is it the right one? Your answers are not saved yet."
+msgstr "Verglach. Op dësen Deeg steet näischt am Kalenner. Ass et de richtegen? Är Äntwerte sinn nach net gespäichert."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compared. The note is next to each date. Your answers are not saved yet."
+msgstr "Verglach. Den Hiweis steet bei all Datum. Är Äntwerte sinn nach net gespäichert."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Comparing…"
+msgstr "Gëtt verglach …"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Could not be compared for this date"
+msgstr "Fir dësen Datum konnt net verglach ginn"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Data protection officer: %{contact}."
+msgstr "Dateschutzbeoptraagten: %{contact}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Duration."
+msgstr "Dauer."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Entry on this day"
+msgstr "Termin un dësem Dag"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "For security reasons the field is empty again."
+msgstr "Aus Sécherheetsgrënn ass d’Feld erëm eidel."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Free in your calendar"
+msgstr "Laut Kalenner fräi"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Google Calendar on a computer: Settings, then your calendar, “Integrate calendar”: copy the “Secret address in iCal format”."
+msgstr "Google Calendar um Computer: Gitt an d’Astellungen, wielt Äre Kalenner, „Kalender integrieren“: Kopéiert d’„Privatadresse im iCal-Format“."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "I expressly consent that %{controller} fetches and evaluates my calendar once for this, even if it contains details about, for example, health, religion or political opinion. This is voluntary. I can answer without comparing and can withdraw my consent at any time for the future."
+msgstr "Ech sinn ausdrécklech domat averstanen, datt %{controller} mäi Kalenner dofir eemol ofrufft an auswäert, och wann do Angabe stinn, zum Beispill iwwer Gesondheet, Relioun oder politesch Meenung. Dat ass fräiwëlleg. Ech kann ouni Verglach äntweren an d’Averständnis all Moment fir d’Zukunft zeréckzéien."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "If your calendar contains names or details of other people, they are transferred with it and discarded at once. We do not evaluate them. The legal basis is the legitimate interest in offering you the comparison (Art. 6(1)(f) GDPR)."
+msgstr "Wann an Ärem Kalenner Nimm oder Angaben iwwer aner Persoune stinn, gi se mat iwwerdroen an direkt verworf. Mir wäerte se net aus. D’Grondlag ass dat berechtegt Interessi, Iech de Verglach ze erméiglechen (Art. 6 (1) f RGPD)."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "If your calendar offers sharing without details, use that. The times are enough for comparing. The address is like a key to your calendar: only pass it on where you want to."
+msgstr "Wann Äre Kalenner sech och ouni Detailer deele léisst, da maacht dat esou. Fir ze vergläiche ginn d’Zäiten duer. D’Adress ass wéi e Schlëssel zu Ärem Kalenner: Gitt se nëmme weider, wou Dir dat wëllt."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "More about this"
+msgstr "Méi doriwwer"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Nextcloud: share the calendar with a link in the Calendar app and copy the subscription link, not the link to the web page."
+msgstr "Nextcloud: Deelt de Kalenner an der Kalenner-App iwwer e Link a kopéiert den Abo-Link, net de Link op d’Websäit."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Only use a work calendar if your employer allows it. Don’t take a calendar that contains names of patients, clients or similarly confidential details."
+msgstr "Benotzt en Déngschtkalenner nëmmen, wann Äre Patron dat erlaabt. Huelt kee Kalenner, an deem Nimm vu Patienten, Clienten oder änlech vertraulech Angabe stinn."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Other people."
+msgstr "Aner Persounen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Outlook on the web: Settings, “Shared calendars”, “Publish a calendar”. Choose the level that only shows when you are busy and copy the ICS link."
+msgstr "Outlook am Web: Astellungen, „Freigegebene Kalender“, „Kalender veröffentlichen“. Wielt den Niveau, dee just weist, wéini Dir besat sidd, a kopéiert den ICS-Link."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Paste the subscription address of your calendar. You then see for each date whether something is already there."
+msgstr "Setzt d’Abo-Adress vun Ärem Kalenner an. Da gesitt Dir bei all Datum, ob do schonn eppes steet."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Privacy policy"
+msgstr "Dateschutzerklärung"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Purpose and legal basis."
+msgstr "Zweck a Rechtsgrondlag."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Subscription address"
+msgstr "Abo-Adress"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The address and the calendar are in memory only during the fetch, at most about 15 seconds. So that nobody fetches too often, we count the attempts in memory for %{minutes} minutes."
+msgstr "D’Adress an de Kalenner sinn nëmme wärend dem Ofruffen am Aarbechtsspäicher, héchstens ongeféier 15 Sekonnen. Fir datt keen ze dacks ofrufft, ziele mir d’Versich %{minutes} Minutte laang am Aarbechtsspäicher."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar could be read, but not compared with any date."
+msgstr "De Kalenner konnt gelies, mee fir keen Datum ausgewäert ginn."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar could not be fetched. Check that it is the subscription address, not the address of the website. Calendars that can only be reached in your own network do not work."
+msgstr "De Kalenner konnt net ofgeruff ginn. Kuckt no, ob et d’Adress vum Abo ass, net déi vun der Websäit. Kalenneren, déi nëmmen am eegene Reseau erreechbar sinn, funktionéieren net."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar is too large."
+msgstr "De Kalenner ass ze grouss."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The controller is %{details}."
+msgstr "Verantwortlech ass %{details}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The provider of your calendar sees that our server fetched the address, and when. It learns neither your name nor the poll from us. Our privacy policy names the service providers that run the server and the connection for us."
+msgstr "Den Ubidder vun Ärem Kalenner gesäit, datt eise Server d’Adress ofgeruff huet, a wéini. Vun eis gëtt hie weder Ären Numm nach d’Ëmfro gewuer. An eiser Dateschutzerklärung stinn déi Déngschtleeschter, déi fir eis de Server an d’Verbindung bedreiwen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "There is no calendar at this address."
+msgstr "Ënnert dëser Adress ass kee Kalenner."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "There is no shared calendar at this address."
+msgstr "Ënnert dëser Adress ass kee Kalenner fräiginn."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "This can take a few seconds."
+msgstr "Dat kann e puer Sekonnen daueren."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "This is not a subscription address. It starts with https:// or webcal://."
+msgstr "Dat ass keng Abo-Adress. Si fänkt mat https:// oder webcal:// un."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Tick the consent first."
+msgstr "Kräizt als éischt d’Averständnis un."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "To compare, paste the address. To save, choose “Save answers” below."
+msgstr "Fir ze vergläichen, setzt d’Adress an. Fir ze späicheren, wielt ënnen „Äntwerte späicheren“."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "We fetch your calendar once and compare it with the suggested dates. The whole calendar file is transferred, depending on the sharing also with titles, places and names. We only evaluate the details about times. The address, the calendar and the result are not stored. The organisers don’t see that you compared."
+msgstr "Mir ruffen Äre Kalenner eemol of a vergläichen e mat de virgeschloenen Datumer. Dobäi gëtt déi ganz Kalennerdatei iwwerdroen, jee no Astellung och mat Titelen, Plazen an Nimm. Mir wäerten nëmmen d’Angaben zu den Zäiten aus. D’Adress, de Kalenner an d’Resultat ginn net gespäichert. D’Organisateure gesinn net, datt Dir verglach hutt."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "We show you whether something is already in your calendar on the suggested dates. The legal basis is your consent (Art. 6(1)(a) and Art. 9(2)(a) GDPR). It applies to this one fetch only. Withdrawing it does not affect what happened before. After the comparison we have nothing left that we would have to delete."
+msgstr "Mir weisen Iech, ob op de virgeschloenen Datumer schonn eppes an Ärem Kalenner steet. D’Grondlag ass Äert Averständnis (Art. 6 (1) a an Art. 9 (2) a RGPD). Et gëllt nëmme fir dës eng Kéier, wou mir de Kalenner ofruffen. D’Zeréckzéie beréiert net, wat virdru geschitt ass. Nom Verglach hu mir näischt méi, wat mir läsche missten."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Where do I find the address?"
+msgstr "Wou fannen ech d’Adress?"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Where we process data because of a legitimate interest, you can object at any time on grounds relating to your particular situation. Write to %{contact}."
+msgstr "Wa mir Date wéinst engem berechtegten Interessi veraarbechten, kënnt Dir aus Grënn, déi sech aus Ärer besonnescher Situatioun erginn, all Moment widderspriechen. Schreift un %{contact}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Who learns something."
+msgstr "Wien eppes gewuer gëtt."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Whole-day entries can be a holiday or just a birthday."
+msgstr "En Termin fir de ganzen Dag kann eng Vakanz sinn oder just e Gebuertsdag."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "You have the right of access, rectification, erasure, restriction of processing and data portability. You can complain to the supervisory authority: %{authority}."
+msgstr "Dir hutt d’Recht op Informatioun, Korrektur, Läschung an Aschränkung vun der Veraarbechtung, souwéi d’Recht, Är Daten iwwerdroen ze kréien. Dir kënnt Iech bei der Kontrollautoritéit beschwéieren: %{authority}."
+
+#: lib/keila_web/controllers/public_poll_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Your answers have been saved. The calendar was not compared."
+msgstr "Är Äntwerte si gespäichert. De Kalenner gouf net verglach."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Your right to object."
+msgstr "Äert Recht op Widdersproch."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Your rights."
+msgstr "Är Rechter."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "https://… or webcal://…"
+msgstr "https://… oder webcal://…"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "iCloud on icloud.com/calendar: open the information of the calendar, switch on “Public Calendar” and copy the link. Everybody with the link can read the calendar."
+msgstr "iCloud op icloud.com/calendar: Maacht d’Informatioune vum Kalenner op, schalt „Öffentlicher Kalender“ an a kopéiert de Link. Jiddereen, deen de Link huet, kann de Kalenner liesen."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Delete this poll? It goes to the trash."
+msgstr "Dës Ëmfro läschen? Si kënnt an d’Poubelle."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Delete this poll with %{count} answer? The poll and the answer go to the trash."
+msgid_plural "Delete this poll with %{count} answers? The poll and the answers go to the trash."
+msgstr[0] "Dës Ëmfro mat %{count} Äntwert läschen? D’Ëmfro an d’Äntwert kommen an d’Poubelle."
+msgstr[1] "Dës Ëmfro mat %{count} Äntwerte läschen? D’Ëmfro an d’Äntwerte kommen an d’Poubelle."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Delete this poll with %{count} answer? The poll goes to the trash. The answer is deleted at once and cannot be restored."
+msgid_plural "Delete this poll with %{count} answers? The poll goes to the trash. The answers are deleted at once and cannot be restored."
+msgstr[0] "Dës Ëmfro mat %{count} Äntwert läschen? D’Ëmfro kënnt an d’Poubelle. D’Äntwert gëtt direkt geläscht a kann net zeréckgeholl ginn."
+msgstr[1] "Dës Ëmfro mat %{count} Äntwerte läschen? D’Ëmfro kënnt an d’Poubelle. D’Äntwerte ginn direkt geläscht a kënnen net zeréckgeholl ginn."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Remarks are deleted at once."
+msgstr "Bemierkunge ginn direkt geläscht."
+
+#: lib/keila_web/controllers/poll_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The poll is in the trash."
+msgstr "D’Ëmfro ass an der Poubelle."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "The names and the answers were deleted on %{date}. The numbers stay."
+msgstr "D’Nimm an d’Äntwerte goufen den %{date} geläscht. D’Zuele bleiwen."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "The names and the answers are deleted after %{date}. The numbers stay."
+msgstr "D’Nimm an d’Äntwerte ginn nom %{date} geläscht. D’Zuele bleiwen."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "This anonymous poll has no end. Its answers are deleted %{count} month after you close it, not before."
+msgid_plural "This anonymous poll has no end. Its answers are deleted %{count} months after you close it, not before."
+msgstr[0] "Dës anonym Ëmfro huet keen Enn. Hir Äntwerte ginn eréischt %{count} Mount nom Zoumaache geläscht, net virdrun."
+msgstr[1] "Dës anonym Ëmfro huet keen Enn. Hir Äntwerte ginn eréischt %{count} Méint nom Zoumaache geläscht, net virdrun."
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Open"
+msgstr "Op"
+
+msgid "Closed"
+msgstr "Ofgeschloss"
+
+msgid "Archived"
+msgstr "Archivéiert"
+
+msgid "Deleted contact"
+msgstr "Geläschte Kontakt"
+
+msgid "Add at least one date first."
+msgstr "Setzt fir d’éischt op d’mannst een Termin bäi."
+
+msgid "The poll is closed."
+msgstr "D’Ëmfro ass ofgeschloss."
+
+msgid "Please choose one of the dates."
+msgstr "Wielt wgl. ee vun den Terminer."
+
+msgid "Close the poll with a chosen date first."
+msgstr "Schléisst d’Ëmfro fir d’éischt mat engem gewielten Termin of."
+
+msgid "The event has already been created."
+msgstr "D’Evenement gouf schonn erstallt."
+
+msgid "People who answered cannot be removed."
+msgstr "Persounen, déi geäntwert hunn, kënnen net ewechgeholl ginn."
+
+msgid "This is not possible in the current state of the poll."
+msgstr "Dat ass am aktuellen Zoustand vun der Ëmfro net méiglech."
+
+msgid "The entry was not found."
+msgstr "Dat gouf net fonnt."
+
+msgid "The action could not be completed."
+msgstr "D’Aktioun konnt net ausgefouert ginn."
+
+msgid "Date polls"
+msgstr "Datumsëmfroen"
+
+msgid "Poll saved."
+msgstr "Ëmfro gespäichert."
+
+msgid "The poll is open for answers."
+msgstr "D’Ëmfro ass op fir Äntwerten."
+
+msgid "Draft event created. Check it and send the invitations."
+msgstr "Brouillon vum Evenement erstallt. Kontrolléiert en a schéckt d’Invitatiounen."
+
+msgid "Add invitees"
+msgstr "Invitéiert bäisetzen"
+
+msgid "%{count} contact added."
+msgid_plural "%{count} contacts added."
+msgstr[0] "%{count} Kontakt bäigesat."
+msgstr[1] "%{count} Kontakter bäigesat."
+
+msgid "Edit poll"
+msgstr "Ëmfro änneren"
+
+msgid "New poll"
+msgstr "Nei Ëmfro"
+
+msgid "Anonymous"
+msgstr "Anonym"
+
+msgid "Answers until %{date}"
+msgstr "Äntwerte bis %{date}"
+
+msgid "Open for answers"
+msgstr "Fir Äntwerten opmaachen"
+
+msgid "Delete this draft?"
+msgstr "Dëse Brouillon läschen?"
+
+msgid "Delete"
+msgstr "Läschen"
+
+msgid "Archive"
+msgstr "Archivéieren"
+
+msgid "Open event"
+msgstr "Evenement opmaachen"
+
+msgid "Create event from chosen date"
+msgstr "Evenement mam gewielten Termin erstellen"
+
+msgid "Results"
+msgstr "Resultat"
+
+msgid "No dates yet."
+msgstr "Nach keng Terminer."
+
+msgid "Date"
+msgstr "Termin"
+
+msgid "chosen"
+msgstr "gewielt"
+
+msgid "Highlighted: most yes, then most yes and if need be."
+msgstr "Ervirgehuewen: déi meescht Jo, duerno déi meescht Jo a „Wann et muss sinn“."
+
+msgid "Choose the date and close the poll. After closing, nobody can answer any more."
+msgstr "Wielt den Termin a schléisst d’Ëmfro of. Duerno ka kee méi äntweren."
+
+msgid "Close poll"
+msgstr "Ëmfro ofschléissen"
+
+msgid "Save chosen date"
+msgstr "Gewielten Termin späicheren"
+
+msgid "Anonymous poll: you see who has answered, but not what."
+msgstr "Anonym Ëmfro: Dir gesitt, wien geäntwert huet, awer net wat."
+
+msgid "Name"
+msgstr "Numm"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "answered"
+msgstr "geäntwert"
+
+msgid "open"
+msgstr "op"
+
+msgid "Remove"
+msgstr "Ewechhuelen"
+
+msgid "Cancel"
+msgstr "Ofbriechen"
+
+msgid "Save"
+msgstr "Späicheren"
+
+msgid "Location (optional)"
+msgstr "Plaz (fakultativ)"
+
+msgid "Dates"
+msgstr "Terminer"
+
+msgid "Please check the dates: each needs a valid day, and the end must be after the start."
+msgstr "Kontrolléiert wgl. d’Terminer: jidderee brauch e gültegen Dag, an d’Enn muss nom Ufank leien."
+
+msgid "A poll can have at most %{count} dates."
+msgstr "Eng Ëmfro kann héchstens %{count} Terminer hunn."
+
+msgid "Start"
+msgstr "Ufank"
+
+msgid "End (optional)"
+msgstr "Enn (fakultativ)"
+
+msgid "Whole day"
+msgstr "De ganzen Dag"
+
+msgid "Answers"
+msgstr "Äntwerten"
+
+msgid "Answers until (optional)"
+msgstr "Äntwerte bis (fakultativ)"
+
+msgid "Anonymous poll"
+msgstr "Anonym Ëmfro"
+
+msgid "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+msgstr "D’Äntwerte ginn ouni Numm gespäichert. Dir gesitt weider, wien geäntwert huet, awer net wat. Soubal d’Ëmfro op ass, léisst sech dat net méi änneren."
+
+msgid "This poll is anonymous."
+msgstr "Dës Ëmfro ass anonym."
+
+msgid "This poll is not anonymous."
+msgstr "Dës Ëmfro ass net anonym."
+
+msgid "Participants see the answers of the others"
+msgstr "D’Participante gesinn d’Äntwerte vun deenen aneren"
+
+msgid "Remind people who have not answered"
+msgstr "D’Persounen ouni Äntwert erënneren"
+
+msgid "Emails"
+msgstr "E-Mailen"
+
+msgid "Signature (optional)"
+msgstr "Ënnerschrëft (fakultativ)"
+
+msgid "Create poll"
+msgstr "Ëmfro erstellen"
+
+msgid "Current"
+msgstr "Aktuell"
+
+msgid "No polls here yet."
+msgstr "Hei gëtt et nach keng Ëmfroen."
+
+msgid "View"
+msgstr "Ukucken"
+
+msgid "%{count} date"
+msgid_plural "%{count} dates"
+msgstr[0] "%{count} Termin"
+msgstr[1] "%{count} Terminer"
+
+msgid "%{answered} of %{total} answered"
+msgstr "%{answered} vun %{total} hu geäntwert"
+
+msgid "Choose one or more segments:"
+msgstr "Wielt eng oder méi Gruppen:"
+
+msgid "There are no segments yet."
+msgstr "Et gëtt nach keng Gruppen."
+
+msgid "Also include unsubscribed and unreachable contacts"
+msgstr "Och ofgemellt an net erreechbar Kontakter mathuelen"
+
+msgid "Show list"
+msgstr "Lëscht weisen"
+
+msgid "%{count} contact will be added"
+msgid_plural "%{count} contacts will be added"
+msgstr[0] "%{count} Kontakt gëtt bäigesat"
+msgstr[1] "%{count} Kontakter gi bäigesat"
+
+msgid "The list is fixed when you add it. Contacts who are already invited are not listed."
+msgstr "D’Lëscht steet fest, soubal Dir se bäisetzt. Kontakter, déi schonn invitéiert sinn, stinn net drop."
+
+msgid "Add to poll"
+msgstr "An d’Ëmfro bäisetzen"
+
+msgid "No email is sent yet."
+msgstr "Et gëtt nach keng E-Mail geschéckt."
+
+msgid "Invitations can only be sent while the poll is open for answers."
+msgstr "Invitatioune kënnen nëmme geschéckt ginn, soulaang d’Ëmfro fir Äntwerten op ass."
+
+msgid "Please choose a sender for this poll first."
+msgstr "Wielt wgl. fir d’éischt en Ofsender fir dës Ëmfro."
+
+msgid "%{count} invitation is being sent."
+msgid_plural "%{count} invitations are being sent."
+msgstr[0] "%{count} Invitatioun gëtt geschéckt."
+msgstr[1] "%{count} Invitatioune gi geschéckt."
+
+msgid "Send the invitation to %{count} person?"
+msgid_plural "Send the invitation to %{count} people?"
+msgstr[0] "D’Invitatioun un %{count} Persoun schécken?"
+msgstr[1] "D’Invitatioun un %{count} Persoune schécken?"
+
+msgid "Send invitation to %{count} person"
+msgid_plural "Send invitation to %{count} people"
+msgstr[0] "Invitatioun un %{count} Persoun schécken"
+msgstr[1] "Invitatioun un %{count} Persoune schécken"
+
+msgid "not invited yet"
+msgstr "nach net invitéiert"
+
+msgid "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
+msgstr "D’Erënnerung geet eng Kéier, 48 Stonne virum Schluss, un all déi, déi nach net geäntwert hunn. Dofir brauch d’Ëmfro en Datum fir de Schluss."
+
+msgid "People can add a short remark"
+msgstr "D’Leit kënnen eng kuerz Bemierkung bäisetzen"
+
+msgid "At most 200 characters, for example “only after 8 pm”. You see the remarks; participants see them only when they see the answers of the others. Not available in anonymous polls."
+msgstr "Héchstens 200 Zeechen, zum Beispill „eréischt no 20 Auer“. Dir gesitt d’Bemierkungen; d’Participante gesi se nëmmen, wa se d’Äntwerte vun deenen anere gesinn. An anonymen Ëmfroen net méiglech."
+
+msgid "This is not possible in an anonymous poll."
+msgstr "An enger anonymer Ëmfro geet dat net."
+
+msgid "Answers of %{name} saved."
+msgstr "Äntwerte vun %{name} gespäichert."
+
+msgid "Enter answers"
+msgstr "Äntwerten androen"
+
+msgid "Sort dates"
+msgstr "Terminer sortéieren"
+
+msgid "By date"
+msgstr "No Datum"
+
+msgid "By agreement"
+msgstr "No Zoustëmmung"
+
+msgid "best date"
+msgstr "beschten Termin"
+
+msgid "entered by an organiser"
+msgstr "vun der Organisatioun agedroen"
+
+msgid "no answer yet"
+msgstr "nach keng Äntwert"
+
+msgid "No date"
+msgstr "Keen Termin"
+
+msgid "Answers of %{name}"
+msgstr "Äntwerte vun %{name}"
+
+msgid "For example after a phone call. The answers are marked as entered by an organiser, and the person gets no email. Dates without a choice are saved as “No”."
+msgstr "Zum Beispill no engem Telefonsgespréich. D’Äntwerte ginn als „vun der Organisatioun agedroen“ markéiert, an d’Persoun kritt keng E-Mail. Terminer ouni Auswiel ginn als „Nee“ gespäichert."
+
+msgid "The answers could not be saved."
+msgstr "D’Äntwerte konnten net gespäichert ginn."
+
+msgid "Choose this date"
+msgstr "Dësen Termin wielen"
+
+msgid "The date is fixed and the poll is closed."
+msgstr "Den Termin steet fest an d’Ëmfro ass ofgeschloss."
+
+msgid "The date is fixed and the poll is closed. %{count} person is being informed."
+msgid_plural "The date is fixed and the poll is closed. %{count} people are being informed."
+msgstr[0] "Den Termin steet fest an d’Ëmfro ass ofgeschloss. %{count} Persoun gëtt informéiert."
+msgstr[1] "Den Termin steet fest an d’Ëmfro ass ofgeschloss. %{count} Persoune ginn informéiert."
+
+msgid "%{count} reminder is being sent."
+msgid_plural "%{count} reminders are being sent."
+msgstr[0] "%{count} Erënnerung gëtt geschéckt."
+msgstr[1] "%{count} Erënnerunge gi geschéckt."
+
+msgid "Can come"
+msgstr "Kënne kommen"
+
+msgid "Can come if need be"
+msgstr "Kënne kommen, wann et muss sinn"
+
+msgid "Cannot come"
+msgstr "Kënnen net kommen"
+
+msgid "Have not answered"
+msgstr "Hunn net geäntwert"
+
+msgid "Close the poll"
+msgstr "Ëmfro ofschléissen"
+
+msgid "Nobody can answer any more. This always happens."
+msgstr "Duerno ka kee méi äntweren. Dat geschitt ëmmer."
+
+msgid "Create the draft event and open it"
+msgstr "De Brouillon vum Evenement erstellen an opmaachen"
+
+msgid "With all invitees of the poll. Its invitation goes out only after you check it on the event page."
+msgstr "Mat all den Invitéierte vun der Ëmfro. D’Invitatioun geet eréischt eraus, wann Dir se op der Säit vum Evenement kontrolléiert hutt."
+
+msgid "Off by default when you create the event, because its invitation tells the date too."
+msgstr "Aus, wann Dir d’Evenement erstellt, well seng Invitatioun den Datum och nennt."
+
+msgid "Nothing is sent before you click the button."
+msgstr "Ier Dir op de Knäppche klickt, gëtt näischt geschéckt."
+
+msgid "Fix the date"
+msgstr "Termin festleeën"
+
+msgid "Send a reminder to %{count} person who has not answered yet?"
+msgid_plural "Send a reminder to %{count} people who have not answered yet?"
+msgstr[0] "Eng Erënnerung un %{count} Persoun schécken, déi nach net geäntwert huet?"
+msgstr[1] "Eng Erënnerung un %{count} Persoune schécken, déi nach net geäntwert hunn?"
+
+msgid "Remind %{count} person now"
+msgid_plural "Remind %{count} people now"
+msgstr[0] "%{count} Persoun elo erënneren"
+msgstr[1] "%{count} Persounen elo erënneren"
+
+msgid "Preview and invite"
+msgstr "Kucken an invitéieren"
+
+msgid "A test email is being sent to %{email}."
+msgstr "Eng Test-E-Mail gëtt un %{email} geschéckt."
+
+msgid "The poll is running. %{count} invitation is being sent."
+msgid_plural "The poll is running. %{count} invitations are being sent."
+msgstr[0] "D’Ëmfro leeft. %{count} Invitatioun gëtt geschéckt."
+msgstr[1] "D’Ëmfro leeft. %{count} Invitatioune gi geschéckt."
+
+msgid "Save draft"
+msgstr "Brouillon späicheren"
+
+msgid "What"
+msgstr "Ëm wat et geet"
+
+msgid "Up to %{count} dates. Leave the start time empty for a whole day. Clear the date of a row to remove it."
+msgstr "Bis zu %{count} Terminer. Loosst d’Ufankszäit eidel fir de ganzen Dag. Maacht den Datum vun enger Zeil eidel, fir se ewechzehuelen."
+
+msgid "This date is already in the list."
+msgstr "Dësen Termin steet schonn an der Lëscht."
+
+msgid "This date is in the past."
+msgstr "Dësen Termin läit an der Vergaangenheet."
+
+msgid "Add date"
+msgstr "Termin bäisetzen"
+
+msgid "Add a series of dates"
+msgstr "Serie vun Terminer bäisetzen"
+
+msgid "Every"
+msgstr "All"
+
+msgid "From"
+msgstr "Vun"
+
+msgid "Number of dates"
+msgstr "Zuel vun Terminer"
+
+msgid "Add dates"
+msgstr "Terminer bäisetzen"
+
+msgid "Who and until when"
+msgstr "Wien a bis wéini"
+
+msgid "Invitees are added on the poll page with “Add invitees”."
+msgstr "Invitéiert setzt Dir op der Säit vun der Ëmfro mat „Invitéiert bäisetzen“ bäi."
+
+msgid "Invite these segments"
+msgstr "Dës Gruppen invitéieren"
+
+msgid "No segments yet. You can add invitees later on the poll page."
+msgstr "Nach keng Gruppen. Invitéiert kënnt Dir méi spéit op der Säit vun der Ëmfro bäisetzen."
+
+msgid "Unsubscribed contacts are left out. Nothing is sent yet: the next step shows the email first."
+msgstr "Ofgemellt Kontakter ginn ausgelooss. Et gëtt nach näischt geschéckt: den nächste Schrëtt weist fir d’éischt d’E-Mail."
+
+msgid "More options"
+msgstr "Méi Optiounen"
+
+msgid "Taken over from the last poll or event of this project."
+msgstr "Iwwerholl vun der leschter Ëmfro oder dem leschten Evenement vun dësem Projet."
+
+msgid "Check the email, send yourself a test, then start the poll and invite everyone with one click."
+msgstr "Kontrolléiert d’E-Mail, schéckt Iech en Test, start dann d’Ëmfro an invitéiert jiddereen mat engem Klick."
+
+msgid "Email preview"
+msgstr "Virschau vun der E-Mail"
+
+msgid "Subject"
+msgstr "Sujet"
+
+msgid "Shown for %{name}. The answer link in the preview and in test emails does not work."
+msgstr "Gewise fir %{name}. De Link fir ze äntwere funktionéiert an der Virschau an an Test-E-Mailen net."
+
+msgid "Send test email to me"
+msgstr "Test-E-Mail u mech schécken"
+
+msgid "Check before sending"
+msgstr "Kontroll virum Schécken"
+
+msgid "%{count} person gets the invitation."
+msgid_plural "%{count} people get the invitation."
+msgstr[0] "%{count} Persoun kritt d’Invitatioun."
+msgstr[1] "%{count} Persoune kréien d’Invitatioun."
+
+msgid "Start the poll and invite %{count} person"
+msgid_plural "Start the poll and invite %{count} people"
+msgstr[0] "Ëmfro starten an %{count} Persoun invitéieren"
+msgstr[1] "Ëmfro starten an %{count} Persounen invitéieren"
+
+msgid "Copy row"
+msgstr "Zeil kopéieren"
+
+msgid "Use this time for all rows"
+msgstr "Dës Zäit fir all Zeile benotzen"
+
+msgid "Running"
+msgstr "Leeft"
+
+msgid "Nobody is waiting for an invitation. Add invitees first."
+msgstr "Kee waart op eng Invitatioun. Setzt fir d’éischt Invitéiert bäi."
+
+msgid "The closing time has passed. Choose a later one first."
+msgstr "De Schluss fir d’Äntwerten ass eriwwer. Wielt fir d’éischt e méi spéiden."
+
+msgid "The email could not be rendered. Please check the template."
+msgstr "D’E-Mail konnt net erstallt ginn. Kontrolléiert wgl. d’Virlag."
+
+msgid "There is no closing time, so no reminder goes out."
+msgstr "Et gëtt kee Schluss fir d’Äntwerten, dofir geet keng Erënnerung eraus."
+
+msgid "Some dates are in the past."
+msgstr "Verschidden Terminer leien an der Vergaangenheet."
+
+msgid "Unsubscribed or unreachable invitees get no email."
+msgstr "Ofgemellt oder net erreechbar Invitéiert kréie keng E-Mail."
+
+msgid "Invitation"
+msgstr "Invitatioun"
+
+msgid "Reminder"
+msgstr "Erënnerung"
+
+msgid "Computer"
+msgstr "Computer"
+
+msgid "Phone"
+msgstr "Handy"
+
+msgid "Use as new poll"
+msgstr "Als nei Ëmfro benotzen"
+
+msgid "New draft created from this poll. Add the dates and check the settings."
+msgstr "Neie Brouillon aus dëser Ëmfro erstallt. Setzt d’Terminer bäi a kontrolléiert d’Astellungen."
+
+msgid "Chosen date: %{date}"
+msgstr "Gewielten Termin: %{date}"
+
+msgid "Best date so far: %{date}"
+msgstr "Beschten Termin bis elo: %{date}"
+
+msgid "(and %{count} more equally good)"
+msgid_plural "(and %{count} more equally good)"
+msgstr[0] "(an nach %{count} weideren, dee gläich gutt ass)"
+msgstr[1] "(an nach %{count} weider, déi gläich gutt sinn)"
+
+msgid "The draft event has moved to the new date."
+msgstr "De Brouillon vum Evenement gouf op den neien Termin verréckelt."
+
+msgid "The draft event moves to the new date."
+msgstr "De Brouillon vum Evenement gëtt op den neien Termin verréckelt."
+
+msgid "The invitation of the event has already gone out. Change the date on the event page."
+msgstr "D’Invitatioun fir d’Evenement ass scho verschéckt. Ännert den Termin op der Säit vum Evenement."
+
+msgid "The invitation of the event has already gone out. Change the date on the event page: it tells the invited people about the change."
+msgstr "D’Invitatioun fir d’Evenement ass scho verschéckt. Ännert den Termin op der Säit vum Evenement: do ginn déi Invitéiert iwwer d’Ännerung informéiert."
+
+msgid "Change the date of the event"
+msgstr "Termin vum Evenement änneren"
+
+msgid "Instead of %{date}"
+msgstr "Amplaz vum %{date}"
+
+msgid "People who were told the earlier date get an email that the date has changed."
+msgstr "Wien de fréieren Termin matgedeelt krut, kritt eng E-Mail, datt den Termin geännert huet."
+
+msgid "This date already has answers, so its time cannot be changed. To offer another time, add a new date."
+msgstr "Fir dësen Termin gëtt et schonn Äntwerten, dofir kann d’Zäit net méi geännert ginn. Fir eng aner Zäit setzt Dir en neien Termin bäi."
+
+msgid "A date that already has answers cannot be moved, because the answers were given for its time. Add a new date instead, and remove the old one if it no longer fits."
+msgstr "En Termin mat Äntwerte kann net verréckelt ginn, well d’Äntwerte fir seng Zäit gi goufen. Setzt amplaz en neien Termin bäi an huelt den alen ewech, wann en net méi passt."
+
+msgid "The form could not be read. Please enter the dates again."
+msgstr "De Formulaire konnt net gelies ginn. Gitt d’Terminer wgl. nach eng Kéier an."

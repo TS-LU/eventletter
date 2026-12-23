@@ -26,8 +26,9 @@ defmodule Keila.Polls do
   import Ecto.Query
 
   alias Keila.Contacts.Contact
+  alias Keila.Mailings.MessageContent
   alias Keila.PersonalLinks
-  alias Keila.Polls.{NoticeMark, Option, Participant, Poll, Vote}
+  alias Keila.Polls.{NoticeMark, Open, OpenResponse, OpenVote, Option, Participant, Poll, Vote}
 
   # Fewer answers than this are not counted in an anonymous poll
   @min_anonymous_answers 3
@@ -68,12 +69,17 @@ defmodule Keila.Polls do
       else: query |> where([p], p.state != :archived) |> Repo.all()
   end
 
-  @doc "Number of participants, of those invited and of those who answered, per poll id."
+  @doc """
+  Number of participants, of those invited and of those who answered, per poll
+  id, also after their deletion (see `Keila.Polls.Retention`). An open date poll
+  has no participants, only answers; their number is `nil` when they were deleted
+  and no number was kept (see `Keila.Polls.Open.answer_counts/2`).
+  """
   @spec participant_counts([Poll.t()]) :: %{
           Poll.id() => %{
             total: non_neg_integer(),
             invited: non_neg_integer(),
-            answered: non_neg_integer()
+            answered: non_neg_integer() | nil
           }
         }
   def participant_counts(polls) do
@@ -90,13 +96,27 @@ defmodule Keila.Polls do
         {id, %{total: total, invited: invited, answered: answered}}
       end)
 
+    open =
+      Map.new(Open.answer_counts(polls), fn {id, answered} ->
+        {id, %{total: 0, invited: 0, answered: answered}}
+      end)
+
+    final =
+      for %Poll{final_counts: %{} = final} = poll <- polls, into: %{} do
+        {poll.id,
+         %{total: final["total"], invited: final["invited"], answered: final["answered"]}}
+      end
+
+    counts = counts |> Map.merge(open) |> Map.merge(final)
+
     Map.new(ids, &{&1, Map.get(counts, &1, %{total: 0, invited: 0, answered: 0})})
   end
 
   @doc """
   The best options so far of each poll (see `best_option_ids/2`), for the
-  poll list: `%{poll_id => [option_id]}`, with one query for all polls. Options
-  whose numbers may not be shown (see `counted_option_ids/1`) are left out.
+  poll list: `%{poll_id => [option_id]}`. The number of queries does not depend
+  on the number of polls. Options whose numbers may not be shown (see
+  `counted_option_ids/1`) are left out.
   """
   @spec best_options([Poll.t()]) :: %{Poll.id() => [String.t()]}
   def best_options(polls) do
@@ -110,25 +130,30 @@ defmodule Keila.Polls do
         select: {v.poll_id, v.option_id, v.answer, count(v.id)}
       )
       |> Repo.all()
+      |> Enum.concat(Open.vote_counts(ids))
       |> Enum.group_by(&elem(&1, 0), fn {_poll, option, answer, n} -> {option, answer, n} end)
 
-    Map.new(polls, fn poll ->
-      poll_counts = Map.get(counts, poll.id, [])
+    Map.new(polls, fn
+      %Poll{final_counts: %{}} = poll ->
+        {poll.id, best_option_ids(poll, final_totals(poll))}
 
-      totals =
-        for option <- poll.options,
-            MapSet.member?(counted[poll.id], to_string(option.id)),
-            into: %{} do
-          {to_string(option.id),
-           Map.new(Vote.answers(), fn answer ->
-             {answer,
-              Enum.find_value(poll_counts, 0, fn {option_id, a, n} ->
-                if option_id == option.id and a == answer, do: n
-              end)}
-           end)}
-        end
+      poll ->
+        poll_counts = Map.get(counts, poll.id, [])
 
-      {poll.id, best_option_ids(poll, totals)}
+        totals =
+          for option <- poll.options,
+              MapSet.member?(counted[poll.id], to_string(option.id)),
+              into: %{} do
+            {to_string(option.id),
+             Map.new(Vote.answers(), fn answer ->
+               {answer,
+                Enum.find_value(poll_counts, 0, fn {option_id, a, n} ->
+                  if option_id == option.id and a == answer, do: n
+                end)}
+             end)}
+          end
+
+        {poll.id, best_option_ids(poll, totals)}
     end)
   end
 
@@ -190,6 +215,28 @@ defmodule Keila.Polls do
         poll
       else
         {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  @doc """
+  Creates a draft date poll that everybody with the link can answer, with its
+  settings, in one transaction (see `Keila.Polls.Open`).
+  """
+  @spec create_open_poll(Keila.Projects.Project.id(), map(), Open.changes()) ::
+          {:ok, Poll.t()} | {:error, Ecto.Changeset.t() | atom()}
+  def create_open_poll(project_id, params, changes) do
+    changeset =
+      params |> stringify() |> Map.put("project_id", project_id) |> Poll.creation_changeset()
+
+    draft = %Poll{project_id: project_id, kind: Ecto.Changeset.get_field(changeset, :kind)}
+
+    in_transaction(fn ->
+      with {:ok, open} <- Open.choose_audience(draft, nil, :open),
+           {changeset, settings} = Open.prepare(changeset, open, changes),
+           {:ok, poll} <- Repo.insert(changeset),
+           {:ok, _settings} <- Open.save_settings(settings, poll) do
+        {:ok, poll}
       end
     end)
   end
@@ -288,6 +335,7 @@ defmodule Keila.Polls do
     Repo.transaction(fn ->
       with {:ok, copy} <- create_poll(poll.project_id, params),
            {:ok, _count} <- add_participants(copy, contact_ids) do
+        :ok = Open.copy_settings(poll, copy)
         copy
       else
         {:error, reason} -> Repo.rollback(reason)
@@ -309,40 +357,59 @@ defmodule Keila.Polls do
 
   @doc """
   Updates a poll. Options that are left out of `"options"` are removed
-  together with their answers.
+  together with their answers. `open` holds what changes for an open date poll,
+  or makes a draft one; both are saved together or not at all (see
+  `Keila.Polls.Open.prepare/3`).
   """
-  @spec update_poll(Poll.t(), map()) :: {:ok, Poll.t()} | {:error, Ecto.Changeset.t() | atom()}
-  def update_poll(%Poll{state: state}, _params) when state in [:closed, :archived],
+  @spec update_poll(Poll.t(), map(), Open.changes()) ::
+          {:ok, Poll.t()} | {:error, Ecto.Changeset.t() | atom()}
+  def update_poll(poll, params, open \\ %{})
+
+  def update_poll(%Poll{state: state}, _params, _open) when state in [:closed, :archived],
     do: {:error, :poll_closed}
 
-  def update_poll(%Poll{} = poll, params) do
+  def update_poll(%Poll{} = poll, params, changes) do
     params = stringify(params)
 
     # Locked, so that answers and closing wait until the dates are saved.
     in_transaction(fn ->
       poll = lock_poll!(poll.id)
+      open = Open.lock_settings(poll)
 
-      if poll.state in [:closed, :archived] do
+      # An open poll ends at its closing time, whether somebody closes it or not.
+      if poll.state in [:closed, :archived] or (open && Open.ended?(poll)) do
         {:error, :poll_closed}
       else
-        # A limit checked against the sign-ups of an anonymous poll would tell
-        # their number by trial and error.
-        taken = if poll.anonymous, do: %{}, else: taken_places(poll)
-        changeset = Poll.update_changeset(poll, params, answered_option_ids(poll), taken)
-
-        changeset = keep_answers_to_choose_from(changeset)
-
-        answered =
-          from(p in Participant, where: p.poll_id == ^poll.id and not is_nil(p.answered_at))
-
-        if Ecto.Changeset.get_change(changeset, :show_names) == true and Repo.exists?(answered) do
-          {:error, :answers_private}
-        else
-          if changeset.valid?, do: forget_earlier_answers(changeset)
-          Repo.update(changeset)
-        end
+        with {:ok, open} <- Open.choose_audience(poll, open, changes[:audience]),
+             do: do_update_poll(poll, params, open, changes)
       end
     end)
+  end
+
+  defp do_update_poll(poll, params, open, changes) do
+    # A limit checked against the sign-ups of an anonymous poll would tell
+    # their number by trial and error.
+    taken = if poll.anonymous, do: %{}, else: taken_places(poll)
+
+    {changeset, settings} =
+      poll
+      |> Poll.update_changeset(params, answered_option_ids(poll), taken)
+      |> Open.prepare(open, changes)
+
+    changeset = keep_answers_to_choose_from(changeset)
+
+    answered =
+      from(p in Participant, where: p.poll_id == ^poll.id and not is_nil(p.answered_at))
+
+    if Ecto.Changeset.get_change(changeset, :show_names) == true and Repo.exists?(answered) do
+      {:error, :answers_private}
+    else
+      if changeset.valid?, do: forget_earlier_answers(changeset)
+
+      with {:ok, poll} <- Repo.update(changeset),
+           {:ok, _settings} <- Open.save_settings(settings, poll),
+           do: {:ok, poll}
+    end
   end
 
   # Everybody has the same answers to choose from, so "maybe" cannot be switched
@@ -365,7 +432,7 @@ defmodule Keila.Polls do
     Repo.exists?(from(v in Vote, where: v.poll_id == ^poll_id)) or
       Repo.exists?(
         from(p in Participant, where: p.poll_id == ^poll_id and not is_nil(p.answered_at))
-      )
+      ) or Repo.exists?(from(r in OpenResponse, where: r.poll_id == ^poll_id))
   end
 
   # Organisers who switch the notice on are told about answers from now on,
@@ -385,18 +452,26 @@ defmodule Keila.Polls do
   """
   @spec answered_option_ids(Poll.t()) :: MapSet.t()
   def answered_option_ids(%Poll{id: poll_id}) do
-    from(v in Vote, where: v.poll_id == ^poll_id, distinct: true, select: v.option_id)
+    open =
+      from(v in OpenVote,
+        join: o in Option,
+        on: o.id == v.option_id,
+        where: o.poll_id == ^poll_id,
+        select: v.option_id
+      )
+
+    from(v in Vote, where: v.poll_id == ^poll_id, select: v.option_id, union: ^open)
     |> Repo.all()
     |> MapSet.new()
   end
 
   @doc """
   Opens a poll for answers. It needs at least one option, and an anonymous poll
-  no limit.
+  no limit. An open date poll must also meet `Keila.Polls.Open.check_opening/1`.
   """
   @spec open_poll(Poll.t()) :: {:ok, Poll.t()} | {:error, atom()}
   def open_poll(%Poll{state: :draft} = poll) do
-    with_locked_draft(poll, fn current ->
+    with_locked_poll(poll, [:draft], fn current ->
       cond do
         current.options == [] ->
           {:error, :no_options}
@@ -406,7 +481,9 @@ defmodule Keila.Polls do
           {:error, :anonymous_limit}
 
         true ->
-          current |> Poll.state_changeset(%{state: :open, opened_at: now()}) |> Repo.update()
+          with :ok <- Open.check_opening(current) do
+            current |> Poll.state_changeset(%{state: :open, opened_at: now()}) |> Repo.update()
+          end
       end
     end)
   end
@@ -427,7 +504,10 @@ defmodule Keila.Polls do
           {:error, :event_exists}
 
         current ->
-          do_close_poll(current, chosen_option_id)
+          with {:ok, poll} <- do_close_poll(current, chosen_option_id) do
+            Keila.Polls.OpenMailer.date_chosen(poll)
+            {:ok, poll}
+          end
       end
     end)
   end
@@ -467,6 +547,9 @@ defmodule Keila.Polls do
   created from the poll then moves to the new date. Once the invitation of
   that event went out, the date can only be changed on the event, and
   `{:error, :event_invited}` is returned.
+
+  In an open poll, people who asked for the date are always told, see
+  `Keila.Polls.OpenMailer`.
 
   Returns the poll, the new event (or `nil`), whether a draft event was
   moved and the number of emails.
@@ -520,6 +603,8 @@ defmodule Keila.Polls do
                  do: Keila.Polls.Mailer.send_date_fixed(get_poll(poll.id)),
                  else: {:ok, 0}
                ) do
+          # People who answered an open poll and asked for the date
+          informed = informed + Keila.Polls.OpenMailer.date_chosen(poll)
           {:ok, %{poll: poll, event: event, moved_event: moved?, informed: informed}}
         end
     end
@@ -577,12 +662,20 @@ defmodule Keila.Polls do
 
   def archive_poll(%Poll{}), do: {:error, :invalid_state}
 
-  @doc "Deletes a draft poll."
-  @spec delete_poll(Poll.t()) :: :ok | {:error, :invalid_state}
-  def delete_poll(%Poll{state: :draft} = poll) do
-    with_locked_draft(poll, fn current ->
-      :ok = Keila.Trash.put_poll(current)
-      Repo.delete(current)
+  @doc """
+  Moves a poll to the trash. A running poll has to be closed first.
+
+  The answers of invited people go to the trash with it. The answers to an open
+  date poll are deleted at once: these people were told a date for the deletion,
+  and an entry in the trash could be kept longer.
+  """
+  @spec delete_poll(Poll.t()) :: :ok | {:error, atom()}
+  def delete_poll(%Poll{} = poll) do
+    with_locked_poll(poll, [:draft, :closed, :archived], fn current ->
+      with :ok <- delete_open_answers(current) do
+        :ok = Keila.Trash.put_poll(current)
+        Repo.delete(current)
+      end
     end)
     |> case do
       {:ok, _} -> :ok
@@ -590,14 +683,23 @@ defmodule Keila.Polls do
     end
   end
 
-  def delete_poll(%Poll{}), do: {:error, :invalid_state}
+  defp delete_open_answers(poll) do
+    with %{} <- Open.settings(poll),
+         {:ok, _count} <- Open.delete_all_responses(poll) do
+      :ok
+    else
+      nil -> :ok
+      error -> error
+    end
+  end
 
-  defp with_locked_draft(poll, fun) do
+  defp with_locked_poll(poll, states, fun) do
     in_transaction(fn ->
-      case Repo.one(from(p in Poll, where: p.id == ^poll.id, lock: "FOR UPDATE")) do
-        %Poll{state: :draft} = current -> fun.(Repo.preload(current, :options))
-        _ -> {:error, :invalid_state}
-      end
+      current = Repo.one(from(p in Poll, where: p.id == ^poll.id, lock: "FOR UPDATE"))
+
+      if current && current.state in states,
+        do: fun.(Repo.preload(current, :options)),
+        else: {:error, :invalid_state}
     end)
   end
 
@@ -654,6 +756,8 @@ defmodule Keila.Polls do
         )
         |> Repo.all()
 
+      # Always empty for an open date poll: who answered it does not become a
+      # participant of the event.
       if contact_ids != [] do
         case Keila.Events.add_participants(event, contact_ids, actor) do
           {:ok, _} -> :ok
@@ -683,7 +787,7 @@ defmodule Keila.Polls do
   @doc """
   Adds contacts of the poll's project as participants. Contacts that are
   already participants or belong to another project are skipped. Returns
-  the number of added participants.
+  the number of added participants. An open date poll takes no invited people.
   """
   @spec add_participants(Poll.t(), [Contact.id()]) ::
           {:ok, non_neg_integer()} | {:error, atom()}
@@ -715,6 +819,10 @@ defmodule Keila.Polls do
       end)
 
     Repo.transaction(fn ->
+      # Waits for a poll that is being made open, and the other way round.
+      from(p in Poll, where: p.id == ^poll.id, lock: "FOR KEY SHARE", select: p.id) |> Repo.one()
+      if Open.settings(poll), do: Repo.rollback(:open_poll)
+
       rows
       |> Enum.chunk_every(1_000)
       |> Enum.reduce(0, fn batch, total ->
@@ -749,7 +857,8 @@ defmodule Keila.Polls do
 
   @doc """
   Removes a participant who has not answered yet. People who answered stay,
-  so results do not change silently.
+  so results do not change silently. The emails to the person no longer tell that
+  they were invited, and one that is still waiting is not sent.
   """
   @spec remove_participant(Poll.t(), term()) :: :ok | {:error, :not_found | :answered}
   def remove_participant(%Poll{id: poll_id}, participant_id) do
@@ -761,9 +870,15 @@ defmodule Keila.Polls do
         )
 
       case Repo.one(query) do
-        nil -> Repo.rollback(:not_found)
-        %Participant{answered_at: %DateTime{}} -> Repo.rollback(:answered)
-        participant -> Repo.delete!(participant)
+        nil ->
+          Repo.rollback(:not_found)
+
+        %Participant{answered_at: %DateTime{}} ->
+          Repo.rollback(:answered)
+
+        participant ->
+          erase_emails(participant)
+          Repo.delete!(participant)
       end
     end)
     |> case do
@@ -772,6 +887,15 @@ defmodule Keila.Polls do
     end
   rescue
     Ecto.Query.CastError -> {:error, :not_found}
+  end
+
+  defp erase_emails(%Participant{id: id}) do
+    from(n in Keila.Polls.Notification,
+      where: n.participant_id == ^id and not is_nil(n.message_id),
+      select: n.message_id
+    )
+    |> MessageContent.with_ids()
+    |> MessageContent.erase()
   end
 
   @doc "Returns the participants of a poll with their contacts."
@@ -788,7 +912,7 @@ defmodule Keila.Polls do
   @doc """
   Marks that emails do not reach a participant (`failed?: true`), or takes
   the mark back. The mark keeps the time and the user who set it. Polls have
-  no change history, so taking it back leaves no trace.
+  no record in the change history, so taking it back leaves no trace.
   """
   @spec set_delivery_failed(Poll.t(), term(), boolean(), Keila.Events.actor()) ::
           {:ok, Participant.t()} | {:error, :not_found}
@@ -1309,7 +1433,8 @@ defmodule Keila.Polls do
 
   @doc """
   The ids of the options whose numbers may be shown, to anybody and in any
-  export. In a poll with names these are all options.
+  export. In a poll with names these are all options, in an open date poll only
+  until its answers are deleted.
 
   In an anonymous poll only once it is closed, and only options that at least
   `min_anonymous_answers/0` people have answered: counts that move while a poll
@@ -1327,8 +1452,18 @@ defmodule Keila.Polls do
 
   @doc "Whether the numbers of any option may be shown (see `counted_option_ids/1`)."
   @spec counts_shown?(Poll.t()) :: boolean()
-  def counts_shown?(%Poll{anonymous: false}), do: true
+  def counts_shown?(%Poll{anonymous: false} = poll),
+    do: Map.get(Open.answers_kept([poll]), poll.id, true)
+
   def counts_shown?(%Poll{} = poll), do: MapSet.size(counted_option_ids(poll)) > 0
+
+  # The numbers that were kept when the answers were deleted. They hold only what
+  # could be shown before.
+  defp final_totals(%Poll{final_counts: %{"options" => options}}) do
+    Map.new(options, fn {option_id, counts} ->
+      {option_id, Map.new(Vote.answers(), &{&1, Map.get(counts, to_string(&1), 0)})}
+    end)
+  end
 
   # `%{poll_id => ids of the counted options}`; `polls` need their options.
   defp counted_options(polls) do
@@ -1344,11 +1479,15 @@ defmodule Keila.Polls do
       |> Repo.all()
       |> Enum.group_by(&elem(&1, 0), &to_string(elem(&1, 1)))
 
+    answers_kept = Open.answers_kept(polls)
+
     Map.new(polls, fn poll ->
       all = MapSet.new(poll.options, &to_string(&1.id))
       answered = MapSet.new(Map.get(enough, poll.id, []))
 
       cond do
+        poll.final_counts -> {poll.id, poll |> final_totals() |> Map.keys() |> MapSet.new()}
+        answers_kept[poll.id] == false -> {poll.id, MapSet.new()}
         not poll.anonymous -> {poll.id, all}
         poll.kind == :date -> {poll.id, MapSet.intersection(all, answered)}
         MapSet.subset?(all, answered) -> {poll.id, all}
@@ -1363,6 +1502,8 @@ defmodule Keila.Polls do
   `counted_option_ids/1`) have no entry.
   """
   @spec totals(Poll.t()) :: %{String.t() => %{atom() => non_neg_integer()}}
+  def totals(%Poll{final_counts: %{}} = poll), do: final_totals(poll)
+
   def totals(%Poll{} = poll) do
     poll = Repo.preload(poll, :options)
     counted = counted_option_ids(poll)
@@ -1373,6 +1514,11 @@ defmodule Keila.Polls do
         select: {v.option_id, v.answer, count(v.id)}
       )
       |> Repo.all()
+
+    open =
+      for {_poll, option_id, answer, n} <- Open.vote_counts([poll.id]), do: {option_id, answer, n}
+
+    counts = counts ++ open
 
     for option <- poll.options,
         MapSet.member?(counted, to_string(option.id)),
@@ -1444,6 +1590,7 @@ defmodule Keila.Polls do
   `maybe` when the poll does not offer it). In an
   anonymous poll, the rows of people stay without answers, and the totals of an
   option stay empty while they may not be shown (see `counted_option_ids/1`).
+  Of an open date poll only the totals are listed, not the people who answered.
   """
   @spec results_csv(Poll.t()) :: String.t()
   def results_csv(%Poll{} = poll), do: poll |> results_table() |> Keila.Events.to_csv()
@@ -1462,10 +1609,20 @@ defmodule Keila.Polls do
 
   defp header_label(option, poll), do: Keila.Polls.OptionText.text(option, poll)
 
-  @doc "The results with people as rows, the header first."
+  @doc """
+  The results with people as rows, the header first. The table of an open date
+  poll begins with the date by which the file has to be deleted.
+  """
   @spec results_table(Poll.t()) :: [[term()]]
   def results_table(%Poll{} = poll) do
     poll = Repo.preload(poll, :options)
+
+    if settings = Open.settings(poll),
+      do: Keila.Polls.OpenTable.rows(poll, settings),
+      else: invited_results_table(poll)
+  end
+
+  defp invited_results_table(poll) do
     option_ids = Enum.map(poll.options, &to_string(&1.id))
     answers = Map.new(answers_by_person(poll), fn {p, a} -> {p.id, a} end)
     totals = totals(poll)

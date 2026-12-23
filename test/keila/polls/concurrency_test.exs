@@ -4,8 +4,10 @@ defmodule Keila.Polls.ConcurrencyTest do
   use ExUnit.Case, async: false
   import Ecto.Query
   import Keila.Factory
+  import Keila.OpenPollsTestHelper
   alias Ecto.Adapters.SQL.Sandbox
   alias Keila.{Polls, Repo}
+  alias Keila.Polls.Open
 
   @parallel 6
 
@@ -16,6 +18,7 @@ defmodule Keila.Polls.ConcurrencyTest do
         account = insert!(:account, group: insert!(:group))
         Keila.Accounts.set_user_account(user.id, account.id)
         {:ok, project} = Keila.Projects.create_project(user.id, params(:project))
+        open_polls_ready!(project)
         contacts = insert_n!(:contact, 3, fn _ -> [project_id: project.id] end)
 
         {:ok, poll} =
@@ -185,5 +188,108 @@ defmodule Keila.Polls.ConcurrencyTest do
       {:ok, _} -> assert {:error, %Ecto.Changeset{}} = updated
       {:error, :maybe_not_offered} -> assert {:ok, %{allow_maybe: false}} = updated
     end
+  end
+
+  test "answers to an open poll stop at the maximum", %{project: project} do
+    poll = unboxed(fn -> open_poll!(project, %{}, %{"max_responses" => 2}) end)
+
+    results =
+      in_parallel(for n <- 1..@parallel, do: fn -> Open.respond(poll, %{"name" => "P#{n}"}) end)
+
+    assert Enum.count(results, &match?({:ok, _}, &1)) == 2
+    assert Enum.count(results, &(&1 == {:error, :full})) == @parallel - 2
+    assert unboxed(fn -> length(Open.list_responses(poll)) end) == 2
+  end
+
+  test "the same form sent several times at once is stored once", %{project: project} do
+    poll = unboxed(fn -> open_poll!(project) end)
+    key = Polls.OpenResponse.new_link_key()
+
+    results =
+      in_parallel(
+        for _ <- 1..@parallel,
+            do: fn -> Open.respond(poll, %{"name" => "A. B."}, link_key: key) end
+      )
+
+    assert Enum.count(results, &match?({:ok, _}, &1)) == 1
+    assert Enum.count(results, &(&1 == {:error, :already_sent})) == @parallel - 1
+  end
+
+  test "no answer to an open poll is saved after it was closed", %{project: project} do
+    poll = unboxed(fn -> open_poll!(project) end)
+    answer = fn -> Open.respond(poll, %{"name" => "A. B."}) end
+    results = in_parallel([answer, answer, fn -> Polls.close_poll(poll) end, answer, answer])
+    saved = Enum.count(results, &match?({:ok, %Polls.OpenResponse{}}, &1))
+
+    assert Enum.count(results, &(&1 == {:error, :poll_closed})) == 4 - saved
+    assert unboxed(fn -> length(Open.list_responses(poll)) end) == saved
+  end
+
+  test "a poll becomes open or gets invited people, not both", %{project: project} do
+    contact = unboxed(fn -> insert!(:contact, project_id: project.id) end)
+
+    for _round <- 1..5 do
+      poll = unboxed(fn -> date_poll!(project) end)
+
+      in_parallel([
+        fn -> Open.make_open(poll) end,
+        fn -> Polls.add_participants(poll, [contact.id]) end
+      ])
+
+      unboxed(fn ->
+        invited? = Polls.get_poll_participants(poll) != []
+        assert invited? != not is_nil(Open.settings(poll))
+      end)
+    end
+  end
+
+  test "an address gets no more than three emails at once", %{project: project} do
+    alias Keila.Polls.{OpenMailer, OpenNotification, OpenResponse, OpenSend}
+
+    ids =
+      unboxed(fn ->
+        poll = open_poll!(project)
+        attrs = %{"email" => "zoe@example.org", "wants_link" => "true"}
+        responses = for _ <- 1..@parallel, do: respond!(poll, "A. B.", attrs).id
+        Repo.all(from(n in OpenNotification, where: n.response_id in ^responses, select: n.id))
+      end)
+
+    results = in_parallel(for id <- ids, do: fn -> OpenMailer.deliver(id) end)
+    assert Enum.all?(results, &(&1 == :ok))
+
+    unboxed(fn ->
+      written = from(n in OpenNotification, where: n.id in ^ids and not is_nil(n.message_id))
+      assert Repo.aggregate(written, :count) == 3
+      assert Repo.aggregate(from(r in OpenResponse, where: not is_nil(r.email)), :count) == 3
+      Repo.delete_all(OpenSend)
+      Repo.delete_all(from(j in Oban.Job, where: j.worker == "Keila.Polls.OpenMailWorker"))
+    end)
+  end
+
+  test "a date that is fixed during the confirmation is told once", %{project: project} do
+    alias Keila.Polls.OpenNotification
+
+    {poll, response} =
+      unboxed(fn ->
+        poll = open_poll!(project)
+        attrs = %{"email" => "zoe@example.org", "wants_date" => "true"}
+        {poll, respond!(poll, "A. B.", attrs)}
+      end)
+
+    [option | _] = poll.options
+
+    in_parallel([
+      fn -> Open.confirm_email(poll, response.id) end,
+      fn -> Polls.fix_date(poll, option.id, [], :system) end,
+      fn -> Open.purge() end
+    ])
+
+    unboxed(fn ->
+      query =
+        from(n in OpenNotification, where: n.response_id == ^response.id and n.kind == :date)
+
+      assert Repo.aggregate(query, :count) == 1
+      Repo.delete_all(from(j in Oban.Job, where: j.worker == "Keila.Polls.OpenMailWorker"))
+    end)
   end
 end

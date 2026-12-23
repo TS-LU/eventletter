@@ -21,8 +21,12 @@ network connection.
 3. Add a new entry in your app: scan the QR code, or type in the key shown
    below it.
 4. Enter the six-digit code that the app shows and choose **Turn on**.
-5. EventLetter shows ten recovery codes. Print them or keep them in your
-   password manager. They are shown only once.
+5. EventLetter shows ten recovery codes. Download them as a PDF, print them or
+   keep them in your password manager. They are shown only once.
+
+The PDF file is made as part of the page that shows the codes: EventLetter
+keeps no copy and no link from which the file could be fetched again. The file
+itself is not encrypted. Keep it in a safe place.
 
 Finish the setup within 15 minutes and in the same browser window. If it
 takes longer, or if you start a new setup somewhere else, start again with
@@ -41,10 +45,12 @@ A code works once. If it was just used, wait for the next one.
 
 ## Passkeys
 
-A passkey is a second way to confirm the sign-in: with your fingerprint, face
-or the PIN of your device, instead of a code. Passkeys are an addition to the
-authenticator app, not a replacement; they need a turned-on second factor and
-do not replace the password. Design: [ADR 0014](adr/0014-passkeys.md).
+A passkey confirms the sign-in with your fingerprint, face or the PIN of your
+device. After the password it can be used instead of a code, and on the
+sign-in page it can replace email address and password. Passkeys are an
+addition: they need a turned-on second factor, and password, codes and
+recovery codes keep working. Design: [ADR 0014](adr/0014-passkeys.md) and
+[ADR 0039](adr/0039-sign-in-with-a-passkey-alone.md).
 
 Add one on the two-factor page under **Passkeys**: give it a name (for
 example "Phone"), enter your current password and a current code (or a
@@ -54,7 +60,24 @@ for example one per device. Passkeys that your device synchronises (for
 example through the password manager of the platform) work on your other
 devices too. It is a good idea to have two, and to keep the recovery codes.
 
-At sign-in, the code page offers **Confirm with a passkey** above the code
+### Sign in with a passkey alone
+
+Choose **Sign in with a passkey** on the sign-in page, pick your passkey and
+confirm with your PIN, fingerprint or face. No code is asked for. "Stay signed
+in on this device" applies as with the password.
+
+This works for passkeys that your device or password manager stores and that
+checked you while you added them; the list under **Passkeys** says which ones
+do. A passkey added with an earlier version, and some security keys, work only
+as a second step. To sign in without a password, remove such a passkey and add
+it again.
+
+The button shows only if at least one passkey of the instance can be used this
+way and the browser supports passkeys.
+
+### After the password
+
+The code page offers **Confirm with a passkey** above the code
 field. You can still use a code from the app or a recovery code instead. A
 wrong passkey counts like a wrong code: after five wrong tries the step is
 locked for 15 minutes. You get an email when a passkey is added or removed.
@@ -64,9 +87,17 @@ without passkey support shows a hint; the code works as before.
 
 A passkey is tied to the host name of your instance (`URL_HOST`). If the
 operator changes the address, the old passkeys stop working; sign in with a
-code and add them again. With `TWO_FACTOR=required`, a passkey counts only
-if the device checked you too (PIN, fingerprint or face); the page asks for
-that.
+code and add them again. After a change of `SECRET_KEY_BASE`, add the passkeys
+again to sign in without a password. With `TWO_FACTOR=required`, a passkey
+counts only if the device checked you too (PIN, fingerprint or face); the page
+asks for that.
+
+A new password does not remove passkeys. After a password reset, the page
+lists the passkeys that sign in without a password, with their name and dates.
+Remove every one that you do not know. Removing it on that page also signs out
+everybody who is signed in to the account. You also find your passkeys under
+**Passkeys** in your account; removing one there signs nobody out, a new
+password does. You get an email whenever a passkey is added.
 
 ## Recovery codes
 

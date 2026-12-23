@@ -47,7 +47,40 @@ defmodule Keila.Mailings.Renderer do
     |> Map.put_new("contact", contact_assigns(input))
     |> Map.put_new("assets_url", Routes.static_url(KeilaWeb.Endpoint, "/"))
     |> process_assigns()
+    |> render_campaign_subject()
   end
+
+  # Eventletter: layouts show `campaign.subject` as the title of the email, so
+  # Liquid and placeholders in it are rendered like in the subject itself. Not
+  # every layout escapes it, so the values of the contact bring no markup.
+  defp render_campaign_subject(%{"campaign" => %{"subject" => subject} = campaign} = assigns)
+       when is_binary(subject) do
+    with true <- String.contains?(subject, "{"),
+         {:ok, rendered} <- render_liquid(subject, without_markup(assigns)) do
+      Map.put(assigns, "campaign", %{campaign | "subject" => rendered})
+    else
+      _ -> assigns
+    end
+  end
+
+  defp render_campaign_subject(assigns), do: assigns
+
+  defp without_markup(assigns) do
+    Enum.reduce(["contact", "placeholders"], assigns, fn key, assigns ->
+      Map.replace_lazy(assigns, key, &remove_markup/1)
+    end)
+  end
+
+  # A straight apostrophe could end an attribute, the typographic one cannot
+  defp remove_markup(text) when is_binary(text),
+    do: text |> String.replace(["<", ">", "\""], "") |> String.replace("'", "’")
+
+  defp remove_markup(list) when is_list(list), do: Enum.map(list, &remove_markup/1)
+
+  defp remove_markup(map) when is_map(map) and not is_struct(map),
+    do: Map.new(map, fn {key, value} -> {key, remove_markup(value)} end)
+
+  defp remove_markup(other), do: other
 
   defp put_template_assigns(assigns, %Template{assigns: template_assigns = %{}}),
     do: Map.merge(template_assigns, assigns)

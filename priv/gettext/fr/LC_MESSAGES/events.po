@@ -362,12 +362,12 @@ msgid "We delete contacts kept solely for registrations %{period} after their la
 msgstr "Nous supprimons les contacts créés uniquement pour les inscriptions %{period} après leur dernier événement. Cette suppression exclut les autres contacts. Les données de participation, y compris le nombre d’invités, restent enregistrées. Dans les sauvegardes, les données supprimées sont écrasées après %{days} jours."
 
 #, elixir-autogen, elixir-format
-msgid "We send one email with a link. Without your confirmation, we delete your details after %{hours} hours and you are not registered. To limit misuse, we keep a value derived from your email address for 24 hours; it cannot be turned back into the address (Art. 6(1)(f) GDPR)."
-msgstr "Nous envoyons un e-mail avec un lien. Sans votre confirmation, nous supprimons vos données après %{hours} heures et vous n’êtes pas inscrit. Pour limiter les abus, nous conservons pendant 24 heures une valeur dérivée de votre adresse e-mail ; elle ne permet pas de retrouver l’adresse (art. 6, par. 1, point f, RGPD)."
+msgid "We send one email with a link. Without your confirmation, we delete your details after %{hours} hours and you are not registered. To limit misuse, we keep a value derived from your email address for about 24 hours. From this value alone, the address cannot be read (Art. 6(1)(f) GDPR)."
+msgstr "Nous envoyons un e-mail avec un lien. Sans votre confirmation, nous supprimons vos données après %{hours} heures et vous n’êtes pas inscrit. Pour limiter les abus, nous conservons pendant environ 24 heures une valeur dérivée de votre adresse e-mail. Cette valeur ne permet pas à elle seule de lire l’adresse (art. 6, par. 1, point f, RGPD)."
 
 #, elixir-autogen, elixir-format
-msgid "We need your name and email address to register you and send you the confirmation and messages about this event. We delete contacts kept solely for registrations %{period} after their last event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction, and you can object."
-msgstr "Nous avons besoin de votre nom et de votre adresse e-mail pour vous inscrire et vous envoyer la confirmation et les messages concernant cet événement. Nous supprimons les contacts créés uniquement pour les inscriptions %{period} après leur dernier événement. Responsable : %{controller}. Vous avez les droits d’accès, de rectification, d’effacement et de limitation, et vous pouvez vous opposer."
+msgid "We need your name and email address to register you and send you the confirmation and messages about this event. We delete contacts kept solely for registrations %{period} after their last event. Responsible: %{controller}. You have the rights of access, rectification, erasure and restriction."
+msgstr "Nous avons besoin de votre nom et de votre adresse e-mail pour vous inscrire et vous envoyer la confirmation et les messages concernant cet événement. Nous supprimons les contacts créés uniquement pour les inscriptions %{period} après leur dernier événement. Responsable : %{controller}. Vous avez les droits d’accès, de rectification, d’effacement et de limitation."
 
 #, elixir-autogen, elixir-format
 msgid "Who is responsible"
@@ -398,8 +398,8 @@ msgid "You can withdraw your consent at any time. You will be signed out of this
 msgstr "Vous pouvez retirer votre consentement à tout moment. Vous serez désinscrit de cet événement. Nous supprimons vos coordonnées si elles servent uniquement aux inscriptions et si vous n’avez aucune autre participation active."
 
 #, elixir-autogen, elixir-format
-msgid "You have the right of access, rectification, erasure and restriction of processing, and the right to object. To use them, write to the address above."
-msgstr "Vous avez le droit d’accès, de rectification, d’effacement et de limitation du traitement, ainsi que le droit d’opposition. Pour les exercer, écrivez à l’adresse indiquée ci-dessus."
+msgid "You have the right of access, rectification, erasure and restriction of processing. To use them, write to the address above."
+msgstr "Vous avez le droit d’accès, de rectification, d’effacement et de limitation du traitement. Pour exercer ces droits, écrivez à l’adresse indiquée ci-dessus."
 
 #, elixir-autogen, elixir-format
 msgid "Your consent is withdrawn. You are signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
@@ -450,3 +450,22 @@ msgstr "Ouvrir la réunion"
 #, elixir-autogen, elixir-format
 msgid "Everyone who has a place gets the link by email."
 msgstr "Les personnes qui ont une place reçoivent le lien par e-mail."
+
+#: lib/keila_web/campaign_event_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "More information"
+msgstr "Plus d’informations"
+
+#: lib/keila_web/views/public_registration_view.ex
+#, elixir-autogen, elixir-format
+msgid "Your right to object"
+msgstr "Votre droit d’opposition"
+
+#: lib/keila_web/views/public_registration_view.ex
+#, elixir-autogen, elixir-format
+msgid "Where we process data on the basis of legitimate interests, you can object at any time on grounds relating to your particular situation. To do so, write to %{contact}."
+msgstr "Dans la mesure où nous traitons des données sur la base d’intérêts légitimes, vous pouvez vous y opposer à tout moment pour des raisons tenant à votre situation particulière. Pour cela, écrivez à %{contact}."
+
+#, elixir-autogen, elixir-format
+msgid "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+msgstr "Vous pouvez retirer votre consentement à tout moment. Vous êtes alors désinscrit de cet événement et vos données sont supprimées."

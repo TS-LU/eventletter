@@ -1,0 +1,22 @@
+<.card>
+  <h1 class="text-2xl font-bold">{dgettext("polls", "Delete your answer?")}</h1>
+  <p>{@poll.title}</p>
+  <p>{dgettext("polls", "This cannot be undone.")}</p>
+  <.own_answers poll={@poll} response={@response} />
+  <form
+    method="post"
+    action={Routes.public_open_poll_path(@conn, :delete)}
+    class="flex flex-col sm:flex-row gap-3"
+  >
+    <input type="hidden" name="form" value={@form_token} />
+    <button type="submit" class="button button--warn min-h-12 justify-center">
+      {dgettext("polls", "Delete answer")}
+    </button>
+    <a
+      href={Routes.public_open_poll_path(@conn, :answer)}
+      class="button min-h-12 justify-center"
+    >
+      {dgettext("polls", "Cancel")}
+    </a>
+  </form>
+</.card>

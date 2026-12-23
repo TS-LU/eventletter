@@ -67,6 +67,8 @@
       {dgettext("auth", "Sign in")}
     </button>
   </div>
+  <%!-- Eventletter: sign in with a passkey alone (ADR 0039) --%>
+  <KeilaWeb.PasskeySignIn.button conn={@conn} />
   <p class="auth-link">
     {dgettext("auth", "Forgot your password?")}
     <a href={Routes.auth_path(@conn, :reset)} class="underline">

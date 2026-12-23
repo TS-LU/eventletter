@@ -410,3 +410,69 @@
         animation: none;
     }
 }
+
+// Open date polls. The choice who can answer shows only the fields that belong
+// to it. Browsers without :has() show all of them; the server takes only those
+// of the choice.
+body:has(#poll-audience-invited:checked) [data-audience="open"],
+body:has(#poll-audience-open:checked) [data-audience="invited"] {
+    display: none;
+}
+
+// A second label or heading would only be confusing there.
+.evp-only-open {
+    display: none;
+}
+
+body:has(#poll-audience-open:checked) .evp-only-open,
+body:has(#poll-audience-fixed) .evp-only-open {
+    display: revert;
+}
+
+details[open] + #poll-open-summary {
+    display: none;
+}
+
+.evp-audience {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.75rem;
+    border: 2px solid rgb(var(--gray-700));
+    border-radius: 0.5rem;
+    cursor: pointer;
+
+    input {
+        flex: none;
+        margin-top: 0.25rem;
+    }
+
+    &:has(:checked) {
+        border-color: rgb(var(--accent-500));
+        background: rgb(var(--gray-800));
+    }
+
+    &:has(:focus-visible) {
+        outline: 2px solid rgb(var(--accent-400));
+        outline-offset: 2px;
+    }
+}
+
+.evp-audience--locked {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+// The names stay in view while the dates scroll.
+.evp-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--el-bg);
+}
+
+// As wide as the public page.
+.evp-page-preview {
+    max-width: 42rem;
+}

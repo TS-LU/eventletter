@@ -39,6 +39,14 @@ config :keila, Keila.Mailer, adapter: Swoosh.Adapters.Test
 # Configure Argon2 for performance (not security)
 config :argon2_elixir, t_cost: 1, m_cost: 8
 
+# The tests use placeholders for the privacy notice of open date polls
+config :keila, KeilaWeb.OpenPollNotice, texts: KeilaWeb.OpenPollNoticePlaceholder
+
+# The comparison with a calendar is off unless it is switched on. All tests
+# share the counter for the whole instance.
+config :keila, Keila.Polls.CalendarCheck, enabled: true
+config :keila, Keila.Polls.CalendarLimit, instance: {10_000, :timer.minutes(1)}
+
 # Configure Oban for testing
 config :keila, Oban, testing: :manual
 

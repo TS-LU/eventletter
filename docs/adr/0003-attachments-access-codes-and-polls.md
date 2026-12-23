@@ -111,3 +111,20 @@ fetched by anyone who knows or guesses the file name, without a reply link.
 - The access code is stored as a plain event field with a flag whether it is
   shown in emails. It is available to templates as `event.access_code`, shown
   only to invited participants and hidden once the event has ended.
+
+## Amendment of 2026-12-22: the poll block in newsletters
+
+The decision under "Polls" says that the block renders one link per option and
+that the link leads to the reply page. It is changed. The reply page is reached
+only through a personal link, so such a block would have to put a different
+link into every copy of the newsletter.
+
+- A newsletter never contains a personal answer link. It reaches people who are
+  not invited, it can be forwarded, and whoever has the link answers as its
+  person. In an anonymous poll the link must not even be stored with the email.
+- The block is finished text, written once when it is inserted, like the block
+  of an event. Sending and rendering are not changed (ADR 0018).
+- It has no button and says that invited people answer through the link in
+  their invitation email. A poll that everybody may open gets a button to its
+  public page; `Keila.Polls.CampaignBlocks.target/1` is the one place that
+  decides this.

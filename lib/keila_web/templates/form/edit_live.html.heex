@@ -102,9 +102,12 @@
     </a>
   </div>
 
-  <div class="grid grid-cols-4 gap-4 p-4 ring-1 ring-inset ring-gray-600 bg-gray-800">
+  <%!-- Eventletter: below xl the preview goes under the settings, so that the
+       labels keep their room on phones and tablets, also next to the menu --%>
+  <div class="grid grid-cols-1 xl:grid-cols-4 gap-4 p-4 ring-1 ring-inset ring-gray-600 bg-gray-800">
     <.form
       :let={f}
+      class="min-w-0"
       for={@changeset}
       id="form"
       phx-change="form_updated"
@@ -418,7 +421,7 @@
         <div class="mt-4">
           <button
             type="button"
-            class="button button--cta"
+            class="button button--cta !whitespace-normal text-center"
             name="form[field_settings_sort][]"
             value="new"
             phx-click={JS.dispatch("change")}
@@ -839,7 +842,7 @@
       )}
     </.form>
 
-    <div class="col-span-3 flex flex-col">
+    <div class="xl:col-span-3 min-w-0 flex flex-col">
       <%= cond do %>
         <% @current_tab == "welcome-email" && @welcome_email_preview -> %>
           <div class="bg-white w-full flex flex-col flex-grow">

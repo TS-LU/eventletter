@@ -46,6 +46,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.5.7 | Fixes only: answers of date polls no longer run out of their buttons on narrow phones, reply pages and emails of events and polls name the time zone, a date poll counts people on the list, sent invitations and open answers separately; date fields of an event have names for screen readers, an empty contact search says so, the search is kept after editing a contact, a lost file choice of the CSV import is announced, and a contact group without a rule now says that it contains all contacts |
 | 0.5.8 | Privacy release for anonymous polls: the stored answers can no longer be matched to people through time, order or the stored emails, counts appear only after closing and from three answers per option, anonymous polls take no limit of places, and personal event links are no longer written to the request log |
 | 0.6.0 | Date polls and events: a link to the online meeting in the emails, on the reply and answer pages and in the calendar file; "if need be" can be switched off per date poll; an email to the people responsible about new answers, at most once an hour; progress while answering ("3 of 8 dates answered") and why a date is the best |
+| 0.7.0 | Date polls that everybody with the link can answer without being in the contacts, and a comparison with one's own calendar when answering; events and polls inserted into newsletters, simple placeholders, an overview before sending and a calendar file in the emails of an event; a short text for each reply mode, the event form in sections, check-in on the day of an event; sign-in with a passkey alone, recovery codes as a PDF download, search across events, polls and campaigns, download of the encrypted backup; change history of polls, deleting closed polls and a period after which their answers are deleted; the whole interface in Luxembourgish, except for the visual email editor |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -63,9 +64,7 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| 0.7.0 | Open poll: people answer without being in the contacts |
-| 0.8.0 | Times that are already taken, read from a calendar subscription, when dates are proposed |
-| 0.9.x | Easier writing and running: simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor, a send overview before sending, clearer reply types, check-in on the day of an event, calendar attachment (ICS) in emails, event and poll block in newsletters, bounces read through IMAP, download of the encrypted full backup (ADR 0024, draft), the whole interface in Luxembourgish, sign-in with a passkey alone, search across events, polls and campaigns, device groups of opens and clicks as sums, change history of polls, event form in sections |
+| 0.9.x | Bounces read through IMAP |
 | 0.10.0 | Access for AI assistants through MCP and OAuth, with the rights of the signed-in person |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation; documentation site generated from the `docs` folder |
 
@@ -108,8 +107,8 @@ Not planned for a date. Frozen on purpose until the versions above are done.
 
 ## Interface languages
 
-- Luxembourgish as a full interface language, step by step. Reply pages and
-  event emails are already available in Luxembourgish.
+- Luxembourgish in the visual email editor and its fill-in view. All other
+  screens, pages and emails are available in Luxembourgish.
 - Further languages are welcome as contributions, see
   [CONTRIBUTING.md](../CONTRIBUTING.md).
 

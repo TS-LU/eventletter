@@ -41,6 +41,12 @@ defmodule KeilaWeb.EventletterMenu do
   def top_items(conn, project) do
     allowed(conn, [
       item(
+        :search,
+        dpgettext("eventletter", "menu entry", "Search"),
+        :search,
+        Routes.project_search_path(conn, :index, project.id)
+      ),
+      item(
         :dossiers,
         dgettext("eventletter", "Dossiers"),
         :folder,

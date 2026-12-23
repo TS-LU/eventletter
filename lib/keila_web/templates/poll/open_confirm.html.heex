@@ -1,0 +1,69 @@
+<%!-- Asks before the link of an open date poll is replaced or answers are deleted. --%>
+<% project_id = @current_project.id %>
+<% poll = @poll %>
+<% {heading, action, button, delete?} =
+  case @question do
+    :link ->
+      {dgettext("polls", "Create a new link?"),
+       Routes.poll_answers_path(@conn, :renew_link, project_id, poll.id),
+       dgettext("polls", "Create a new link"), false}
+
+    :answer ->
+      {dgettext("polls", "Delete the answer of “%{name}”?", name: @response.name),
+       Routes.poll_answers_path(@conn, :delete, project_id, poll.id, @response.id),
+       dgettext("polls", "Delete answer"), true}
+
+    :all ->
+      {dngettext("polls", "Delete %{count} answer?", "Delete all %{count} answers?", @count),
+       Routes.poll_answers_path(@conn, :delete_all, project_id, poll.id),
+       dngettext("polls", "Delete %{count} answer", "Delete %{count} answers", @count), true}
+  end %>
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-2 flex flex-col min-w-0">
+    <p class="text-sm text-gray-400 [overflow-wrap:anywhere]">{poll.title}</p>
+    <h1 class="text-2xl sm:text-3xl text-gray-100 [overflow-wrap:anywhere]">{heading}</h1>
+  </div>
+</div>
+
+<div class="container max-w-3xl flex flex-col gap-6">
+  <div class="flex flex-col gap-2" id="poll-confirm-text">
+    <%= if @question == :link do %>
+      <p>{dgettext("polls", "The current link then no longer works.")}</p>
+      <p>{dgettext("polls", "Personal links to answers stay valid.")}</p>
+    <% end %>
+    <p :if={@question == :answer} class="text-gray-300">
+      {dgettext("polls", "Answered on %{time}",
+        time: format_datetime(@response.inserted_at, poll)
+      )}
+    </p>
+    <p :if={@question == :all && poll.chosen_option_id}>
+      {dgettext("polls", "The chosen date stays.")}
+    </p>
+    <p :if={delete?}>{dgettext("polls", "This cannot be undone.")}</p>
+    <p
+      :if={
+        delete? and @settings.show_totals and is_nil(@settings.totals_hidden_at) and
+          Keila.Polls.Open.ended?(poll)
+      }
+      id="poll-confirm-totals"
+      class="p-3 rounded border border-amber-500"
+    >
+      {dgettext(
+        "polls",
+        "People with the link then no longer see any numbers. Otherwise they could tell what was deleted."
+      )}
+    </p>
+  </div>
+  <.form for={%{}} id="poll-confirm" action={action} class="flex flex-col sm:flex-row gap-4">
+    <input :if={@conn.params["page"]} type="hidden" name="page" value={@conn.params["page"]} />
+    <button class={[
+      "button min-h-11 justify-center",
+      if(delete?, do: "button--warn", else: "button--cta")
+    ]}>
+      {button}
+    </button>
+    <a href={@back} class="button button--text min-h-11 justify-center">
+      {dgettext("polls", "Cancel")}
+    </a>
+  </.form>
+</div>

@@ -35,6 +35,13 @@
     </p>
   </div>
 
+  <KeilaWeb.ReplyModeHint.hint
+    :if={@kind == :invitation}
+    mode={@event.reply_mode}
+    people={KeilaWeb.ReplyModeHint.planned_people(@event)}
+    named
+  />
+
   <%= if @check.previous do %>
     <p class="p-3 ring ring-amber-700" data-test="send-previous">
       {dngettext(
@@ -53,7 +60,25 @@
         <span class={["font-bold w-4", result_class(check.result)]}>
           {result_icon(check.result)}
         </span>
-        <span>{check_text(check, @event)}</span>
+        <span>
+          {check_text(check, @event)}
+          <%= if check.result == :error and check.key == :sender do %>
+            <a
+              href={Routes.event_path(@conn, :edit, project_id, @event.id)}
+              class="underline inline-flex items-center min-h-[2.75rem]"
+            >
+              {dgettext("eventletter", "Choose a sender")}
+            </a>
+          <% end %>
+          <%= if check.result == :error and check.key == :recipients and @kind == :invitation do %>
+            <a
+              href={Routes.event_path(@conn, :show, project_id, @event.id, tab: :participants)}
+              class="underline inline-flex items-center min-h-[2.75rem]"
+            >
+              {dgettext("eventletter", "Add invitees")}
+            </a>
+          <% end %>
+        </span>
       </li>
     <% end %>
   </ul>

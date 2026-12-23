@@ -54,6 +54,7 @@
             class="w-full min-h-[10em] text-black text-sm font-mono p-2"
             phx-debounce="1000"
             phx-update="ignore"
+            data-insert-target
           ><%= (get_field(@form.source, :text_content) || %{})[slot.name] || slot.default_content %></textarea>
         </div>
       <% end %>
@@ -64,6 +65,7 @@
         class="w-full h-full text-black text-sm font-mono p-2"
         phx-debounce="1000"
         phx-update="ignore"
+        data-insert-target
       ><%= get_field(@form.source, :text_body) %></textarea>
     <% end %>
   </div>

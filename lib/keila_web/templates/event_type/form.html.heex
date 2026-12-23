@@ -37,9 +37,13 @@
         )}
       <% end %>
     </div>
-    <div class="form-row">
+    <div class="form-row reply-mode-choice">
       {label(f, :reply_mode, dgettext("eventletter", "Reply mode"))}
-      {select(f, :reply_mode, reply_mode_options(), class: "text-black")}
+      {select(f, :reply_mode, reply_mode_options(),
+        class: "text-black",
+        aria: [describedby: "reply-mode-hint"]
+      )}
+      <KeilaWeb.ReplyModeHint.hint />
     </div>
     <div class="form-row flex items-center gap-2">
       {checkbox(f, :allow_maybe)}

@@ -10,7 +10,7 @@ defmodule Keila.ProjectHomeTest do
   end
 
   test "an empty project has no next event and no activity", %{conn: conn, project: project} do
-    assert ProjectHome.load(project.id) == %{next: nil, activity: []}
+    assert ProjectHome.load(project.id) == %{next: nil, more_today: [], activity: []}
 
     html = conn |> get(Routes.project_path(conn, :show, project.id)) |> html_response(200)
     refute html =~ "evh-hero"

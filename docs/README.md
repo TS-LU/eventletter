@@ -28,15 +28,15 @@ One guide per reader, in English, [Deutsch](manuals/de/installationshandbuch.md)
 
 - [Tips](tips.md): good practice for contacts, events, privacy and theming
 - [Events](events.md): create events, invite contacts and collect replies
-- [Date polls](polls.md): find a date with invited contacts
+- [Date polls](polls.md): find a date with invited contacts or with everybody who has the link
 - [Sending a campaign to more recipients](campaign-resend.md)
-- [Campaign and event templates](content-templates.md): keep texts and meetings you send again and again
+- [Campaign and event templates](content-templates.md): keep texts and meetings you send again and again, and greet contacts by name with placeholders
 - [PDF attachments for campaigns](campaign-attachments.md)
 - [Theming](theming.md): logo, colours and fonts per project
 - [REST API](api.md): event types and events through the project API key
-- [Two-factor sign-in](two-factor.md): protect your account with a code from an authenticator app
+- [Two-factor sign-in and passkeys](two-factor.md): protect your account with a second step, or sign in with a passkey alone
 - [What's new window](whats-new.md): the notes shown once after an update
-- [Trash](trash.md): restore deleted contacts, campaigns and drafts within 30 days
+- [Trash](trash.md): restore deleted contacts, campaigns, drafts and polls within 30 days
 - [Dossiers](dossiers.md): collect campaigns that belong together
 - [Roles](roles.md): who may send, prepare, help or read in a project
 - [Exports](exports.md): the archive as PDF, numbers as CSV and XLSX, lists of people and who may download them

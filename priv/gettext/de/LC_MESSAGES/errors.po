@@ -100,3 +100,15 @@ msgstr "muss mindestens %{offset} Sekunden in der Zukunft liegen"
 
 msgid "must be a complete link that starts with https://"
 msgstr "muss ein vollständiger Link sein, der mit https:// beginnt"
+
+msgid "must be after the start"
+msgstr "muss nach dem Beginn liegen"
+
+msgid "must be before the start"
+msgstr "muss vor dem Beginn liegen"
+
+msgid "may only contain lowercase letters, digits, - and _"
+msgstr "darf nur Kleinbuchstaben, Ziffern, - und _ enthalten"
+
+msgid "cannot be changed after invitations were sent"
+msgstr "kann nach dem Versand der Einladungen nicht mehr geändert werden"

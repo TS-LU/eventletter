@@ -36,6 +36,14 @@ defmodule Keila.Privacy do
     |> Enum.join(", ")
   end
 
+  @doc """
+  Where people write about their data: the data protection officer if there is
+  one, otherwise the email address of the controller.
+  """
+  @spec contact(Settings.t()) :: String.t() | nil
+  def contact(%Settings{} = settings),
+    do: (settings.dpo_appointed && settings.dpo_contact) || settings.data_controller_email
+
   @doc "Days after which a deleted entry is gone from the backups of this instance."
   @spec backup_days() :: pos_integer()
   def backup_days, do: Application.get_env(:keila, :backup_keep_days, 7)

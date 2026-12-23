@@ -5,7 +5,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "You receive this email because you subscribed."
-msgstr "Du kriss dës E-Mail, well du dech ugemellt hues."
+msgstr "Dir kritt dës E-Mail, well Dir Iech ugemellt hutt."
 
 msgid "Unsubscribe"
 msgstr "Ofmellen"
@@ -14,4 +14,22 @@ msgid "Hello"
 msgstr "Moien"
 
 msgid "Write your text here."
-msgstr "Schreif hei däin Text."
+msgstr "Schreift hei Ären Text."
+
+msgid "Visual"
+msgstr "Visuell"
+
+msgid "Lay out the email by drag and drop: sections, columns, text, images and buttons."
+msgstr "Stellt d’E-Mail per Zéien an Ofleeën zesummen: Abschnitter, Kolonnen, Text, Biller a Knäppercher."
+
+msgid "Editor view"
+msgstr "Usiicht vum Editor"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Loading the visual editor …"
+msgstr "De visuellen Editor gëtt gelueden …"
+
+msgid "Fill in"
+msgstr "Ausfëllen"

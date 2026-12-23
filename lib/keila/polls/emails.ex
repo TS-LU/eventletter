@@ -101,7 +101,9 @@ defmodule Keila.Polls.Emails do
     end)
   end
 
-  defp fixed_details(poll, option) do
+  @doc "The lines about the chosen date, for the box of an email."
+  @spec fixed_details(Poll.t(), Keila.Polls.Option.t() | nil) :: list()
+  def fixed_details(poll, option) do
     [
       option &&
         EventEmails.format_span(option.starts_at, option.ends_at, option.all_day, poll.time_zone),

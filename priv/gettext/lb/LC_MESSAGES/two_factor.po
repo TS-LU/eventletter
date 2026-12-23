@@ -1,0 +1,235 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Sign-in code"
+msgstr "Umeldungscode"
+
+msgid "Enter the six-digit code from your authenticator app."
+msgstr "Gitt de Code mat sechs Zifferen aus Ärer Authentifikatiouns-App an."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "No access to your app? Enter one of your recovery codes instead. Each recovery code works once."
+msgstr "Keen Zougang zu Ärer App? Gitt amplaz ee vun Ären Ersatzcoden an. All Ersatzcode funktionéiert nëmmen eemol."
+
+msgid "Confirm"
+msgstr "Bestätegen"
+
+msgid "Back to sign-in"
+msgstr "Zeréck zur Umeldung"
+
+msgid "Please sign in again."
+msgstr "Mellt Iech wgl. nei un."
+
+msgid "The password is not correct."
+msgstr "D’Passwuert ass net richteg."
+
+msgid "The code is not correct or was already used."
+msgstr "De Code ass net richteg oder gouf scho benotzt."
+
+msgid "Too many wrong codes. Please wait %{minutes} minutes before you try again."
+msgstr "Ze vill falsch Coden. Waart wgl. %{minutes} Minutten, éier Dir et nach eng Kéier probéiert."
+
+msgid "Two-factor sign-in is not on."
+msgstr "D’Zwee-Faktor-Umeldung ass net ageschalt."
+
+msgid "Two-factor sign-in"
+msgstr "Zwee-Faktor-Umeldung"
+
+msgid "Two-factor sign-in is on. After your password, confirm with a code from your authenticator app or with a passkey."
+msgstr "D’Zwee-Faktor-Umeldung ass ageschalt. No Ärem Passwuert bestätegt Dir mat engem Code aus Ärer Authentifikatiouns-App oder mat engem Passkey."
+
+msgid "You have %{count} unused recovery code left."
+msgid_plural "You have %{count} unused recovery codes left."
+msgstr[0] "Dir hutt nach %{count} onbenotzten Ersatzcode."
+msgstr[1] "Dir hutt nach %{count} onbenotzt Ersatzcoden."
+
+msgid "New recovery codes"
+msgstr "Nei Ersatzcoden"
+
+msgid "Creates ten new recovery codes. The old codes stop working."
+msgstr "Erstellt zéng nei Ersatzcoden. Déi al Codë funktionéieren dann net méi."
+
+msgid "Create new recovery codes"
+msgstr "Nei Ersatzcoden erstellen"
+
+msgid "Turn off"
+msgstr "Ausschalten"
+
+msgid "After this you sign in with your password only. Your authenticator entry and recovery codes stop working."
+msgstr "Duerno mellt Dir Iech nëmmen nach mat Ärem Passwuert un. D’Coden aus Ärer Authentifikatiouns-App an d’Ersatzcodë funktionéieren dann net méi."
+
+msgid "Turn off two-factor sign-in"
+msgstr "Zwee-Faktor-Umeldung ausschalten"
+
+msgid "Protect your account with a second step: after the password you enter a code from an authenticator app on your phone, for example Aegis, 2FAS, Google Authenticator, Microsoft Authenticator or a password manager."
+msgstr "Beschützt Äre Kont mat engem zweete Schrëtt: Nom Passwuert gitt Dir e Code aus enger Authentifikatiouns-App op Ärem Handy an, zum Beispill Aegis, 2FAS, Google Authenticator, Microsoft Authenticator oder engem Passwuertmanager."
+
+msgid "Current password"
+msgstr "Aktuellt Passwuert"
+
+msgid "Set up two-factor sign-in"
+msgstr "Zwee-Faktor-Umeldung ariichten"
+
+msgid "Back to the account settings"
+msgstr "Zeréck bei d’Astellunge vum Kont"
+
+msgid "Open your authenticator app and add a new entry."
+msgstr "Maacht Är Authentifikatiouns-App op a setzt en neie Kont derbäi."
+
+msgid "Scan the QR code, or type in the key below."
+msgstr "Scannt de QR-Code oder gitt de Schlëssel hei drënner vun Hand an."
+
+msgid "Enter the six-digit code that the app shows."
+msgstr "Gitt de Code mat sechs Zifferen an, deen d’App weist."
+
+msgid "Key for typing in"
+msgstr "Schlëssel fir vun Hand anzeginn"
+
+msgid "Turn on"
+msgstr "Aschalten"
+
+msgid "Cancel"
+msgstr "Ofbriechen"
+
+msgid "Recovery codes"
+msgstr "Ersatzcoden"
+
+msgid "With a recovery code you can sign in if you lose your phone. Each code works once. Print the codes or keep them in your password manager. They are shown only now."
+msgstr "Mat engem Ersatzcode kënnt Dir Iech umellen, wann Dir Ären Handy verléiert. All Code funktionéiert nëmmen eemol. Dréckt d’Coden oder späichert se an Ärem Passwuertmanager. Si ginn nëmmen elo gewisen."
+
+msgid "Print"
+msgstr "Drécken"
+
+msgid "Download as PDF"
+msgstr "Als PDF eroflueden"
+
+msgid "Created on %{date}"
+msgstr "Erstallt den %{date}"
+
+msgid "Each code works once. Anyone who has your password and one of these codes can sign in, so keep this file in a safe place."
+msgstr "All Code funktionéiert nëmmen eemol. Wien Äert Passwuert an ee vun dëse Coden huet, kann sech umellen. Versuergt dëse Fichier dofir op enger sécherer Plaz."
+
+msgid "I have saved the codes"
+msgstr "Ech hunn d’Codë gespäichert"
+
+msgid "Code from the app or recovery code"
+msgstr "Code aus der App oder Ersatzcode"
+
+msgid "Two-factor sign-in is now on."
+msgstr "D’Zwee-Faktor-Umeldung ass elo ageschalt."
+
+msgid "Two-factor sign-in is now off."
+msgstr "D’Zwee-Faktor-Umeldung ass elo ausgeschalt."
+
+msgid "Two-factor sign-in is on."
+msgstr "D’Zwee-Faktor-Umeldung ass ageschalt."
+
+msgid "Protect your account with a code from an authenticator app in addition to the password."
+msgstr "Beschützt Äre Kont zousätzlech zum Passwuert mat engem Code aus enger Authentifikatiouns-App."
+
+msgid "Manage two-factor sign-in"
+msgstr "Zwee-Faktor-Umeldung verwalten"
+
+msgid "Two-factor sign-in turned on"
+msgstr "Zwee-Faktor-Umeldung ageschalt"
+
+msgid "Two-factor sign-in turned off"
+msgstr "Zwee-Faktor-Umeldung ausgeschalt"
+
+msgid "Recovery code used to sign in"
+msgstr "Umeldung mat engem Ersatzcode"
+
+msgid "Hello,\n\ntwo-factor sign-in has just been turned on for your account %{email}. From now on you need a code from your authenticator app or a recovery code when you sign in.\n\nIf you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nfir Äre Kont %{email} gouf grad d’Zwee-Faktor-Umeldung ageschalt. Vun elo u braucht Dir beim Umellen e Code aus Ärer Authentifikatiouns-App oder en Ersatzcode.\n\nWann Dir dat net waart, ännert direkt Äert Passwuert a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Hello,\n\ntwo-factor sign-in has just been turned off for your account %{email}.\n\nIf you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nfir Äre Kont %{email} gouf grad d’Zwee-Faktor-Umeldung ausgeschalt.\n\nWann Dir dat net waart, ännert direkt Äert Passwuert, schalt d’Zwee-Faktor-Umeldung erëm an a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Hello,\n\na recovery code was just used to sign in to your account %{email}. Each recovery code works only once. You can create new codes in your account settings.\n\nIf you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nen Ersatzcode gouf grad benotzt, fir sech bei Ärem Kont %{email} unzemellen. All Ersatzcode funktionéiert nëmmen eemol. Nei Codë kënnt Dir an den Astellunge vun Ärem Kont erstellen.\n\nWann Dir dat net waart, ännert direkt Äert Passwuert a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Sign-in locked after wrong codes"
+msgstr "Umeldung no falsche Codë gespaart"
+
+msgid "Hello,\n\nsomeone entered the correct password for your account %{email} but then several wrong codes. The code step is locked for %{minutes} minutes.\n\nIf this was not you, your password is known to someone else. Change it right away and contact the administrator of your instance.\n"
+msgstr "Moien,\n\neng Persoun huet fir Äre Kont %{email} dat richtegt Passwuert aginn, duerno awer e puer falsch Coden. De Schrëtt mam Code ass fir %{minutes} Minutte gespaart.\n\nWann Dir dat net waart, kennt eng aner Persoun Äert Passwuert. Ännert et direkt a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "On this instance, two-factor sign-in is required. Set it up now to continue."
+msgstr "Op dëser Installatioun ass d’Zwee-Faktor-Umeldung obligatoresch. Riicht se elo an, fir weiderzemaachen."
+
+msgid "Two-factor sign-in is turned off on this instance by its administrator."
+msgstr "Den Administrateur huet d’Zwee-Faktor-Umeldung op dëser Installatioun ausgeschalt."
+
+msgid "Two-factor sign-in is required on this instance."
+msgstr "Op dëser Installatioun ass d’Zwee-Faktor-Umeldung obligatoresch."
+
+msgid "The setup has expired. Please start it again."
+msgstr "D’Zäit fir d’Ariichten ass ofgelaf. Fänkt wgl. nach eng Kéier un."
+
+msgid "Set up a new authenticator entry"
+msgstr "D’Authentifikatiouns-App nei ariichten"
+
+msgid "Your authenticator entry can no longer be read on this server, for example after a key change. Codes from the app do not work. Set up a new entry with your password and one of your recovery codes."
+msgstr "De Schlëssel fir Är Authentifikatiouns-App kann op dësem Server net méi gelies ginn, zum Beispill nodeems de Schlëssel vum Server gewiesselt gouf. D’Coden aus der App funktionéieren net. Riicht d’App mat Ärem Passwuert an engem vun Ären Ersatzcoden nei an."
+
+msgid "Recovery code"
+msgstr "Ersatzcode"
+
+msgid "New phone or lost app? Set up a new entry with your password and one of your recovery codes. The old entry and the old recovery codes stop working."
+msgstr "Neien Handy oder App verluer? Riicht d’App mat Ärem Passwuert an engem vun Ären Ersatzcoden nei an. D’Coden aus der aler App an déi al Ersatzcodë funktionéieren dann net méi."
+
+msgid "Password changed"
+msgstr "Passwuert geännert"
+
+msgid "Hello,\n\nthe password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.\n\nIf you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nd’Passwuert vun Ärem Kont %{email} gouf grad an den Astellunge vum Kont geännert. Aner Sessioune vun Ärem Kont goufen ofgeschloss.\n\nWann Dir dat net waart, setzt Äert Passwuert direkt op der Umeldungssäit zeréck a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Two-factor sign-in removed by the administrator"
+msgstr "Zwee-Faktor-Umeldung vum Administrateur ewechgeholl"
+
+msgid "Hello,\n\nthe administrator of your instance has just removed two-factor sign-in for your account %{email}. Your authenticator entry and recovery codes no longer work, and all your sessions were ended. Sign in with your password and set up two-factor sign-in again in your account settings.\n\nIf you did not ask for this, change your password right away and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nden Administrateur vun Ärer Installatioun huet grad d’Zwee-Faktor-Umeldung fir Äre Kont %{email} ewechgeholl. D’Coden aus Ärer Authentifikatiouns-App an Är Ersatzcodë funktionéieren net méi, an all Är Sessioune goufen ofgeschloss. Mellt Iech mat Ärem Passwuert un a riicht d’Zwee-Faktor-Umeldung an den Astellunge vun Ärem Kont nei an.\n\nWann Dir dat net ugefrot hutt, ännert direkt Äert Passwuert a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Two-factor sign-in was removed for %{email}."
+msgstr "D’Zwee-Faktor-Umeldung fir %{email} gouf ewechgeholl."
+
+msgid "Reset two-factor sign-in"
+msgstr "Zwee-Faktor-Umeldung zerécksetzen"
+
+msgid "You cannot reset your own second factor here. Use your account settings instead."
+msgstr "Ären eegenen zweete Faktor kënnt Dir hei net zerécksetzen. Benotzt dofir d’Astellunge vun Ärem Kont."
+
+msgid "This user has no second factor."
+msgstr "Dëse Benotzer huet keen zweete Faktor."
+
+msgid "Too many attempts. Please wait a few minutes."
+msgstr "Ze vill Versich. Waart wgl. e puer Minutten."
+
+msgid "Set up your own second factor first in your account settings. Only then can you reset the second factor of others."
+msgstr "Riicht fir d’éischt an den Astellunge vun Ärem Kont Ären eegenen zweete Faktor an. Eréischt da kënnt Dir den zweete Faktor vun aneren zerécksetzen."
+
+msgid "Account: %{email}"
+msgstr "Kont: %{email}"
+
+msgid "Two-factor sign-in is turned off on this instance. The operator can still remove a second factor with the command described in the documentation."
+msgstr "D’Zwee-Faktor-Umeldung ass op dëser Installatioun ausgeschalt. Wien d’Installatioun bedreift, kann en zweete Faktor weider mam Kommando aus der Dokumentatioun ewechhuelen."
+
+msgid "Use this only when the person lost the phone and the recovery codes, and you have checked who is asking, for example by phone or in person. Their authenticator entry and recovery codes stop working, all their sessions end, and they get an email. They then sign in with their password and set up two-factor sign-in again."
+msgstr "Benotzt dat nëmmen, wann d’Persoun hiren Handy an hir Ersatzcodë verluer huet an Dir iwwerpréift hutt, wie freet, zum Beispill um Telefon oder perséinlech. D’Coden aus hirer Authentifikatiouns-App an hir Ersatzcodë funktionéieren dann net méi, all hir Sessioune ginn ofgeschloss, a si kritt eng E-Mail. Duerno mellt se sech mat hirem Passwuert un a riicht d’Zwee-Faktor-Umeldung nei an."
+
+msgid "Remove the second factor of this account"
+msgstr "Den zweete Faktor vun dësem Kont ewechhuelen"
+
+msgid "Back to the users"
+msgstr "Zeréck bei d’Benotzer"
+
+msgid "Sign-in paused after wrong passwords"
+msgstr "Umeldung no falsche Passwierder fir eng Zäit gespaart"
+
+msgid "Hello,\n\nsomeone entered several wrong passwords for your account %{email}. To protect it, sign-in is paused until %{until}. After that you can sign in as usual.\n\nIf this was not you, change your password and set up two-factor sign-in in your account settings.\n"
+msgstr "Moien,\n\neng Persoun huet e puer falsch Passwierder fir Äre Kont %{email} aginn. Fir en ze beschützen, ass d’Umeldung bis %{until} gespaart. Duerno kënnt Dir Iech wéi gewinnt umellen.\n\nWann Dir dat net waart, ännert Äert Passwuert a riicht an den Astellunge vun Ärem Kont d’Zwee-Faktor-Umeldung an.\n"

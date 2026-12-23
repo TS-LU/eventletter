@@ -184,8 +184,9 @@ defmodule Keila.Archive.Documents do
 
   defp part(:poll, poll, context) do
     poll = Repo.preload(poll, [:options, :chosen_option])
-    invitation = Keila.Polls.EmailPreview.content(poll, :invitation, sample_contact())
-    [{_, counts}, {_, dates}] = Reports.poll(poll)
+    {counts, dates} = poll_numbers(Reports.poll(poll))
+    # Nobody is invited to an open date poll.
+    invitation = dates && Keila.Polls.EmailPreview.content(poll, :invitation, sample_contact())
 
     chosen =
       poll.chosen_option && chosen_text(poll, context)
@@ -215,17 +216,20 @@ defmodule Keila.Archive.Documents do
             %{type: "text", paragraphs: Text.paragraphs(poll.description)}
           ]
         },
-        mail_section(dgettext("eventletter", "Invitation email"), %{
-          subject: invitation.subject,
-          from: sender_name(context, poll.sender_id),
-          preview: nil,
-          paragraphs: invitation.text_body |> without_sample_link() |> Text.paragraphs()
-        }),
+        invitation &&
+          mail_section(dgettext("eventletter", "Invitation email"), %{
+            subject: invitation.subject,
+            from: sender_name(context, poll.sender_id),
+            preview: nil,
+            paragraphs: invitation.text_body |> without_sample_link() |> Text.paragraphs()
+          }),
         section(
           dgettext("eventletter", "Emails sent"),
           notifications(Keila.Polls.Notification, :poll_id, poll.id, context)
         ),
-        section(dgettext("eventletter", "Result"), [pairs(counts), table(dates)])
+        section(dgettext("eventletter", "Result"), [
+          pairs(counts) | if(dates, do: [table(dates)], else: [])
+        ])
       ]
       |> Enum.reject(&is_nil/1)
 
@@ -234,7 +238,11 @@ defmodule Keila.Archive.Documents do
       title: poll.title,
       meta: [[dgettext("eventletter", "Fixed date"), chosen || "–"]],
       sections: sections,
-      files: html_file("invitation.html", without_sample_link(invitation.html_body)),
+      files:
+        if(invitation,
+          do: html_file("invitation.html", without_sample_link(invitation.html_body)),
+          else: []
+        ),
       attachments: []
     }
   end
@@ -285,6 +293,10 @@ defmodule Keila.Archive.Documents do
       attachments: Enum.flat_map(items, & &1.attachments)
     }
   end
+
+  # An open date poll has no numbers per date, see `Keila.Exports.Reports.poll/1`.
+  defp poll_numbers([{_, counts}, {_, dates}]), do: {counts, dates}
+  defp poll_numbers([{_, counts}]), do: {counts, nil}
 
   # The headings inside an item of a dossier are bold lines.
   defp demote(%{type: "heading", text: text}), do: text([text])

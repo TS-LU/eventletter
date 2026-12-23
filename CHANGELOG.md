@@ -10,6 +10,75 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+
+Open date polls for everybody with the link, events and polls as text in newsletters, an overview before sending, readable placeholders, sign-in with a passkey alone, a search in a project, a period after which the answers of a poll are deleted and the interface in Luxembourgish. The update adds tables and columns and needs no new setting; see [the upgrade notes](docs/upgrading.md#070). Based on Keila 0.40.2.
+
+### Added
+
+- Open date polls: a date poll can be answered by everybody who has its link, without being a contact ([guide](docs/polls.md#open-date-polls), [ADR 0037](docs/adr/0037-open-date-polls.md)). Choose **Anyone with the link** in the form. People enter a name or initials, mark each date and get a personal link with which they can change their answer until the poll ends and delete it at any time; an email address is optional, for that link and for the chosen date. Only organisers see single answers; numbers for others are off by default and appear only after the end, for dates with at least five answers. Answers are deleted 30 days after the end (0 to 90), addresses 14 days after it at the latest. The public page shows a privacy notice in English, German, French and Luxembourgish, sets no cookie and loads nothing from other addresses. Open polls need the privacy settings of the project including a link to its privacy policy, and are not available for political, religious, ideological or trade union purposes or when the poll can reveal sensitive information.
+- `Keila.ReleaseTasks.purge_open_polls/0` and `delete_open_answers/2` repeat the deletions of open polls after a backup was restored ([docs/backup.md](docs/backup.md#open-date-polls-after-a-restore)).
+- Date polls: invited people can compare the suggested dates with their own calendar on the answer page. They paste its subscription address (`https://` or `webcal://`), consent and see at each date whether something is already there; the chosen answers stay, and nothing is saved until they save. The server fetches the calendar once ([ADR 0038](docs/adr/0038-fetching-calendars.md)), keeps only the times and stores neither the address nor the result. It is off after the update until `POLLS_CALENDAR_CHECK=true`, only projects with complete privacy details and a privacy policy offer it, and open polls don't. Read [what you have to do first](docs/operator-duties.md#comparing-with-a-calendar).
+- The names and answers of a poll are deleted some months after its end ([guide](docs/polls.md#how-long-answers-are-kept)). The period is set per project under **Project settings → Data**. New projects start with 12 months; existing projects have no period until somebody enters one, and the settings point that out. The title, the chosen date and the numbers stay. The emails about the poll lose their address, name, subject and text, also when a poll is deleted from the trash for good or a person is taken off the list. The poll page shows the date of the deletion.
+- Closed and archived polls can be deleted. The question before it names the number of answers. The poll goes to the [trash](docs/trash.md) with the answers of the invited people, but without their remarks. The answers to an open date poll are deleted at once. An event created from the poll and a dossier that holds it stay.
+- Polls keep a change history of what organisers did, shown at the end of the poll page: created, changed, opened, closed, archived, date chosen, event created, people added or removed, invitations and reminders sent, and for open date polls a new public link. It names the changed settings, never their content, and records nothing about answers. Members who may edit see who made a change. Entries are deleted after 12 months.
+- Campaigns and campaign templates take placeholders that can be read: `%First name%`, `%Name%` and `%Email%`, in German `%Vorname%`, `%Name%` and `%E-Mail%`, in French `%Prénom%`, `%Nom complet%` and `%E-mail%`, in Luxembourgish `%Virnumm%`, `%Numm%` and `%E-Mail%`. Three buttons under the subject insert them at the cursor, in the subject and in every editor. Every spelling works in every language, in upper or lower case. If a contact has no name, the placeholder is left out with the space before it, so "Hello %First name%," becomes "Hello,". Placeholders written in Liquid, such as `{{ contact.first_name }}`, work as before.
+- The dialogs for sending and scheduling a campaign warn about unknown placeholders such as `%Frist name%`, and about placeholders in the preview text, where they do not work.
+- Newsletters: **Insert an event** in the campaign editor adds an upcoming event as finished text: title, date and time with the time zone, place and meeting point, and a button for the public registration or the link with more information. It works in every editor, also on phones, in the language of the event or another one, and never contains a personal link or the link of the online meeting. The text stays as it is when the event changes later; before sending or scheduling, the campaign says which inserted events were changed, cancelled or deleted, will have started or no longer take registrations.
+- Newsletters: **Insert a poll** in the campaign editor adds a running or drafted poll as finished text: question, place, the dates, options or shifts, the time zone and until when people can answer. A newsletter never contains a personal answer link: for a poll for invited people the block has no button and says that they answer through the link in their invitation email, an open poll gets a button to its public page. It shows no numbers, names or results. Before sending or scheduling, the campaign says which inserted polls were changed or deleted, are not running yet or take no more answers.
+- Emails about an event carry a calendar file (`event.ics`): the invitation, the update, the reminder, the confirmation of a registration, the email about a free place and the cancellation. The file of an update moves the entry that is already in the calendar, the file of a cancellation marks it as cancelled. People on the waiting list get it only with a cancellation; messages written by organisers do not carry it. The file contains no entry code and no names of participants.
+- Next to the reply mode of an event, its type and its template, and on the check before invitations are sent, a short text says what the chosen mode means: who counts, and what happens to people who do not reply. For opt-out it names the number of people who are planned. The check links to the sender and the invitees when they are missing.
+- On the day of a published event, the start page of the project shows it as "Today" with **Record attendance** as the main button, for everybody who may see participants, and lists the other events of the day with their times.
+- Attendance list: **Still to record** shows the planned people without an entry, and the search can be cleared with one tap.
+- Sign-in with a passkey alone: the sign-in page offers **Sign in with a passkey** once a passkey of the instance can be used this way. No email address, password or code is asked for; the device always checks the person with PIN, fingerprint or face. Password and code keep working. Passkeys added before stay a second step until they are removed and added again. Because a new password does not remove passkeys, the page after a password reset lists those that sign in without it, each with a button that removes it and signs out everybody who is signed in to the account. See [ADR 0039](docs/adr/0039-sign-in-with-a-passkey-alone.md).
+- The page that shows the recovery codes of two-factor sign-in has **Download as PDF**: one A4 page with the codes, the address of your installation and the date. The file is part of the page, so the codes are not sent a second time and nothing is kept for the download.
+- **Search** in the menu of a project finds events, polls and email campaigns by title, subject or place. Several words narrow the result, and accents do not matter. It finds the same titles as the lists a role opens, and a result is a link only if the role may open its page. Answers, replies, contacts and the trash are not searched. See [ADR 0040](docs/adr/0040-search-in-a-project.md).
+- Administrators can download the latest backup on the page "Backups", encrypted with a public key of the operator ([ADR 0024](docs/adr/0024-backup-download.md)). It is off until `ops/backup.sh` finds that key: each run then also makes one encrypted copy, and the application, which cannot read it, hands it out. The page asks for the password again (and for a code with two-factor sign-in), allows three downloads per hour, emails every administrator and keeps a log for 12 months. The steps are in [docs/backup.md](docs/backup.md#download-in-the-browser).
+- The state of the instance for monitoring has the new field `open_polls.deletion_overdue`: the number of open date polls whose answers, or email addresses of people who answered, are kept longer than allowed.
+- The state of the instance for monitoring has the new field `polls.deletion_overdue`: the number of polls whose answers should have been deleted more than two days ago.
+- Luxembourgish texts for two-factor sign-in: setting it up, confirming with a code, managing it, the reset by an administrator and the emails about it.
+- Luxembourgish texts for signing in and registering including their emails, for passkeys and for user administration.
+- Luxembourgish texts for contacts and groups, campaigns, the editors and templates, forms, senders, projects and account settings, and for the messages about wrong input.
+- Luxembourgish texts for events, polls, dossiers, the trash, project settings, backups, the licence page and all other screens. All screens now have Luxembourgish texts; the visual email editor and its fill-in view still show English, and the notes of the "What's new" dialog appear in German.
+
+### Changed
+
+- Newsletters: before sending or scheduling, an overview shows sender, recipients with who of the group is left out and why, subject, content, attachments and time, each with a button to change it. The send button names the number of recipients. If something shown has changed meanwhile, for example a contact has unsubscribed or somebody else saved the newsletter, nothing is sent: the changed lines are marked and can then be confirmed. Without a sender, a subject or a recipient the button stays locked and says why.
+- The event form is divided into sections with links to them: what and when, place, description, replies, places and registration, emails. The entry code moved to the section for the place, and **Save** is also at the end of the form. After a failed save, a line at the top names the sections to check and the cursor is in the first field with an error.
+- The validation messages of an event (end or deadline on the wrong side of the start, signature key, fixed reply mode) are translated into German and French.
+- The tests in CI keep their PostgreSQL database in memory. A runner of your own no longer collects one database volume for each run.
+
+### Fixed
+
+- Spelling of Luxembourgish texts: the final n where it belongs or is dropped, and a few verb and plural forms
+- The calendar file of an event that was cancelled and then archived says that the event is cancelled.
+- Attendance list: the searched name stays after an entry is saved, the three buttons of a person fit side by side on a phone, and the selected one is named as selected to screen readers. On phones the page no longer scrolls sideways.
+- `ops/backup.sh` deletes old backups also when the backup folder is a symbolic link. Copy the new script to your server.
+- The privacy notice of the open registration no longer says that the value derived from an email address "cannot be turned back into the address". It now says that the address cannot be read from this value alone, and that it is kept for about 24 hours.
+- The open registration shows the right to object in a paragraph of its own, next to the form and in the privacy notice, with the contact for data protection from the project settings.
+- Placeholders and Liquid in the subject of a newsletter also work where the layout repeats the subject, as in the title of the email. Before, some email programs and the public page showed `%First name%` there.
+- The public page of a newsletter no longer greets everybody as "Jane", the name of the sample contact. It is rendered without a contact: placeholders are left out, and Liquid shows its default text.
+- Poll page: the button that sends the invitations wraps on very narrow phones, so the page no longer scrolls sideways.
+- Visual editor: switching from the code back to the canvas no longer fails with an error in the browser.
+- Visual editor: the footer with the unsubscribe link stays at the end of the email. A section that was placed after it, in the code or on the canvas, now moves before it.
+- Long buttons of two-factor sign-in wrap on narrow phones instead of running over the edge.
+- Luxembourgish: the hints about the link of an online meeting name the appointment in the calendar with words the official dictionary knows, and "zeréck" is spelled the same way everywhere.
+- The code step of two-factor sign-in uses the language of the account, not that of the browser.
+- On narrow phones, long buttons in the boxes that explain the first steps wrap instead of making the page scroll sideways.
+- Luxembourgish: the standard footer of a newsletter and the first text of a new one use the polite form of address.
+- Some texts that were still shown in English in Luxembourgish, among them entries of the side menu and the export settings.
+- On narrow phones, the project design page and the link to the campaigns of a dossier no longer make the page scroll sideways, and the buttons that add a series of dates and that start a poll wrap their text.
+- Luxembourgish: older texts that still addressed the reader informally use the polite form, "confirm" and "installation" are worded the same way everywhere, and a sentence about the calendar entry has its final n right.
+- On phones and tablets the settings of a form are no longer squeezed into a narrow column; below 1280 pixels the preview follows underneath.
+- Event page: the "More" menu stays on the screen on phones and tablets.
+- Printable attendance list: on phones it fits the screen; the three marks become narrow columns with upright labels. The printed page is unchanged.
+- A few texts that had no German, French or Luxembourgish translation, among them the notice on how to withdraw a consent in event emails. The translation templates are up to date again and CI checks that they stay so.
+
+### Security
+
+- Plug is updated from 1.20.6 to 1.21.0. Other local users of the server could read files while they were uploaded (CVE-2026-155471, rated low). The limits for requests are unchanged for uploads and for JSON; text fields of forms with file uploads are now limited to 1 MB, like other forms.
+- The limits per IP address for wrong passwords, the public registration for events and wrong keys of the instance API count an IPv6 address with its whole /64 network. One connection usually has that many addresses and could use another one for each attempt. The limit per email address at the sign-in was not affected.
+
 ## [0.6.0] - 2026-12-23
 
 Date polls and events: a link to the online meeting, an email about new answers, polls without "if need be", and the reason why a date is the best. The update adds columns and one table; see [the upgrade notes](docs/upgrading.md#060). Based on Keila 0.40.2.
@@ -1581,7 +1650,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.6.0...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.7.0...main
+[0.7.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.7.0
 [0.6.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.6.0
 [0.5.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.8
 [0.5.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.7

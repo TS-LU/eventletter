@@ -51,6 +51,19 @@ defmodule KeilaWeb.TwoFactorControllerTest do
       assert redirected_to(conn, 302) =~ Routes.auth_path(conn, :login)
     end
 
+    test "the code step speaks the language of the account", %{conn: conn, user: user} do
+      enable(user)
+      {:ok, _} = Auth.set_user_locale(user.id, "lb")
+
+      conn = sign_in(conn, user) |> recycle() |> put_req_header("accept-language", "de")
+      page = get(conn, Routes.two_factor_path(conn, :code))
+      assert html_response(page, 200) =~ ~s(<html lang="lb")
+      assert html_response(page, 200) =~ "mat sechs Zifferen"
+
+      wrong = post(conn, Routes.two_factor_path(conn, :post_code), two_factor: %{code: "abc"})
+      assert html_response(wrong, 400) =~ "De Code ass net richteg"
+    end
+
     test "a wrong password does not reach the code step", %{conn: conn, user: user} do
       enable(user)
 
@@ -488,6 +501,30 @@ defmodule KeilaWeb.TwoFactorControllerTest do
       assert html_response(conn, 200) =~ "Recovery codes"
       assert {:error, :invalid_code} = TwoFactor.verify(user.id, second)
       assert TwoFactor.recovery_codes_left(user.id) == 10
+    end
+
+    # Eventletter: the codes as a PDF file that is part of the page
+    test "the page with new codes offers exactly these codes as a PDF", %{conn: conn} do
+      conn = with_login(conn)
+      {_secret, [first | _]} = enable(conn.assigns.current_user)
+
+      conn =
+        post(recycle(conn), Routes.two_factor_path(conn, :post_recovery_codes),
+          two_factor: %{password: @password, code: first}
+        )
+
+      html = html_response(conn, 200)
+      assert get_resp_header(conn, "cache-control") == ["no-store"]
+      assert html =~ ~s(download="eventletter-recovery-codes.pdf")
+
+      shown =
+        Regex.scan(~r/<li class="select-all">\s*([^<\s]+)\s*</, html, capture: :all_but_first)
+
+      [_, data] = Regex.run(~r{href="data:application/pdf;base64,([^"]+)"}, html)
+      pdf = Base.decode64!(data)
+
+      assert length(shown) == 10
+      for [code] <- shown, do: assert(pdf =~ "(#{code}) Tj")
     end
 
     test "the pages need a session", %{conn: conn} do

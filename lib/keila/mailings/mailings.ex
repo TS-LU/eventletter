@@ -518,6 +518,8 @@ defmodule Keila.Mailings do
     Repo.transact(fn ->
       with {:ok, copy} <- Repo.insert(changeset) do
         :ok = Keila.Mailings.CampaignAttachments.copy(campaign, copy)
+        :ok = Keila.Events.CampaignBlocks.copy(campaign, copy)
+        :ok = Keila.Polls.CampaignBlocks.copy(campaign, copy)
         {:ok, copy}
       end
     end)

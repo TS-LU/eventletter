@@ -60,6 +60,32 @@ Text in square brackets and capital letters, such as `[DATE]` or `[LIEU]`,
 counts as a placeholder. When one is still in the subject or text of a
 campaign, the send and schedule dialogs show a warning with the list.
 
+## Placeholders for the contact
+
+In campaigns and campaign templates, these words are replaced with the data of
+each contact. The buttons under the subject insert them at the cursor, in the
+language of the interface:
+
+| | English | German | French | Luxembourgish |
+|---|---|---|---|---|
+| First name | `%First name%` | `%Vorname%` | `%Prénom%` | `%Virnumm%` |
+| First and last name | `%Name%` | `%Name%` | `%Nom complet%` or `%Nom%` | `%Numm%` |
+| Email address | `%Email%` | `%E-Mail%` | `%E-mail%` | `%E-Mail%` |
+
+- Every spelling works in every language, in upper or lower case.
+- If a contact has no name, the placeholder is left out with the space before
+  it: `Hello %First name%,` becomes `Hello,`. At the start of a line, heading,
+  list item or bold text, the comma after it goes as well. If only the last
+  name is known, `%Name%` shows it.
+- The preview shows a sample contact, Jane Doe. The public page of a campaign
+  has no contact: placeholders are left out there, as for a contact without a
+  name.
+- They work in the subject and the text. They do not work in the preview text
+  or in the header and signature of a layout. The send and schedule dialogs
+  name unknown placeholders and those in the preview text.
+- Liquid such as `{{ contact.first_name | default: "there" }}` still works and
+  can do more, for example with your own contact data.
+
 ## Good to know
 
 - Files are copied too: a new campaign gets its own copies of the template's

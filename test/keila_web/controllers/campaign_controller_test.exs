@@ -149,8 +149,10 @@ defmodule KeilaWeb.CampaignControllerTest do
       conn = get(conn, Routes.campaign_path(conn, :edit, project.id, campaign.id))
       {:ok, lv, _html} = live(conn)
 
+      render_click(lv, "review")
+
       lv
-      |> element("[data-dialog-for=\"send\"] .button--cta")
+      |> element("#confirm-send")
       |> render_click()
 
       assert_redirect(lv, Routes.campaign_path(conn, :stats, project.id, campaign.id), 5)
@@ -179,6 +181,8 @@ defmodule KeilaWeb.CampaignControllerTest do
           "timezone" => "Etc/UTC"
         }
       }
+
+      render_click(lv, "review")
 
       lv
       |> element("[data-dialog-for=\"schedule\"] form")
@@ -243,7 +247,7 @@ defmodule KeilaWeb.CampaignControllerTest do
     end
 
     @tag :campaign_controller
-    test "displays error when trying to send without sender", %{conn: conn} do
+    test "does not send without a sender and says why", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
 
       campaign_no_sender = insert!(:mailings_campaign, project_id: project.id)
@@ -253,9 +257,11 @@ defmodule KeilaWeb.CampaignControllerTest do
       conn = get(conn, Routes.campaign_path(conn, :edit, project.id, campaign_no_sender.id))
       {:ok, lv, _html} = live(conn)
 
-      assert lv
-             |> element("[data-dialog-for=\"send\"] .button--cta")
-             |> render_click() =~ "You must specify a sender before sending/scheduling a campaign"
+      assert render_click(lv, "review") =~ "Choose a sender first."
+      assert has_element?(lv, "#confirm-send[disabled]")
+
+      render_hook(lv, "send", %{})
+      assert is_nil(Mailings.get_campaign(campaign_no_sender.id).sent_at)
     end
 
     @tag :campaign_controller
@@ -277,9 +283,11 @@ defmodule KeilaWeb.CampaignControllerTest do
         }
       }
 
-      lv
-      |> element("[data-dialog-for=\"schedule\"] form")
-      |> render_submit(params) =~ "You must specify a sender before sending/scheduling a campaign"
+      assert lv
+             |> element("[data-dialog-for=\"schedule\"] form")
+             |> render_submit(params) =~ "Choose a sender first."
+
+      assert is_nil(Mailings.get_campaign(campaign_no_sender.id).scheduled_for)
     end
 
     @tag :campaign_controller

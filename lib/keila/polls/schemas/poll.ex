@@ -69,6 +69,9 @@ defmodule Keila.Polls.Poll do
     field(:organizers_notified_at, :utc_datetime)
     field(:opened_at, :utc_datetime)
     field(:closed_at, :utc_datetime)
+    # What stays when the answers are deleted, see `Keila.Polls.Retention`
+    field(:answers_deleted_at, :utc_datetime)
+    field(:final_counts, :map)
 
     has_many(:options, Keila.Polls.Option, on_replace: :delete, preload_order: [asc: :position])
     has_many(:participants, Keila.Polls.Participant)

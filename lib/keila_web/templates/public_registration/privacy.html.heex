@@ -27,7 +27,7 @@
   <p>
     {dgettext(
       "events",
-      "We send one email with a link. Without your confirmation, we delete your details after %{hours} hours and you are not registered. To limit misuse, we keep a value derived from your email address for 24 hours; it cannot be turned back into the address (Art. 6(1)(f) GDPR).",
+      "We send one email with a link. Without your confirmation, we delete your details after %{hours} hours and you are not registered. To limit misuse, we keep a value derived from your email address for about 24 hours. From this value alone, the address cannot be read (Art. 6(1)(f) GDPR).",
       hours: @hours
     )}
   </p>
@@ -54,7 +54,7 @@
   <p>
     {dgettext(
       "events",
-      "You have the right of access, rectification, erasure and restriction of processing, and the right to object. To use them, write to the address above."
+      "You have the right of access, rectification, erasure and restriction of processing. To use them, write to the address above."
     )}
   </p>
   <p>
@@ -64,6 +64,7 @@
       authority: @privacy.supervisory_authority
     )}
   </p>
+  <.objection privacy={@privacy} />
 
   <p :if={@privacy.privacy_url}>
     <a

@@ -4,7 +4,8 @@ defmodule Keila.ProjectExport do
 
   The file holds plain CSV files that any spreadsheet opens: contacts, emails
   (campaigns), events with one list of participants per event, and date polls
-  with one list of results per poll. It is meant to take the data along, not
+  with one list of results per poll. Answers to open date polls are left out;
+  the note in the file says so. It is meant to take the data along, not
   to restore an instance; for that use a backup ([docs/backup.md](backup.md)).
 
   The files are written one after another into a private folder and packed
@@ -132,10 +133,12 @@ defmodule Keila.ProjectExport do
   defp write_files(project, now, folder) do
     events = Events.get_project_events(project.id, period: :all, include_archived: true)
     polls = all_polls(project.id)
+    open = Polls.Open.answers_kept(polls)
+    {open_polls, invited_polls} = Enum.split_with(polls, &is_map_key(open, &1.id))
 
     files =
       [
-        {"README.txt", fn -> readme(project, now) end},
+        {"README.txt", fn -> readme(project, now, open_polls != []) end},
         {"contacts.csv", &contacts_csv(project.id, &1)},
         {"emails.csv", fn -> campaigns_csv(project.id) end},
         {"events.csv", fn -> events_csv(events) end},
@@ -144,7 +147,7 @@ defmodule Keila.ProjectExport do
         Enum.map(events, fn event ->
           {"events/participants-#{event.id}.csv", fn -> Events.participants_csv(event) end}
         end) ++
-        Enum.map(polls, fn poll ->
+        Enum.map(invited_polls, fn poll ->
           {"polls/results-#{poll.id}.csv", fn -> Polls.results_csv(poll) end}
         end)
 
@@ -174,7 +177,7 @@ defmodule Keila.ProjectExport do
     "eventletter-#{slug}-#{Date.to_iso8601(DateTime.to_date(now))}.zip"
   end
 
-  defp readme(project, now) do
+  defp readme(project, now, open_polls?) do
     """
     EventLetter export of the project "#{project.name}"
     Created: #{DateTime.to_iso8601(now)}
@@ -185,13 +188,22 @@ defmodule Keila.ProjectExport do
     events/               One list of participants per event
     polls.csv             All date polls, also archived ones
     polls/                One list of results per poll
-
+    #{if open_polls?, do: open_polls_note()}
     The files are CSV files in UTF-8 with a comma as separator. Times are in
     UTC unless a column says otherwise. The file holds personal data. Keep it
     in a safe place and delete it when you no longer need it.
 
     This is not a backup of the instance. It does not hold images, files,
     layouts, senders or settings. To restore an instance use a backup.
+    """
+  end
+
+  defp open_polls_note do
+    """
+
+    The answers to polls that everybody with the link can answer are not in this
+    file. They are deleted some time after the poll, and a copy here would stay.
+    polls.csv lists these polls with their title and times.
     """
   end
 

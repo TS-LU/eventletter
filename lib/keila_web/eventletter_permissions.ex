@@ -18,6 +18,8 @@ defmodule KeilaWeb.EventletterPermissions do
 
   @view [
     {KeilaWeb.ProjectController, :show},
+    # The page itself shows only what the role may open
+    {KeilaWeb.ProjectSearchController, :index},
     {KeilaWeb.CampaignController, [:index, :stats, :view]},
     {KeilaWeb.CampaignAttachmentController, :show},
     {KeilaWeb.EventController, :index},

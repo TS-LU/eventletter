@@ -12,11 +12,15 @@
     }
     class="flex flex-col gap-4"
   >
-    <div class="flex flex-col">
+    <div class="flex flex-col gap-2 reply-mode-choice">
       {label(f, :reply_mode, dgettext("eventletter", "Reply mode"))}
       <%= with_validation(f, :reply_mode) do %>
-        {select(f, :reply_mode, reply_mode_options(), class: "text-black w-full min-w-0")}
+        {select(f, :reply_mode, reply_mode_options(),
+          class: "text-black w-full min-w-0",
+          aria: [describedby: "reply-mode-hint"]
+        )}
       <% end %>
+      <KeilaWeb.ReplyModeHint.hint people={KeilaWeb.ReplyModeHint.planned_people(@event)} />
     </div>
     <label class="flex items-center gap-2 min-h-[2.75rem]">
       {checkbox(f, :allow_maybe)}

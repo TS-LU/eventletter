@@ -194,7 +194,11 @@ defmodule Keila.DossierStats do
   defp sum(counts, filter),
     do: counts |> Enum.filter(filter) |> Enum.map(&elem(&1, 3)) |> Enum.sum()
 
-  @doc "One entry per date poll with invited people: how many answered."
+  @doc """
+  One entry per date poll with invited people: how many answered. An open date
+  poll has only the number of answers, because nobody was invited; it has no
+  rate and does not count in the comparison of dossiers.
+  """
   @spec polls([Polls.Poll.t()]) :: [map()]
   def polls(polls) do
     ids = Enum.map(polls, & &1.id)
@@ -208,9 +212,27 @@ defmodule Keila.DossierStats do
       |> Repo.all()
       |> Map.new(fn {id, total, answered} -> {id, %{total: total, answered: answered}} end)
 
-    for poll <- polls, %{total: total, answered: answered} <- [counts[poll.id]] do
-      %{poll: poll, invited: total, answered: answered, rate: rate(answered, total)}
-    end
+    # Those whose people and answers were deleted (`Keila.Polls.Retention`)
+    final =
+      for %{final_counts: %{"invited" => invited} = final} = poll when invited > 0 <- polls,
+          into: %{},
+          do: {poll.id, %{total: invited, answered: final["invited_answered"]}}
+
+    counts = Map.merge(counts, final)
+    open = polls |> Enum.reject(&(&1.state == :draft)) |> Polls.Open.answer_counts()
+
+    Enum.flat_map(polls, fn poll ->
+      case {Map.fetch(open, poll.id), counts[poll.id]} do
+        {{:ok, answered}, _} ->
+          [%{poll: poll, invited: nil, answered: answered, rate: nil}]
+
+        {:error, %{total: total, answered: answered}} ->
+          [%{poll: poll, invited: total, answered: answered, rate: rate(answered, total)}]
+
+        {:error, nil} ->
+          []
+      end
+    end)
   end
 
   @doc "The main rates of each group, for a comparison of dossiers."
@@ -220,7 +242,7 @@ defmodule Keila.DossierStats do
       rows = group |> CampaignGroups.list_campaigns() |> CampaignStats.rows()
       summary = CampaignStats.summary(rows)
       events = group |> CampaignGroups.list_events() |> events()
-      polls = group |> CampaignGroups.list_polls() |> polls()
+      polls = group |> CampaignGroups.list_polls() |> polls() |> Enum.filter(& &1.invited)
       replying = Enum.reject(events, &is_nil(&1.reply_rate))
 
       %{

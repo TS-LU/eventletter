@@ -98,3 +98,15 @@ msgstr ""
 
 msgid "must be a complete link that starts with https://"
 msgstr ""
+
+msgid "must be after the start"
+msgstr ""
+
+msgid "must be before the start"
+msgstr ""
+
+msgid "may only contain lowercase letters, digits, - and _"
+msgstr ""
+
+msgid "cannot be changed after invitations were sent"
+msgstr ""

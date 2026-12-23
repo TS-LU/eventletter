@@ -4,8 +4,14 @@
 #
 # A run either adds a complete set of two files or nothing. Only one run at a
 # time. Exit code: 0 done, 1 no backup was made, 2 the backup was made but
-# cleanup failed, 3 the status file could not be written, 75
-# another run is in progress. Needs bash, flock and tar on the host.
+# cleanup failed, 3 the status file could not be written, 4 the backup was made
+# but the encrypted copy for the download was not, 75 another run is in
+# progress. Needs bash, flock and tar on the host, for the copy also age.
+#
+# Download in the browser (ADR 0024, docs/backup.md): if the file with the
+# public keys exists, a run also puts one encrypted copy of its backup into a
+# folder that the application can read. Without the file or without age there
+# is no new copy, and there is never an unencrypted one.
 #
 # Run it from cron on the host, in the folder of the compose file, for example:
 #   15 3 * * *  cd /srv/eventletter && ./backup.sh
@@ -27,6 +33,15 @@
 #                       while the backup runs. It is deleted at the start and at
 #                       the end, so it has to be an absolute path apart from
 #                       UPLOADS_PATH. Default: /tmp/eventletter-backup
+#   BACKUP_RECIPIENTS_FILE  Public age keys, one per line. The copy for the
+#                       download is made only if this file has a key. Without
+#                       it, earlier copies are removed. Never put a private key
+#                       on the server. Default: ./backup-recipients.txt
+#   BACKUP_DOWNLOAD_DIR Folder for the encrypted copy. Mount it read-only into
+#                       the container. It must be apart from BACKUP_DIR.
+#                       Default: ./backup-download
+#   AGE                 The age program, for example when cron does not find
+#                       it. Default: age
 set -u -o pipefail
 
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
@@ -38,6 +53,9 @@ DB_NAME="${DB_NAME:-eventletter}"
 APP_SERVICE="${APP_SERVICE:-eventletter}"
 UPLOADS_PATH="${UPLOADS_PATH:-/data/uploads}"
 SNAPSHOT_DIR="${SNAPSHOT_DIR:-/tmp/eventletter-backup}"
+BACKUP_RECIPIENTS_FILE="${BACKUP_RECIPIENTS_FILE:-./backup-recipients.txt}"
+BACKUP_DOWNLOAD_DIR="${BACKUP_DOWNLOAD_DIR:-./backup-download}"
+AGE="${AGE:-age}"
 
 umask 077
 # The application reads the status folder as another user.
@@ -50,6 +68,9 @@ fi
 dump=""
 uploads=""
 staging=""
+# off, ok or failed: the copy for the download, as the status file names it.
+download_copy="off"
+copy_tmp=""
 
 size() {
   if [ -n "$1" ]; then stat -c %s "$1" 2>/dev/null || echo 0; else echo 0; fi
@@ -60,8 +81,8 @@ write_status() {
   # that the application never reads half a file.
   local tmp
   tmp="$(mktemp "$BACKUP_STATUS_FILE.XXXXXX")" || return 1
-  printf '{"status":"%s","finished_at":"%s","database_bytes":%s,"uploads_bytes":%s,"message":"%s"}\n' \
-    "$1" "$(date -u +%FT%TZ)" "$(size "$dump")" "$(size "$uploads")" "$2" > "$tmp" &&
+  printf '{"status":"%s","finished_at":"%s","database_bytes":%s,"uploads_bytes":%s,"download_copy":"%s","message":"%s"}\n' \
+    "$1" "$(date -u +%FT%TZ)" "$(size "$dump")" "$(size "$uploads")" "$download_copy" "$2" > "$tmp" &&
     chmod 644 "$tmp" &&
     mv "$tmp" "$BACKUP_STATUS_FILE" || {
     rm -f "$tmp"
@@ -89,6 +110,7 @@ in_app() {
 
 snapshot_removed=false
 cleanup() {
+  [ -z "$copy_tmp" ] || rm -f "$copy_tmp"
   if [ -n "$staging" ]; then
     rm -rf "$staging"
     [ "$snapshot_removed" = true ] || in_app rm -rf "$SNAPSHOT_DIR"
@@ -96,6 +118,72 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'fail "The backup was interrupted"' HUP INT TERM
+
+# Copies for the download in their folder. $@ narrows the choice. The slash
+# lets find look into a folder that is a symbolic link.
+remove_copies() {
+  [ -d "$BACKUP_DOWNLOAD_DIR" ] || return 0
+  find "$BACKUP_DOWNLOAD_DIR/" -maxdepth 1 -type f -name 'eventletter-backup-*.tar.age' "$@" -delete
+}
+
+# A file that cannot be read counts as wanted, so that it is reported.
+copy_wanted() {
+  [ -e "$BACKUP_RECIPIENTS_FILE" ] || return 1
+  [ -f "$BACKUP_RECIPIENTS_FILE" ] && [ -r "$BACKUP_RECIPIENTS_FILE" ] || return 0
+  grep -qvE '^[[:space:]]*(#|$)' "$BACKUP_RECIPIENTS_FILE"
+}
+
+copy_error() {
+  echo "No encrypted copy for the download: $1" >&2
+  return 1
+}
+
+# The messages never repeat a line of the file with the keys.
+make_copy() {
+  local backup_real download_real line
+  [ -f "$BACKUP_RECIPIENTS_FILE" ] && [ -r "$BACKUP_RECIPIENTS_FILE" ] ||
+    { copy_error "the file with the public keys cannot be read"; return 1; }
+  if grep -q 'AGE-SECRET-KEY' "$BACKUP_RECIPIENTS_FILE"; then
+    copy_error "the file with the public keys holds a private key. Remove it from the server and make a new key pair"
+    return 1
+  fi
+  line='^[[:space:]]*(#.*|(age1[0-9a-z]+|ssh-(ed25519|rsa)[[:space:]]+[A-Za-z0-9+/=]+([[:space:]].*)?)[[:space:]]*)?$'
+  if grep -qvE "$line" "$BACKUP_RECIPIENTS_FILE"; then
+    copy_error "the file with the public keys has a line that is not a public key"
+    return 1
+  fi
+  command -v "$AGE" > /dev/null 2>&1 ||
+    { copy_error "age is not installed (setting AGE)"; return 1; }
+  if [ ! -d "$BACKUP_DOWNLOAD_DIR" ]; then
+    # The application reads the folder as another user.
+    mkdir -p "$BACKUP_DOWNLOAD_DIR" && chmod 755 "$BACKUP_DOWNLOAD_DIR" ||
+      { copy_error "the download folder cannot be created"; return 1; }
+  fi
+  backup_real="$(cd "$BACKUP_DIR" && pwd -P)" &&
+    download_real="$(cd "$BACKUP_DOWNLOAD_DIR" && pwd -P)" ||
+    { copy_error "the download folder cannot be opened"; return 1; }
+  # The application must not reach the backups themselves.
+  case "$download_real/" in
+    "${backup_real%/}"/*) copy_error "BACKUP_DOWNLOAD_DIR must not be inside BACKUP_DIR"; return 1 ;;
+  esac
+  case "$backup_real/" in
+    "${download_real%/}"/*) copy_error "BACKUP_DOWNLOAD_DIR must not contain BACKUP_DIR"; return 1 ;;
+  esac
+
+  copy_tmp="$(mktemp "$BACKUP_DOWNLOAD_DIR/.eventletter-backup.XXXXXX")" ||
+    { copy_error "the download folder cannot be written"; return 1; }
+  tar cf - -C "$BACKUP_DIR" "database-$stamp.dump" "uploads-$stamp.tar.gz" |
+    "$AGE" -R "$BACKUP_RECIPIENTS_FILE" > "$copy_tmp" ||
+    { copy_error "encrypting failed"; return 1; }
+  [ "$(head -c 21 "$copy_tmp")" = "age-encryption.org/v1" ] ||
+    { copy_error "age did not write an encrypted file"; return 1; }
+  chmod 644 "$copy_tmp" && touch -r "$dump" "$copy_tmp" &&
+    mv "$copy_tmp" "$BACKUP_DOWNLOAD_DIR/eventletter-backup-$stamp.tar.age" ||
+    { copy_error "storing the copy failed"; return 1; }
+  copy_tmp=""
+  remove_copies ! -name "eventletter-backup-$stamp.tar.age" ||
+    { copy_error "older copies could not be deleted"; return 1; }
+}
 
 case "$BACKUP_KEEP_DAYS" in
   "" | *[!0-9]* | 0*) fail "BACKUP_KEEP_DAYS has to be a number of days, at least 1" ;;
@@ -166,7 +254,7 @@ mv "$staging/database.dump" "$BACKUP_DIR/database-$stamp.dump" || {
 dump="$BACKUP_DIR/database-$stamp.dump"
 uploads="$BACKUP_DIR/uploads-$stamp.tar.gz"
 
-if ! find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'database-*.dump' -o -name 'uploads-*.tar.gz' \) \
+if ! find "$BACKUP_DIR/" -maxdepth 1 -type f \( -name 'database-*.dump' -o -name 'uploads-*.tar.gz' \) \
   -mmin "+$((BACKUP_KEEP_DAYS * 1440))" -delete; then
   write_status failed "The backup was made, but deleting old files failed"
   echo "Backup done, but deleting old files failed: $dump, $uploads" >&2
@@ -180,8 +268,32 @@ if ! in_app rm -rf "$SNAPSHOT_DIR"; then
 fi
 snapshot_removed=true
 
-write_status ok "" || {
-  echo "Backup done, but the status file could not be written: $dump, $uploads" >&2
-  exit 3
+finish_status() {
+  write_status ok "" || {
+    echo "Backup done, but the status file could not be written: $dump, $uploads" >&2
+    exit 3
+  }
 }
+
+# The backup is complete here. The status says so before the copy for the
+# download is made, so that nothing about the copy can turn it into a failure.
+! copy_wanted || download_copy="failed"
+finish_status
+# Left over from a run that was killed. No other run is active here.
+rm -f "$BACKUP_DOWNLOAD_DIR"/.eventletter-backup.*
+
+if [ "$download_copy" = off ]; then
+  # Switched off: no copy stays behind.
+  remove_copies || echo "An old copy for the download could not be deleted" >&2
+  echo "Backup done: $dump, $uploads"
+  exit 0
+fi
+
+trap 'echo "Backup done, but the encrypted copy was interrupted" >&2; exit 4' HUP INT TERM
+# The copy is kept no longer than the backups, also when no new one can be made.
+remove_copies -mmin "+$((BACKUP_KEEP_DAYS * 1440))" ||
+  echo "An old copy for the download could not be deleted" >&2
 echo "Backup done: $dump, $uploads"
+make_copy || exit 4
+download_copy="ok"
+finish_status

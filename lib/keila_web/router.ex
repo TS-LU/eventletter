@@ -75,6 +75,11 @@ defmodule KeilaWeb.Router do
     # Eventletter: passkey at the code step (ADR 0014)
     get "/auth/two-factor/passkey", PasskeyController, :sign_in_options
     post "/auth/two-factor/passkey", PasskeyController, :sign_in
+
+    # Eventletter: sign-in with a passkey alone (ADR 0039)
+    post "/auth/passkey/options", PasskeySignInController, :options
+    post "/auth/passkey", PasskeySignInController, :create
+    post "/auth/passkey/review/:id/remove", PasskeySignInController, :remove
   end
 
   # Authenticated Routes without activation requirement
@@ -185,8 +190,9 @@ defmodule KeilaWeb.Router do
     get "/admin/sending", SendingHoldController, :show
     post "/admin/sending", SendingHoldController, :release
 
-    # Eventletter: page "Backups" (ADR 0020)
+    # Eventletter: page "Backups" (ADR 0020), download of the copy (ADR 0024)
     get "/admin/backups", BackupController, :show
+    post "/admin/backups/download", BackupController, :download
   end
 
   # Authenticated Routes within a Project context
@@ -366,6 +372,9 @@ defmodule KeilaWeb.Router do
     get "/projects/:project_id/archive/date-polls/:id", ArchiveController, :poll
     get "/projects/:project_id/archive/dossiers/:id", ArchiveController, :dossier
 
+    # Eventletter: search in the project (ADR 0040)
+    get "/projects/:project_id/search", ProjectSearchController, :index
+
     # Eventletter: campaign groups and statistics (ADR 0016)
     get "/projects/:project_id/campaign-stats", CampaignStatsController, :project
     get "/projects/:project_id/dossiers", CampaignGroupController, :index
@@ -507,6 +516,26 @@ defmodule KeilaWeb.Router do
          PollController,
          :mark_delivery
 
+    # Open date polls: the public link and the answers of people without a contact
+    get "/projects/:project_id/polls/:id/public_link", PollAnswersController, :confirm_link
+    post "/projects/:project_id/polls/:id/public_link", PollAnswersController, :renew_link
+
+    get "/projects/:project_id/polls/:id/open_answers/delete",
+        PollAnswersController,
+        :confirm_delete_all
+
+    post "/projects/:project_id/polls/:id/open_answers/delete",
+         PollAnswersController,
+         :delete_all
+
+    get "/projects/:project_id/polls/:id/open_answers/:response_id/delete",
+        PollAnswersController,
+        :confirm_delete
+
+    post "/projects/:project_id/polls/:id/open_answers/:response_id/delete",
+         PollAnswersController,
+         :delete
+
     # Eventletter: end of date polls
 
     resources "/projects/:project_id/api_keys", ApiKeyController,
@@ -613,7 +642,42 @@ defmodule KeilaWeb.Router do
     # Not logged: the parameters would say what a person answered
     get "/r/:poll_id", PublicPollController, :show, log: false
     post "/r/:poll_id", PublicPollController, :answer, log: false
+    post "/r/:poll_id/calendar", PublicPollController, :calendar, log: false
+    # Before the link: that route would match it and call the link invalid
+    get "/r/:poll_id/calendar", PublicPollController, :calendar_page, log: false
     get "/:participant_id/:link_version/:hmac", PublicPollController, :link, log: false
+  end
+
+  # Eventletter: public page of open date polls. No session and no CSRF token
+  # of the session: its cookie would stay in the browser of a visitor for 30
+  # days. The forms carry a token of their own, see `KeilaWeb.OpenPollAccess`.
+  pipeline :open_poll do
+    plug :accepts, ["html"]
+    plug :put_secure_browser_headers
+    plug :put_root_layout, {KeilaWeb.PublicEventLayoutView, :root}
+    plug :put_layout, false
+    plug KeilaWeb.Meta.Plug
+    plug KeilaWeb.PutLocalePlug, session: false
+  end
+
+  # Not logged: keys of polls and answers, and what people enter
+  scope "/o", KeilaWeb, log: false do
+    pipe_through [:open_poll]
+
+    get "/p/:public_key", PublicOpenPollController, :show
+    post "/p/:public_key", PublicOpenPollController, :respond
+    get "/p/:public_key/privacy", PublicOpenPollController, :privacy
+    get "/a/:link_key/:hmac", PublicOpenPollController, :link
+    get "/m/:link_key/:hmac", PublicOpenPollController, :email_link
+    get "/email", PublicOpenPollController, :email
+    post "/email", PublicOpenPollController, :confirm_email
+    post "/email/report", PublicOpenPollController, :report
+    get "/answer", PublicOpenPollController, :answer
+    post "/answer", PublicOpenPollController, :change
+    get "/answer/edit", PublicOpenPollController, :edit
+    get "/answer/privacy", PublicOpenPollController, :own_privacy
+    get "/answer/delete", PublicOpenPollController, :confirm_delete
+    post "/answer/delete", PublicOpenPollController, :delete
   end
 
   # Theme logos and instance fonts (ADR 0004)

@@ -208,6 +208,8 @@ defmodule KeilaWeb.AuthController do
       KeilaWeb.LiveAuth.recheck(user.id)
 
       conn
+      # Eventletter: passkeys that still sign in without the password (ADR 0039)
+      |> KeilaWeb.PasskeySignIn.start_review(user.id)
       |> put_meta(:title, dgettext("auth", "Password reset successful"))
       |> render("reset_change_password_success.html")
     else

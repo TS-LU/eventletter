@@ -55,7 +55,10 @@
         >
           <KeilaWeb.TwoFactorView.password_and_code f={f} id="reset" />
           <div class="flex justify-end">
-            <button class="button button--warn" data-test="two-factor-reset">
+            <button
+              class="button button--warn text-center !whitespace-normal"
+              data-test="two-factor-reset"
+            >
               {dgettext("two_factor", "Remove the second factor of this account")}
             </button>
           </div>

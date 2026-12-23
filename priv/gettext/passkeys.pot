@@ -1,109 +1,230 @@
 msgid ""
 msgstr ""
 
+#: lib/keila_web/controllers/passkey_controller.ex:96
+#, elixir-autogen
 msgid "The passkey was added."
 msgstr ""
 
+#: lib/keila_web/controllers/passkey_controller.ex:112
+#: lib/keila_web/controllers/passkey_sign_in_controller.ex:94
+#, elixir-autogen
 msgid "The passkey was removed."
 msgstr ""
 
+#: lib/keila_web/controllers/passkey_controller.ex:115
+#: lib/keila_web/templates/two_factor/show.html.heex:186
+#, elixir-autogen
 msgid "The password is not correct."
 msgstr ""
 
+#: lib/keila_web/controllers/passkey_controller.ex:121
+#: lib/keila_web/controllers/passkey_sign_in_controller.ex:97
+#, elixir-autogen
 msgid "This passkey does not exist any more."
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:172
+#, elixir-autogen
 msgid "Passkey added"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"a passkey was just added to your account %{email}. You can now confirm your sign-in with it.\n"
-"\n"
-"If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:174
+#, elixir-autogen
+msgid "Hello,\n\na passkey was just added to your account %{email}. You can now confirm your sign-in with it. If your device allows it, the passkey also signs in without your password.\n\nIf you did not do this, remove the passkey in your account settings, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:191
+#, elixir-autogen
 msgid "Passkey removed"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"a passkey was just removed from your account %{email}.\n"
-"\n"
-"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:193
+#, elixir-autogen
+msgid "Hello,\n\na passkey was just removed from your account %{email}.\n\nIf you did not do this, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:112
+#, elixir-autogen
 msgid "Passkeys"
 msgstr ""
 
-msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+#: lib/keila_web/templates/two_factor/show.html.heex:114
+#, elixir-autogen
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. With it you can sign in without email address and password, or choose it instead of the code after your password. Password and code keep working. Keep your recovery codes, and add a second passkey or one that your device synchronises."
 msgstr ""
 
+#: lib/keila_web/components/passkey_sign_in.ex:76
+#: lib/keila_web/templates/two_factor/show.html.heex:142
+#, elixir-autogen
 msgid "Added %{date}"
 msgstr ""
 
+#: lib/keila_web/components/passkey_sign_in.ex:78
+#: lib/keila_web/templates/two_factor/show.html.heex:146
+#, elixir-autogen
 msgid "Last used %{date}"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:161
+#: lib/keila_web/templates/two_factor/show.html.heex:206
+#, elixir-autogen
 msgid "Current password"
 msgstr ""
 
+#: lib/keila_web/components/passkey_sign_in.ex:84
+#: lib/keila_web/templates/two_factor/show.html.heex:172
+#, elixir-autogen
 msgid "Remove"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:184
+#, elixir-autogen
 msgid "The passkey was not created. Try again."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:185
+#, elixir-autogen
 msgid "The passkey could not be saved. Try again."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:189
+#, elixir-autogen
 msgid "This passkey is already saved."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:190
+#, elixir-autogen
 msgid "This browser does not support passkeys."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:191
+#, elixir-autogen
 msgid "Something went wrong. Try again."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:194
+#, elixir-autogen
 msgid "Name of the passkey"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:200
+#, elixir-autogen
 msgid "For example: Phone"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:239
+#, elixir-autogen
 msgid "Add a passkey"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:26
+#, elixir-autogen
 msgid "The passkey was not confirmed. Try again or use a code."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:28
+#, elixir-autogen
 msgid "This passkey did not work. Try again or use a code."
 msgstr ""
 
+#: lib/keila_web/components/passkey_sign_in.ex:124
+#: lib/keila_web/templates/two_factor/code.html.heex:29
+#, elixir-autogen
 msgid "Too many wrong tries. Wait a few minutes."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:31
+#, elixir-autogen
 msgid "This browser does not support passkeys. Use a code."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:33
+#, elixir-autogen
 msgid "Something went wrong. Try again or use a code."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:187
+#, elixir-autogen
 msgid "The code is not correct."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:188
+#, elixir-autogen
 msgid "Too many wrong codes. Wait a few minutes."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:217
+#, elixir-autogen
 msgid "Code from the app or recovery code"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:41
+#, elixir-autogen
 msgid "Confirm with a passkey"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:45
+#, elixir-autogen
 msgid "Or enter a code from your authenticator app:"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:124
+#, elixir-autogen
+msgid "To use an older passkey without a password, remove it and add it again."
+msgstr ""
+
+#: lib/keila_web/templates/two_factor/show.html.heex:138
+#, elixir-autogen
+msgid "Can sign in without a password"
+msgstr ""
+
+#: lib/keila_web/templates/two_factor/show.html.heex:139
+#, elixir-autogen
+msgid "Only as a second step"
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:110
+#, elixir-autogen
+msgid "The passkey was not confirmed. Try again or sign in with your password."
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:116
+#, elixir-autogen
+msgid "You cannot sign in here with this passkey. Use your password."
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:119
+#, elixir-autogen
+msgid "This passkey only works as a second step. Sign in with your password."
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:126
+#, elixir-autogen
+msgid "Something went wrong. Reload the page or sign in with your password."
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:134
+#, elixir-autogen
+msgid "or"
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:136
+#, elixir-autogen
+msgid "Sign in with a passkey"
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:60
+#, elixir-autogen, elixir-format
+msgid "Passkeys that sign in without your password"
+msgstr ""
+
+#: lib/keila_web/components/passkey_sign_in.ex:63
+#, elixir-autogen, elixir-format
+msgid "A new password does not remove them. Remove every passkey that you do not recognise."
+msgstr ""
+
+#: lib/keila_web/controllers/passkey_sign_in_controller.ex:81
+#, elixir-autogen, elixir-format
+msgid "This list is no longer available. Sign in to manage your passkeys."
+msgstr ""

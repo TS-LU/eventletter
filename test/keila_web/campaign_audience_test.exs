@@ -62,4 +62,23 @@ defmodule KeilaWeb.CampaignAudienceTest do
     assert body =~ "data-campaign-audience"
     assert body =~ "Klubs · currently 3 recipients"
   end
+
+  test "the breakdown counts every contact of the group once", %{
+    project: project,
+    segment: segment
+  } do
+    insert!(:contact,
+      project_id: project.id,
+      data: %{"type" => "club", "registration_only" => "yes"},
+      status: :unreachable
+    )
+
+    assert %{count: 3, unsubscribed: 1, unreachable: 0, registrants: 1, digest: digest} =
+             CampaignAudience.breakdown(project.id, segment)
+
+    assert %{count: 4, registrants: 1, digest: all} =
+             CampaignAudience.breakdown(project.id, nil)
+
+    refute digest == all
+  end
 end

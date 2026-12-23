@@ -1,6 +1,8 @@
 defmodule KeilaWeb.PollView do
   use KeilaWeb, :view
 
+  import KeilaWeb.OpenPollScreens
+
   alias Keila.Events.Emails
   alias Keila.Polls.{Option, Poll}
   alias KeilaWeb.EventView
@@ -100,6 +102,29 @@ defmodule KeilaWeb.PollView do
   end
 
   defp parse_date(_row, _tz), do: nil
+
+  @doc "The audience of a form, or `nil` when the form has no choice."
+  def parse_audience("open"), do: :open
+  def parse_audience("invited"), do: :invited
+  def parse_audience(_value), do: nil
+
+  @doc "The answer to the question about sensitive information, or `nil`."
+  def parse_sensitive_answer(value),
+    do: Enum.find(Keila.Polls.OpenSettings.sensitive_answers(), &(to_string(&1) == value))
+
+  @doc """
+  Switches off what an open date poll does not have. The fields are hidden in
+  the form, but may still be sent.
+  """
+  def without_unavailable(params) do
+    Map.merge(
+      params,
+      Map.new(
+        ~w(anonymous show_names results_hidden allow_remarks reminders_enabled),
+        &{&1, "false"}
+      )
+    )
+  end
 
   @doc """
   Values for the option rows of the form: id, date, start, end, all day and
@@ -555,6 +580,10 @@ defmodule KeilaWeb.PollView do
       )
 
   @doc "Why the numbers of an anonymous poll are not shown (yet)."
+  # Named polls hide nothing. Only the answers to an open date poll are deleted.
+  def hidden_result_note(%Poll{anonymous: false}),
+    do: dgettext("polls", "The answers have been deleted.")
+
   def hidden_result_note(%Poll{state: state}) when state in [:closed, :archived],
     do:
       dgettext(
@@ -592,10 +621,95 @@ defmodule KeilaWeb.PollView do
 
   def bar_width(totals, id, _capacity), do: share(totals, id)
 
+  @doc "The state of an open date poll, which ends by itself at its closing time."
+  def open_state_label(%Poll{state: :open} = poll) do
+    if Keila.Polls.Open.ended?(poll), do: dgettext("polls", "Ended"), else: state_label(:open)
+  end
+
+  def open_state_label(%Poll{state: state}), do: state_label(state)
+
+  @doc "Who can answer, as shown next to the state of an open date poll."
+  def audience_label, do: dgettext("polls", "Anyone with the link")
+
   def state_label(:draft), do: dgettext("polls", "Draft")
   def state_label(:open), do: dgettext("polls", "Running")
   def state_label(:closed), do: dgettext("polls", "Closed")
   def state_label(:archived), do: dgettext("polls", "Archived")
+
+  @doc """
+  When the people and the answers of a poll are deleted, see
+  `Keila.Polls.Retention`. Nothing while there is no date to tell.
+  """
+  def retention_note(assigns) do
+    ~H"""
+    <p :if={text = retention_text(@poll, @retention)} id="poll-retention" class="text-gray-300">
+      {text}
+    </p>
+    """
+  end
+
+  defp retention_text(%Poll{answers_deleted_at: %DateTime{} = at} = poll, _retention),
+    do:
+      dgettext("polls", "The names and the answers were deleted on %{date}. The numbers stay.",
+        date: Keila.Polls.OpenTable.day(at, poll)
+      )
+
+  defp retention_text(poll, %{delete_after: %DateTime{} = at}),
+    do:
+      dgettext("polls", "The names and the answers are deleted after %{date}. The numbers stay.",
+        date: Keila.Polls.OpenTable.day(at, poll)
+      )
+
+  defp retention_text(%Poll{anonymous: true}, %{months: months}) do
+    dngettext(
+      "polls",
+      "This anonymous poll has no end. Its answers are deleted %{count} month after you close it, not before.",
+      "This anonymous poll has no end. Its answers are deleted %{count} months after you close it, not before.",
+      months
+    )
+  end
+
+  defp retention_text(_poll, _retention), do: nil
+
+  @doc """
+  The button that moves a closed or archived poll to the trash. `answers` is the
+  number of stored answers, `open?` says whether it is an open date poll.
+  """
+  def delete_poll_button(assigns) do
+    ~H"""
+    <.form for={%{}} method="delete" action={@action} data-test="poll-delete">
+      <button class="button button--text" data-confirm={delete_question(@poll, @answers, @open?)}>
+        {render_icon(:trash)} {dgettext("polls", "Delete")}
+      </button>
+    </.form>
+    """
+  end
+
+  defp delete_question(_poll, 0, _open?),
+    do: dgettext("polls", "Delete this poll? It goes to the trash.")
+
+  defp delete_question(_poll, answers, true) do
+    dngettext(
+      "polls",
+      "Delete this poll with %{count} answer? The poll goes to the trash. The answer is deleted at once and cannot be restored.",
+      "Delete this poll with %{count} answers? The poll goes to the trash. The answers are deleted at once and cannot be restored.",
+      answers
+    )
+  end
+
+  defp delete_question(poll, answers, false) do
+    question =
+      dngettext(
+        "polls",
+        "Delete this poll with %{count} answer? The poll and the answer go to the trash.",
+        "Delete this poll with %{count} answers? The poll and the answers go to the trash.",
+        answers
+      )
+
+    if Keila.Polls.remarks?(poll),
+      do: question <> " " <> dgettext("polls", "Remarks are deleted at once."),
+      else: question
+  end
 
   def answer_symbol(:yes), do: "✓"
   def answer_symbol(:maybe), do: "~"
@@ -686,6 +800,29 @@ defmodule KeilaWeb.PollView do
 
   def error_message(:maybe_not_offered),
     do: maybe_not_offered() <> " " <> choose_marked_dates()
+
+  def error_message(:open_poll),
+    do: dgettext("polls", "Anyone with the link can answer this poll. Nobody is invited to it.")
+
+  def error_message(:has_participants),
+    do: dgettext("polls", "Not possible because contacts are already on the list.")
+
+  def error_message(:special_purpose), do: missing_text(:special_purpose)
+
+  def error_message(:not_ready),
+    do: dgettext("polls", "This poll cannot be opened yet. The page lists what is missing.")
+
+  def error_message(:invalid_open_poll),
+    do:
+      dgettext(
+        "polls",
+        "The end must be in the future and at the last date at the latest. Please edit the poll."
+      )
+
+  def error_message(:answer_gone),
+    do: dgettext("polls", "There is no such answer any more.")
+
+  def error_message(:answers_deleted), do: dgettext("polls", "The answers have been deleted.")
 
   def error_message(:no_options), do: dgettext("polls", "Add at least one option first.")
 

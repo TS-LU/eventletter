@@ -29,9 +29,56 @@ authority has approved the software.
   both under **Settings**, **Privacy** of the project.
 - **Security of the server** (Article 32): updates, backups, access rights,
   encryption and a plan for a data breach.
+- **Log of backup downloads.** If you offer the
+  [download of the backup](backup.md#download-in-the-browser), the log keeps
+  the email address of the account, the time and the result for 12 months, also
+  after the account is deleted.
 - **Outside the European Union.** If you offer events to people in the Union,
   the GDPR may apply to you as well (Article 3 (2)), and you may have to name a
   representative in the Union (Article 27).
+
+## Open date polls
+
+Anyone with the link of an [open date poll](polls.md#open-date-polls) can answer,
+without being a contact. EventLetter rests this on legitimate interest
+(Article 6 (1) (f) GDPR) and shows a privacy notice with your name and contact.
+These things stay with you:
+
+- **Weigh the interests before the first poll** and keep the result. A template
+  to adapt:
+  1. *Interest.* The organisation wants to find a common date with members,
+     interested people or partners without first recording all of them as
+     contacts.
+  2. *Necessity.* Needed are a freely chosen name or initials, so that answers
+     can be told apart, and the answers for the dates. An email address only if
+     the person wants it. No free text and no public individual answers.
+  3. *Balancing.* Taking part is voluntary and expected by somebody who opens a
+     poll link (recital 47). The risk is low: only organisers see the individual
+     answers, they are deleted 30 days after the end, and there is no newsletter
+     and no tracking. Not suitable when taking part allows conclusions about
+     sensitive matters, when it is in effect obligatory (employees, dependency)
+     or for children without an assessment of their own.
+  4. *Protection against misuse.* The form has to be safe. A keyed value of the
+     IP address is kept for about 24 hours and is not linked to answers.
+- **Record of processing activities** (Article 30): add the open polls with the
+  data (name or initials, answers, optional email address), the recipients and
+  the deletion times of the notice.
+- **Children.** Think twice before you pass a link to a group with children and
+  assess it on its own.
+- **Providers.** The notice names "service providers (hosting, email delivery)"
+  without names. If one of them is outside the European Union, say so with the
+  safeguard in your privacy policy, which the notice links.
+- **Web server logs.** A proxy or web server in front of the application writes
+  addresses like `/o/a/…` and `/o/m/…` to its log. They open a person's answer.
+  Switch off the access log for paths that start with `/o/` or mask them, and
+  shorten IP addresses.
+- **Backups.** The notice names the number of days of `BACKUP_KEEP_DAYS`
+  (default 7). Set it to the real time, also when copies are kept elsewhere for
+  longer ([configuration](configuration.md)).
+- **After a restore** repeat the deletions before the application starts, see
+  [backup.md](backup.md#open-date-polls-after-a-restore).
+- **Objections and requests.** People write to the contact of the privacy
+  settings. You delete their answer on the page of the poll.
 
 ## Counting clicks in newsletters
 
@@ -63,6 +110,52 @@ your organisation:
 The sentence about storing nothing is only right if your logs are set up as
 above.
 
+## Comparing with a calendar
+
+Invited people of a date poll can
+[compare the dates with their own calendar](polls.md#comparing-with-ones-own-calendar).
+This is off until you set `POLLS_CALENDAR_CHECK=true`, also after an update,
+because you have to inform people about it first. A calendar can contain names,
+health appointments or meetings of a party. EventLetter asks for an explicit
+consent before every fetch, keeps only the times while the file arrives and
+stores neither the address nor the calendar. The file as a whole still passes
+through your server.
+
+Before you switch it on:
+
+- Enter the privacy details and the address of your privacy policy under
+  **Settings**, **Privacy** of each project that shall offer it. Without them
+  the box does not appear.
+- Add the comparison to your privacy policy. Name there the providers that run
+  the server and the connection for you, such as the hosting and a proxy or
+  content delivery network, and the country and legal basis if one is outside
+  the European Union. The notice on the answer page refers to your policy for
+  these names. A proxy that ends the encrypted connection, such as Cloudflare,
+  sees the address that people type in.
+- Make sure that no proxy or server log records the content of requests.
+- Add it to your record of processing activities, if you have to keep one.
+- Leave it off if your polls are meant for children.
+- A firewall for outgoing connections is a useful second line
+  ([ADR 0038](adr/0038-fetching-calendars.md)).
+
+A text for the record of processing activities; complete and check it:
+
+> **Comparison with one's own calendar in date polls**
+> Purpose: show invited people whether suggested dates are already taken.
+> Legal basis: consent (Art. 6 (1) (a) and Art. 9 (2) (a) GDPR); for details of
+> other people in a calendar legitimate interest (Art. 6 (1) (f)).
+> Data subjects: invited people; people named in their calendars.
+> Data: subscription address and content of the calendar file, of which only the
+> times are evaluated; special categories are possible. A count of the attempts
+> of each person.
+> Recipients: the provider of the calendar (address of your server and time of
+> the fetch); hosting and network service: (names).
+> Third countries: (depending on these providers and on the calendar provider).
+> Erasure: address and calendar with the end of the request, after about 15
+> seconds at most; the count after 15 minutes.
+> Protection: encrypted fetch, no log of address or content, filter to the
+> times, limited number of fetches.
+
 ## Keys of the instance
 
 If you switch on the [instance keys](admin-api.md) for monitoring or
@@ -86,6 +179,20 @@ personal data into the reason of a hold.
 - Registrations are deleted after a retention period, 3 months by default.
   This is a default of the product, not a legal period; a longer time needs a
   written reason.
+- The names and answers of polls are deleted after the period of the project, 12
+  months in new projects. **Projects from before version 0.7 have no period:**
+  ask the people responsible to
+  [set one](polls.md#how-long-answers-are-kept), and name it in the record of
+  processing activities. Again, this is a default, not a legal period. A failed
+  deletion is written to the log, tried again the next night and reported by the
+  [state of the instance](admin-api.md) as `polls.deletion_overdue`.
+- The change history of a poll keeps which member did what and when, and is
+  deleted after 12 months.
+- Open date polls cannot be opened for a political, religious, ideological or
+  trade union purpose, or when somebody answers the question about sensitive
+  information with "Yes" or "Not sure". Answers and addresses are deleted by a
+  job that runs every hour, the public page sets no cookie, and the server log
+  holds no link and no input of a person.
 - Public pages carry no tracking and link to the source code of the running
   version (AGPL-3.0 section 13).
 

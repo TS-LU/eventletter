@@ -15,7 +15,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
-| `EVENTLETTER_VERSION` | Image tag to run, for example `0.6.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.7.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
 | `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
 | `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
 | `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |
@@ -59,11 +59,12 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
 | `SOURCE_CODE_URL` | Tag of the running version in the EventLetter repository | *EventLetter.* Source code link in the footer and on the public pages. Set it to your own repository if you run a modified version (AGPL-3.0) |
 | `TERMS_FILE` | not set | *EventLetter.* Path of a Markdown file with your own terms of use. If it exists, the registration of an account shows the text in a scroll area and asks for the acknowledgement; the time and the version are recorded. Without the file there is no such step. See [Operator duties](operator-duties.md) |
-| `BACKUP_KEEP_DAYS` | `7` | *EventLetter.* Days your backups are kept. Use the value of your backup script; the privacy notice of the open registration says that deleted data are overwritten in the backups after this time |
+| `BACKUP_KEEP_DAYS` | `7` | *EventLetter.* Days your backups are kept. Use the value of your backup script; the privacy notices of the open registration and of open date polls name it as the time after which deleted data are gone from the backups |
+| `BACKUP_DOWNLOAD_DIR` | set in the compose file | *EventLetter.* Folder of the encrypted copy of the latest backup, as the application sees it. Administrators can download it when [the backup script makes one](backup.md#download-in-the-browser) |
 | `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |
 | `USER_CONTENT_BASE_URL` | none | Public URL under which another web server serves `USER_CONTENT_DIR`. When set, EventLetter no longer serves the files itself |
 | `HASHID_SALT` | derived from `SECRET_KEY_BASE` | Salt for the short public ids in links. Set it once and never change it, or existing links stop working |
-| `LOG_LEVEL` | `info` | `debug`, `info` or `error` |
+| `LOG_LEVEL` | `info` | `debug`, `info` or `error`. At `error` the log misses the deleted answers of [open date polls](backup.md#open-date-polls-after-a-restore) |
 | `DISABLE_TZDATA_UPDATES` | `false` | Set to `true` on servers without internet access; time zone data is then not updated at runtime |
 
 Recommended for clubs and associations: `DISABLE_REGISTRATION=true`.
@@ -140,7 +141,7 @@ on your instance, configure a captcha.
 
 | Variable | Default | Description |
 |---|---|---|
-| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses or ranges (`172.16.0.0/12`) of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address; otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. See [two-factor.md](two-factor.md) |
+| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses or ranges (`172.16.0.0/12`) of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address (with IPv6 per /64 network); otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. Open [date polls](polls.md#open-date-polls) limit the requests per visitor only for requests from these addresses; otherwise only per poll. See [two-factor.md](two-factor.md) |
 | `SES_SNS_TOPIC_ARNS` | empty | *EventLetter.* Comma-separated ARNs of the Amazon SNS topics that may report bounces and complaints of Amazon SES. Empty accepts every validly signed topic, also one of another AWS account. Set it when you use SES |
 | `SESSION_DAYS` | `14` | *EventLetter.* Days a session lasts with the box "Stay signed in on this device" (checked by default). Without the box a session lasts one day. A session is extended when less than half of its time is left, so it ends only after this time without use. From 1 to 30 |
 | `SESSION_MAX_DAYS` | `30` | *EventLetter.* Days after sign-in when every session ends, used or not. From 1 to 30, the lifetime of the session cookie |
@@ -190,3 +191,12 @@ Events need no extra variables. Reminders and recurring dates run as
 background jobs inside the container, also the invitations and reminders of
 date polls. Settings per event and event type are described in
 [Events](events.md), polls in [Date polls](polls.md).
+
+| Variable | Default | Description |
+|---|---|---|
+| `POLLS_CALENDAR_CHECK` | off | *EventLetter.* `true` or `1`: invited people of a date poll can [compare the dates with their own calendar](polls.md#comparing-with-ones-own-calendar). The server then fetches addresses that people type in. It stays off after an update; read [what you have to do first](operator-duties.md#comparing-with-a-calendar) |
+
+For the comparison the server has to reach other servers on port 443. Behind a
+reverse proxy set `TRUSTED_PROXIES` (see [Sign-in and
+sessions](#sign-in-and-sessions)): only then does the limit of one comparison at
+a time also apply per network.

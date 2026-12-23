@@ -1655,9 +1655,6 @@ msgstr "Kampagne"
 msgid "Event draft"
 msgstr "Veranstaltungsentwurf"
 
-msgid "Poll draft"
-msgstr "Entwurf einer Umfrage"
-
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -1666,9 +1663,6 @@ msgstr "Kampagnen"
 
 msgid "Event drafts"
 msgstr "Veranstaltungsentwürfe"
-
-msgid "Poll drafts"
-msgstr "Entwürfe von Umfragen"
 
 msgid "A contact with the same email address exists already. Delete or change it first, then restore again."
 msgstr "Es gibt schon einen Kontakt mit derselben E-Mail-Adresse. Lösche oder ändere ihn zuerst und stelle dann erneut wieder her."
@@ -1679,8 +1673,8 @@ msgstr "Der Eintrag konnte nicht wiederhergestellt werden, weil er mit vorhanden
 msgid "The item is no longer in the trash."
 msgstr "Der Eintrag ist nicht mehr im Papierkorb."
 
-msgid "Deleted contacts, campaigns, event drafts and poll drafts stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again."
-msgstr "Gelöschte Kontakte, Kampagnen, Veranstaltungsentwürfe und Entwürfe von Umfragen bleiben hier %{days} Tage. Ein wiederhergestellter Eintrag kommt ohne seinen Verlauf zurück: Aktivitätsprotokoll, gesendete E-Mails, Statistiken und Dateien sind weg. Eine wiederhergestellte Kampagne ist wieder ein Entwurf."
+msgid "Deleted contacts, campaigns, event drafts and polls stay here for %{days} days. A restored item comes back without its history: activity log, sent emails, statistics and files are gone. A restored campaign is a draft again. A restored poll has the answers of the people who were invited, but not their remarks."
+msgstr "Gelöschte Kontakte, Kampagnen, Veranstaltungsentwürfe und Umfragen bleiben hier %{days} Tage. Ein wiederhergestellter Eintrag kommt ohne seinen Verlauf zurück: Aktivitätsprotokoll, gesendete E-Mails, Statistiken und Dateien sind weg. Eine wiederhergestellte Kampagne ist wieder ein Entwurf. Eine wiederhergestellte Umfrage hat die Antworten der eingeladenen Personen, aber nicht deren Bemerkungen."
 
 msgid "Kinds of items"
 msgstr "Arten von Einträgen"
@@ -3752,7 +3746,597 @@ msgstr "Du bekommst diese E-Mail, weil du für das Projekt „%{project}“ vera
 msgid "There are new answers in “%{title}”."
 msgstr "Es gibt neue Antworten in „%{title}“."
 
+#: lib/keila/exports/reports.ex
+#, elixir-autogen, elixir-format
+msgid "fewer than %{count}"
+msgstr "weniger als %{count}"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "One person has answered so far."
+msgid_plural "%{count} people have answered so far."
+msgstr[0] "Bisher hat eine Person geantwortet."
+msgstr[1] "Bisher haben %{count} Personen geantwortet."
+
 #: lib/keila/polls/organizer_notice.ex
 #, elixir-autogen, elixir-format
 msgid "View the poll"
 msgstr "Umfrage ansehen"
+
+msgid "Insert a placeholder"
+msgstr "Platzhalter einfügen"
+
+msgid "If the name is missing, the placeholder is left out: “Hello %{placeholder},” becomes “Hello,”."
+msgstr "Fehlt der Name, wird der Platzhalter weggelassen: „Hallo %{placeholder},“ wird „Hallo,“."
+
+msgid "Click into the subject or the text first."
+msgstr "Klick zuerst in den Betreff oder in den Text."
+
+msgid "Full name"
+msgstr "Vor- und Nachname"
+
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+msgid "Unknown placeholders: %{list}. They are sent as written."
+msgstr "Unbekannte Platzhalter: %{list}. Sie werden so verschickt, wie sie dastehen."
+
+msgid "Placeholders do not work in the preview text: %{list}."
+msgstr "Platzhalter wirken nicht im Vorschautext: %{list}."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Insert an event"
+msgstr "Veranstaltung einfügen"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "You can edit the text afterwards. If the event changes later, update it here yourself."
+msgstr "Du kannst den Text danach ändern. Ändert sich die Veranstaltung später, passe ihn hier selbst an."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Language of the block"
+msgstr "Sprache des Blocks"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Same as the event"
+msgstr "Wie die Veranstaltung"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "With button “Register”"
+msgstr "Mit Knopf „Anmelden“"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "With button “More information”"
+msgstr "Mit Knopf „Mehr Informationen“"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: invited people only"
+msgstr "Ohne Knopf: nur für Eingeladene"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: still a draft"
+msgstr "Ohne Knopf: noch ein Entwurf"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: no registration"
+msgstr "Ohne Knopf: ohne Anmeldung"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: registration closed"
+msgstr "Ohne Knopf: Anmeldung geschlossen"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No button: fully booked"
+msgstr "Ohne Knopf: ausgebucht"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No upcoming events."
+msgstr "Keine kommenden Veranstaltungen."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "The next 50 events."
+msgstr "Die nächsten 50 Veranstaltungen."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "The events could not be loaded. Please try again."
+msgstr "Die Veranstaltungen ließen sich nicht laden. Bitte versuche es noch einmal."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” inserted."
+msgstr "„%{title}“ eingefügt."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” no longer exists."
+msgstr "„%{title}“ gibt es nicht mehr."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” is cancelled."
+msgstr "„%{title}“ ist abgesagt."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” will have started when this is sent."
+msgstr "„%{title}“ hat beim Versand schon begonnen."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” was changed after it was inserted. Now: %{details}."
+msgstr "„%{title}“ wurde nach dem Einfügen geändert. Jetzt: %{details}."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” no longer takes registrations."
+msgstr "„%{title}“ nimmt keine Anmeldungen mehr an."
+
+#: lib/keila_web/campaign_event_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "View event"
+msgstr "Veranstaltung ansehen"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Something has changed since you opened this. Check the marked rows and confirm again."
+msgstr "Seit dem Öffnen hat sich etwas geändert. Prüfe die markierten Zeilen und bestätige dann noch einmal."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change sender"
+msgstr "Absender ändern"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "No sender chosen."
+msgstr "Kein Absender gewählt."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change recipients"
+msgstr "Empfänger ändern"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change subject"
+msgstr "Betreff ändern"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "No subject yet."
+msgstr "Noch kein Betreff."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change content"
+msgstr "Inhalt ändern"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Change attachments"
+msgstr "Anhänge ändern"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "When"
+msgstr "Zeitpunkt"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Immediately"
+msgstr "Sofort"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Send a test email"
+msgstr "Testmail senden"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "The chosen contact group was deleted."
+msgstr "Die gewählte Kontaktgruppe wurde gelöscht."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "The rules of the group %{group} cannot be read."
+msgstr "Die Regeln der Gruppe %{group} sind nicht lesbar."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} person"
+msgid_plural "%{count} people"
+msgstr[0] "%{count} Person"
+msgstr[1] "%{count} Personen"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Group: %{group}"
+msgstr "Gruppe: %{group}"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Not included: %{list}"
+msgstr "Nicht dabei: %{list}"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "changed"
+msgstr "geändert"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Reading sender and recipients…"
+msgstr "Absender und Empfänger werden gelesen …"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Read again"
+msgstr "Erneut lesen"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Choose a sender first."
+msgstr "Wähle zuerst einen Absender."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a subject first."
+msgstr "Gib zuerst einen Betreff ein."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Nobody would receive this campaign."
+msgstr "Niemand würde diese Kampagne erhalten."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Choose another contact group first."
+msgstr "Wähle zuerst eine andere Kontaktgruppe."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "Correct the rules of the contact group first."
+msgstr "Korrigiere zuerst die Regeln der Kontaktgruppe."
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Schedule for %{count} person"
+msgid_plural "Schedule for %{count} people"
+msgstr[0] "Für %{count} Person planen"
+msgstr[1] "Für %{count} Personen planen"
+
+#: lib/keila_web/templates/campaign/_send_dialogs.html.heex
+#, elixir-autogen, elixir-format
+msgid "Counted now. At the chosen time it goes to those who are then in the group."
+msgstr "Jetzt gezählt. Zum gewählten Zeitpunkt geht sie an alle, die dann in der Gruppe sind."
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} unsubscribed contact"
+msgid_plural "%{count} unsubscribed contacts"
+msgstr[0] "%{count} abgemeldet"
+msgstr[1] "%{count} abgemeldet"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} unreachable contact"
+msgid_plural "%{count} unreachable contacts"
+msgstr[0] "%{count} nicht erreichbar"
+msgstr[1] "%{count} nicht erreichbar"
+
+#: lib/keila_web/campaign_send_review.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} only registered for events"
+msgid_plural "%{count} only registered for events"
+msgstr[0] "%{count} nur für Veranstaltungen angemeldet"
+msgstr[1] "%{count} nur für Veranstaltungen angemeldet"
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Only people who accept count. Anyone who does not reply is not planned."
+msgstr "Es zählt nur, wer zusagt. Wer nicht antwortet, ist nicht eingeplant."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Everyone is planned, currently %{count} person. People who cannot come decline. Anyone who does not reply counts as coming."
+msgid_plural "Everyone is planned, currently %{count} people. People who cannot come decline. Anyone who does not reply counts as coming."
+msgstr[0] "Alle sind eingeplant, zurzeit %{count} Person. Wer nicht kann, sagt ab. Wer nicht antwortet, zählt als dabei."
+msgstr[1] "Alle sind eingeplant, zurzeit %{count} Personen. Wer nicht kann, sagt ab. Wer nicht antwortet, zählt als dabei."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Everyone is planned. People who cannot come decline. Anyone who does not reply counts as coming."
+msgstr "Alle sind eingeplant. Wer nicht kann, sagt ab. Wer nicht antwortet, zählt als dabei."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Everyone is asked to accept or decline. Anyone who does not reply stays open and does not count."
+msgstr "Alle sollen zu- oder absagen. Wer nicht antwortet, bleibt offen und zählt nicht."
+
+#: lib/keila_web/reply_mode_hint.ex
+#, elixir-autogen, elixir-format
+msgid "Nobody has to reply. There are no acceptances or refusals, and no public registration."
+msgstr "Niemand muss antworten. Es gibt keine Zu- und Absagen und keine öffentliche Anmeldung."
+
+#: lib/keila_web/templates/project/_eventletter_home.html.heex
+#, elixir-autogen, elixir-format
+msgid "Today"
+msgstr "Heute"
+
+#: lib/keila_web/templates/project/_eventletter_home.html.heex
+#, elixir-autogen, elixir-format
+msgid "Record attendance"
+msgstr "Anwesenheit erfassen"
+
+#: lib/keila_web/templates/project/_eventletter_home.html.heex
+#, elixir-autogen, elixir-format
+msgid "More events today"
+msgstr "Weitere Veranstaltungen heute"
+
+#: lib/keila_web/templates/event/attendance.html.heex
+#, elixir-autogen, elixir-format
+msgid "Still to record: %{count}"
+msgstr "Noch offen: %{count}"
+
+#: lib/keila_web/templates/event/attendance.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nobody with this name on the list."
+msgstr "Niemand mit diesem Namen auf der Liste."
+
+#: lib/keila_web/templates/event/attendance.html.heex
+#, elixir-autogen, elixir-format
+msgid "Everyone who was planned has been recorded."
+msgstr "Alle Eingeplanten sind erfasst."
+
+#: lib/keila_web/campaign_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "This could not be inserted. Please try again."
+msgstr "Das ließ sich nicht einfügen. Bitte versuche es noch einmal."
+
+#: lib/keila_web/campaign_blocks.ex
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Insert a poll"
+msgstr "Umfrage einfügen"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "No running or drafted polls."
+msgstr "Keine laufenden Umfragen und keine Entwürfe."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Not running yet: start it before you send"
+msgstr "Läuft noch nicht: vor dem Senden starten"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Only the first 50 polls."
+msgstr "Nur die ersten 50 Umfragen."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "Same as the poll"
+msgstr "Wie die Umfrage"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "The polls could not be loaded. Please try again."
+msgstr "Die Umfragen ließen sich nicht laden. Bitte versuche es noch einmal."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "View poll"
+msgstr "Umfrage ansehen"
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "You can edit the text afterwards. If the poll changes later, update it here yourself. A newsletter never contains a personal answer link."
+msgstr "Du kannst den Text danach ändern. Ändert sich die Umfrage später, passe ihn hier selbst an. Ein Newsletter enthält nie einen persönlichen Antwortlink."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” is not running yet. Start the poll before you send."
+msgstr "„%{title}“ läuft noch nicht. Starte die Umfrage, bevor du sendest."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” was changed after it was inserted. Please check the text."
+msgstr "„%{title}“ wurde nach dem Einfügen geändert. Bitte prüfe den Text."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "“%{title}” will take no more answers when this is sent."
+msgstr "„%{title}“ nimmt beim Versand keine Antworten mehr an."
+
+#: lib/keila_web/campaign_poll_blocks.ex
+#, elixir-autogen, elixir-format
+msgid "With a button to the answer page"
+msgstr "Mit Knopf zur Antwortseite"
+
+#, elixir-autogen, elixir-format
+msgid "Download the backup"
+msgstr "Sicherung herunterladen"
+
+#, elixir-autogen, elixir-format
+msgid "Copy from:"
+msgstr "Kopie vom:"
+
+#, elixir-autogen, elixir-format
+msgid "The last run of the backup script could not make a new copy, so this one is older than the last backup. The messages of the script on the server say why."
+msgstr "Der letzte Lauf des Sicherungsskripts konnte keine neue Kopie erstellen. Diese hier ist deshalb älter als die letzte Sicherung. Die Meldungen des Skripts auf dem Server nennen den Grund."
+
+#, elixir-autogen, elixir-format
+msgid "The file holds all data of this instance: contacts, replies, uploaded files, the password hashes of the accounts and the access data of your senders, including SMTP passwords. Keep it as safe as the server itself."
+msgstr "Die Datei enthält alle Daten dieser Instanz: Kontakte, Antworten, hochgeladene Dateien, die Passwort-Hashes der Konten und die Zugangsdaten deiner Absender einschließlich der SMTP-Passwörter. Bewahre sie so sicher auf wie den Server selbst."
+
+#, elixir-autogen, elixir-format
+msgid "To open it you need the private key that belongs to the public key on the server. EventLetter does not know it, and your password does not open the file."
+msgstr "Zum Öffnen brauchst du den privaten Schlüssel, der zum öffentlichen Schlüssel auf dem Server gehört. EventLetter kennt ihn nicht, und dein Passwort öffnet die Datei nicht."
+
+#, elixir-autogen, elixir-format
+msgid "The limit of %{count} downloads per hour is reached. Please try again later."
+msgstr "Die Grenze von %{count} Downloads pro Stunde ist erreicht. Bitte versuche es später noch einmal."
+
+#, elixir-autogen, elixir-format
+msgid "All administrators get an email about every download. At most %{count} downloads per hour are possible."
+msgstr "Alle Administratoren erhalten über jeden Download eine E-Mail. Höchstens %{count} Downloads pro Stunde sind möglich."
+
+#, elixir-autogen, elixir-format
+msgid "Download the encrypted backup"
+msgstr "Verschlüsselte Sicherung herunterladen"
+
+#, elixir-autogen, elixir-format
+msgid "The download appears in the list after you reload the page."
+msgstr "Der Download erscheint nach dem Neuladen der Seite in der Liste."
+
+#, elixir-autogen, elixir-format
+msgid "There is no copy to download. The last run of the backup script could not make one. Its messages on the server say why."
+msgstr "Es gibt keine Kopie zum Herunterladen. Der letzte Lauf des Sicherungsskripts konnte keine erstellen. Seine Meldungen auf dem Server nennen den Grund."
+
+#, elixir-autogen, elixir-format
+msgid "Recent downloads and attempts"
+msgstr "Letzte Downloads und Versuche"
+
+#, elixir-autogen, elixir-format
+msgid "No download yet."
+msgstr "Noch kein Download."
+
+#, elixir-autogen, elixir-format
+msgid "Entries are deleted after %{count} months."
+msgstr "Einträge werden nach %{count} Monaten gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+msgstr "Sicherungen werden auf dem Server angelegt und dort von dessen Administrator zurückgespielt, nicht in EventLetter. Die Anleitung steht in der Datei docs/backup.md des Projekts."
+
+#, elixir-autogen, elixir-format
+msgid "downloaded"
+msgstr "heruntergeladen"
+
+#, elixir-autogen, elixir-format
+msgid "refused: wrong password or code"
+msgstr "abgelehnt: Passwort oder Code falsch"
+
+#, elixir-autogen, elixir-format
+msgid "refused: hourly limit"
+msgstr "abgelehnt: Stundengrenze"
+
+#, elixir-autogen, elixir-format
+msgid "The backup was downloaded"
+msgstr "Die Sicherung wurde heruntergeladen"
+
+#, elixir-autogen, elixir-format
+msgid "The encrypted backup of this instance was downloaded by %{email} on %{time} (UTC). The file can only be opened with the private key that belongs to the public key on the server. If this download was not expected, change the password of that account and check the page \"Backups\"."
+msgstr "Die verschlüsselte Sicherung dieser Instanz wurde am %{time} (UTC) von %{email} heruntergeladen. Die Datei lässt sich nur mit dem privaten Schlüssel öffnen, der zum öffentlichen Schlüssel auf dem Server gehört. Wenn dieser Download nicht erwartet war, ändere das Passwort dieses Kontos und prüfe die Seite „Datensicherungen“."
+
+#: lib/keila_web/controllers/project_search_controller.ex
+#, elixir-autogen, elixir-format
+msgctxt "menu entry"
+msgid "Search"
+msgstr "Suche"
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgctxt "button"
+msgid "Search"
+msgstr "Suchen"
+
+#: lib/keila_web/controllers/project_search_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Search: %{query}"
+msgstr "Suche: %{query}"
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter at least two characters."
+msgstr "Gib mindestens zwei Zeichen ein."
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Searches the titles of events and polls, the subjects of email campaigns and the locations of events."
+msgstr "Gesucht wird in Titeln von Veranstaltungen und Umfragen, im Betreff von E-Mail-Kampagnen und im Ort von Veranstaltungen."
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nothing found for “%{query}”."
+msgstr "Nichts gefunden für „%{query}“."
+
+#: lib/keila_web/templates/project_search/index.html.heex
+#, elixir-autogen, elixir-format
+msgid "There are more results. Add a word."
+msgstr "Es gibt weitere Treffer. Ergänze ein Wort."
+
+#: lib/keila_web/views/project_search_view.ex
+#, elixir-autogen, elixir-format
+msgid "All polls"
+msgstr "Alle Umfragen"
+
+#: lib/keila_web/views/project_search_view.ex
+#, elixir-autogen, elixir-format
+msgid "All email campaigns"
+msgstr "Alle E-Mail-Kampagnen"
+
+#: lib/keila_web/views/project_search_view.ex
+#, elixir-autogen, elixir-format
+msgid "Created:"
+msgstr "Erstellt:"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Sections"
+msgstr "Abschnitte"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Places and registration"
+msgstr "Plätze und Anmeldung"
+
+#: lib/keila_web/components/event_form_sections.ex
+#, elixir-autogen, elixir-format
+msgid "Please check: %{sections}"
+msgstr "Bitte prüfe: %{sections}"
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "Months until the names and answers of a poll are deleted"
+msgstr "Monate, bis Namen und Antworten einer Umfrage gelöscht werden"
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "Counted from the end of the poll, or from the last answer if it has no end. For a helper list the time never starts before its last shift. An anonymous poll without an end has to be closed first. After that time the names and answers are deleted for good. The title, the chosen date and the numbers stay. This also applies to polls that have already ended. Open date polls have their own period."
+msgstr "Gezählt ab dem Ende der Umfrage oder, wenn sie kein Ende hat, ab der letzten Antwort. Bei einer Helferliste beginnt die Frist nie vor der letzten Schicht. Eine anonyme Umfrage ohne Ende muss zuerst geschlossen werden. Nach dieser Zeit werden Namen und Antworten endgültig gelöscht. Titel, gewählter Termin und Zahlen bleiben. Das gilt auch für Umfragen, die schon beendet sind. Offene Terminumfragen haben ihre eigene Frist."
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "Empty means that they stay until somebody deletes them."
+msgstr "Leer bedeutet: Sie bleiben, bis jemand sie löscht."
+
+#: lib/keila_web/templates/project_settings/data.html.heex
+#, elixir-autogen, elixir-format
+msgid "This project has no period yet, so the names and answers stay without a limit. Keep them only as long as you need them; new projects start with %{count} month."
+msgid_plural "This project has no period yet, so the names and answers stay without a limit. Keep them only as long as you need them; new projects start with %{count} months."
+msgstr[0] "Dieses Projekt hat noch keine Frist, Namen und Antworten bleiben also unbegrenzt. Sie sollten nur so lange bleiben, wie sie gebraucht werden; neue Projekte beginnen mit %{count} Monat."
+msgstr[1] "Dieses Projekt hat noch keine Frist, Namen und Antworten bleiben also unbegrenzt. Sie sollten nur so lange bleiben, wie sie gebraucht werden; neue Projekte beginnen mit %{count} Monaten."
+
+#, elixir-autogen, elixir-format
+msgid "Option"
+msgstr "Option"

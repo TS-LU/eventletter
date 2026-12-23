@@ -1,0 +1,137 @@
+msgid ""
+msgstr ""
+"Language: lb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The passkey was added."
+msgstr "De Passkey gouf bäigesat."
+
+msgid "The passkey was removed."
+msgstr "De Passkey gouf ewechgeholl."
+
+msgid "The password is not correct."
+msgstr "D’Passwuert ass net richteg."
+
+msgid "This passkey does not exist any more."
+msgstr "Dëse Passkey gëtt et net méi."
+
+msgid "Passkey added"
+msgstr "Passkey bäigesat"
+
+msgid "Hello,\n\na passkey was just added to your account %{email}. You can now confirm your sign-in with it. If your device allows it, the passkey also signs in without your password.\n\nIf you did not do this, remove the passkey in your account settings, change your password right away and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nbei Ärem Kont %{email} gouf grad e Passkey bäigesat. Domat kënnt Dir elo Är Umeldung bestätegen. Wann Ären Apparat dat erlaabt, kënnt Dir Iech mam Passkey och ouni Passwuert umellen.\n\nWann Dir dat net waart, huelt de Passkey an den Astellunge vum Kont ewech, ännert direkt Äert Passwuert a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Passkey removed"
+msgstr "Passkey ewechgeholl"
+
+msgid "Hello,\n\na passkey was just removed from your account %{email}.\n\nIf you did not do this, change your password right away and contact the administrator of your instance.\n"
+msgstr "Moien,\n\nbei Ärem Kont %{email} gouf grad e Passkey ewechgeholl.\n\nWann Dir dat net waart, ännert direkt Äert Passwuert a kontaktéiert den Administrateur vun Ärer Installatioun.\n"
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. With it you can sign in without email address and password, or choose it instead of the code after your password. Password and code keep working. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+msgstr "E Passkey bestätegt Är Umeldung mat Ärem Fangerofdrock, Ärem Gesiicht oder dem PIN-Code vum Apparat. Domat kënnt Dir Iech ouni E-Mail-Adress a Passwuert umellen, oder Dir wielt en nom Passwuert amplaz vum Code. Passwuert a Code funktionéiere weider. Versuergt Är Ersatzcoden, a setzt en zweete Passkey bäi oder een, deen Ären Apparat synchroniséiert."
+
+msgid "Added %{date}"
+msgstr "Bäigesat den %{date}"
+
+msgid "Last used %{date}"
+msgstr "Zulescht benotzt den %{date}"
+
+msgid "Current password"
+msgstr "Aktuellt Passwuert"
+
+msgid "Remove"
+msgstr "Ewechhuelen"
+
+msgid "The passkey was not created. Try again."
+msgstr "De Passkey gouf net erstallt. Probéiert et nach eng Kéier."
+
+msgid "The passkey could not be saved. Try again."
+msgstr "De Passkey konnt net gespäichert ginn. Probéiert et nach eng Kéier."
+
+msgid "This passkey is already saved."
+msgstr "Dëse Passkey ass scho gespäichert."
+
+msgid "This browser does not support passkeys."
+msgstr "Dëse Browser ënnerstëtzt keng Passkeys."
+
+msgid "Something went wrong. Try again."
+msgstr "Eppes huet net geklappt. Probéiert et nach eng Kéier."
+
+msgid "Name of the passkey"
+msgstr "Numm vum Passkey"
+
+msgid "For example: Phone"
+msgstr "Zum Beispill: Handy"
+
+msgid "Add a passkey"
+msgstr "Passkey bäisetzen"
+
+msgid "The passkey was not confirmed. Try again or use a code."
+msgstr "De Passkey gouf net bestätegt. Probéiert et nach eng Kéier oder benotzt e Code."
+
+msgid "This passkey did not work. Try again or use a code."
+msgstr "Dëse Passkey huet net funktionéiert. Probéiert et nach eng Kéier oder benotzt e Code."
+
+msgid "Too many wrong tries. Wait a few minutes."
+msgstr "Ze vill falsch Versich. Waart e puer Minutten."
+
+msgid "This browser does not support passkeys. Use a code."
+msgstr "Dëse Browser ënnerstëtzt keng Passkeys. Benotzt e Code."
+
+msgid "Something went wrong. Try again or use a code."
+msgstr "Eppes huet net geklappt. Probéiert et nach eng Kéier oder benotzt e Code."
+
+msgid "The code is not correct."
+msgstr "De Code ass net richteg."
+
+msgid "Too many wrong codes. Wait a few minutes."
+msgstr "Ze vill falsch Coden. Waart e puer Minutten."
+
+msgid "Code from the app or recovery code"
+msgstr "Code aus der App oder Ersatzcode"
+
+msgid "Confirm with a passkey"
+msgstr "Mat engem Passkey bestätegen"
+
+msgid "Or enter a code from your authenticator app:"
+msgstr "Oder gitt e Code aus Ärer Authentifikatiouns-App an:"
+
+msgid "To use an older passkey without a password, remove it and add it again."
+msgstr "Fir e méi ale Passkey ouni Passwuert ze benotzen, huelt en ewech a setzt en nei bäi."
+
+msgid "Can sign in without a password"
+msgstr "Umeldung ouni Passwuert méiglech"
+
+msgid "Only as a second step"
+msgstr "Nëmmen als zweete Schrëtt"
+
+msgid "The passkey was not confirmed. Try again or sign in with your password."
+msgstr "De Passkey gouf net bestätegt. Probéiert et nach eng Kéier oder mellt Iech mat Ärem Passwuert un."
+
+msgid "You cannot sign in here with this passkey. Use your password."
+msgstr "Mat dësem Passkey kënnt Dir Iech hei net umellen. Benotzt Äert Passwuert."
+
+msgid "This passkey only works as a second step. Sign in with your password."
+msgstr "Dëse Passkey funktionéiert nëmmen als zweete Schrëtt. Mellt Iech mat Ärem Passwuert un."
+
+msgid "Something went wrong. Reload the page or sign in with your password."
+msgstr "Eppes huet net geklappt. Luet d’Säit nei oder mellt Iech mat Ärem Passwuert un."
+
+msgid "or"
+msgstr "oder"
+
+msgid "Sign in with a passkey"
+msgstr "Mat engem Passkey umellen"
+
+msgid "Passkeys that sign in without your password"
+msgstr "Passkeys fir d’Umeldung ouni Passwuert"
+
+msgid "A new password does not remove them. Remove every passkey that you do not recognise."
+msgstr "En neit Passwuert hëlt se net ewech. Huelt all Passkey ewech, deen Dir net kennt."
+
+msgid "This list is no longer available. Sign in to manage your passkeys."
+msgstr "Dës Lëscht ass net méi disponibel. Mellt Iech un, fir Är Passkeys ze verwalten."

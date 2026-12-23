@@ -16,6 +16,10 @@ defmodule KeilaWeb.TwoFactorController do
   @remember_key :two_factor_remember
   @code_step_minutes 5
 
+  # The code step comes before the session starts. It uses the language of the
+  # account that has just given the right password, like the pages after it.
+  plug :put_account_locale when action in [:code, :post_code, :post_required_setup]
+
   # Code step at sign-in
 
   @doc """
@@ -147,6 +151,15 @@ defmodule KeilaWeb.TwoFactorController do
       key when is_binary(key) -> Auth.find_token(key, "auth.two_factor")
       _ -> nil
     end
+  end
+
+  defp put_account_locale(conn, _opts) do
+    with %Auth.Token{user_id: user_id} <- code_step_token(conn),
+         %Auth.User{locale: locale} when is_binary(locale) <- Auth.get_user(user_id) do
+      KeilaWeb.PutLocalePlug.put_locale(locale)
+    end
+
+    conn
   end
 
   defp back_to_login(conn) do
@@ -377,6 +390,7 @@ defmodule KeilaWeb.TwoFactorController do
     conn
     |> put_resp_header("cache-control", "no-store")
     |> assign(:codes, codes)
+    |> assign(:pdf_href, KeilaWeb.RecoveryPdf.href(codes, KeilaWeb.Endpoint.url()))
     |> assign(:continue_path, continue_path)
     |> put_meta(:title, dgettext("two_factor", "Recovery codes"))
     |> render("recovery_codes.html")

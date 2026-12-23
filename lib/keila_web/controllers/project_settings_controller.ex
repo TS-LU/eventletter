@@ -83,7 +83,7 @@ defmodule KeilaWeb.ProjectSettingsController do
     user = conn.assigns.current_user
 
     # Only administrators change the level of exports.
-    fields = ["trash_days", "tracking_level", "tracking_retention_days"]
+    fields = ["trash_days", "poll_retention_months", "tracking_level", "tracking_retention_days"]
 
     params =
       if conn.assigns[:is_admin?] == true,

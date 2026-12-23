@@ -43,6 +43,8 @@ defmodule Keila.Mailings.DeliveryWorker do
          :ok <- ensure_recipient(message),
          # Eventletter: the link of an anonymous poll is not stored
          {:ok, filled} <- Keila.Polls.AnswerLink.fill(message),
+         # Eventletter: neither is that of an answer to an open poll
+         {:ok, filled} <- Keila.Polls.OpenAnswerLink.fill(filled),
          {:ok, email} <- email_from_message(filled),
          # Eventletter: the contact may have been deleted while the email was built
          :ok <- ensure_still_queued(message) do

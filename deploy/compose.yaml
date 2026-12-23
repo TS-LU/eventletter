@@ -66,6 +66,8 @@ services:
       THEME_BODY_FONT: "${THEME_BODY_FONT:-}"
       TWO_FACTOR: "${TWO_FACTOR:-optional}"
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1,::1}"
+      # Comparing date polls with one's own calendar (docs/operator-duties.md).
+      POLLS_CALENDAR_CHECK: "${POLLS_CALENDAR_CHECK:-false}"
       # Source of a modified version (AGPL-3.0 section 13); empty = the release tag.
       SOURCE_CODE_URL: "${SOURCE_CODE_URL:-}"
       # Days your backups are kept; the privacy notice of the open registration names it.
@@ -74,10 +76,15 @@ services:
       TERMS_FILE: /terms/terms.md
       # The page "Backups" reads the status file that ops/backup.sh writes.
       BACKUP_STATUS_FILE: /backup-status/backup-status.json
+      # The encrypted copy of the latest backup that ops/backup.sh makes when
+      # backup-recipients.txt has a public key (docs/backup.md).
+      BACKUP_DOWNLOAD_DIR: /backup-download
     volumes:
       - uploads:/data/uploads
       # Only the status file; the backups themselves stay out of reach.
       - ./backup-status:/backup-status:ro
+      # Only the encrypted copy for the download.
+      - ./backup-download:/backup-download:ro
       # Optional: terms/terms.md with your terms of use (docs/operator-duties.md).
       - ./terms:/terms:ro
     networks: [internal]

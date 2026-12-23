@@ -1,5 +1,5 @@
 <% project_id = @current_project.id %>
-<div class="container flex py-8 sm:py-11 mb-2">
+<div class="container flex flex-wrap gap-4 py-8 sm:py-11 mb-2">
   <div class="flex-grow gap-2 flex flex-col">
     <a
       href={Routes.event_path(@conn, :show, project_id, @event.id)}
@@ -27,49 +27,83 @@
   </div>
 </div>
 
-<div class="container mb-8" x-data="{ q: '' }">
-  <input
-    type="search"
-    x-model="q"
-    placeholder={dgettext("eventletter", "Search by name")}
-    class="text-black w-full max-w-md mb-4"
-    autocomplete="off"
-    autocapitalize="none"
-    autocorrect="off"
-    spellcheck="false"
-  />
+<% still_to_record =
+  Enum.count(@participants, &KeilaWeb.EventView.still_to_record?(@event, &1)) %>
+<% planned? = Enum.any?(@participants, &KeilaWeb.EventView.planned?(@event, &1)) %>
+<%!-- assets/js/hooks/attendance.js: search and "still to record" --%>
+<div class="container mb-8" data-attendance={@event.id}>
+  <div :if={@participants != []} class="attendance-tools">
+    <label for="attendance-search" class="block text-sm mb-1">
+      {dgettext("eventletter", "Search by name")}
+    </label>
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        type="search"
+        id="attendance-search"
+        data-attendance-search
+        class="text-black flex-1 min-w-0 max-w-md"
+        autocomplete="off"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <button
+        type="button"
+        class="button button--text"
+        data-attendance-clear
+        style="display: none"
+      >
+        {dgettext("eventletter", "Clear search")}
+      </button>
+    </div>
+    <%= if planned? do %>
+      <button
+        type="button"
+        class="button mt-2 min-h-[2.75rem]"
+        data-attendance-open
+        aria-pressed="false"
+        style="display: none"
+      >
+        {dgettext("eventletter", "Still to record: %{count}", count: still_to_record)}
+      </button>
+    <% end %>
+  </div>
   <ul class="flex flex-col gap-2 max-w-3xl" id="attendance-list">
     <%= for p <- @participants do %>
       <li
         id={"p-#{p.id}"}
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 bg-gray-800 scroll-mt-24"
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 bg-gray-800 scroll-mt-40"
         data-name={String.downcase(participant_name(p) <> " " <> (p.contact.email || ""))}
-        x-show="q === '' || $el.dataset.name.includes(q.toLowerCase())"
+        data-open={to_string(KeilaWeb.EventView.still_to_record?(@event, p))}
       >
         <div class="flex-grow min-w-[12rem]">
-          <p class="text-gray-100">{participant_name(p)}</p>
+          <p class="text-gray-100" id={"name-#{p.id}"}>{participant_name(p)}</p>
           <p class="text-sm text-gray-400">
             {reply_label(p.state)}{if p.guest_count > 0, do: " +#{p.guest_count}"} · {attendance_label(
               p.attendance
             )}
           </p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="grid grid-cols-3 gap-2 w-full sm:flex sm:w-auto">
           <%= for value <- [:present, :absent, :excused] do %>
             <.form
               for={%{}}
               action={Routes.event_path(@conn, :set_attendance, project_id, @event.id, p.id)}
+              class="flex"
             >
               <input
                 type="hidden"
                 name="attendance"
                 value={if p.attendance == value, do: "clear", else: to_string(value)}
               />
-              <button class={
-                if p.attendance == value,
-                  do: "button button--cta",
-                  else: "button button--text"
-              }>
+              <button
+                class={[
+                  "button justify-center w-full min-h-[2.75rem] !px-2",
+                  if(p.attendance == value, do: "button--cta", else: "button--text")
+                ]}
+                aria-pressed={to_string(p.attendance == value)}
+                aria-describedby={"name-#{p.id}"}
+              >
                 {attendance_label(value)}
               </button>
             </.form>
@@ -78,6 +112,17 @@
       </li>
     <% end %>
   </ul>
+  <div data-attendance-none style="display: none" role="status" class="max-w-3xl">
+    <p class="text-gray-400 mb-2">
+      {dgettext("eventletter", "Nobody with this name on the list.")}
+    </p>
+    <button type="button" class="button" data-attendance-clear>
+      {dgettext("eventletter", "Clear search")}
+    </button>
+  </div>
+  <p data-attendance-done style="display: none" role="status" class="text-gray-400">
+    {dgettext("eventletter", "Everyone who was planned has been recorded.")}
+  </p>
   <%= if @participants == [] do %>
     <p class="text-gray-400">{dgettext("eventletter", "No participants yet.")}</p>
   <% end %>

@@ -1,6 +1,8 @@
 # Polls
 
-Polls ask invited contacts a question. There are four kinds:
+Polls ask invited contacts a question. A date poll can also be answered by
+everybody with a link, without being a contact: see
+[Open date polls](#open-date-polls). There are four kinds:
 
 | Kind | The options | How people answer |
 |---|---|---|
@@ -96,6 +98,92 @@ form also works without JavaScript, then with plain fields.
   are closed or their closing time has passed. Closing can record the chosen
   date.
 
+## Open date polls
+
+A date poll can be answered by everybody who has its link. Nobody has to be in
+your contacts. In the form, under **Who can answer?**, choose **Anyone with the
+link** instead of **Invited contacts**. This is possible only for a draft date
+poll without invited people, and it is fixed once the poll is open. An open
+poll is never anonymous, shows no names to other participants and takes no
+remarks. The design is described in
+[ADR 0037](adr/0037-open-date-polls.md).
+
+### Before it can be opened
+
+- The privacy settings of the project name the controller with address and
+  contact address, the supervisory authority and a link to the privacy policy.
+- The question whether taking part or an answer can reveal something about
+  health, origin, political opinion, religion or belief, trade union membership,
+  sex life or sexual orientation is answered with **No**. A change of the title,
+  description, place, meeting link or dates asks it again.
+- Organisations whose purpose makes taking part such information (political,
+  religious, ideological or trade union) cannot use open polls. Invite contacts
+  instead.
+- The poll has a date. The demo instance does not open them.
+
+The duties of the operator are described in
+[operator-duties.md](operator-duties.md#open-date-polls).
+
+### The link and the public page
+
+- After opening, the poll page shows the link `/o/p/<random key>` to pass on.
+  **Create a new link** (responsible members) replaces it; the old one then no longer works, and
+  personal links to answers stay valid. The link can be used in a newsletter
+  with [Insert a poll](#poll-in-a-newsletter).
+- The public page lists the dates. People enter a name or initials and answer
+  each date. It sets no cookie, loads nothing from other addresses and does not
+  show the link to the online meeting.
+- With a sender chosen for the poll, people may leave an email address and
+  choose, each with its own box, a link to their answer and a message with the
+  chosen date. Without a sender the page asks for no address.
+- The privacy notice stands above the send button and in full on its own page,
+  in the language of the poll. It names your organisation and contact from the
+  privacy settings and the times of the poll. Read it once on your own poll before
+  you pass on the link.
+
+### The own answer
+
+After sending, the page shows the personal link of the answer. Keep it: without
+an email address it cannot be sent again. With it the person can change the
+answer until the poll ends and delete it at any time. Opening a link never
+changes anything, and the link gives a session of two hours.
+
+### Emails
+
+- The link email asks the person to confirm that the address is theirs.
+  Without the confirmation the address is deleted after about 48 hours.
+- Emails to people who answered contain nothing the person typed, and no more
+  than three go to one address within a day. Each poll sends at most 100 such
+  emails per hour, a project 300 and the instance 1,000; later ones wait.
+- Addresses are deleted at the latest about 14 days after the end of the poll,
+  or earlier with the answers. They are never added to your contacts.
+
+### Numbers for others
+
+With **After the end, show everyone with the link how many people can come on
+which date** (off by default), only dates with at least five answers show a
+number. Once somebody has answered, this can only be switched off. When an
+answer is deleted after the end, the numbers disappear for good, so that they
+cannot tell what was in it.
+
+### End and deletion
+
+- The poll ends at the latest at its last date, or at the closing time or when
+  it is closed. After the end nobody can change an answer.
+- The answers are deleted about 30 days after the end (0 to 90 days can be set;
+  from 31 days on with a reason). Once somebody has answered, the time can only
+  be shortened. The job runs every hour.
+- A poll takes at most 100 answers; you can set up to 1,000.
+
+### For organisers
+
+The poll page lists the answers with name or initials and time, shows the totals
+per date and the date on which the answers are deleted. Members with the role
+*responsible* can delete one answer or all of them. **Choose this date** fixes
+the date as usual; the people who asked for it get the date by email. There is
+no list of invited people and nobody to invite or remind. The downloads and the
+archive are described in [exports.md](exports.md).
+
 ## Personal answer links
 
 - Every invited contact gets a personal link `/p/<id>/<version>/<signature>`.
@@ -138,8 +226,8 @@ form also works without JavaScript, then with plain fields.
   email to that person (waiting, sent, failed or marked by hand), as
   described in [events.md](events.md#email-delivery). The envelope button in
   the row marks that the email did not arrive, or removes the mark, after a
-  confirmation. Polls have no change history: the mark keeps when and by
-  whom it was set, and removing it leaves no trace. **… emails did not
+  confirmation. The change history does not record it: the mark keeps when
+  and by whom it was set, and removing it leaves no trace. **… emails did not
   arrive** above the grid shows only these people.
 
 ## Email about new answers
@@ -194,6 +282,45 @@ draft, afterwards only *responsible* members.
   page asks to check the answers again.
 - When the contact is deleted, its personal link stops working.
 
+## Comparing with one's own calendar
+
+Invited people of a date poll can see for each date whether something is already
+in their own calendar. It is off until the person who runs the instance
+[switches it on](configuration.md#events-and-polls), and a project offers it
+only when its privacy details and the address of its privacy policy are
+entered. Votes, choices, helper lists and open polls don't have it. Read
+[what you remain responsible for](operator-duties.md#comparing-with-a-calendar)
+before you switch it on.
+
+On the answer page, **Compare with my calendar** opens a box. The person pastes
+the subscription address of their calendar (`https://` or `webcal://`), ticks
+the consent and chooses **Compare**. The server fetches the calendar once,
+compares it with the dates and shows a note at each date:
+
+| Note | Meaning |
+|---|---|
+| Busy in your calendar | An entry with a time overlaps the date. A tentative entry counts as well |
+| Free in your calendar | Nothing overlaps |
+| All-day entry in your calendar | Only whole-day entries, for example a holiday or a birthday |
+| Entry on this day | The date is a whole day and there is an entry on it |
+| Could not be compared for this date | An entry could not be read for certain |
+
+- The comparison saves nothing. The chosen answers and the remark stay on the
+  page until the person saves them. Pressing Enter in the address field
+  compares and does not save.
+- Entries that the calendar marks as free don't count. A date without an end
+  counts as one hour.
+- The address, the calendar and the result are not stored, and the address is
+  never shown on the page again. Organisers don't see who compared. Of the
+  file only the times are evaluated
+  ([ADR 0038](adr/0038-fetching-calendars.md)).
+- Without the consent nothing is fetched. It is asked again for every
+  comparison.
+- One person can compare 5 times in 15 minutes, the whole instance 60 times in
+  a minute. Only one comparison at a time runs for a person and for a network.
+- Calendars that can only be reached inside the own network don't work.
+- The box works without JavaScript.
+
 ## Why a date is the best
 
 The best date is the one with the most yes, then the one with the most yes and
@@ -230,6 +357,29 @@ should have had the same answers to choose from. If somebody sends "if need be"
 from a page opened before it was switched off, nothing is saved: the page keeps
 the other choices and marks the dates to choose again; it can only be sent
 once these have an answer. **Use as new poll** takes the setting over.
+
+## Change history
+
+At the end of the page of a poll, **Change history** shows what organisers
+did: created, changed, opened, closed or archived the poll, chose a date,
+created the event, added or removed people, sent invitations or a reminder.
+Members who may edit see who did it; others see that it was an organiser.
+The newest 50 entries are shown.
+
+An entry names the changed settings, for example "Title" or "2 dates added",
+never their old or new content. Nothing about answers is recorded: neither
+when somebody answered nor what an organiser entered for somebody, because in
+an anonymous poll such a time could point at a person. A reminder is recorded
+without the number of people it went to.
+
+An open date poll also records who can answer, its settings for the numbers
+shown to others, the deletion and the maximum of answers, the answer to the
+question about sensitive information and a new public link. Nothing is
+recorded about the people who answered: not their answers, not that answers
+were deleted, and not how many were told the chosen date.
+
+Entries are deleted after 12 months, and together with their poll. A poll that
+is restored from the trash starts with an empty history.
 
 ## Anonymous polls
 
@@ -351,11 +501,73 @@ date (in an anonymous poll, no best date until the counts appear).
   zone, language, sender, template and signature, the time of the chosen date
   and all invited contacts. Nothing is sent: check the event and send the
   invitations from there. The poll then links to the event.
-- **Archive and delete.** Closed polls can be archived. Drafts can be deleted.
+- **Archive and delete.** Closed polls can be archived. Drafts, closed and
+  archived polls can be deleted by *responsible* members; close a running poll
+  first. The question before it names the number of answers. The poll goes to
+  the [trash](trash.md) with the answers of the invited people, but without
+  their remarks. The answers to an open date poll are deleted at once. The
+  event created from the poll and a dossier that holds the poll stay.
 - **Use as new poll.** Running, closed and archived polls can be copied into
   a new draft for the next round: title, description, location, settings and
   the invited people are taken over, the dates and answers are not. The
   draft opens in the form, with answers until seven days from now.
+
+## How long answers are kept
+
+A project can set after how many months the names and answers of its polls are
+deleted (**Project settings → Data**, 1 to 120 months). New projects start with
+12 months. Projects from before this setting have no period until somebody
+enters one; the settings point that out. A period also applies to polls that
+have already ended.
+
+The period starts
+
+- when the poll was closed or its time to answer was over, whichever came first,
+- at the last answer, if the poll runs without an end; while nobody has answered,
+  at the last invitation, or when the poll was opened,
+- for an anonymous poll without an end only when it is closed. The poll page says
+  so, because nobody can tell from the outside when the last answer came,
+- for a helper list never before its last shift, because the list is needed until
+  then.
+
+A job deletes them every night: the list of people, their answers and remarks,
+and which emails they got. Their personal links stop working. The title, the
+options, the chosen date and the numbers stay, in an anonymous poll only the
+numbers that could be shown before. The emails about the poll lose their address,
+name, subject and text; what remains is an empty record with the time, which the
+unsubscribe link and bounces need. The same happens when somebody who has not
+answered is taken off the list. A poll that was still running is closed. The
+contacts themselves, an event created from the poll and its attendance list are
+not touched. The poll page shows the date.
+
+A poll in the [trash](trash.md) keeps its answers until it is deleted there. If
+it is restored after its period, the next night deletes them. [Open date
+polls](#end-and-deletion) have their own, shorter period.
+
+## Poll in a newsletter
+
+**Insert a poll** above the text of a campaign opens a list of the running polls
+and drafts of the project (at most 50). The chosen poll is added to the text:
+the question, the place, what there is to choose from (dates, options or
+shifts; a vote lists none), the time zone and until when answers are possible.
+
+- **A newsletter never contains a personal answer link.** It reaches people who
+  are not invited, it can be forwarded, and whoever has the link answers as its
+  person. For a poll for invited people the block has no button; it says that
+  they answer through the link in their invitation email. So invite them to the
+  poll as well.
+- An open poll gets a button to its public page. That page only works once the
+  poll has been opened. If you renew the link of the poll later, the button in
+  an inserted block still leads to the old one, and sending warns you.
+- The block shows no numbers, names or results, also not for an anonymous poll,
+  and never the link of the online meeting.
+- It goes where the cursor is, or to the end of the text. In the visual editor
+  it goes below the selected section, or above the signature and the footer.
+- It is in the language of the poll unless another one is chosen.
+- It is ordinary text afterwards and can be edited. It does **not** change with
+  the poll. The dialogs for sending and scheduling therefore name inserted polls
+  that have been changed or deleted, that are still drafts or that take no more
+  answers at the chosen time. The notes do not stop the sending.
 
 ## CSV export
 

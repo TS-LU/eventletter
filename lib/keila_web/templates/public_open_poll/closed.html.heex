@@ -1,0 +1,12 @@
+<.card>
+  <.head poll={@poll} />
+  <div id="message" tabindex="-1" class="p-3 bg-gray-100 rounded" role={@not_saved? && "alert"}>
+    <p>
+      {if @state == :full,
+        do: dgettext("polls", "This poll takes no more answers."),
+        else: dgettext("polls", "This poll has ended.")}
+      <span :if={@not_saved?}>{error_text(:not_saved)}</span>
+    </p>
+  </div>
+  <.ended_dates :if={@state == :ended} poll={@poll} totals={@totals} pending={@pending?} />
+</.card>

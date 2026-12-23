@@ -29,6 +29,8 @@ defmodule Keila.ProjectSettings.Settings do
     field(:appointment_language, :string)
     field(:export_level, :string)
     field(:trash_days, :integer)
+    # Months after the end of a poll until its answers are deleted (empty: never).
+    field(:poll_retention_months, :integer)
     # What is measured in newsletters: "off" (empty) or "counted".
     field(:tracking_level, :string)
     # Days until opens and clicks of single persons become sums (empty: 90).
@@ -65,6 +67,7 @@ defmodule Keila.ProjectSettings.Settings do
       :appointment_language,
       :export_level,
       :trash_days,
+      :poll_retention_months,
       :tracking_level,
       :tracking_retention_days,
       :data_controller,
@@ -106,6 +109,10 @@ defmodule Keila.ProjectSettings.Settings do
     |> validate_number(:trash_days,
       greater_than_or_equal_to: 1,
       less_than_or_equal_to: Keila.Trash.instance_days()
+    )
+    |> validate_number(:poll_retention_months,
+      greater_than_or_equal_to: 1,
+      less_than_or_equal_to: Keila.Polls.Retention.max_months()
     )
     |> validate_length(:signature, max: 1000)
     |> validate_length(:footer_text, max: 200)

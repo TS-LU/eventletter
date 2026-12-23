@@ -11,6 +11,7 @@ defmodule KeilaWeb.OnlineMeetingField do
   attr(:label, :string, required: true)
   attr(:help, :string, required: true)
   attr(:errors, :list, default: [], doc: "Changeset errors of the field")
+  attr(:autofocus, :boolean, default: false)
 
   def field(assigns) do
     ~H"""
@@ -24,6 +25,7 @@ defmodule KeilaWeb.OnlineMeetingField do
       placeholder="https://"
       maxlength="2000"
       autocomplete="off"
+      autofocus={@autofocus}
       class="text-black w-full min-w-0"
       aria-invalid={@errors != [] && "true"}
       aria-describedby={if @errors == [], do: "#{@id}_help", else: "#{@id}_errors #{@id}_help"}

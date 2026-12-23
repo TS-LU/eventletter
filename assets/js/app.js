@@ -16,6 +16,7 @@ import { LiveSocket } from "phoenix_live_view"
 
 import * as CampaignEditLiveHooks from "./hooks/campaign-edit-live"
 import { CampaignSettingsDialogHook } from "./hooks/campaign-settings-dialog"
+import { BlockNotes } from "./editor/block-dialogs" // Eventletter: insert events and polls into a newsletter
 import CampaignStatsChartHook from "./hooks/campaign-stats-chart"
 import * as ContactsTable from "./hooks/contacts-table"
 import * as DateTimeHooks from "./hooks/date-time"
@@ -28,12 +29,14 @@ import "./hooks/brand-logo" // Eventletter: dark and wide logos
 import "./hooks/poll-dates" // Eventletter: date rows of the date poll form (ADR 0011)
 import "./hooks/poll-choices" // Eventletter: options of a choice (ADR 0029)
 import "./hooks/poll-editor" // Eventletter: sorting, calendar and preview of the poll form
+import "./hooks/attendance" // Eventletter: search on the attendance list
 import "./hooks/whats-new" // Eventletter: "What's new" window after an update
 import "./hooks/notice-gate" // Eventletter: text to read to the end before acknowledging (ADR 0033)
 import "./hooks/eventletter-menu" // Eventletter: side menu in collapsible groups
 import "./hooks/eventletter-theme" // Eventletter: light and dark interface
 import "./hooks/password-toggle" // Eventletter: show the password on the sign-in page
 import "./editor/insert-at-cursor" // Eventletter: insert text at the cursor (ADR 0017)
+import "./editor/placeholder-buttons" // Eventletter: buttons for placeholders such as %Vorname%
 import { VisualMjmlEditor } from "./hooks/visual-editor" // Eventletter: visual editor (ADR 0017)
 
 const Hooks = {
@@ -42,6 +45,7 @@ const Hooks = {
   ...ContactsTable,
   FileManager,
   RememberUnsaved,
+  BlockNotes,
   FormFieldKey,
   ImportFile,
   Sortable,

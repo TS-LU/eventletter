@@ -1,0 +1,11 @@
+<.card>
+  <h1 class="text-2xl font-bold">{message_title(@message)}</h1>
+  <p
+    id="message"
+    tabindex="-1"
+    role={if(@message in [:deleted, :reported], do: "status", else: "alert")}
+  >
+    {message_text(@message)}
+    <span :if={@not_saved?}>{error_text(:not_saved)}</span>
+  </p>
+</.card>

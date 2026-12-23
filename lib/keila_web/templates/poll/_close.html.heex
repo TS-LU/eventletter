@@ -1,0 +1,64 @@
+<% poll = @poll %>
+<% project_id = @current_project.id %>
+<% ended? = assigns[:ended?] == true %>
+<.form
+  :if={KeilaWeb.EventletterPermissions.may?(@conn, :manage)}
+  for={%{}}
+  id="poll-close"
+  action={Routes.poll_path(@conn, :close, project_id, poll.id)}
+  class="flex flex-col gap-2"
+>
+  <p class="text-sm text-gray-400">
+    {cond do
+      ended? ->
+        dgettext("polls", "The poll has ended. Choose the date here.")
+
+      poll.kind == :date ->
+        dgettext(
+          "polls",
+          "Choose the date and close the poll. After closing, nobody can answer any more."
+        )
+
+      true ->
+        dgettext("polls", "After closing, nobody can answer any more.")
+    end}
+  </p>
+  <KeilaWeb.OpenPollScreens.date_emails_note
+    :if={assigns[:date_recipient_count]}
+    poll={poll}
+    count={@date_recipient_count}
+  />
+  <div class="flex flex-wrap gap-2 items-center">
+    <label for="poll-close-option" class="sr-only">{dgettext("polls", "Result")}</label>
+    <select
+      :if={poll.kind != :helpers}
+      id="poll-close-option"
+      name="option_id"
+      class="text-black max-w-full"
+    >
+      <option value="">
+        {if poll.kind == :date,
+          do: dgettext("polls", "No date"),
+          else: dgettext("polls", "No result to announce")}
+      </option>
+      <%= for option <- poll.options do %>
+        <option
+          value={option.id}
+          selected={
+            poll.chosen_option_id == option.id or
+              (poll.kind == :date and is_nil(poll.chosen_option_id) and
+                 @best == [to_string(option.id)])
+          }
+        >
+          {format_option(option, poll)}
+        </option>
+      <% end %>
+    </select>
+    <button class="button button--cta">
+      {render_icon(:lock_closed)}
+      {if poll.state == :open and not ended?,
+        do: dgettext("polls", "Close poll"),
+        else: dgettext("polls", "Save")}
+    </button>
+  </div>
+</.form>

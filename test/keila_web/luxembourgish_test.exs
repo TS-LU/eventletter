@@ -32,26 +32,22 @@ defmodule KeilaWeb.LuxembourgishTest do
       assert redirected_to(conn) == Routes.account_path(conn, :edit)
       assert %{locale: "lb"} = Auth.get_user(user_id)
 
-      # The next page is in Luxembourgish where texts exist and in English otherwise
+      # The next page is in Luxembourgish
       html = conn |> recycle() |> get(Routes.account_path(conn, :edit)) |> html_response(200)
       assert html =~ ~s(<html lang="lb")
       assert html =~ ~r/<option[^>]*selected[^>]*value="lb"|<option[^>]*value="lb"[^>]*selected/
-      assert html =~ "Change Password"
+      assert html =~ "Passwuert änneren"
     end
   end
 
-  describe "texts without a Luxembourgish catalog" do
+  describe "texts without a Luxembourgish translation" do
     test "stay English and are never empty" do
       Gettext.put_locale(KeilaWeb.Gettext.Backend, "lb")
 
-      # Domains without any lb file
-      assert Gettext.dgettext(KeilaWeb.Gettext.Backend, "default", "Sign in") == "Sign in"
-      assert Gettext.dgettext(KeilaWeb.Gettext.Backend, "auth", "Not found") == "Not found"
-      assert Gettext.dgettext(KeilaWeb.Gettext.Backend, "two_factor", "Sign in") == "Sign in"
-
-      # A text that has a catalog but no translation yet
-      assert Gettext.dgettext(KeilaWeb.Gettext.Backend, "eventletter", "A heading") ==
-               "A heading"
+      for domain <- ["default", "eventletter", "cloud", "a_domain_without_catalog"] do
+        assert Gettext.dgettext(KeilaWeb.Gettext.Backend, domain, "Not in any catalog") ==
+                 "Not in any catalog"
+      end
 
       # Existing Luxembourgish texts are used
       assert Gettext.dgettext(KeilaWeb.Gettext.Backend, "events", "Hello,") == "Moien,"

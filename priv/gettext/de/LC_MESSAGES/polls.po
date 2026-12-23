@@ -1200,6 +1200,9 @@ msgstr "Das Ergebnis siehst du, wenn die Umfrage geschlossen ist und mindestens 
 msgid "Fewer than %{count} answers. The result stays hidden so that nobody can be recognised."
 msgstr "Weniger als %{count} Antworten. Das Ergebnis bleibt verborgen, damit niemand erkennbar ist."
 
+msgid "The answers have been deleted."
+msgstr "Die Antworten wurden gelöscht."
+
 msgid "You see the result only after you close the poll, and only from %{count} answers on."
 msgstr "Das Ergebnis siehst du erst, wenn du die Umfrage geschlossen hast, und erst ab %{count} Antworten."
 
@@ -1328,3 +1331,1413 @@ msgstr "Bitte die markierten Termine neu wählen."
 #, elixir-autogen, elixir-format
 msgid "%{label}: %{value}"
 msgstr "%{label}: %{value}"
+
+#, elixir-autogen, elixir-format
+msgid "Send answer"
+msgstr "Antwort senden"
+
+#, elixir-autogen, elixir-format
+msgid "Name or initials"
+msgstr "Name oder Kürzel"
+
+#, elixir-autogen, elixir-format
+msgid "Initials are enough. The organisers see them with your answer."
+msgstr "Ein Kürzel genügt. Die Organisatoren sehen es zusammen mit Ihrer Antwort."
+
+#, elixir-autogen, elixir-format
+msgid "The privacy notice will be shown here."
+msgstr "Hier steht später der Datenschutzhinweis."
+
+#, elixir-autogen, elixir-format
+msgid "The meeting takes place online. You get the link from the organisers."
+msgstr "Das Treffen findet online statt. Den Link bekommen Sie von den Organisatoren."
+
+#, elixir-autogen, elixir-format
+msgid "Fewer than %{count} answers, so no numbers are shown."
+msgstr "Weniger als %{count} Antworten, deshalb keine Zahlen."
+
+#, elixir-autogen, elixir-format
+msgid "No numbers are shown for this poll."
+msgstr "Zu dieser Umfrage werden keine Zahlen angezeigt."
+
+#, elixir-autogen, elixir-format
+msgid "The answers are still being counted. Please reload this page in a minute."
+msgstr "Die Antworten werden noch gezählt. Bitte laden Sie diese Seite in einer Minute neu."
+
+#, elixir-autogen, elixir-format
+msgid "Copied"
+msgstr "Kopiert"
+
+#, elixir-autogen, elixir-format
+msgid "Your personal link"
+msgstr "Ihr persönlicher Link"
+
+#, elixir-autogen, elixir-format
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#, elixir-autogen, elixir-format
+msgid "Go to the name"
+msgstr "Zum Namen"
+
+#, elixir-autogen, elixir-format
+msgid "Go to the first marked date"
+msgstr "Zum ersten markierten Termin"
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a name or initials."
+msgstr "Bitte geben Sie einen Namen oder ein Kürzel an."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter only a name or initials, at most 100 characters, without the signs < > / : @."
+msgstr "Bitte geben Sie nur einen Namen oder ein Kürzel an, höchstens 100 Zeichen, ohne die Zeichen < > / : @."
+
+#, elixir-autogen, elixir-format
+msgid "The poll has been changed in the meantime. Please check your answers and send them again. Nothing was saved."
+msgstr "Die Umfrage wurde inzwischen geändert. Bitte prüfen Sie Ihre Antworten und senden Sie sie noch einmal. Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "The end of the poll, the time until deletion or whether numbers are shown has been changed in the meantime. Please read the details again and send your answer once more. Nothing was saved."
+msgstr "Das Ende der Umfrage, die Löschfrist oder die Anzeige von Zahlen wurde inzwischen geändert. Bitte lesen Sie die Angaben noch einmal und senden Sie Ihre Antwort erneut. Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "The title, the place or the description of the poll has been changed in the meantime. Please read them again and send your answer once more. Nothing was saved."
+msgstr "Der Titel, der Ort oder die Beschreibung der Umfrage wurde inzwischen geändert. Bitte lesen Sie die Angaben noch einmal und senden Sie Ihre Antwort erneut. Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "The form was open for too long. Please send it again. Nothing was saved."
+msgstr "Das Formular war zu lange offen. Bitte senden Sie es noch einmal. Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "There are a lot of requests at the moment. Please try again in a few minutes. Nothing was saved."
+msgstr "Gerade kommen sehr viele Anfragen. Bitte versuchen Sie es in einigen Minuten noch einmal. Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "Another answer is now open in this browser. Nothing was changed. Please open your personal link again."
+msgstr "In diesem Browser ist jetzt eine andere Antwort geöffnet. Es wurde nichts geändert. Bitte öffnen Sie Ihren persönlichen Link noch einmal."
+
+#, elixir-autogen, elixir-format
+msgid "Nothing was saved."
+msgstr "Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#, elixir-autogen, elixir-format
+msgid "Date poll"
+msgstr "Terminumfrage"
+
+#, elixir-autogen, elixir-format
+msgid "%{title} – date poll"
+msgstr "%{title} – Terminumfrage"
+
+#, elixir-autogen, elixir-format
+msgid "Answer deleted"
+msgstr "Antwort gelöscht"
+
+#, elixir-autogen, elixir-format
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#, elixir-autogen, elixir-format
+msgid "Your answer"
+msgstr "Ihre Antwort"
+
+#, elixir-autogen, elixir-format
+msgid "Your answer has been deleted."
+msgstr "Ihre Antwort ist gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "This link is not valid. Please ask the person who gave it to you."
+msgstr "Dieser Link gilt nicht. Bitte fragen Sie die Person, von der Sie ihn haben."
+
+#, elixir-autogen, elixir-format
+msgid "This poll is not available at the moment. Please ask the person who gave you the link."
+msgstr "Diese Umfrage ist zurzeit nicht verfügbar. Bitte wenden Sie sich an die Person, von der Sie den Link haben."
+
+#, elixir-autogen, elixir-format
+msgid "There is no answer for this link. It may have been deleted."
+msgstr "Zu diesem Link gibt es keine Antwort. Vielleicht wurde sie gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "Please open your personal link again. If that does not help, allow cookies for this site."
+msgstr "Bitte öffnen Sie Ihren persönlichen Link noch einmal. Hilft das nicht, erlauben Sie Cookies für diese Seite."
+
+#, elixir-autogen, elixir-format
+msgid "Please try again in a few minutes."
+msgstr "Bitte versuchen Sie es in einigen Minuten noch einmal."
+
+#, elixir-autogen, elixir-format
+msgid "Delete your answer?"
+msgstr "Ihre Antwort löschen?"
+
+#, elixir-autogen, elixir-format
+msgid "This cannot be undone."
+msgstr "Das lässt sich nicht rückgängig machen."
+
+#, elixir-autogen, elixir-format
+msgid "Delete answer"
+msgstr "Antwort löschen"
+
+#, elixir-autogen, elixir-format
+msgid "This poll takes no more answers."
+msgstr "Diese Umfrage nimmt keine weiteren Antworten an."
+
+#, elixir-autogen, elixir-format
+msgid "This poll has ended."
+msgstr "Diese Umfrage ist beendet."
+
+#, elixir-autogen, elixir-format
+msgid "Back to the poll"
+msgstr "Zurück zur Umfrage"
+
+#, elixir-autogen, elixir-format
+msgid "Your answer: %{title}"
+msgstr "Ihre Antwort: %{title}"
+
+#, elixir-autogen, elixir-format
+msgid "Thank you, your answer is saved."
+msgstr "Danke, Ihre Antwort ist gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "Your changes are saved."
+msgstr "Ihre Änderungen sind gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "This answer is already saved. Changes from this form were not applied."
+msgstr "Diese Antwort ist schon gespeichert. Änderungen aus diesem Formular wurden nicht übernommen."
+
+#, elixir-autogen, elixir-format
+msgid "This poll has ended. You cannot change your answer any more, but you can still delete it."
+msgstr "Diese Umfrage ist beendet. Ihre Antwort lässt sich nicht mehr ändern, aber noch löschen."
+
+#, elixir-autogen, elixir-format
+msgid "This poll is not available at the moment. You cannot change your answer, but you can delete it."
+msgstr "Diese Umfrage ist zurzeit nicht verfügbar. Ihre Antwort lässt sich nicht ändern, aber löschen."
+
+#, elixir-autogen, elixir-format
+msgid "With this link you can change or delete your answer until %{date}."
+msgstr "Mit diesem Link können Sie Ihre Antwort bis %{date} ändern oder löschen."
+
+#, elixir-autogen, elixir-format
+msgid "With this link you can change your answer until %{date} and still delete it after that."
+msgstr "Mit diesem Link können Sie Ihre Antwort bis %{date} ändern und auch danach noch löschen."
+
+#, elixir-autogen, elixir-format
+msgid "We delete all answers on %{date}."
+msgstr "Am %{date} löschen wir alle Antworten."
+
+#, elixir-autogen, elixir-format
+msgid "Whoever has this link can open, change and delete your answer. Please keep it private."
+msgstr "Wer diesen Link hat, kann Ihre Antwort öffnen, ändern und löschen. Bewahren Sie ihn vertraulich auf."
+
+#, elixir-autogen, elixir-format
+msgid "Change answer"
+msgstr "Antwort ändern"
+
+#, elixir-autogen, elixir-format
+msgid "Enter another answer"
+msgstr "Weitere Antwort eingeben"
+
+#, elixir-autogen, elixir-format
+msgid "Delete this file by %{date}."
+msgstr "Diese Datei bis zum %{date} löschen."
+
+#, elixir-autogen, elixir-format
+msgid "There is a new link. The old one no longer works."
+msgstr "Es gibt einen neuen Link. Der alte gilt nicht mehr."
+
+#, elixir-autogen, elixir-format
+msgid "The answer has been deleted."
+msgstr "Die Antwort wurde gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} answer has been deleted."
+msgid_plural "%{count} answers have been deleted."
+msgstr[0] "%{count} Antwort wurde gelöscht."
+msgstr[1] "%{count} Antworten wurden gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "Anyone with the link can answer. This is fixed."
+msgstr "Alle mit dem Link können antworten. Das ist fest."
+
+#, elixir-autogen, elixir-format
+msgid "Who can answer?"
+msgstr "Wer kann antworten?"
+
+#, elixir-autogen, elixir-format
+msgid "Invited contacts"
+msgstr "Eingeladene Kontakte"
+
+#, elixir-autogen, elixir-format
+msgid "Each person gets a personal link by email."
+msgstr "Jede Person bekommt einen persönlichen Link per E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "One link to pass on. Nobody has to be in your contacts."
+msgstr "Ein Link zum Weitergeben. Niemand muss in deinen Kontakten stehen."
+
+#, elixir-autogen, elixir-format
+msgid "For “Anyone with the link” the project still needs privacy details before the poll can open."
+msgstr "Für „Alle mit dem Link“ fehlen dem Projekt noch Datenschutzangaben, bevor die Umfrage geöffnet werden kann."
+
+#, elixir-autogen, elixir-format
+msgid "Not possible because contacts are already on the list."
+msgstr "Nicht möglich, weil schon Kontakte auf der Liste stehen."
+
+#, elixir-autogen, elixir-format
+msgid "Privacy settings"
+msgstr "Datenschutzeinstellungen"
+
+#, elixir-autogen, elixir-format
+msgid "Can taking part or an answer reveal something about health, origin, political opinion, religion or belief, trade union membership, sex life or sexual orientation?"
+msgstr "Kann die Teilnahme oder eine Antwort etwas über Gesundheit, Herkunft, politische Meinung, Religion oder Weltanschauung, Gewerkschaftszugehörigkeit, Sexualleben oder sexuelle Orientierung verraten?"
+
+#, elixir-autogen, elixir-format
+msgid "Answered so far: %{answer}. Answer again only if you change the title, description, place, meeting link or dates."
+msgstr "Bisher beantwortet mit: %{answer}. Neu antworten musst du nur, wenn du Titel, Beschreibung, Ort, Link zum Treffen oder Termine änderst."
+
+#, elixir-autogen, elixir-format
+msgid "With “Yes” or “Not sure” nobody can answer any more after saving."
+msgstr "Bei „Ja“ oder „Unsicher“ kann nach dem Speichern niemand mehr antworten."
+
+#, elixir-autogen, elixir-format
+msgid "With “Yes” or “Not sure” this poll cannot be opened. Invite contacts instead."
+msgstr "Bei „Ja“ oder „Unsicher“ lässt sich diese Umfrage nicht öffnen. Lade dann Kontakte ein."
+
+#, elixir-autogen, elixir-format
+msgid "You have changed details. Answer the question once more, then the poll is saved."
+msgstr "Du hast Angaben geändert. Beantworte die Frage noch einmal, dann wird gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "Not sure"
+msgstr "Unsicher"
+
+#, elixir-autogen, elixir-format
+msgid "Answers are deleted right after the end."
+msgstr "Antworten werden gleich nach dem Ende gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "Delete the answers this many days after the end"
+msgstr "Antworten so viele Tage nach dem Ende löschen"
+
+#, elixir-autogen, elixir-format
+msgid "Someone has answered and was told this time. It can only be shortened."
+msgstr "Jemand hat schon geantwortet und diese Frist gelesen. Sie lässt sich nur noch verkürzen."
+
+#, elixir-autogen, elixir-format
+msgid "0 to 90 days."
+msgstr "0 bis 90 Tage."
+
+#, elixir-autogen, elixir-format
+msgid "Why longer than 30 days?"
+msgstr "Warum länger als 30 Tage?"
+
+#, elixir-autogen, elixir-format
+msgid "Only needed from 31 days on."
+msgstr "Nur ab 31 Tagen nötig."
+
+#, elixir-autogen, elixir-format
+msgid "People with the link do not see any numbers. This is fixed because someone has already answered."
+msgstr "Wer den Link hat, sieht keine Zahlen. Das ist fest, weil schon jemand geantwortet hat."
+
+#, elixir-autogen, elixir-format
+msgid "After the end, show everyone with the link how many people can come on which date"
+msgstr "Nach dem Ende allen mit dem Link zeigen, wie viele Personen an welchem Termin können"
+
+#, elixir-autogen, elixir-format
+msgid "Only dates with at least 5 answers. After the first answer this can only be switched off."
+msgstr "Nur Termine mit mindestens 5 Antworten. Nach der ersten Antwort lässt sich das nur noch ausschalten."
+
+#, elixir-autogen, elixir-format
+msgid "Maximum number of answers"
+msgstr "Höchstzahl der Antworten"
+
+#, elixir-autogen, elixir-format
+msgid "Up to 1,000."
+msgstr "Bis zu 1.000."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a number from 0 to 90."
+msgstr "Bitte eine Zahl von 0 bis 90 eingeben."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a number from 0 to %{days}."
+msgstr "Bitte eine Zahl von 0 bis %{days} eingeben."
+
+#, elixir-autogen, elixir-format
+msgid "Please say in up to 1,000 characters why you need more than 30 days."
+msgstr "Bitte in höchstens 1.000 Zeichen angeben, warum mehr als 30 Tage nötig sind."
+
+#, elixir-autogen, elixir-format
+msgid "Please enter a number from 1 to 1,000."
+msgstr "Bitte eine Zahl von 1 bis 1.000 eingeben."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has already answered, so this can no longer be switched on."
+msgstr "Es hat schon jemand geantwortet, deshalb lässt sich das nicht mehr einschalten."
+
+#, elixir-autogen, elixir-format
+msgid "The end can be at the last date at the latest."
+msgstr "Das Ende kann spätestens beim letzten Termin liegen."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has already answered. The end can only be moved to an earlier time."
+msgstr "Es hat schon jemand geantwortet. Das Ende lässt sich nur noch vorverlegen."
+
+#, elixir-autogen, elixir-format
+msgid "This time has passed. To end the poll now, close it on its page."
+msgstr "Dieser Zeitpunkt ist vorbei. Um die Umfrage jetzt zu beenden, schließe sie auf ihrer Seite."
+
+#, elixir-autogen, elixir-format
+msgid "Enter an end or at least one date."
+msgstr "Gib ein Ende oder mindestens einen Termin an."
+
+#, elixir-autogen, elixir-format
+msgid "Nobody can answer at the moment"
+msgstr "Zurzeit kann niemand antworten"
+
+#, elixir-autogen, elixir-format
+msgid "This poll cannot be opened yet"
+msgstr "Diese Umfrage lässt sich noch nicht öffnen"
+
+#, elixir-autogen, elixir-format
+msgid "Because of the purpose of your organisation, taking part alone is sensitive information. Invite contacts with a personal link."
+msgstr "Wegen des Zwecks deiner Organisation ist schon die Teilnahme eine sensible Angabe. Lade Kontakte mit einem persönlichen Link ein."
+
+#, elixir-autogen, elixir-format
+msgid "The question about sensitive information is not answered."
+msgstr "Die Frage nach sensiblen Angaben ist nicht beantwortet."
+
+#, elixir-autogen, elixir-format
+msgid "This poll can reveal sensitive information. Invite contacts with a personal link."
+msgstr "Diese Umfrage kann sensible Angaben verraten. Lade Kontakte mit einem persönlichen Link ein."
+
+#, elixir-autogen, elixir-format
+msgid "There is no date yet."
+msgstr "Es gibt noch keinen Termin."
+
+#, elixir-autogen, elixir-format
+msgid "In the demo, open polls can be viewed but not opened."
+msgstr "In der Demo lassen sich offene Umfragen ansehen, aber nicht öffnen."
+
+#, elixir-autogen, elixir-format
+msgid "Old answers in this installation were not deleted in time. Please tell the person who runs EventLetter."
+msgstr "In dieser Installation wurden alte Antworten nicht rechtzeitig gelöscht. Bitte sag der Person Bescheid, die EventLetter betreibt."
+
+#, elixir-autogen, elixir-format
+msgid "The link to your privacy policy is missing."
+msgstr "Der Link zu deiner Datenschutzerklärung fehlt."
+
+#, elixir-autogen, elixir-format
+msgid "Missing for the privacy notice: %{detail}."
+msgstr "Für die Datenschutzhinweise fehlt: %{detail}."
+
+#, elixir-autogen, elixir-format
+msgid "Link to pass on"
+msgstr "Link zum Weitergeben"
+
+#, elixir-autogen, elixir-format
+msgid "The link appears here as soon as the poll is open."
+msgstr "Der Link erscheint hier, sobald die Umfrage offen ist."
+
+#, elixir-autogen, elixir-format
+msgid "View page"
+msgstr "Seite ansehen"
+
+#, elixir-autogen, elixir-format
+msgid "Create a new link"
+msgstr "Neuen Link erstellen"
+
+#, elixir-autogen, elixir-format
+msgid "Ended on %{date}."
+msgstr "Beendet am %{date}."
+
+#, elixir-autogen, elixir-format
+msgid "Ends on %{date}."
+msgstr "Endet am %{date}."
+
+#, elixir-autogen, elixir-format
+msgid "All answers are deleted on %{date}."
+msgstr "Alle Antworten werden am %{date} gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "The maximum is reached. Nobody else can answer."
+msgstr "Die Höchstzahl ist erreicht. Niemand kann mehr antworten."
+
+#, elixir-autogen, elixir-format
+msgid "Raise the maximum"
+msgstr "Höchstzahl erhöhen"
+
+#, elixir-autogen, elixir-format
+msgid "EventLetter does not see the addresses of visitors. The protection against misuse then only works for the poll as a whole. The person who runs EventLetter can set TRUSTED_PROXIES."
+msgstr "EventLetter sieht die Adressen der Besucher nicht. Der Schutz vor Missbrauch wirkt dann nur für die Umfrage insgesamt. Wer EventLetter betreibt, kann TRUSTED_PROXIES setzen."
+
+#, elixir-autogen, elixir-format
+msgid "Show answers"
+msgstr "Antworten zeigen"
+
+#, elixir-autogen, elixir-format
+msgid "wants to know the date"
+msgstr "möchte den Termin erfahren"
+
+#, elixir-autogen, elixir-format
+msgid "Delete the answer of %{name}, %{time}"
+msgstr "Antwort von %{name}, %{time}, löschen"
+
+#, elixir-autogen, elixir-format
+msgid "Pages of the answers"
+msgstr "Seiten der Antworten"
+
+#, elixir-autogen, elixir-format
+msgid "Later answers"
+msgstr "Neuere Antworten"
+
+#, elixir-autogen, elixir-format
+msgid "Page %{page} of %{pages}"
+msgstr "Seite %{page} von %{pages}"
+
+#, elixir-autogen, elixir-format
+msgid "Earlier answers"
+msgstr "Ältere Antworten"
+
+#, elixir-autogen, elixir-format
+msgid "The event takes over the texts and the date. Nobody is signed up for it yet."
+msgstr "Die Veranstaltung übernimmt die Texte und den Termin. Niemand ist dadurch angemeldet."
+
+#, elixir-autogen, elixir-format
+msgid "At most %{count} answer."
+msgid_plural "At most %{count} answers."
+msgstr[0] "Höchstens %{count} Antwort."
+msgstr[1] "Höchstens %{count} Antworten."
+
+#, elixir-autogen, elixir-format
+msgid "Answers are deleted %{count} day after the end."
+msgid_plural "Answers are deleted %{count} days after the end."
+msgstr[0] "Antworten werden %{count} Tag nach dem Ende gelöscht."
+msgstr[1] "Antworten werden %{count} Tage nach dem Ende gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "%{answers} of at most %{count} answer."
+msgid_plural "%{answers} of at most %{count} answers."
+msgstr[0] "%{answers} von höchstens %{count} Antwort."
+msgstr[1] "%{answers} von höchstens %{count} Antworten."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} person reported that an answer was not theirs."
+msgid_plural "%{count} people reported that an answer was not theirs."
+msgstr[0] "%{count} Person hat gemeldet, dass eine Antwort nicht von ihr ist."
+msgstr[1] "%{count} Personen haben gemeldet, dass eine Antwort nicht von ihnen ist."
+
+#, elixir-autogen, elixir-format
+msgid "There was %{count}."
+msgid_plural "There were %{count}."
+msgstr[0] "Es war %{count}."
+msgstr[1] "Es waren %{count}."
+
+#, elixir-autogen, elixir-format
+msgid "Ended"
+msgstr "Beendet"
+
+#, elixir-autogen, elixir-format
+msgid "Anyone with the link"
+msgstr "Alle mit dem Link"
+
+#, elixir-autogen, elixir-format
+msgid "Anyone with the link can answer this poll. Nobody is invited to it."
+msgstr "Bei dieser Umfrage können alle mit dem Link antworten. Dazu wird niemand eingeladen."
+
+#, elixir-autogen, elixir-format
+msgid "This poll cannot be opened yet. The page lists what is missing."
+msgstr "Diese Umfrage lässt sich noch nicht öffnen. Auf der Seite steht, was fehlt."
+
+#, elixir-autogen, elixir-format
+msgid "The end must be in the future and at the last date at the latest. Please edit the poll."
+msgstr "Das Ende muss in der Zukunft und spätestens beim letzten Termin liegen. Bitte bearbeite die Umfrage."
+
+#, elixir-autogen, elixir-format
+msgid "There is no such answer any more."
+msgstr "Diese Antwort gibt es nicht mehr."
+
+#, elixir-autogen, elixir-format
+msgid "The poll has ended. Choose the date here."
+msgstr "Die Umfrage ist beendet. Wähle hier den Termin."
+
+#, elixir-autogen, elixir-format
+msgid "View preview"
+msgstr "Vorschau ansehen"
+
+#, elixir-autogen, elixir-format
+msgid "There are no answers."
+msgstr "Es gibt keine Antworten."
+
+#, elixir-autogen, elixir-format
+msgid "No answers yet. Pass on the link."
+msgstr "Noch keine Antworten. Gib den Link weiter."
+
+#, elixir-autogen, elixir-format
+msgid "Delete all answers"
+msgstr "Alle Antworten löschen"
+
+#, elixir-autogen, elixir-format
+msgid "Create a new link?"
+msgstr "Neuen Link erstellen?"
+
+#, elixir-autogen, elixir-format
+msgid "Delete the answer of “%{name}”?"
+msgstr "Antwort von „%{name}“ löschen?"
+
+#, elixir-autogen, elixir-format
+msgid "The current link then no longer works."
+msgstr "Der bisherige Link gilt dann nicht mehr."
+
+#, elixir-autogen, elixir-format
+msgid "Personal links to answers stay valid."
+msgstr "Persönliche Links zu Antworten gelten weiter."
+
+#, elixir-autogen, elixir-format
+msgid "Answered on %{time}"
+msgstr "Geantwortet am %{time}"
+
+#, elixir-autogen, elixir-format
+msgid "The chosen date stays."
+msgstr "Der gewählte Termin bleibt."
+
+#, elixir-autogen, elixir-format
+msgid "People with the link then no longer see any numbers. Otherwise they could tell what was deleted."
+msgstr "Wer den Link hat, sieht danach keine Zahlen mehr. Sonst ließe sich erkennen, was gelöscht wurde."
+
+#, elixir-autogen, elixir-format
+msgid "Delete %{count} answer?"
+msgid_plural "Delete all %{count} answers?"
+msgstr[0] "%{count} Antwort löschen?"
+msgstr[1] "Alle %{count} Antworten löschen?"
+
+#, elixir-autogen, elixir-format
+msgid "Delete %{count} answer"
+msgid_plural "Delete %{count} answers"
+msgstr[0] "%{count} Antwort löschen"
+msgstr[1] "%{count} Antworten löschen"
+
+#, elixir-autogen, elixir-format
+msgid "This is what people with the link see. Nothing can be sent here."
+msgstr "So sieht die Seite für alle mit dem Link aus. Hier lässt sich nichts absenden."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} answer"
+msgid_plural "%{count} answers"
+msgstr[0] "%{count} Antwort"
+msgstr[1] "%{count} Antworten"
+
+#, elixir-autogen, elixir-format
+msgid "If anyone with the link can answer: the link to the meeting is not on the open page. Pass it on yourself."
+msgstr "Wenn alle mit dem Link antworten können: Der Link zum Treffen steht nicht auf der offenen Seite. Gib ihn selbst weiter."
+
+#, elixir-autogen, elixir-format
+msgid "The link to the meeting is not on the open page. Pass it on yourself."
+msgstr "Der Link zum Treffen steht nicht auf der offenen Seite. Gib ihn selbst weiter."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has answered and was told this end. It can only be moved to an earlier time."
+msgstr "Jemand hat schon geantwortet und dieses Ende gelesen. Es lässt sich nur noch vorverlegen."
+
+#, elixir-autogen, elixir-format
+msgid "At the last date at the latest. Empty means: at the last date."
+msgstr "Spätestens beim letzten Termin. Leer heißt: beim letzten Termin."
+
+#, elixir-autogen, elixir-format
+msgid "This is about what people with the link see"
+msgstr "So ungefähr sehen es alle mit dem Link"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible: %{controller}."
+msgstr "Verantwortlich: %{controller}."
+
+#, elixir-autogen, elixir-format
+msgid "somebody, probably you, answered the date poll “%{title}” and entered this address."
+msgstr "jemand, vermutlich Sie, hat an der Terminumfrage „%{title}“ teilgenommen und diese Adresse angegeben."
+
+#, elixir-autogen, elixir-format
+msgid "Please open the page and confirm that the answer is yours. Only then do we send you the date once it is fixed."
+msgstr "Bitte öffnen Sie die Seite und bestätigen Sie, dass die Antwort von Ihnen ist. Nur dann schreiben wir Ihnen, sobald der Termin feststeht."
+
+#, elixir-autogen, elixir-format
+msgid "Open answer"
+msgstr "Antwort öffnen"
+
+#, elixir-autogen, elixir-format
+msgid "This link is personal. Anyone who has it can open, change and delete the answer."
+msgstr "Dieser Link ist persönlich. Wer ihn hat, kann die Antwort öffnen, ändern und löschen."
+
+#, elixir-autogen, elixir-format
+msgid "Was it not you? Then choose “This was not me” on the page, and the answer is deleted. You can also ignore this message."
+msgstr "Waren Sie es nicht? Dann wählen Sie auf der Seite „Das war ich nicht“, und die Antwort wird gelöscht. Sie können diese Nachricht auch ignorieren."
+
+#, elixir-autogen, elixir-format
+msgid "Without a confirmation we delete this address after %{count} hour."
+msgid_plural "Without a confirmation we delete this address after %{count} hours."
+msgstr[0] "Ohne Bestätigung löschen wir diese Adresse nach %{count} Stunde."
+msgstr[1] "Ohne Bestätigung löschen wir diese Adresse nach %{count} Stunden."
+
+#, elixir-autogen, elixir-format
+msgid "You get this email because you asked for it when you answered. We now delete your address. If the date changes later, we cannot tell you."
+msgstr "Sie erhalten diese E-Mail, weil Sie das bei Ihrer Antwort so gewählt haben. Wir löschen Ihre Adresse jetzt. Ändert sich der Termin später noch, können wir Sie nicht mehr benachrichtigen."
+
+#, elixir-autogen, elixir-format
+msgid "Emails to you"
+msgstr "E-Mails an Sie"
+
+#, elixir-autogen, elixir-format
+msgid "Email address (optional)"
+msgstr "E-Mail-Adresse (freiwillig)"
+
+#, elixir-autogen, elixir-format
+msgid "Only for the emails that you choose here."
+msgstr "Nur für die E-Mails, die Sie hier auswählen."
+
+#, elixir-autogen, elixir-format
+msgid "Send me my personal link"
+msgstr "Meinen persönlichen Link zusenden"
+
+#, elixir-autogen, elixir-format
+msgid "Tell me the date that was chosen"
+msgstr "Mir den gewählten Termin mitteilen"
+
+#, elixir-autogen, elixir-format
+msgid "Go to the email address"
+msgstr "Zur E-Mail-Adresse"
+
+#, elixir-autogen, elixir-format
+msgid "Please enter the email address, or remove the ticks for the emails."
+msgstr "Bitte geben Sie die E-Mail-Adresse ein oder entfernen Sie die Häkchen bei den E-Mails."
+
+#, elixir-autogen, elixir-format
+msgid "Please check the email address."
+msgstr "Bitte prüfen Sie die E-Mail-Adresse."
+
+#, elixir-autogen, elixir-format
+msgid "Please tick what we may send you, or leave the email address empty."
+msgstr "Bitte kreuzen Sie an, was wir Ihnen schicken dürfen, oder lassen Sie die E-Mail-Adresse leer."
+
+#, elixir-autogen, elixir-format
+msgid "This poll cannot send emails any more. Please send your answer again without an address. Nothing was saved."
+msgstr "Diese Umfrage kann keine E-Mails mehr verschicken. Bitte senden Sie Ihre Antwort ohne Adresse noch einmal. Es wurde nichts gespeichert."
+
+#, elixir-autogen, elixir-format
+msgid "This poll has no sender, so nobody gets the date by email."
+msgstr "Diese Umfrage hat keinen Absender. Deshalb bekommt niemand den Termin per E-Mail."
+
+#, elixir-autogen, elixir-format
+msgid "%{count} person asked for the date and gets an email with a calendar file, only once. We then delete the address."
+msgid_plural "%{count} people asked for the date and get an email with a calendar file, only once. We then delete the addresses."
+msgstr[0] "%{count} Person möchte den Termin erfahren und bekommt eine E-Mail mit Kalenderdatei, nur einmal. Danach löschen wir die Adresse."
+msgstr[1] "%{count} Personen möchten den Termin erfahren und bekommen eine E-Mail mit Kalenderdatei, nur einmal. Danach löschen wir die Adressen."
+
+#, elixir-autogen, elixir-format
+msgid "Without a sender, people cannot leave an email address."
+msgstr "Ohne Absender kann niemand eine E-Mail-Adresse angeben."
+
+#, elixir-autogen, elixir-format
+msgid "If the address is correct, you get an email shortly. Please open the link in it and confirm that the answer is yours, otherwise we delete the address after %{count} hours."
+msgstr "Wenn die Adresse stimmt, bekommen Sie gleich eine E-Mail. Bitte öffnen Sie den Link darin und bestätigen Sie, dass die Antwort von Ihnen ist. Sonst löschen wir die Adresse nach %{count} Stunden."
+
+#, elixir-autogen, elixir-format
+msgid "Thank you. We send you an email once the date is fixed."
+msgstr "Danke. Wir schreiben Ihnen, sobald der Termin feststeht."
+
+#, elixir-autogen, elixir-format
+msgid "Thank you. We have deleted your address, because it is no longer needed."
+msgstr "Danke. Wir haben Ihre Adresse gelöscht, weil sie nicht mehr gebraucht wird."
+
+#, elixir-autogen, elixir-format
+msgid "Is this answer yours?"
+msgstr "Ist diese Antwort von Ihnen?"
+
+#, elixir-autogen, elixir-format
+msgid "Somebody answered this date poll and entered your email address. Please tell us whether that was you."
+msgstr "Jemand hat an dieser Terminumfrage teilgenommen und Ihre E-Mail-Adresse angegeben. Bitte sagen Sie uns, ob Sie das waren."
+
+#, elixir-autogen, elixir-format
+msgid "Yes, open my answer"
+msgstr "Ja, meine Antwort öffnen"
+
+#, elixir-autogen, elixir-format
+msgid "This was not me"
+msgstr "Das war ich nicht"
+
+#, elixir-autogen, elixir-format
+msgid "If it was not you, the answer and your address are deleted at once. The organisers only see that an answer was reported."
+msgstr "Waren Sie es nicht, werden die Antwort und Ihre Adresse sofort gelöscht. Die Organisatoren sehen nur, dass eine Antwort gemeldet wurde."
+
+#, elixir-autogen, elixir-format
+msgid "Thank you for telling us. The answer and your address have been deleted."
+msgstr "Danke für den Hinweis. Die Antwort und Ihre Adresse wurden gelöscht."
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Answer"
+msgstr "Antworten"
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Invited people answer through the personal link in their invitation email."
+msgstr "Eingeladene antworten über den persönlichen Link in ihrer Einladungs-E-Mail."
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Proposed dates:"
+msgstr "Terminvorschläge:"
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "Tasks and shifts:"
+msgstr "Aufgaben und Schichten:"
+
+#: lib/keila_web/campaign_poll_blocks/content.ex
+#, elixir-autogen, elixir-format
+msgid "To choose from:"
+msgstr "Zur Auswahl:"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Older entries are not shown."
+msgstr "Ältere Einträge werden nicht gezeigt."
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Changes are recorded since %{date}."
+msgstr "Änderungen werden seit dem %{date} festgehalten."
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Entries are deleted after 12 months."
+msgstr "Einträge werden nach 12 Monaten gelöscht."
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "deleted account"
+msgstr "gelöschtes Konto"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Poll created"
+msgstr "Umfrage angelegt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Opened for answers"
+msgstr "Für Antworten geöffnet"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Poll closed"
+msgstr "Umfrage geschlossen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Poll archived"
+msgstr "Umfrage archiviert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Reminder sent"
+msgstr "Erinnerung verschickt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Event created from the poll"
+msgstr "Veranstaltung aus der Umfrage angelegt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "One person removed from the list"
+msgstr "Eine Person von der Liste entfernt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} person added to the list"
+msgid_plural "%{count} people added to the list"
+msgstr[0] "%{count} Person auf die Liste gesetzt"
+msgstr[1] "%{count} Personen auf die Liste gesetzt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Invitation sent to %{count} person"
+msgid_plural "Invitation sent to %{count} people"
+msgstr[0] "Einladung an %{count} Person verschickt"
+msgstr[1] "Einladung an %{count} Personen verschickt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Date chosen"
+msgstr "Termin gewählt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Date chosen, %{count} person informed by email"
+msgid_plural "Date chosen, %{count} people informed by email"
+msgstr[0] "Termin gewählt, %{count} Person per E-Mail informiert"
+msgstr[1] "Termin gewählt, %{count} Personen per E-Mail informiert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Changed: %{what}"
+msgstr "Geändert: %{what}"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} date added"
+msgid_plural "%{count} dates added"
+msgstr[0] "%{count} Termin hinzugefügt"
+msgstr[1] "%{count} Termine hinzugefügt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} date removed"
+msgid_plural "%{count} dates removed"
+msgstr[0] "%{count} Termin entfernt"
+msgstr[1] "%{count} Termine entfernt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} date changed"
+msgid_plural "%{count} dates changed"
+msgstr[0] "%{count} Termin geändert"
+msgstr[1] "%{count} Termine geändert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} option added"
+msgid_plural "%{count} options added"
+msgstr[0] "%{count} Option hinzugefügt"
+msgstr[1] "%{count} Optionen hinzugefügt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} option removed"
+msgid_plural "%{count} options removed"
+msgstr[0] "%{count} Option entfernt"
+msgstr[1] "%{count} Optionen entfernt"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} option changed"
+msgid_plural "%{count} options changed"
+msgstr[0] "%{count} Option geändert"
+msgstr[1] "%{count} Optionen geändert"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Location"
+msgstr "Ort"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Online meeting link"
+msgstr "Link zum Online-Treffen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Deadline for answers"
+msgstr "Frist für Antworten"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Signature"
+msgstr "Signatur"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Anonymity"
+msgstr "Anonymität"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Visibility of names"
+msgstr "Sichtbarkeit der Namen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Reminders"
+msgstr "Erinnerungen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Remarks"
+msgstr "Bemerkungen"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "“If need be” as an answer"
+msgstr "„Wenn nötig“ als Antwort"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Email to the organisers"
+msgstr "E-Mail an die Organisation"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Number of choices"
+msgstr "Anzahl der Wahlmöglichkeiten"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Visibility of results"
+msgstr "Sichtbarkeit der Ergebnisse"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Event"
+msgstr "Veranstaltung"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "New public link"
+msgstr "Neuer öffentlicher Link"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Who can answer"
+msgstr "Wer antworten kann"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Numbers for others"
+msgstr "Zahlen für andere"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Time until answers are deleted"
+msgstr "Frist bis zur Löschung der Antworten"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Reason for the longer time"
+msgstr "Begründung der längeren Frist"
+
+#: lib/keila_web/components/poll_history_components.ex
+#, elixir-autogen, elixir-format
+msgid "Question about sensitive information"
+msgstr "Frage nach sensiblen Angaben"
+
+msgid "%{organisation} processes your name or initials and your answers to find a common date (legitimate interest, Art. 6(1)(f) GDPR)."
+msgstr "%{organisation} verarbeitet Ihren Namen oder Ihr Kürzel und Ihre Antworten, um einen gemeinsamen Termin zu finden (berechtigtes Interesse, Art. 6 Abs. 1 Buchst. f DSGVO)."
+
+msgid "The organisers of this poll see your answer, other participants do not."
+msgstr "Die Organisatoren dieser Umfrage sehen Ihre Antwort, andere Teilnehmende nicht."
+
+msgid "With your personal link you can change your answer until the poll ends and delete it at any time."
+msgstr "Über Ihren persönlichen Link können Sie Ihre Antwort bis zum Ende ändern und jederzeit löschen."
+
+msgid "Your email address is optional. We use it only for the messages that you choose below, never for advertising or later invitations, and delete it shortly after the end of the poll."
+msgstr "Ihre E-Mail-Adresse ist freiwillig. Wir verwenden sie nur für die Mitteilungen, die Sie unten auswählen, nie für Werbung oder spätere Einladungen, und löschen sie kurz nach dem Ende der Umfrage."
+
+msgid "Your email address is optional. We use it only for the messages that you choose below, never for advertising or later invitations, and delete it about %{count} day after the end of the poll at the latest."
+msgid_plural "Your email address is optional. We use it only for the messages that you choose below, never for advertising or later invitations, and delete it about %{count} days after the end of the poll at the latest."
+msgstr[0] "Ihre E-Mail-Adresse ist freiwillig. Wir verwenden sie nur für die Mitteilungen, die Sie unten auswählen, nie für Werbung oder spätere Einladungen, und löschen sie spätestens rund %{count} Tag nach dem Ende der Umfrage."
+msgstr[1] "Ihre E-Mail-Adresse ist freiwillig. Wir verwenden sie nur für die Mitteilungen, die Sie unten auswählen, nie für Werbung oder spätere Einladungen, und löschen sie spätestens rund %{count} Tage nach dem Ende der Umfrage."
+
+msgid "The poll ends at the latest on %{date}, and we delete your answer shortly after that."
+msgstr "Die Umfrage endet spätestens am %{date}; Ihre Antwort löschen wir kurz danach."
+
+msgid "The poll ends at the latest on %{date}; we delete your answer about %{count} day after that at the latest."
+msgid_plural "The poll ends at the latest on %{date}; we delete your answer about %{count} days after that at the latest."
+msgstr[0] "Die Umfrage endet spätestens am %{date}; Ihre Antwort löschen wir spätestens rund %{count} Tag danach."
+msgstr[1] "Die Umfrage endet spätestens am %{date}; Ihre Antwort löschen wir spätestens rund %{count} Tage danach."
+
+msgid "After the poll has ended, everybody with the link sees how many people can make which date, as long as at least %{count} have answered. If everybody answered the same, this shows what each person chose."
+msgstr "Nach dem Ende der Umfrage sehen alle mit dem Link, wie viele Personen an welchem Termin können, sofern mindestens %{count} geantwortet haben. Haben alle gleich geantwortet, lässt sich daraus erkennen, was jede Person gewählt hat."
+
+msgid "More, also about your rights and how to complain:"
+msgstr "Mehr, auch zu Ihren Rechten und zur Beschwerde:"
+
+msgid "Privacy notice of this poll"
+msgstr "Datenschutzhinweise zur Umfrage"
+
+msgid "Your right to object"
+msgstr "Ihr Widerspruchsrecht"
+
+msgid "You can object to this processing at any time on grounds relating to your particular situation. To do so, write to %{contact}."
+msgstr "Sie können der Verarbeitung aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Schreiben Sie dazu an %{contact}."
+
+msgid "Who receives your details"
+msgstr "Wer Ihre Angaben erhält"
+
+msgid "Email address"
+msgstr "E-Mail-Adresse"
+
+msgid "Protection against misuse"
+msgstr "Schutz vor Missbrauch"
+
+msgid "Backups"
+msgstr "Sicherungskopien"
+
+msgid "Complaints"
+msgstr "Beschwerde"
+
+msgid "Taking part is voluntary. To take part, we need a name or initials and your answers for the dates, so that we can assign the answers and find the date. Without these details we cannot count your answer."
+msgstr "Die Teilnahme ist freiwillig. Für eine Teilnahme benötigen wir einen Namen oder ein Kürzel und Ihre Antworten zu den Terminen, damit wir die Antworten zuordnen und den Termin finden können. Ohne diese Angaben können wir Ihre Antwort nicht berücksichtigen."
+
+msgid "Giving an email address is optional."
+msgstr "Die Angabe einer E-Mail-Adresse ist freiwillig."
+
+msgid "On request we explain how we weighed our interests against yours."
+msgstr "Auf Anfrage erläutern wir Ihnen, wie wir unsere Interessen gegen Ihre abgewogen haben."
+
+msgid "The individual answers are open to the people at %{organisation} who are allowed to see this poll. For the technical operation and for sending emails we use service providers (hosting, email delivery). Your details are not used for newsletters or later invitations."
+msgstr "Zugriff auf die Einzelantworten haben die für diese Umfrage berechtigten Personen bei %{organisation}. Für den technischen Betrieb und den E-Mail-Versand setzen wir Dienstleister ein (Hosting, Mailversand). Eine Verwendung Ihrer Angaben für Newsletter oder spätere Einladungen erfolgt nicht."
+
+msgid "We send you a message in which you confirm your address."
+msgstr "Wir schicken Ihnen eine Nachricht, in der Sie Ihre Adresse bestätigen."
+
+msgid "Without the confirmation we delete the address after about %{count} hour."
+msgid_plural "Without the confirmation we delete the address after about %{count} hours."
+msgstr[0] "Ohne Bestätigung löschen wir die Adresse nach rund %{count} Stunde."
+msgstr[1] "Ohne Bestätigung löschen wir die Adresse nach rund %{count} Stunden."
+
+msgid "So that nobody can trigger messages with the addresses of others, we count the messages per address. For this we keep a value derived from the address for about 24 hours, from which alone the address cannot be read (legitimate interest, Art. 6(1)(f) GDPR)."
+msgstr "Damit niemand mit fremden Adressen Nachrichten auslöst, zählen wir die Nachrichten je Adresse. Dafür speichern wir rund 24 Stunden lang einen aus der Adresse abgeleiteten Wert, aus dem allein sich die Adresse nicht ablesen lässt (berechtigtes Interesse, Art. 6 Abs. 1 Buchst. f DSGVO)."
+
+msgid "To keep out automated or abusive entries, we process technical connection data. For this we briefly form a protected identifier from your IP address. It serves only to limit abusive requests and is deleted after about 24 hours. Our legitimate interest is the secure and reliable operation of the poll."
+msgstr "Zur Abwehr automatisierter oder missbräuchlicher Eingaben verarbeiten wir technische Verbindungsdaten. Aus Ihrer IP-Adresse bilden wir hierfür vorübergehend eine geschützte Kennung. Sie dient ausschließlich der Begrenzung missbräuchlicher Anfragen und wird nach rund 24 Stunden gelöscht. Unser berechtigtes Interesse besteht im sicheren und zuverlässigen Betrieb der Umfrage."
+
+msgid "The poll ends when the date is fixed, or at the latest on %{date}. We delete your answer shortly after that."
+msgstr "Die Umfrage endet mit der Festlegung des Termins oder spätestens am %{date}. Ihre Antwort wird kurz danach gelöscht."
+
+msgid "The poll ends when the date is fixed, or at the latest on %{date}. We delete your answer about %{count} day after that."
+msgid_plural "The poll ends when the date is fixed, or at the latest on %{date}. We delete your answer about %{count} days after that."
+msgstr[0] "Die Umfrage endet mit der Festlegung des Termins oder spätestens am %{date}. Ihre Antwort wird rund %{count} Tag danach gelöscht."
+msgstr[1] "Die Umfrage endet mit der Festlegung des Termins oder spätestens am %{date}. Ihre Antwort wird rund %{count} Tage danach gelöscht."
+
+msgid "We delete your email address earlier, as soon as the messages you asked for are done, and shortly after the end of the poll at the latest."
+msgstr "Ihre E-Mail-Adresse löschen wir bereits früher, sobald die angeforderten Mitteilungen erledigt sind, spätestens aber kurz nach dem Ende der Umfrage."
+
+msgid "We delete your email address earlier, as soon as the messages you asked for are done, and about %{count} day after the end of the poll at the latest."
+msgid_plural "We delete your email address earlier, as soon as the messages you asked for are done, and about %{count} days after the end of the poll at the latest."
+msgstr[0] "Ihre E-Mail-Adresse löschen wir bereits früher, sobald die angeforderten Mitteilungen erledigt sind, spätestens aber rund %{count} Tag nach dem Ende der Umfrage."
+msgstr[1] "Ihre E-Mail-Adresse löschen wir bereits früher, sobald die angeforderten Mitteilungen erledigt sind, spätestens aber rund %{count} Tage nach dem Ende der Umfrage."
+
+msgid "Deleted details can remain in protected backups for at most %{count} day. They are not used in the ordinary way during that time. When a backup is restored, earlier deletions are taken into account again."
+msgid_plural "Deleted details can remain in protected backups for at most %{count} days. They are not used in the ordinary way during that time. When a backup is restored, earlier deletions are taken into account again."
+msgstr[0] "In geschützten Sicherungskopien können gelöschte Angaben noch für höchstens %{count} Tag enthalten sein. Sie stehen während dieser Zeit nicht für die gewöhnliche Nutzung zur Verfügung. Bei einer Wiederherstellung werden bereits erfolgte Löschungen erneut berücksichtigt."
+msgstr[1] "In geschützten Sicherungskopien können gelöschte Angaben noch für höchstens %{count} Tage enthalten sein. Sie stehen während dieser Zeit nicht für die gewöhnliche Nutzung zur Verfügung. Bei einer Wiederherstellung werden bereits erfolgte Löschungen erneut berücksichtigt."
+
+msgid "Where the legal requirements are met, you have the right of access, rectification, erasure, restriction of processing and data portability."
+msgstr "Sie haben, soweit die gesetzlichen Voraussetzungen vorliegen, das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit."
+
+msgid "You can delete your answer at any time with your personal link. For everything else, write to %{contact}."
+msgstr "Ihre Antwort können Sie jederzeit über Ihren persönlichen Link löschen. Für alles Weitere schreiben Sie an %{contact}."
+
+msgid "There is no automated decision-making, including profiling."
+msgstr "Eine automatisierte Entscheidungsfindung einschließlich Profiling findet nicht statt."
+
+msgid "You can complain to a data protection supervisory authority, in particular in the Member State where you live, where you work or where you believe the law was broken. One you can turn to is %{authority}."
+msgstr "Sie können sich bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des mutmaßlichen Datenschutzverstoßes. Eine mögliche Anlaufstelle ist %{authority}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "A new comparison replaces the notes."
+msgstr "Ein neuer Vergleich ersetzt die Hinweise."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "All-day entry in your calendar"
+msgstr "Ganztägiger Eintrag im Kalender"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Busy in your calendar"
+msgstr "Laut Kalender belegt"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compare"
+msgstr "Vergleichen"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compare again"
+msgstr "Noch einmal vergleichen"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compare with my calendar"
+msgstr "Mit meinem Kalender vergleichen"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compared. The calendar has nothing on these days. Is it the right one? Your answers are not saved yet."
+msgstr "Verglichen. An diesen Tagen steht nichts im Kalender. Ist es der richtige? Ihre Antworten sind noch nicht gespeichert."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Compared. The note is next to each date. Your answers are not saved yet."
+msgstr "Verglichen. Der Hinweis steht bei jedem Termin. Ihre Antworten sind noch nicht gespeichert."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Comparing…"
+msgstr "Wird verglichen …"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Could not be compared for this date"
+msgstr "Für diesen Termin nicht auswertbar"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Data protection officer: %{contact}."
+msgstr "Datenschutzbeauftragter: %{contact}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Duration."
+msgstr "Dauer."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Entry on this day"
+msgstr "Eintrag an diesem Tag"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "For security reasons the field is empty again."
+msgstr "Aus Sicherheitsgründen ist das Feld wieder leer."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Free in your calendar"
+msgstr "Laut Kalender frei"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Google Calendar on a computer: Settings, then your calendar, “Integrate calendar”: copy the “Secret address in iCal format”."
+msgstr "Google Kalender am Computer: Einstellungen, dann Ihr Kalender, „Kalender integrieren“: Kopieren Sie die „Privatadresse im iCal-Format“."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "I expressly consent that %{controller} fetches and evaluates my calendar once for this, even if it contains details about, for example, health, religion or political opinion. This is voluntary. I can answer without comparing and can withdraw my consent at any time for the future."
+msgstr "Ich willige ausdrücklich ein, dass %{controller} meinen Kalender dafür einmal abruft und auswertet, auch wenn darin Angaben etwa zu Gesundheit, Religion oder politischer Meinung stehen. Das ist freiwillig. Ich kann ohne Vergleich antworten und die Einwilligung jederzeit für die Zukunft widerrufen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "If your calendar contains names or details of other people, they are transferred with it and discarded at once. We do not evaluate them. The legal basis is the legitimate interest in offering you the comparison (Art. 6(1)(f) GDPR)."
+msgstr "Stehen in Ihrem Kalender Namen oder Angaben anderer Personen, werden sie mit übertragen und sofort verworfen. Wir werten sie nicht aus. Grundlage ist das berechtigte Interesse, Ihnen den Vergleich zu ermöglichen (Art. 6 Abs. 1 Buchst. f DSGVO)."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "If your calendar offers sharing without details, use that. The times are enough for comparing. The address is like a key to your calendar: only pass it on where you want to."
+msgstr "Bietet Ihr Kalender eine Freigabe ohne Einzelheiten an, nehmen Sie diese. Zum Vergleichen reichen die Zeiten. Die Adresse ist wie ein Schlüssel zu Ihrem Kalender: Geben Sie sie nur weiter, wo Sie es wollen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "More about this"
+msgstr "Mehr dazu"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Nextcloud: share the calendar with a link in the Calendar app and copy the subscription link, not the link to the web page."
+msgstr "Nextcloud: Geben Sie den Kalender in der Kalender-App per Link frei und kopieren Sie den Abo-Link, nicht den Link zur Webseite."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Only use a work calendar if your employer allows it. Don’t take a calendar that contains names of patients, clients or similarly confidential details."
+msgstr "Einen Dienstkalender nur verwenden, wenn Ihr Arbeitgeber das erlaubt. Nehmen Sie keinen Kalender, in dem Namen von Patienten, Mandanten oder ähnlich vertrauliche Angaben stehen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Other people."
+msgstr "Andere Personen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Outlook on the web: Settings, “Shared calendars”, “Publish a calendar”. Choose the level that only shows when you are busy and copy the ICS link."
+msgstr "Outlook im Web: Einstellungen, „Freigegebene Kalender“, „Kalender veröffentlichen“. Wählen Sie die Stufe, die nur zeigt, wann Sie belegt sind, und kopieren Sie den ICS-Link."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Paste the subscription address of your calendar. You then see for each date whether something is already there."
+msgstr "Fügen Sie die Abo-Adresse Ihres Kalenders ein. Sie sehen dann bei jedem Termin, ob dort schon etwas steht."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Purpose and legal basis."
+msgstr "Zweck und Grundlage."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Subscription address"
+msgstr "Abo-Adresse"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The address and the calendar are in memory only during the fetch, at most about 15 seconds. So that nobody fetches too often, we count the attempts in memory for %{minutes} minutes."
+msgstr "Adresse und Kalender liegen nur während des Abrufs im Arbeitsspeicher, höchstens etwa 15 Sekunden. Damit niemand zu oft abruft, zählen wir die Versuche %{minutes} Minuten lang im Arbeitsspeicher."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar could be read, but not compared with any date."
+msgstr "Der Kalender ließ sich lesen, aber für keinen Termin auswerten."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar could not be fetched. Check that it is the subscription address, not the address of the website. Calendars that can only be reached in your own network do not work."
+msgstr "Der Kalender ließ sich nicht abrufen. Prüfen Sie, ob es die Adresse des Abos ist, nicht die der Webseite. Kalender, die nur im eigenen Netz erreichbar sind, gehen nicht."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar is too large."
+msgstr "Der Kalender ist zu groß."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The controller is %{details}."
+msgstr "Verantwortlich ist %{details}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "The provider of your calendar sees that our server fetched the address, and when. It learns neither your name nor the poll from us. Our privacy policy names the service providers that run the server and the connection for us."
+msgstr "Der Anbieter Ihres Kalenders sieht, dass unser Server die Adresse abgerufen hat, und wann. Er erfährt von uns weder Ihren Namen noch die Umfrage. Unsere Datenschutzerklärung nennt die Dienstleister, die für uns den Server und die Verbindung betreiben."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "There is no calendar at this address."
+msgstr "Unter dieser Adresse liegt kein Kalender."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "There is no shared calendar at this address."
+msgstr "Unter dieser Adresse gibt es keinen freigegebenen Kalender."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "This can take a few seconds."
+msgstr "Das kann einige Sekunden dauern."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "This is not a subscription address. It starts with https:// or webcal://."
+msgstr "Das ist keine Abo-Adresse. Sie beginnt mit https:// oder webcal://."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Tick the consent first."
+msgstr "Kreuzen Sie zuerst die Einwilligung an."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "To compare, paste the address. To save, choose “Save answers” below."
+msgstr "Zum Vergleichen fügen Sie die Adresse ein. Zum Speichern wählen Sie unten „Antworten speichern“."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "We fetch your calendar once and compare it with the suggested dates. The whole calendar file is transferred, depending on the sharing also with titles, places and names. We only evaluate the details about times. The address, the calendar and the result are not stored. The organisers don’t see that you compared."
+msgstr "Wir rufen Ihren Kalender einmal ab und vergleichen ihn mit den vorgeschlagenen Terminen. Dabei wird die ganze Kalenderdatei übertragen, je nach Freigabe auch mit Titeln, Orten und Namen. Wir werten nur die Angaben zu den Zeiten aus. Die Adresse, der Kalender und das Ergebnis werden nicht gespeichert. Die Organisatoren sehen nicht, dass Sie verglichen haben."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "We show you whether something is already in your calendar on the suggested dates. The legal basis is your consent (Art. 6(1)(a) and Art. 9(2)(a) GDPR). It applies to this one fetch only. Withdrawing it does not affect what happened before. After the comparison we have nothing left that we would have to delete."
+msgstr "Wir zeigen Ihnen, ob an den vorgeschlagenen Terminen schon etwas in Ihrem Kalender steht. Grundlage ist Ihre Einwilligung (Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO). Sie gilt nur für diesen einen Abruf. Der Widerruf berührt nicht, was vorher geschehen ist. Nach dem Vergleich haben wir nichts mehr, was wir löschen müssten."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Where do I find the address?"
+msgstr "Wo finde ich die Adresse?"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Where we process data because of a legitimate interest, you can object at any time on grounds relating to your particular situation. Write to %{contact}."
+msgstr "Soweit wir Daten wegen eines berechtigten Interesses verarbeiten, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Schreiben Sie an %{contact}."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Who learns something."
+msgstr "Wer etwas erfährt."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Whole-day entries can be a holiday or just a birthday."
+msgstr "Ganztägige Einträge können Urlaub sein oder nur ein Geburtstag."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "You have the right of access, rectification, erasure, restriction of processing and data portability. You can complain to the supervisory authority: %{authority}."
+msgstr "Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Übertragbarkeit. Sie können sich bei der Aufsichtsbehörde beschweren: %{authority}."
+
+#: lib/keila_web/controllers/public_poll_controller.ex
+#, elixir-autogen, elixir-format
+msgid "Your answers have been saved. The calendar was not compared."
+msgstr "Ihre Antworten sind gespeichert. Der Kalender wurde nicht verglichen."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Your right to object."
+msgstr "Ihr Widerspruchsrecht."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "Your rights."
+msgstr "Ihre Rechte."
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "https://… or webcal://…"
+msgstr "https://… oder webcal://…"
+
+#: lib/keila_web/components/calendar_box.ex
+#, elixir-autogen, elixir-format
+msgid "iCloud on icloud.com/calendar: open the information of the calendar, switch on “Public Calendar” and copy the link. Everybody with the link can read the calendar."
+msgstr "iCloud auf icloud.com/calendar: Öffnen Sie die Informationen des Kalenders, schalten Sie „Öffentlicher Kalender“ ein und kopieren Sie den Link. Alle mit dem Link können den Kalender lesen."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Delete this poll? It goes to the trash."
+msgstr "Diese Umfrage löschen? Sie kommt in den Papierkorb."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Delete this poll with %{count} answer? The poll and the answer go to the trash."
+msgid_plural "Delete this poll with %{count} answers? The poll and the answers go to the trash."
+msgstr[0] "Diese Umfrage mit %{count} Antwort löschen? Die Umfrage und die Antwort kommen in den Papierkorb."
+msgstr[1] "Diese Umfrage mit %{count} Antworten löschen? Die Umfrage und die Antworten kommen in den Papierkorb."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Delete this poll with %{count} answer? The poll goes to the trash. The answer is deleted at once and cannot be restored."
+msgid_plural "Delete this poll with %{count} answers? The poll goes to the trash. The answers are deleted at once and cannot be restored."
+msgstr[0] "Diese Umfrage mit %{count} Antwort löschen? Die Umfrage kommt in den Papierkorb. Die Antwort wird sofort gelöscht und lässt sich nicht wiederherstellen."
+msgstr[1] "Diese Umfrage mit %{count} Antworten löschen? Die Umfrage kommt in den Papierkorb. Die Antworten werden sofort gelöscht und lassen sich nicht wiederherstellen."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "Remarks are deleted at once."
+msgstr "Bemerkungen werden sofort gelöscht."
+
+#: lib/keila_web/controllers/poll_controller.ex
+#, elixir-autogen, elixir-format
+msgid "The poll is in the trash."
+msgstr "Die Umfrage ist im Papierkorb."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "The names and the answers were deleted on %{date}. The numbers stay."
+msgstr "Die Namen und die Antworten wurden am %{date} gelöscht. Die Zahlen bleiben."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "The names and the answers are deleted after %{date}. The numbers stay."
+msgstr "Die Namen und die Antworten werden nach dem %{date} gelöscht. Die Zahlen bleiben."
+
+#: lib/keila_web/views/poll_view.ex
+#, elixir-autogen, elixir-format
+msgid "This anonymous poll has no end. Its answers are deleted %{count} month after you close it, not before."
+msgid_plural "This anonymous poll has no end. Its answers are deleted %{count} months after you close it, not before."
+msgstr[0] "Diese anonyme Umfrage hat kein Ende. Ihre Antworten werden erst %{count} Monat nach dem Schließen gelöscht, nicht vorher."
+msgstr[1] "Diese anonyme Umfrage hat kein Ende. Ihre Antworten werden erst %{count} Monate nach dem Schließen gelöscht, nicht vorher."

@@ -1,0 +1,23 @@
+<.card>
+  <h1 class="text-2xl font-bold">{dgettext("events", "Privacy notice")}</h1>
+  <p class="text-sm text-gray-600">{@poll.title}</p>
+  <%= for {heading, texts} <- @notice.second_level do %>
+    <h2 class="text-xl font-semibold">{heading}</h2>
+    <p :for={text <- texts}>{text}</p>
+  <% end %>
+  <p :if={@notice.policy_url}>
+    <a
+      href={@notice.policy_url}
+      class="underline inline-flex items-center min-h-[2.75rem]"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {dgettext("events", "Privacy policy of the organisation")}
+    </a>
+  </p>
+  <p>
+    <a href={@back} class="underline inline-flex items-center min-h-[2.75rem]">
+      {dgettext("polls", "Back to the poll")}
+    </a>
+  </p>
+</.card>

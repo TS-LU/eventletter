@@ -1,4 +1,4 @@
-<%!-- Eventletter: page "Backups", read-only (ADR 0020) --%>
+<%!-- Eventletter: page "Backups" (ADR 0020), download of the copy (ADR 0024) --%>
 <div class="container flex py-8 sm:py-11 sm:mb-4">
   <h1 class="text-2xl md:text-3xl text-gray-100">
     {dgettext("eventletter", "Backups")}
@@ -54,11 +54,116 @@
     <% end %>
   </section>
 
+  <section
+    :if={@download != :hidden}
+    id="backup-download"
+    class="flex flex-col gap-3 text-gray-300"
+  >
+    <h2 class="text-xl text-gray-100">{dgettext("eventletter", "Download the backup")}</h2>
+
+    <%= case @download do %>
+      <% {:ready, copy} -> %>
+        <p>
+          {dgettext("eventletter", "Copy from:")}
+          {local_datetime_tag(copy.made_at)} ({size(copy.size)})
+        </p>
+        <p :if={@status.download_copy == :failed} class="text-amber-400">
+          {dgettext(
+            "eventletter",
+            "The last run of the backup script could not make a new copy, so this one is older than the last backup. The messages of the script on the server say why."
+          )}
+        </p>
+        <p class="border border-amber-500 rounded p-4 text-sm">
+          {dgettext(
+            "eventletter",
+            "The file holds all data of this instance: contacts, replies, uploaded files, the password hashes of the accounts and the access data of your senders, including SMTP passwords. Keep it as safe as the server itself."
+          )}
+        </p>
+        <p>
+          {dgettext(
+            "eventletter",
+            "To open it you need the private key that belongs to the public key on the server. EventLetter does not know it, and your password does not open the file."
+          )}
+        </p>
+        <%= if @limit_reached? do %>
+          <p role="status" class="text-amber-400">
+            {dgettext(
+              "eventletter",
+              "The limit of %{count} downloads per hour is reached. Please try again later.",
+              count: @hourly_limit
+            )}
+          </p>
+          <p :if={@step_up_error} class="text-red-400" role="alert">{@step_up_error}</p>
+        <% else %>
+          <.form
+            for={@conn}
+            id="backup-download-form"
+            action={Routes.backup_path(@conn, :download)}
+            method="post"
+            class="max-w-md flex flex-col gap-4"
+          >
+            <p class="text-sm">
+              {dgettext(
+                "eventletter",
+                "All administrators get an email about every download. At most %{count} downloads per hour are possible.",
+                count: @hourly_limit
+              )}
+            </p>
+            <KeilaWeb.StepUp.fields user={@current_user} error={@step_up_error} />
+            <button class="button button--cta button--large w-full sm:w-auto sm:self-start justify-center">
+              {dgettext("eventletter", "Download the encrypted backup")}
+            </button>
+            <p class="text-sm">
+              {dgettext(
+                "eventletter",
+                "The download appears in the list after you reload the page."
+              )}
+            </p>
+          </.form>
+        <% end %>
+      <% :missing -> %>
+        <p>
+          {dgettext(
+            "eventletter",
+            "There is no copy to download. The last run of the backup script could not make one. Its messages on the server say why."
+          )}
+        </p>
+    <% end %>
+  </section>
+
+  <section
+    :if={@download != :hidden or @entries != []}
+    id="backup-downloads"
+    class="flex flex-col gap-2 text-gray-300"
+  >
+    <h2 class="text-xl text-gray-100">
+      {dgettext("eventletter", "Recent downloads and attempts")}
+    </h2>
+    <p :if={@entries == []}>{dgettext("eventletter", "No download yet.")}</p>
+    <ul :if={@entries != []} class="flex flex-col gap-2">
+      <li :for={entry <- @entries} class="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-3">
+        <span>{local_datetime_tag(entry.inserted_at)}</span>
+        <span class="break-all">{entry.user_email}</span>
+        <span>{result_title(entry.result)}</span>
+      </li>
+    </ul>
+    <p class="text-sm">
+      {dgettext("eventletter", "Entries are deleted after %{count} months.", count: @keep_months)}
+    </p>
+  </section>
+
   <p class="text-gray-300">
-    {dgettext(
-      "eventletter",
-      "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
-    )}
+    <%= if @download == :hidden do %>
+      {dgettext(
+        "eventletter",
+        "This page only shows whether the automatic backup worked. Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+      )}
+    <% else %>
+      {dgettext(
+        "eventletter",
+        "Backups are made on the server and restored there by its administrator, not in EventLetter. The guide is in the file docs/backup.md of the project."
+      )}
+    <% end %>
   </p>
 
   <section class="flex flex-col gap-2 text-gray-300" id="backups-yourself">

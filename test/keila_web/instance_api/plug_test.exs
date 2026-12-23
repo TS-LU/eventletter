@@ -112,6 +112,16 @@ defmodule KeilaWeb.InstanceApi.PlugTest do
     refute request(key, headers: other).halted
   end
 
+  test "wrong keys from one IPv6 network count together", %{key: key} do
+    from = fn ip -> [{"x-forwarded-proto", "https"}, {"x-forwarded-for", ip}] end
+
+    for n <- 1..20,
+        do: assert(request("eli_wrong", headers: from.("2001:db8:0:1::#{n}")).status == 401)
+
+    assert request(key, headers: from.("2001:db8:0:1:ffff::1")).status == 429
+    refute request(key, headers: from.("2001:db8:0:2::1")).halted
+  end
+
   test "an instance key opens no project interface", %{conn: conn, key: key} do
     conn =
       conn

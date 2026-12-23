@@ -1,7 +1,8 @@
 defmodule Keila.Operations.NoticeWorker do
   @moduledoc """
   Tells the administrators of the instance that sending was held or released,
-  or that maintenance started or ended (ADR 0036). The email has no contents of the instance.
+  or that maintenance started or ended (ADR 0036), or that the backup was
+  downloaded (ADR 0024). The email has no contents of the instance.
   """
 
   use Oban.Worker, queue: :system_mailer, max_attempts: 5
@@ -9,7 +10,7 @@ defmodule Keila.Operations.NoticeWorker do
   import Swoosh.Email, except: [new: 0, new: 1]
 
   @impl true
-  def perform(%Oban.Job{args: %{"user_id" => user_id, "kind" => kind}}) do
+  def perform(%Oban.Job{args: %{"user_id" => user_id, "kind" => kind} = args}) do
     case Keila.Auth.get_user(user_id) do
       nil ->
         {:cancel, :user_not_found}
@@ -20,7 +21,7 @@ defmodule Keila.Operations.NoticeWorker do
         Swoosh.Email.new()
         |> to(user.email)
         |> subject(subject_of(kind))
-        |> text_body(body_of(kind))
+        |> text_body(body_of(kind, args))
         |> from({"EventLetter", from_email()})
         |> Keila.Mailer.deliver!(config())
 
@@ -33,6 +34,22 @@ defmodule Keila.Operations.NoticeWorker do
 
   defp subject_of("maintenance_on"), do: dgettext("eventletter", "Maintenance started")
   defp subject_of("maintenance_off"), do: dgettext("eventletter", "Maintenance ended")
+
+  defp subject_of("backup_downloaded"),
+    do: dgettext("eventletter", "The backup was downloaded")
+
+  defp body_of("backup_downloaded", %{"by" => by, "at" => at}) do
+    {:ok, at, _} = DateTime.from_iso8601(at)
+
+    dgettext(
+      "eventletter",
+      "The encrypted backup of this instance was downloaded by %{email} on %{time} (UTC). The file can only be opened with the private key that belongs to the public key on the server. If this download was not expected, change the password of that account and check the page \"Backups\".",
+      email: by,
+      time: Calendar.strftime(at, "%d.%m.%Y %H:%M")
+    )
+  end
+
+  defp body_of(kind, _args), do: body_of(kind)
 
   defp body_of("maintenance_on"),
     do:

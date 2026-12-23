@@ -39,18 +39,24 @@ defmodule Keila.Mailings.TransactionalMessage do
   will be taken from the template if they're not specified.
 
   When credits are enabled, consumes one credit per message.
+
+  With the option `private: true` (Eventletter), `recipient_email` is not
+  looked up among the contacts and the message stays out of the query log. For
+  people who are no contacts and must not be linked to one.
   """
-  @spec deliver(Project.id(), map()) :: {:ok, Message.t()} | {:error, error()}
-  def deliver(project_id, params) do
+  @spec deliver(Project.id(), map(), keyword()) :: {:ok, Message.t()} | {:error, error()}
+  def deliver(project_id, params, opts \\ []) do
+    private? = Keyword.get(opts, :private, false)
+
     with {:ok, request} <- cast_request(params),
-         {:ok, request} <- load_assocs(project_id, request),
+         {:ok, request} <- load_assocs(project_id, request, private?),
          :ok <- ensure_account_active(project_id),
          %{valid?: true} = output <- Renderer.render(to_input(request)),
          :ok <- maybe_consume_credits(project_id, request) do
       project_id
       |> message_attrs(request, output)
       |> Message.changeset()
-      |> Repo.insert()
+      |> Repo.insert(if(private?, do: [log: false], else: []))
     else
       %{valid?: false} = output -> {:error, {:rendering_failed, output.errors}}
       error -> error
@@ -80,11 +86,11 @@ defmodule Keila.Mailings.TransactionalMessage do
 
   # Loads the referenced sender, template, and contact into the cast Request's
   # virtual fields, defaulting the subject.
-  defp load_assocs(project_id, %Request{email: %Email{} = email} = request) do
+  defp load_assocs(project_id, %Request{email: %Email{} = email} = request, private? \\ false) do
     with {:ok, sender} <- get_sender(project_id, request.sender_id),
          {:ok, template} <- get_template(project_id, email.template_id),
          {:ok, subject} <- get_subject(request, template),
-         {:ok, recipient} <- get_recipient(project_id, request) do
+         {:ok, recipient} <- get_recipient(project_id, request, private?) do
       {:ok,
        %Request{
          request
@@ -121,7 +127,11 @@ defmodule Keila.Mailings.TransactionalMessage do
 
   defp get_subject(_request, _template), do: {:error, :no_subject}
 
-  defp get_recipient(project_id, %Request{} = request) do
+  # Eventletter: the address belongs to no contact, also if one has the same
+  defp get_recipient(_project_id, %Request{} = request, true),
+    do: {:ok, Map.take(request, [:contact, :recipient_email, :recipient_name])}
+
+  defp get_recipient(project_id, %Request{} = request, false) do
     with {:ok, contact} <- get_contact(project_id, request) do
       email = request.recipient_email || (contact && contact.email)
       name = request.recipient_name || (contact && Contacts.display_name(contact))

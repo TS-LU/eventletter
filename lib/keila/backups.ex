@@ -4,9 +4,9 @@ defmodule Keila.Backups do
 
   The application does not make backups. The script `ops/backup.sh` runs
   outside of it, for example from cron, and writes a small status file after
-  every run. This module only reads that file, so the page "Backups" is
-  read-only and the application needs no access to the database dump or to
-  the backup target.
+  every run. This module only reads that file, so the application needs no
+  access to the database dump or to the backup target. The encrypted copy for
+  the download is a matter of `Keila.BackupDownload` (ADR 0024).
 
   The path of the file is set with the environment variable
   `BACKUP_STATUS_FILE`.
@@ -22,6 +22,7 @@ defmodule Keila.Backups do
           finished_at: DateTime.t() | nil,
           database_bytes: non_neg_integer() | nil,
           uploads_bytes: non_neg_integer() | nil,
+          download_copy: :off | :ok | :failed,
           message: String.t() | nil
         }
 
@@ -79,6 +80,7 @@ defmodule Keila.Backups do
       finished_at: finished_at,
       database_bytes: bytes(data["database_bytes"]),
       uploads_bytes: bytes(data["uploads_bytes"]),
+      download_copy: download_copy(data["download_copy"]),
       message: message(data["message"])
     }
   end
@@ -89,8 +91,14 @@ defmodule Keila.Backups do
       finished_at: nil,
       database_bytes: nil,
       uploads_bytes: nil,
+      download_copy: :off,
       message: nil
     }
+
+  # What the script says about the encrypted copy for the download (ADR 0024).
+  defp download_copy("ok"), do: :ok
+  defp download_copy("failed"), do: :failed
+  defp download_copy(_), do: :off
 
   defp parse_time(value) when is_binary(value) do
     case DateTime.from_iso8601(value) do

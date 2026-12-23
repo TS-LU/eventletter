@@ -1,0 +1,127 @@
+<.card>
+  <h1 class="text-2xl font-bold">
+    {dgettext("polls", "Your answer: %{title}", title: @poll.title)}
+  </h1>
+
+  <p
+    :if={@message in [:saved, :changed]}
+    id="message"
+    tabindex="-1"
+    class="p-3 bg-green-100 rounded font-semibold"
+    role="status"
+  >
+    <span aria-hidden="true">✓</span>
+    {if @message == :saved,
+      do: dgettext("polls", "Thank you, your answer is saved."),
+      else: dgettext("polls", "Your changes are saved.")}
+  </p>
+  <p
+    :if={@message == :already_sent}
+    id="message"
+    tabindex="-1"
+    class="p-3 bg-amber-100 rounded"
+    role="alert"
+  >
+    {dgettext("polls", "This answer is already saved. Changes from this form were not applied.")}
+  </p>
+  <%!-- The same for every address: nobody learns here whether it exists. --%>
+  <p :if={@email_hint?} class="p-3 bg-gray-100 rounded" id="open-poll-email-hint">
+    {dgettext(
+      "polls",
+      "If the address is correct, you get an email shortly. Please open the link in it and confirm that the answer is yours, otherwise we delete the address after %{count} hours.",
+      count: Keila.Polls.Open.unconfirmed_address_hours()
+    )}
+  </p>
+  <p
+    :if={@message == :confirmed}
+    id="message"
+    tabindex="-1"
+    class="p-3 bg-green-100 rounded font-semibold"
+    role="status"
+  >
+    <span aria-hidden="true">✓</span>
+    {if @response.wants_date,
+      do: dgettext("polls", "Thank you. We send you an email once the date is fixed."),
+      else:
+        dgettext(
+          "polls",
+          "Thank you. We have deleted your address, because it is no longer needed."
+        )}
+  </p>
+  <.error_box :if={@message == :not_saved} error={:not_saved} />
+
+  <.fixed_date poll={@poll} />
+
+  <p :if={@ended?} class="p-3 bg-gray-100 rounded">
+    {dgettext(
+      "polls",
+      "This poll has ended. You cannot change your answer any more, but you can still delete it."
+    )}
+  </p>
+  <p :if={not @ended? and not @can_change?} class="p-3 bg-gray-100 rounded">
+    {dgettext(
+      "polls",
+      "This poll is not available at the moment. You cannot change your answer, but you can delete it."
+    )}
+  </p>
+
+  <.personal_link url={@url} />
+  <div class="flex flex-col gap-2">
+    <p :if={@can_change?}>
+      {if @settings.retention_days == 0,
+        do:
+          dgettext("polls", "With this link you can change or delete your answer until %{date}.",
+            date: end_text(@poll)
+          ),
+        else:
+          dgettext(
+            "polls",
+            "With this link you can change your answer until %{date} and still delete it after that.",
+            date: end_text(@poll)
+          )}
+    </p>
+    <p>
+      {dgettext("polls", "We delete all answers on %{date}.",
+        date: deletion_text(@poll, @settings)
+      )}
+    </p>
+    <p>
+      {dgettext(
+        "polls",
+        "Whoever has this link can open, change and delete your answer. Please keep it private."
+      )}
+    </p>
+  </div>
+
+  <.own_answers poll={@poll} response={@response} />
+
+  <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+    <a
+      :if={@can_change?}
+      href={Routes.public_open_poll_path(@conn, :edit)}
+      class="button button--cta min-h-12 justify-center"
+    >
+      {dgettext("polls", "Change answer")}
+    </a>
+    <a
+      href={Routes.public_open_poll_path(@conn, :confirm_delete)}
+      class="button min-h-12 justify-center"
+    >
+      {dgettext("polls", "Delete answer")}
+    </a>
+    <a :if={@new_answer_path} href={@new_answer_path} class="button min-h-12 justify-center">
+      {dgettext("polls", "Enter another answer")}
+    </a>
+  </div>
+
+  <p>
+    <a
+      href={Routes.public_open_poll_path(@conn, :own_privacy)}
+      class="underline inline-flex items-center min-h-[2.75rem] text-sm"
+    >
+      {dgettext("events", "Privacy notice")}
+    </a>
+  </p>
+</.card>
+<script defer src={Routes.static_path(@conn, "/js/copy-link.js")}>
+</script>

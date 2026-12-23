@@ -13,7 +13,7 @@
 </div>
 
 <div
-  class="container grid gap-8 lg:grid-cols-2 max-w-5xl"
+  class="container grid grid-cols-1 gap-8 lg:grid-cols-2 max-w-5xl"
   x-data={"{
     accent: #{Jason.encode!(theme.accent_color)},
     dark: #{Jason.encode!(theme.accent_dark_color)},
@@ -89,12 +89,12 @@
       )}
     </p>
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="form-row">
         {label(f, :heading_font, dgettext("eventletter", "Font for headings"))}
         <%= with_validation(f, :heading_font) do %>
           {select(f, :heading_font, font_options(),
-            class: "text-black",
+            class: "text-black w-full",
             "x-on:change": "heading = $event.target.value || heading"
           )}
         <% end %>
@@ -103,7 +103,7 @@
         {label(f, :body_font, dgettext("eventletter", "Font for text"))}
         <%= with_validation(f, :body_font) do %>
           {select(f, :body_font, font_options(),
-            class: "text-black",
+            class: "text-black w-full",
             "x-on:change": "body = $event.target.value || body"
           )}
         <% end %>

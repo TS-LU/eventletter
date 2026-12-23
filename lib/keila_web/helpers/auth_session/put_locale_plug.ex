@@ -10,6 +10,8 @@ defmodule KeilaWeb.PutLocalePlug do
   `?lang=lb`, session). A browser that asks for Luxembourgish first and German
   or French next gets German or French, because most screens have no
   Luxembourgish texts yet.
+
+  Eventletter: pages without a session use the plug with `session: false`.
   """
 
   @explicit_only ["lb"]
@@ -17,21 +19,23 @@ defmodule KeilaWeb.PutLocalePlug do
   alias Keila.Auth.User
 
   @spec init(list()) :: list()
-  def init(_), do: []
+  def init(opts), do: opts
 
   @spec call(Plug.Conn.t(), list()) :: Plug.Conn.t()
-  def call(conn, _opts) do
+  def call(conn, opts) do
     case conn.assigns[:current_user] do
       %User{locale: locale} when is_binary(locale) ->
         put_locale(locale)
         conn
 
       _other ->
-        put_locale_from_session(conn)
+        put_locale_from_session(conn, Keyword.get(opts, :session, true))
     end
   end
 
-  defp put_locale(locale) do
+  @doc "Uses `locale` for this request if the interface has it."
+  @spec put_locale(String.t() | nil) :: :ok | :error
+  def put_locale(locale) do
     locales = Application.get_env(:keila, KeilaWeb.Gettext) |> Keyword.fetch!(:locales)
 
     if locale in locales do
@@ -42,16 +46,16 @@ defmodule KeilaWeb.PutLocalePlug do
     end
   end
 
-  defp put_locale_from_session(conn) do
+  defp put_locale_from_session(conn, session?) do
     param_locale = conn.query_params["lang"]
-    session_locale = Plug.Conn.get_session(conn, :locale)
+    session_locale = if session?, do: Plug.Conn.get_session(conn, :locale)
     header_locales = get_header_locales(conn)
 
     locale =
       [param_locale, session_locale | header_locales]
       |> Enum.find(fn locale -> put_locale(locale) == :ok end)
 
-    if not is_nil(param_locale) and param_locale == locale do
+    if session? and not is_nil(param_locale) and param_locale == locale do
       Plug.Conn.put_session(conn, :locale, locale)
     else
       conn

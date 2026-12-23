@@ -22,15 +22,15 @@ msgstr "Clé d'accès ajoutée"
 msgid ""
 "Hello,\n"
 "\n"
-"a passkey was just added to your account %{email}. You can now confirm your sign-in with it.\n"
+"a passkey was just added to your account %{email}. You can now confirm your sign-in with it. If your device allows it, the passkey also signs in without your password.\n"
 "\n"
-"If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.\n"
+"If you did not do this, remove the passkey in your account settings, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 "Bonjour,\n"
 "\n"
-"une clé d'accès vient d'être ajoutée à votre compte %{email}. Vous pouvez désormais confirmer votre connexion avec elle.\n"
+"une clé d'accès vient d'être ajoutée à votre compte %{email}. Vous pouvez désormais confirmer votre connexion avec elle. Si votre appareil le permet, la clé d'accès connecte aussi sans votre mot de passe.\n"
 "\n"
-"Si ce n'était pas vous, changez immédiatement votre mot de passe, supprimez la clé d'accès dans les paramètres du compte et contactez l'administrateur de votre instance.\n"
+"Si ce n'était pas vous, retirez la clé d'accès dans les paramètres de votre compte, changez immédiatement votre mot de passe et contactez l'administration de votre instance.\n"
 
 msgid "Passkey removed"
 msgstr "Clé d'accès supprimée"
@@ -51,8 +51,8 @@ msgstr ""
 msgid "Passkeys"
 msgstr "Clés d'accès"
 
-msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
-msgstr "Une clé d'accès confirme votre connexion par empreinte digitale, visage ou code PIN de l'appareil. Après le mot de passe, vous pouvez choisir une clé d'accès au lieu d'un code. Conservez vos codes de récupération et ajoutez une deuxième clé d'accès ou une clé synchronisée par votre appareil."
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. With it you can sign in without email address and password, or choose it instead of the code after your password. Password and code keep working. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+msgstr "Une clé d'accès confirme votre connexion avec votre empreinte, votre visage ou le code de l'appareil. Elle permet de vous connecter sans adresse e-mail ni mot de passe, ou de la choisir à la place du code après le mot de passe. Le mot de passe et le code continuent de fonctionner. Conservez vos codes de secours et ajoutez une deuxième clé d'accès ou une clé que votre appareil synchronise."
 
 msgid "Added %{date}"
 msgstr "Ajoutée le %{date}"
@@ -120,3 +120,44 @@ msgstr "Confirmer avec une clé d'accès"
 msgid "Or enter a code from your authenticator app:"
 msgstr "Ou saisissez un code de votre application d'authentification :"
 
+msgid "To use an older passkey without a password, remove it and add it again."
+msgstr "Pour utiliser une ancienne clé d'accès sans mot de passe, supprimez-la et ajoutez-la à nouveau."
+
+msgid "Can sign in without a password"
+msgstr "Connexion sans mot de passe possible"
+
+msgid "Only as a second step"
+msgstr "Uniquement comme deuxième étape"
+
+msgid "The passkey was not confirmed. Try again or sign in with your password."
+msgstr "La clé d'accès n'a pas été confirmée. Réessayez ou connectez-vous avec votre mot de passe."
+
+msgid "You cannot sign in here with this passkey. Use your password."
+msgstr "Cette clé d'accès ne permet pas de se connecter ici. Utilisez votre mot de passe."
+
+msgid "This passkey only works as a second step. Sign in with your password."
+msgstr "Cette clé d'accès sert uniquement de deuxième étape. Connectez-vous avec votre mot de passe."
+
+msgid "Something went wrong. Reload the page or sign in with your password."
+msgstr "Une erreur s'est produite. Rechargez la page ou connectez-vous avec votre mot de passe."
+
+msgid "or"
+msgstr "ou"
+
+msgid "Sign in with a passkey"
+msgstr "Se connecter avec une clé d'accès"
+
+#: lib/keila_web/components/passkey_sign_in.ex
+#, elixir-autogen, elixir-format
+msgid "Passkeys that sign in without your password"
+msgstr "Clés d'accès qui connectent sans mot de passe"
+
+#: lib/keila_web/components/passkey_sign_in.ex
+#, elixir-autogen, elixir-format
+msgid "A new password does not remove them. Remove every passkey that you do not recognise."
+msgstr "Un nouveau mot de passe ne les supprime pas. Supprimez toute clé d'accès que vous ne reconnaissez pas."
+
+#: lib/keila_web/controllers/passkey_sign_in_controller.ex
+#, elixir-autogen, elixir-format
+msgid "This list is no longer available. Sign in to manage your passkeys."
+msgstr "Cette liste n'est plus disponible. Connectez-vous pour gérer vos clés d'accès."

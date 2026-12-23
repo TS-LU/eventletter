@@ -1,0 +1,75 @@
+/* Dialogs for inserting an event or a poll into a newsletter. Plain nested CSS; the
+   pipeline has no Sass. */
+
+.insert-block-dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: rgb(var(--gray-900));
+  color: rgb(var(--gray-50));
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .insert-block-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding: 1.25rem;
+  }
+
+  .insert-block-dialog__body > * {
+    flex-shrink: 0;
+  }
+
+  .insert-block-dialog__body > .insert-block-dialog__list {
+    flex: 0 1 auto;
+    min-height: 6rem;
+    overflow-y: auto;
+  }
+
+  .insert-block-dialog__entry {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.75rem;
+    border-top: 1px solid rgb(var(--gray-700));
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .insert-block-dialog__entry:hover,
+  .insert-block-dialog__entry:focus-visible {
+    background: rgb(var(--gray-800));
+  }
+
+  .insert-block-dialog__entry:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .insert-block-dialog__note {
+    font-size: 0.875rem;
+    color: rgb(var(--gray-300));
+  }
+}
+
+@media (min-width: 640px) {
+  .insert-block-dialog {
+    max-width: 32rem;
+    border-radius: 0.5rem;
+
+    .insert-block-dialog__body {
+      max-height: 85vh;
+      padding: 1.5rem;
+    }
+  }
+}

@@ -27,15 +27,15 @@ Everything runs on your own server.
 
 **Deutsch:** EventLetter verschickt Einladungen, sammelt Zusagen, findet
 Termine und versendet den Newsletter für Vereine, Firmen und Teams. Die Oberfläche gibt es auf
-Deutsch, die Seiten für Mitglieder auch auf Luxemburgisch. Die Anleitungen in
+Deutsch und Luxemburgisch (der visuelle Editor bleibt für Luxemburgisch englisch). Die Anleitungen in
 [docs](docs/README.md) sind auf Englisch.
 
 **Français :** EventLetter envoie les invitations, recueille les réponses,
 trouve des dates et envoie la newsletter des associations, des entreprises et des équipes. L’interface existe
-en français, les pages pour les membres aussi en luxembourgeois. Les guides
+en français et en luxembourgeois (l’éditeur visuel reste en anglais pour le luxembourgeois). Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.6. The data model can still
+> **Status:** in active use by a club, version 0.7. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
 
@@ -77,12 +77,16 @@ Keila's newsletter features.
 | [Campaign and event templates](#campaign-and-event-templates) | – | ✓ |
 | [Layouts without HTML](#layouts-without-html) | – | ✓ |
 | [PDF attachments](#pdf-attachments) for campaigns and events | – | ✓ |
+| [Events and polls inserted into newsletters](#events-and-polls-in-the-newsletter), placeholders for the name | – | ✓ |
+| Overview of sender, recipients and content before a newsletter is sent | – | ✓ |
+| Search across events, polls and campaigns of a project | – | ✓ |
+| [Two-factor sign-in and passkeys](#two-factor-sign-in-and-passkeys) | – | ✓ |
 | [Preview, test email and check before sending](#preview-test-email-and-check-before-sending) for event emails | – | ✓ |
 | [Send to more recipients](#send-to-more-recipients) after a campaign went out | – | ✓ |
 | Segment and number of recipients in the campaign list | – | ✓ |
 | [Copy a campaign through the API](#copy-a-campaign-through-the-api) | – | ✓ |
 | [Create and update events through the API](#create-and-update-events-through-the-api) | – | ✓ |
-| [All screens in German and French, public pages also in Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
+| [All screens in German, French and Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
 | [Logo, colours, fonts and name from the configuration](#your-own-look) | – | ✓ |
 
 ### A start page built around your tasks
@@ -110,8 +114,9 @@ Until the evening itself nobody knows how many chairs are needed.
 **With EventLetter:** every member gets a personal link and replies with one
 click, without an account. You see at once who comes, who does not and who
 has not answered yet. Reminders go out on their own, the entry code of the
-room travels with the invitation, and on the day you print the attendance
-list.
+room travels with the invitation, and every email about the event carries a
+calendar file. On the day, the start page leads to the attendance list, to tick
+on a phone or print.
 
 ![Event page with the replies of the invited members](docs/images/event.png)
 
@@ -129,7 +134,11 @@ chains, and in the end someone still counts the answers by hand.
 or no on their phone, again without an account. The best date is
 highlighted in one grid. Fix it with one click: everyone gets the date with
 a calendar entry, and the event is already prepared. For a meeting online, the
-link goes into the invitation and the calendar entry.
+link goes into the invitation and the calendar entry. If the people are not in
+your contacts, a date poll can be open: one link to pass on, a name or
+initials, and the answers are deleted after the poll ([guide](docs/polls.md#open-date-polls)). Where the operator
+switches it on, members can also compare the dates with their own calendar, with
+their consent and without anything of it being stored.
 
 | | |
 |---|---|
@@ -158,6 +167,17 @@ with a live preview. No HTML needed.
 
 ![New layout without HTML](docs/images/layout.png)
 
+### Events and polls in the newsletter
+
+**The usual way:** the date of the general assembly and the question about the
+summer party are typed into the newsletter again, and `Dear ,` reaches those
+whose first name is missing.
+
+**With EventLetter:** **Insert an event** or **Insert a poll** adds it as
+finished text, and buttons under the subject put in the first name, the full
+name or the email address. If an event or poll changes afterwards, EventLetter
+says so before the newsletter is sent.
+
 ### PDF attachments
 
 **The usual way:** the agenda, the minutes or the registration form have to be
@@ -178,6 +198,11 @@ member, and a correction email follows.
 phone, send it to yourself first, and a check tells you how many people get
 it and what looks wrong, such as a missing sender or a date in the past.
 Mistakes are found before the whole club sees them.
+
+A newsletter shows an overview before it is sent or scheduled: sender,
+recipients and who of the group is left out, subject, content, attachments and
+time. If something shown there changes in the meantime, nothing is sent until
+the changed lines have been confirmed.
 
 ![Email preview with test email](docs/images/email-preview.png)
 
@@ -208,22 +233,27 @@ and typed in a second time for the invitations.
 date through the REST API. They arrive as drafts, nothing is sent: the
 organiser checks and sends in the web interface. Guide: [docs/api.md](docs/api.md).
 
-### Two-factor sign-in
+### Two-factor sign-in and passkeys
 
 **The usual way:** board members reuse passwords, and whoever knows one can
 read the member list and write to every member.
 
-**With EventLetter:** each user can turn on a code from an authenticator app
-as a second step after the password, with recovery codes for a lost phone.
-Guide: [docs/two-factor.md](docs/two-factor.md).
+**With EventLetter:** each user can turn on a second step after the password,
+a code from an authenticator app or a passkey (fingerprint, face or device
+PIN), with recovery codes for a lost phone that can be saved as a PDF. A
+passkey that the device stores
+can also sign in on its own, without email address and password. Guide:
+[docs/two-factor.md](docs/two-factor.md).
 
 ### Languages
 
 **The usual way:** members speak Luxembourgish, German or French, and not all
 board members are at ease with English screens.
 
-**With EventLetter:** every screen is in English, German and French. The
-pages and emails members see are also in Luxembourgish.
+**With EventLetter:** every screen is in English, German, French and
+Luxembourgish, and so are the pages and emails members see. Only the visual
+email editor and its fill-in view stay in English for Luxembourgish, and the
+notes about a new version appear in German.
 
 ### Your own look
 
@@ -260,7 +290,7 @@ Then put a reverse proxy with TLS in front of it. The step-by-step guide is in
 | For | Read |
 |---|---|
 | Administrators | [Installation](docs/installation.md) · [Installation with Plesk](docs/installation-plesk.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Instance keys](docs/admin-api.md) · [Two-factor sign-in](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Roles](docs/roles.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
+| Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Instance keys](docs/admin-api.md) · [Two-factor sign-in and passkeys](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Roles](docs/roles.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
 | Contributors | [Contributing](CONTRIBUTING.md) · [Development setup](docs/development.md) · [Architecture decisions](docs/adr/README.md) · [Working with upstream Keila](docs/upstream.md) |
 | Everyone | [Features](docs/features.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |
 

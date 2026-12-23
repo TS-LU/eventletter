@@ -51,10 +51,12 @@
           {text_input(f, :subject,
             placeholder:
               dgettext("eventletter", "Subject of the campaign, e.g. Invitation [DATE]"),
-            class: "text-black flex-grow"
+            class: "text-black flex-grow",
+            data_insert_target: true
           )}
         <% end %>
       </div>
+      <KeilaWeb.PlaceholderButtons.placeholder_buttons />
 
       <% settings = Ecto.Changeset.get_field(@changeset, :settings) %>
       <.live_component

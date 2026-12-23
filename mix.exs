@@ -4,7 +4,7 @@ defmodule Keila.MixProject do
   def project do
     [
       app: :keila,
-      version: "0.6.0",
+      version: "0.7.0",
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
@@ -83,6 +83,10 @@ defmodule Keila.MixProject do
       {:hashids, "~> 2.1"},
       {:argon2_elixir, "~> 2.3"},
       {:req, "~> 0.5"},
+      # Eventletter: fetches from outside addresses (ADR 0038)
+      {:mint, "~> 1.12"},
+      # Eventletter: recurring entries of calendars (ADR 0038)
+      {:ical, "== 3.2.2"},
       {:nimble_csv, "~> 1.3.1"},
       {:nimble_parsec, "~> 1.4"},
       {:oban, "~> 2.24"},

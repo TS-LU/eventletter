@@ -136,7 +136,10 @@ defmodule KeilaWeb.PublicRegistrationController do
 
     ip_ok? =
       is_nil(ip) or
-        match?({:ok, _}, ExRated.check_rate("event-register:" <> ip, @hour, @per_ip_hour))
+        match?(
+          {:ok, _},
+          ExRated.check_rate("event-register:" <> LoginBrake.network(ip), @hour, @per_ip_hour)
+        )
 
     if ip_ok? and PublicLinks.within_limits?(nil) do
       conn

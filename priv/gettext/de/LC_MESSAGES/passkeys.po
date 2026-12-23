@@ -22,15 +22,15 @@ msgstr "Passkey hinzugefügt"
 msgid ""
 "Hello,\n"
 "\n"
-"a passkey was just added to your account %{email}. You can now confirm your sign-in with it.\n"
+"a passkey was just added to your account %{email}. You can now confirm your sign-in with it. If your device allows it, the passkey also signs in without your password.\n"
 "\n"
-"If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.\n"
+"If you did not do this, remove the passkey in your account settings, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 "Hallo,\n"
 "\n"
-"zu deinem Konto %{email} wurde gerade ein Passkey hinzugefügt. Damit kannst du jetzt deine Anmeldung bestätigen.\n"
+"zu deinem Konto %{email} wurde gerade ein Passkey hinzugefügt. Damit kannst du jetzt deine Anmeldung bestätigen. Wenn dein Gerät es erlaubt, meldet der Passkey auch ohne dein Passwort an.\n"
 "\n"
-"Wenn du das nicht warst, ändere sofort dein Passwort, entferne den Passkey in den Kontoeinstellungen und melde dich bei der Administration deiner Instanz.\n"
+"Wenn du das nicht warst, entferne den Passkey in den Kontoeinstellungen, ändere sofort dein Passwort und melde dich bei der Administration deiner Instanz.\n"
 
 msgid "Passkey removed"
 msgstr "Passkey entfernt"
@@ -51,8 +51,8 @@ msgstr ""
 msgid "Passkeys"
 msgstr "Passkeys"
 
-msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
-msgstr "Ein Passkey bestätigt deine Anmeldung per Fingerabdruck, Gesicht oder Geräte-PIN. Nach dem Passwort kannst du statt eines Codes einen Passkey wählen. Bewahre deine Wiederherstellungscodes auf und füge einen zweiten Passkey hinzu oder einen, den dein Gerät synchronisiert."
+msgid "A passkey confirms your sign-in with your fingerprint, face or device PIN. With it you can sign in without email address and password, or choose it instead of the code after your password. Password and code keep working. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+msgstr "Ein Passkey bestätigt deine Anmeldung per Fingerabdruck, Gesicht oder Geräte-PIN. Damit kannst du dich ohne E-Mail-Adresse und Passwort anmelden oder ihn nach dem Passwort statt eines Codes wählen. Passwort und Code funktionieren weiterhin. Bewahre deine Wiederherstellungscodes auf und füge einen zweiten Passkey hinzu oder einen, den dein Gerät synchronisiert."
 
 msgid "Added %{date}"
 msgstr "Hinzugefügt am %{date}"
@@ -120,3 +120,44 @@ msgstr "Mit einem Passkey bestätigen"
 msgid "Or enter a code from your authenticator app:"
 msgstr "Oder gib einen Code aus deiner Authenticator-App ein:"
 
+msgid "To use an older passkey without a password, remove it and add it again."
+msgstr "Damit ein älterer Passkey ohne Passwort funktioniert, entferne ihn und füge ihn neu hinzu."
+
+msgid "Can sign in without a password"
+msgstr "Anmelden ohne Passwort möglich"
+
+msgid "Only as a second step"
+msgstr "Nur als zweiter Schritt"
+
+msgid "The passkey was not confirmed. Try again or sign in with your password."
+msgstr "Der Passkey wurde nicht bestätigt. Versuche es noch einmal oder melde dich mit deinem Passwort an."
+
+msgid "You cannot sign in here with this passkey. Use your password."
+msgstr "Mit diesem Passkey kannst du dich hier nicht anmelden. Nimm dein Passwort."
+
+msgid "This passkey only works as a second step. Sign in with your password."
+msgstr "Dieser Passkey gilt nur als zweiter Schritt. Melde dich mit deinem Passwort an."
+
+msgid "Something went wrong. Reload the page or sign in with your password."
+msgstr "Etwas ist schiefgelaufen. Lade die Seite neu oder melde dich mit deinem Passwort an."
+
+msgid "or"
+msgstr "oder"
+
+msgid "Sign in with a passkey"
+msgstr "Mit Passkey anmelden"
+
+#: lib/keila_web/components/passkey_sign_in.ex
+#, elixir-autogen, elixir-format
+msgid "Passkeys that sign in without your password"
+msgstr "Passkeys, die ohne Passwort anmelden"
+
+#: lib/keila_web/components/passkey_sign_in.ex
+#, elixir-autogen, elixir-format
+msgid "A new password does not remove them. Remove every passkey that you do not recognise."
+msgstr "Ein neues Passwort entfernt sie nicht. Entferne jeden Passkey, den du nicht kennst."
+
+#: lib/keila_web/controllers/passkey_sign_in_controller.ex
+#, elixir-autogen, elixir-format
+msgid "This list is no longer available. Sign in to manage your passkeys."
+msgstr "Diese Liste ist nicht mehr verfügbar. Melde dich an, um deine Passkeys zu verwalten."

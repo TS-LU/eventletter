@@ -10,6 +10,8 @@ import grapesjsDe from "grapesjs/locale/de.mjs"
 import grapesjsFr from "grapesjs/locale/fr.mjs"
 import mjml2html from "mjml-browser"
 import "grapesjs/dist/css/grapes.min.css"
+import { wordsOf } from "./editor/block-position.js"
+import { isFooter, keepFooterLast } from "./editor/footer.js"
 
 const messages = {
   de: { ...grapesjsDe, ...grapesjsMjmlDe },
@@ -184,58 +186,38 @@ const setUpPanels = (editor, allowCode) => {
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
 
-// The footer with the unsubscribe link: it stays in the email, at the end,
-// and is not edited in the canvas
-const FOOTER_CLASS = "eventletter-footer"
-const LOCKED = {
-  removable: false,
-  draggable: false,
-  copyable: false,
-  editable: false,
-  droppable: false,
-  stylable: false,
-  highlightable: true
-}
+// Insert a section, such as an event, after the one with the selected part, or
+// at the end. It comes before the footer and before the signature of the
+// project, whose section is divided for it.
+const insertSection = (editor, content, { atCursor, signature }) => {
+  const body = editor.getWrapper()?.findType("mj-body")?.[0]
+  if (!body) return false
+  const sections = body.components()
+  const footer = sections.models.find(isFooter)
+  const end = footer ? sections.indexOf(footer) : sections.length
 
-const isFooter = (component) =>
-  (component.getAttributes?.()["css-class"] || "").split(/\s+/).includes(FOOTER_CLASS)
+  let selected = atCursor ? editor.getEditing() || editor.getSelected() : null
+  while (selected && selected.parent() !== body) selected = selected.parent()
+  const at = selected && selected !== footer ? sections.indexOf(selected) + 1 : end
 
-const lockTree = (component) => {
-  component.set(LOCKED)
-  component.components().forEach(lockTree)
-}
+  const previous = at > 0 ? sections.at(at - 1) : null
+  const columns = previous?.is("mj-section") ? previous.findType("mj-column") : []
+  const parts = columns.length === 1 ? columns[0].components() : null
+  const last = parts?.length > 1 ? parts.at(parts.length - 1) : null
+  const signed = signature?.trim() && last?.is("mj-text") && wordsOf(last.getInnerHTML()) === wordsOf(signature)
 
-const inFooter = (component) => {
-  for (let c = component; c; c = c.parent?.()) if (isFooter(c)) return true
-  return false
-}
-
-const keepFooterLast = (editor) => {
-  let moving = false
-  const settle = () => {
-    if (moving) return
-    const body = editor.getWrapper()?.find("mj-body")?.[0]
-    if (!body) return
-    const children = body.components()
-    const footer = children.models.find(isFooter)
-    if (!footer) return
-    lockTree(footer)
-    if (children.at(children.length - 1) === footer) return
-    moving = true
-    footer.move(body, { at: children.length })
-    moving = false
+  editor.select()
+  const [section] = body.append(content, { at })
+  if (signed) {
+    const [rest] = body.append("<mj-section><mj-column></mj-column></mj-section>", { at: at + 1 })
+    rest.addAttributes(previous.getAttributes({ noClass: true, noStyle: true }))
+    const [column] = rest.findType("mj-column")
+    column.addAttributes(columns[0].getAttributes({ noClass: true, noStyle: true }))
+    last.move(column, { at: 0 })
   }
-  // Parts of the footer that exist later (text inside, the link) are locked as they appear
-  const lockLate = (component) => {
-    if (inFooter(component)) lockTree(component)
-  }
-  editor.on("component:add", lockLate)
-  editor.on("component:mount", lockLate)
-  editor.on("component:selected", lockLate)
-  editor.on("component:add", settle)
-  editor.on("load", settle)
-  settle()
-  return settle
+  editor.select(section)
+  editor.Canvas.scrollTo(section, { behavior: "smooth", block: "center" })
+  return {}
 }
 
 export function mount(container, source, options = {}) {
@@ -299,9 +281,18 @@ export function mount(container, source, options = {}) {
     const rte = editor.RichTextEditor.globalRte
     if (!editor.getEditing() || !rte) return false
     rte.insertHTML(escapeHtml(text))
+    // The editor selects what it inserted; the next letter would replace it
+    rte.selection()?.collapseToEnd()
     return true
   })
   editor.on("rte:enable", () => insertTarget?.activate())
+
+  const blockTarget = window.EventletterBlocks?.registerBlockTarget(container, (block, place) => {
+    const result = insertSection(editor, block.content, place)
+    save()
+    return result
+  })
+  editor.on("rte:enable component:selected", () => blockTarget?.activate())
 
   return {
     editor,
@@ -313,6 +304,7 @@ export function mount(container, source, options = {}) {
       settleFooter()
     },
     destroy() {
+      blockTarget?.remove()
       editor.destroy()
     }
   }

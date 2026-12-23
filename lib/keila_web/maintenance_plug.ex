@@ -31,7 +31,7 @@ defmodule KeilaWeb.MaintenancePlug do
   end
 
   defp open?(["auth", page]) when page in ["login", "logout"], do: true
-  defp open?(["auth", page | _]) when page in ["two-factor", "reset"], do: true
+  defp open?(["auth", page | _]) when page in ["two-factor", "passkey", "reset"], do: true
   defp open?(["unsubscribe", _project, _message, _hmac]), do: true
   # Clicks lead on; nothing is counted meanwhile (see `TrackingController`).
   defp open?(["c", _url, _message, _link, _hmac]), do: true

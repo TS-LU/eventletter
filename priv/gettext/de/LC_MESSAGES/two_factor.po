@@ -40,8 +40,8 @@ msgstr "Die Zwei-Faktor-Anmeldung ist nicht eingeschaltet."
 msgid "Two-factor sign-in"
 msgstr "Zwei-Faktor-Anmeldung"
 
-msgid "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
-msgstr "Die Zwei-Faktor-Anmeldung ist eingeschaltet. Zum Anmelden brauchst du dein Passwort und einen Code aus deiner Authenticator-App."
+msgid "Two-factor sign-in is on. After your password, confirm with a code from your authenticator app or with a passkey."
+msgstr "Die Zwei-Faktor-Anmeldung ist eingeschaltet. Nach dem Passwort bestätigst du mit einem Code aus deiner Authenticator-App oder mit einem Passkey."
 
 msgid "You have %{count} unused recovery code left."
 msgid_plural "You have %{count} unused recovery codes left."
@@ -104,6 +104,15 @@ msgstr "Mit einem Wiederherstellungscode kannst du dich anmelden, wenn du dein H
 
 msgid "Print"
 msgstr "Drucken"
+
+msgid "Download as PDF"
+msgstr "Als PDF herunterladen"
+
+msgid "Created on %{date}"
+msgstr "Erstellt am %{date}"
+
+msgid "Each code works once. Anyone who has your password and one of these codes can sign in, so keep this file in a safe place."
+msgstr "Jeder Code funktioniert nur einmal. Wer dein Passwort und einen dieser Codes hat, kann sich anmelden. Bewahre diese Datei deshalb sicher auf."
 
 msgid "I have saved the codes"
 msgstr "Ich habe die Codes gespeichert"

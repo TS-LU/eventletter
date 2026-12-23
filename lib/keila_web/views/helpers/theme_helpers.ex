@@ -8,6 +8,7 @@ defmodule KeilaWeb.ThemeHelpers do
   instance theme.
   """
   use Phoenix.Component
+  use Gettext, backend: KeilaWeb.Gettext.Backend
 
   alias Keila.Themes
   alias Keila.Themes.Theme
@@ -141,7 +142,7 @@ defmodule KeilaWeb.ThemeHelpers do
         href={Keila.Instance.source_code_url()}
         class="underline inline-flex items-center min-h-[2.75rem]"
       >
-        {Gettext.dgettext(KeilaWeb.Gettext.Backend, "eventletter", "Source code")}
+        {dgettext("eventletter", "Source code")}
       </a>
     </footer>
     """

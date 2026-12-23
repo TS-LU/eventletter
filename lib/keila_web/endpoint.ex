@@ -50,7 +50,11 @@ defmodule KeilaWeb.Endpoint do
 
   # Eventletter: requests to the instance interface stay small (ADR 0036)
   @instance_api_parsers Plug.Parsers.init(
-                          parsers: [:urlencoded, {:multipart, length: 4096}, :json],
+                          parsers: [
+                            :urlencoded,
+                            {:multipart, length: 4096, file_length: 4096},
+                            :json
+                          ],
                           pass: ["*/*"],
                           length: 4096,
                           json_decoder: Jason
@@ -58,8 +62,14 @@ defmodule KeilaWeb.Endpoint do
   plug :parse_instance_api
 
   plug Plug.Parsers,
-    # Multipart limit allows event attachments of up to 10 MB.
-    parsers: [:urlencoded, {:multipart, length: 12_000_000}, :json],
+    # Uploaded files may be up to 12 MB together, which allows event attachments
+    # of up to 10 MB. Form fields are held in memory and limited to 1 MB, as in
+    # other forms. JSON bodies, as sent to the API, may be up to 8 MB.
+    parsers: [
+      :urlencoded,
+      {:multipart, length: 1_000_000, file_length: 12_000_000},
+      {:json, length: 8_000_000}
+    ],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library()
 
@@ -81,6 +91,7 @@ defmodule KeilaWeb.Endpoint do
       when first not in ["r", "register"],
       do: false
 
+  def request_log_level(%{path_info: ["o" | _]}), do: false
   def request_log_level(_conn), do: :info
 
   # Eventletter: a secure cookie when the public address uses HTTPS

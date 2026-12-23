@@ -13,6 +13,15 @@
       th, td { border: 1px solid #999; padding: 0.4rem 0.5rem; text-align: left; }
       th.mark, td.mark { width: 4.5rem; text-align: center; }
       @media print { body { margin: 0; } .no-print { display: none; } }
+      /* Phones: the three marks become narrow columns with upright labels */
+      @media screen and (max-width: 40rem) {
+        body { margin: 1rem; }
+        h1, td:first-child { overflow-wrap: anywhere; }
+        th, td { padding: 0.3rem; }
+        th.mark, td.mark { width: 1.5rem; }
+        th.mark { vertical-align: bottom; }
+        th.mark span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); }
+      }
     </style>
   </head>
   <body>
@@ -31,9 +40,9 @@
         <tr>
           <th>{dgettext("eventletter", "Name")}</th>
           <th>{dgettext("eventletter", "Reply")}</th>
-          <th class="mark">{attendance_label(:present)}</th>
-          <th class="mark">{attendance_label(:absent)}</th>
-          <th class="mark">{attendance_label(:excused)}</th>
+          <th class="mark"><span>{attendance_label(:present)}</span></th>
+          <th class="mark"><span>{attendance_label(:absent)}</span></th>
+          <th class="mark"><span>{attendance_label(:excused)}</span></th>
         </tr>
       </thead>
       <tbody>

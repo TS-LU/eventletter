@@ -1,0 +1,24 @@
+/* Buttons that insert placeholders such as %Vorname%. Plain nested CSS; the
+   pipeline has no Sass. */
+
+.placeholder-buttons:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  .button {
+    min-height: 2.75rem;
+  }
+
+  .placeholder-buttons__help {
+    flex-basis: 100%;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .placeholder-buttons .placeholder-buttons__label {
+    flex-basis: 100%;
+  }
+}

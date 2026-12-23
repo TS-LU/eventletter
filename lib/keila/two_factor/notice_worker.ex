@@ -176,9 +176,9 @@ defmodule Keila.TwoFactor.NoticeWorker do
         """
         Hello,
 
-        a passkey was just added to your account %{email}. You can now confirm your sign-in with it.
+        a passkey was just added to your account %{email}. You can now confirm your sign-in with it. If your device allows it, the passkey also signs in without your password.
 
-        If you did not do this, change your password right away, remove the passkey in your account settings and contact the administrator of your instance.
+        If you did not do this, remove the passkey in your account settings, change your password right away and contact the administrator of your instance.
         """,
         email: user.email
       )

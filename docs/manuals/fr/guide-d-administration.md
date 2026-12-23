@@ -18,6 +18,7 @@ Vous êtes l'exploitant. EventLetter ne prétend pas qu'une instance soit confor
 - Avec `DISABLE_REGISTRATION=true`, personne ne peut s'inscrire de lui-même.
 - Chaque membre d'un projet a l'un des quatre rôles : Responsable, Édition, Aide, Lecture ([Roles](../../roles.md)). Un membre sans rôle choisi est responsable.
 - Protégez les comptes avec l'authentification à deux facteurs ou des clés d'accès (passkeys). `TWO_FACTOR` vaut `optional`, `required` ou `off` ([Two-factor sign-in](../../two-factor.md), [Configuration](../../configuration.md#sign-in-and-sessions)). La même page explique comment réinitialiser le second facteur d'un utilisateur.
+- Une clé d'accès permet aussi de se connecter sans adresse e-mail ni mot de passe ([détails](../../two-factor.md#sign-in-with-a-passkey-alone)). Un nouveau mot de passe ne supprime pas les clés d'accès ; après une réinitialisation, la page les énumère, chacune avec un bouton pour la supprimer.
 
 ## 3. Configuration
 
@@ -58,15 +59,21 @@ Les migrations s'exécutent au démarrage. Les administrateurs voient une note l
 
 ## 6. Sauvegarde et restauration
 
-Sauvegardez la base de données, le volume des fichiers téléversés et, séparément, le fichier `.env` avec `SECRET_KEY_BASE`. Le script `ops/backup.sh` s'en charge, conserve `BACKUP_KEEP_DAYS` jours et écrit un fichier d'état que la page **Sauvegardes** affiche (**Compte et infos**). Lancez-le depuis cron, copiez les sauvegardes hors du serveur, conservez-les chiffrées et testez une restauration au moins une fois ([Backup and restore](../../backup.md)).
+Sauvegardez la base de données, le volume des fichiers téléversés et, séparément, le fichier `.env` avec `SECRET_KEY_BASE`. Le script `ops/backup.sh` s'en charge, conserve `BACKUP_KEEP_DAYS` jours et écrit un fichier d'état que la page **Sauvegardes** affiche (**Compte et infos**). Lancez-le depuis cron, copiez les sauvegardes hors du serveur, conservez-les chiffrées et testez une restauration au moins une fois ([Backup and restore](../../backup.md)). Après une mise à jour, reprenez le script de la nouvelle version.
+
+Les administrateurs peuvent aussi télécharger la dernière sauvegarde sur la page **Sauvegardes**, chiffrée avec votre clé publique. Cette fonction est désactivée tant que vous ne l'avez pas mise en place ([Download in the browser](../../backup.md#download-in-the-browser)). La page redemande le mot de passe, autorise trois téléchargements par heure, avertit chaque administrateur par e-mail et tient un journal pendant 12 mois.
+
+Une restauration fait réapparaître des réponses de sondages de dates ouverts qui avaient été supprimées entre-temps. Répétez ces suppressions avant de démarrer l'application ([Open date polls after a restore](../../backup.md#open-date-polls-after-a-restore)).
 
 ## 7. Sécurité
 
 - Ne servez qu'en HTTPS et maintenez le serveur à jour.
+- Indiquez votre proxy inverse dans `TRUSTED_PROXIES` ([Configuration](../../configuration.md#sign-in-and-sessions)). Sans cela, la limite des mots de passe erronés ne compte que par adresse e-mail. Avec cela, les limites comptent aussi par adresse IP, une adresse IPv6 avec tout son réseau /64.
 - Gardez `SECRET_KEY_BASE` secret. Restaurez avec la même valeur, faute de quoi les utilisateurs ayant l'authentification à deux facteurs devront utiliser un code de récupération.
 - Les clés de l'instance (supervision, exploitation) sont distinctes des clés de projet ([Instance keys](../../admin-api.md)). Accordez à chaque clé le minimum de droits nécessaires.
 - Les listes de personnes ne quittent le système que là où l'instance et le projet le permettent ([Exports](../../exports.md)).
 - Comptage des clics et clés de l'instance : [What you remain responsible for](../../operator-duties.md#counting-clicks-in-newsletters).
+- La comparaison d'un sondage de dates avec son propre agenda est désactivée tant que vous n'avez pas défini `POLLS_CALENDAR_CHECK=true` ; le serveur récupère alors des adresses que les personnes saisissent. Faites d'abord ce qu'indique [Comparing with a calendar](../../operator-duties.md#comparing-with-a-calendar).
 
 ## 8. Supervision et exploitation
 
@@ -74,7 +81,7 @@ Avec `ADMIN_API_ENABLED=true`, l'interface des clés d'instance propose l'état,
 
 ## 9. Corbeille et données
 
-Les contacts, campagnes et brouillons supprimés restent 30 jours dans la [corbeille](../../trash.md). `MESSAGE_RETENTION_DAYS` (30 par défaut) définit après combien de jours le texte des messages envoyés et en échec est supprimé ; les compteurs et statistiques sont conservés. Pour une personne qui demande ses données, voir [Exports](../../exports.md).
+Les contacts, campagnes, sondages et brouillons supprimés restent 30 jours dans la [corbeille](../../trash.md). `MESSAGE_RETENTION_DAYS` (30 par défaut) définit après combien de jours le texte des messages envoyés et en échec est supprimé ; les compteurs et statistiques sont conservés. Les noms et les réponses des sondages sont supprimés après le délai que chaque projet fixe sous **Paramètres du projet → Données** ([durée de conservation](../../polls.md#how-long-answers-are-kept)). Les nouveaux projets commencent avec 12 mois. **Les projets qui existaient avant ce réglage n'ont pas de délai :** demandez aux responsables d'en saisir un. Pour une personne qui demande ses données, voir [Exports](../../exports.md).
 
 ## 10. Dépannage
 

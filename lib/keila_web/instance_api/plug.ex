@@ -80,7 +80,7 @@ defmodule KeilaWeb.InstanceApi.Plug do
   end
 
   defp not_blocked(ip) do
-    if RateWindow.count({:refused, ip}, @failure_window) >= @failures do
+    if RateWindow.count({:refused, LoginBrake.network(ip)}, @failure_window) >= @failures do
       too_many(@failure_window)
     else
       :ok
@@ -93,7 +93,7 @@ defmodule KeilaWeb.InstanceApi.Plug do
       {:ok, token}
     else
       _ ->
-        RateWindow.hit({:refused, ip}, @failure_window)
+        RateWindow.hit({:refused, LoginBrake.network(ip)}, @failure_window)
         InstanceKeys.log_refused()
         error(401, "invalid_key", [{"www-authenticate", "Bearer"}])
     end

@@ -25,6 +25,29 @@
 /* The sentences below the count show only while they apply. Dates marked to
    be chosen again are required, they are not saved as "no" by themselves. */
 #poll-date-form:not(:has(input[type="radio"]:indeterminate:not(:required))) #poll-progress-hint,
+#open-poll-form:not(:has(input[type="radio"]:indeterminate:not(:required))) #open-poll-hint,
 #poll-date-form:not(:has(input[type="radio"]:indeterminate:required)) #poll-progress-again {
   display: none;
+}
+
+/* Comparison with a calendar: a filled, empty or half filled square, or "?". */
+.calendar-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.calendar-mark--full {
+  background: currentColor;
+}
+
+.calendar-mark--half {
+  background: linear-gradient(135deg, currentColor 50%, transparent 50%);
 }

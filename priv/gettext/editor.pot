@@ -1,32 +1,55 @@
 msgid ""
 msgstr ""
 
+#: lib/keila_web/visual_editor.ex:119
+#, elixir-autogen
 msgid "Hello"
 msgstr ""
 
+#: lib/keila_web/visual_editor.ex:120
+#, elixir-autogen
 msgid "Write your text here."
 msgstr ""
 
+#: lib/keila_web/templates/campaign/new.html.heex:152
+#: lib/keila_web/templates/campaign_assistant/start.html.heex:65
+#: lib/keila_web/templates/email_editor/_visual_editor.html.heex:26
+#, elixir-autogen
 msgid "Visual"
 msgstr ""
 
+#: lib/keila_web/templates/campaign/new.html.heex:157
+#, elixir-autogen
 msgid "Lay out the email by drag and drop: sections, columns, text, images and buttons."
 msgstr ""
 
+#: lib/keila_web/templates/email_editor/_visual_editor.html.heex:23
+#, elixir-autogen
 msgid "Editor view"
 msgstr ""
 
+#: lib/keila_web/templates/email_editor/_visual_editor.html.heex:32
+#, elixir-autogen
 msgid "Code"
 msgstr ""
 
+#: lib/keila_web/templates/email_editor/_visual_editor.html.heex:56
+#, elixir-autogen
 msgid "Loading the visual editor …"
 msgstr ""
 
+#: lib/keila_web/templates/project_settings/texts.html.heex:44
+#: lib/keila_web/visual_editor.ex:223
+#, elixir-autogen
 msgid "You receive this email because you subscribed."
 msgstr ""
 
+#: lib/keila_web/visual_editor.ex:226
+#, elixir-autogen
 msgid "Unsubscribe"
 msgstr ""
 
+#: lib/keila_web/templates/email_editor/_visual_editor.html.heex:29
+#, elixir-autogen
 msgid "Fill in"
 msgstr ""

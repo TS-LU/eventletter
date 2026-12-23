@@ -42,3 +42,7 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0034](0034-api-keys-with-rights.md) | API keys with rights and an end | Accepted |
 | [0035](0035-measuring-newsletters.md) | What a newsletter measures | Accepted |
 | [0036](0036-instance-keys.md) | Instance keys and operations endpoints | Accepted |
+| [0037](0037-open-date-polls.md) | Open date polls without a contact | Accepted |
+| [0038](0038-fetching-calendars.md) | Fetching calendars from outside addresses | Accepted |
+| [0039](0039-sign-in-with-a-passkey-alone.md) | Sign-in with a passkey alone | Accepted |
+| [0040](0040-search-in-a-project.md) | Search in a project | Accepted |

@@ -19,7 +19,7 @@
       <p class="text-lg text-gray-200" data-test="two-factor-status">
         {dgettext(
           "two_factor",
-          "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
+          "Two-factor sign-in is on. After your password, confirm with a code from your authenticator app or with a passkey."
         )}
       </p>
       <p class="text-gray-200">
@@ -79,7 +79,7 @@
           )}
         </div>
         <div class="flex justify-end">
-          <button class="button button--cta">
+          <button class="button button--cta text-center !whitespace-normal">
             {dgettext("two_factor", "Set up a new authenticator entry")}
           </button>
         </div>
@@ -102,7 +102,7 @@
         </p>
         <.password_and_code f={f} id="recovery" />
         <div class="flex justify-end">
-          <button class="button button--cta">
+          <button class="button button--cta text-center !whitespace-normal">
             {dgettext("two_factor", "Create new recovery codes")}
           </button>
         </div>
@@ -113,7 +113,17 @@
         <p class="text-gray-200">
           {dgettext(
             "passkeys",
-            "A passkey confirms your sign-in with your fingerprint, face or device PIN. After your password you can choose a passkey instead of a code. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+            "A passkey confirms your sign-in with your fingerprint, face or device PIN. With it you can sign in without email address and password, or choose it instead of the code after your password. Password and code keep working. Keep your recovery codes, and add a second passkey or one that your device synchronises."
+          )}
+        </p>
+        <p
+          :if={Enum.any?(@passkeys, &(not &1.sign_in_alone))}
+          class="text-gray-200"
+          data-test="passkey-second-step-hint"
+        >
+          {dgettext(
+            "passkeys",
+            "To use an older passkey without a password, remove it and add it again."
           )}
         </p>
         <ul :if={@passkeys != []} class="flex flex-col gap-2" data-test="passkey-list">
@@ -123,6 +133,11 @@
           >
             <div class="flex-1 min-w-[12rem]">
               <p class="font-bold">{passkey.name}</p>
+              <p class="text-sm text-gray-200" data-test="passkey-kind">
+                {if passkey.sign_in_alone,
+                  do: dgettext("passkeys", "Can sign in without a password"),
+                  else: dgettext("passkeys", "Only as a second step")}
+              </p>
               <p class="text-sm text-gray-300">
                 {dgettext("passkeys", "Added %{date}",
                   date: Calendar.strftime(passkey.inserted_at, "%Y-%m-%d")
@@ -250,7 +265,10 @@
         </p>
         <.password_and_code f={f} id="disable" />
         <div class="flex justify-end">
-          <button class="button button--warn" data-test="two-factor-disable">
+          <button
+            class="button button--warn text-center !whitespace-normal"
+            data-test="two-factor-disable"
+          >
             {dgettext("two_factor", "Turn off two-factor sign-in")}
           </button>
         </div>
@@ -280,7 +298,10 @@
           )}
         </div>
         <div class="flex justify-end">
-          <button class="button button--cta button--large" data-test="two-factor-setup">
+          <button
+            class="button button--cta button--large text-center !whitespace-normal"
+            data-test="two-factor-setup"
+          >
             {render_icon(:key)}
             {dgettext("two_factor", "Set up two-factor sign-in")}
           </button>

@@ -405,6 +405,31 @@ defmodule KeilaWeb.ProjectRolesTest do
       end
     end
 
+    test "only a responsible member deletes a poll", %{conn: conn, project: project} = context do
+      {:ok, poll} =
+        Keila.Polls.create_poll(project.id, %{
+          "title" => "Meeting",
+          "time_zone" => "Etc/UTC",
+          "options" => [%{"starts_at" => ~U[2099-03-02 18:00:00Z]}]
+        })
+
+      {:ok, poll} = Keila.Polls.open_poll(poll)
+      {:ok, poll} = Keila.Polls.close_poll(poll)
+      page = "/projects/#{project.id}/polls/#{poll.id}"
+
+      for role <- Roles.roles() -- [:responsible] do
+        as(role, context)
+        refute conn |> get(page) |> Map.get(:resp_body) =~ ~s(data-test="poll-delete")
+        assert status(conn, :delete, page) in [403, 404]
+        assert Keila.Polls.get_poll(poll.id)
+      end
+
+      :ok = Roles.set_role(project, context.user.id, :responsible)
+      assert conn |> get(page) |> html_response(200) =~ ~s(data-test="poll-delete")
+      assert status(conn, :delete, page) == 302
+      refute Keila.Polls.get_poll(poll.id)
+    end
+
     test "a layout of an open poll counts as in use", %{project: project} do
       template = insert!(:template, project_id: project.id)
       id = to_string(template.id)

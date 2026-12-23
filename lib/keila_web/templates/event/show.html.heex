@@ -138,16 +138,18 @@
       {dgettext("eventletter", "Add invitees")}
     </a>
   <% end %>
+  <%!-- Below 1280 px the button sits at the end of its row and the menu opens
+  to the left, so that it never leaves the screen --%>
   <details
     :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
-    class="relative"
+    class="relative ml-auto xl:ml-0"
     id="more-actions"
   >
     <summary class="button button--text cursor-pointer">
       {render_icon(:dots_horizontal)}
       {dgettext("eventletter", "More")}
     </summary>
-    <div class="absolute z-10 mt-1 flex flex-col items-start gap-1 p-2 bg-gray-800 ring ring-gray-700 min-w-max">
+    <div class="absolute right-0 xl:right-auto xl:left-0 z-10 mt-1 flex flex-col items-start gap-1 p-2 bg-gray-800 ring ring-gray-700 min-w-max">
       <%= if can_edit?(@event) and KeilaWeb.EventletterPermissions.may?(@conn, :edit) do %>
         <a
           href={Routes.event_email_path(@conn, :show, project_id, @event.id)}

@@ -656,6 +656,19 @@ defmodule KeilaWeb.EventView do
   def attendance_label(:excused), do: dgettext("eventletter", "Excused")
   def attendance_label(nil), do: dgettext("eventletter", "Not marked")
 
+  @doc """
+  Whether somebody is planned for the event. An event that only informs asks
+  for no reply, so everybody on its list is.
+  """
+  def planned?(%Event{reply_mode: :info}, participant), do: participant.state != :declined
+
+  def planned?(%Event{reply_mode: mode}, participant),
+    do: participant.state in Keila.Events.expected_states(mode)
+
+  @doc "Whether the attendance of somebody planned is still to be recorded."
+  def still_to_record?(event, participant),
+    do: is_nil(participant.attendance) and planned?(event, participant)
+
   def parse_attendance("present"), do: :present
   def parse_attendance("absent"), do: :absent
   def parse_attendance("excused"), do: :excused

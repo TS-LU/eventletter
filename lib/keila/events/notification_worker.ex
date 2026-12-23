@@ -14,7 +14,17 @@ defmodule Keila.Events.NotificationWorker do
   import Ecto.Query
 
   alias Keila.Events
-  alias Keila.Events.{EmailMessage, Event, EventMessage, EventMessages, Notification, Participant}
+
+  alias Keila.Events.{
+    CalendarFile,
+    EmailMessage,
+    Event,
+    EventMessage,
+    EventMessages,
+    Notification,
+    Participant
+  }
+
   alias Keila.Mailings.TransactionalMessage
 
   @impl true
@@ -155,6 +165,8 @@ defmodule Keila.Events.NotificationWorker do
           _ ->
             :ok
         end
+
+        CalendarFile.attach(message, kind, event, participant)
 
         notification
         |> Ecto.Changeset.change(

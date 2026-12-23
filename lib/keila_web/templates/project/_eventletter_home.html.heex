@@ -1,10 +1,17 @@
-<%!-- Start page of a project: the next event, the three usual tasks, a few
-     numbers and what happened last --%>
+<%!-- Start page of a project: the next event (on its day with the way to the
+     attendance list), the three usual tasks, a few numbers and what happened
+     last --%>
 <% project_id = @current_project.id %>
 <div class="container evh">
   <%= if next = @home.next do %>
     <section class="evh-hero" aria-labelledby="evh-next-title">
-      <p class="evh-hero__kicker">{dgettext("eventletter", "Next event")}</p>
+      <p class="evh-hero__kicker">
+        <%= if next.today? do %>
+          {dgettext("eventletter", "Today")}
+        <% else %>
+          {dgettext("eventletter", "Next event")}
+        <% end %>
+      </p>
       <h2 id="evh-next-title" class="evh-hero__title">{next.event.title}</h2>
       <p>
         {KeilaWeb.EventView.format_when(next.event)}
@@ -37,7 +44,18 @@
           </p>
         <% true -> %>
       <% end %>
+      <% take_attendance? =
+        next.today? and next.people > 0 and
+          KeilaWeb.EventletterPermissions.may?(@conn, :participants) %>
       <div class="evh-hero__actions">
+        <a
+          :if={take_attendance?}
+          href={Routes.event_path(@conn, :attendance, project_id, next.event.id)}
+          class="evh-hero__button evh-hero__button--main"
+        >
+          {render_icon(:clipboard_check)}
+          {dgettext("eventletter", "Record attendance")}
+        </a>
         <%= case KeilaWeb.EventView.main_action(next.event, false) do %>
           <% :send_invitations -> %>
             <a
@@ -45,7 +63,7 @@
               href={
                 Routes.event_send_path(@conn, :new, project_id, next.event.id, kind: :invitation)
               }
-              class="evh-hero__button evh-hero__button--main"
+              class={["evh-hero__button", not take_attendance? && "evh-hero__button--main"]}
             >
               {render_icon(:mail)}
               {dgettext("eventletter", "Send invitations")}
@@ -56,7 +74,7 @@
               href={
                 Routes.event_send_path(@conn, :new, project_id, next.event.id, kind: :reminder)
               }
-              class="evh-hero__button evh-hero__button--main"
+              class={["evh-hero__button", not take_attendance? && "evh-hero__button--main"]}
             >
               {render_icon(:bell)}
               {dgettext("eventletter", "Remind now")}
@@ -71,6 +89,37 @@
           {gettext("View")}
         </a>
       </div>
+      <ul
+        :if={@home.more_today != []}
+        class="evh-today"
+        aria-label={dgettext("eventletter", "More events today")}
+      >
+        <%= for %{event: event, people: people} <- @home.more_today do %>
+          <li>
+            <%= if KeilaWeb.EventletterPermissions.may?(@conn, :participants) do %>
+              <a
+                class="evh-today__item"
+                href={
+                  Routes.event_path(
+                    @conn,
+                    if(people > 0, do: :attendance, else: :show),
+                    project_id,
+                    event.id
+                  )
+                }
+              >
+                <span class="evh-today__time">{KeilaWeb.ProjectView.today_time(event)}</span>
+                <span>{event.title}</span>
+              </a>
+            <% else %>
+              <span class="evh-today__item">
+                <span class="evh-today__time">{KeilaWeb.ProjectView.today_time(event)}</span>
+                <span>{event.title}</span>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
     </section>
   <% end %>
 

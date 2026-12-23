@@ -40,8 +40,8 @@ msgstr "La connexion en deux étapes n’est pas activée."
 msgid "Two-factor sign-in"
 msgstr "Connexion en deux étapes"
 
-msgid "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
-msgstr "La connexion en deux étapes est activée. Pour vous connecter, il vous faut votre mot de passe et un code de votre application d’authentification."
+msgid "Two-factor sign-in is on. After your password, confirm with a code from your authenticator app or with a passkey."
+msgstr "La connexion à deux facteurs est activée. Après le mot de passe, confirmez avec un code de votre application d’authentification ou avec une clé d’accès."
 
 msgid "You have %{count} unused recovery code left."
 msgid_plural "You have %{count} unused recovery codes left."
@@ -104,6 +104,15 @@ msgstr "Avec un code de récupération, vous pouvez vous connecter si vous perde
 
 msgid "Print"
 msgstr "Imprimer"
+
+msgid "Download as PDF"
+msgstr "Télécharger en PDF"
+
+msgid "Created on %{date}"
+msgstr "Créé le %{date}"
+
+msgid "Each code works once. Anyone who has your password and one of these codes can sign in, so keep this file in a safe place."
+msgstr "Chaque code ne fonctionne qu’une fois. Toute personne qui connaît votre mot de passe et l’un de ces codes peut se connecter. Conservez donc ce fichier en lieu sûr."
 
 msgid "I have saved the codes"
 msgstr "J’ai enregistré les codes"

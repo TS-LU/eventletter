@@ -30,6 +30,13 @@ EventLetter for a club.
 - The campaign list shows the segment and the number of recipients of every
   campaign. Check it before you press send.
 
+## Newsletters
+
+- **Greet by name.** Click into the subject or the text and choose **First
+  name** below the subject. `Hello %First name%,` becomes `Hello,` for contacts
+  without a name, so the greeting works for everyone
+  ([all placeholders](content-templates.md#placeholders-for-the-contact)).
+
 ## Events
 
 - **Start with event types.** An event type such as "Monthly meeting" or
@@ -50,6 +57,11 @@ EventLetter for a club.
   date and send its invitations, so you can still adjust each date.
 - **Phone replies:** enter them on the event page. They appear in the change
   history with your name.
+- **Announce an event in a newsletter** with **Insert an event** above the text of
+  the campaign. Send the newsletter after the details are settled: the text
+  does not follow later changes of the event.
+- **Remind of a poll in a newsletter** with **Insert a poll**. The newsletter
+  has no answer link; invite people to the poll itself first.
 - **On the day**, open the attendance list on a phone or print it.
 
 ## Privacy

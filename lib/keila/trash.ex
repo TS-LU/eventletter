@@ -1,19 +1,21 @@
 defmodule Keila.Trash do
   @moduledoc """
-  Trash for deleted contacts, campaigns, draft events and draft polls
+  Trash for deleted contacts, campaigns, draft events and polls that do not run
   (ADR 0015).
 
   When one of these items is deleted, a JSON copy of its database row and of
   its dependent rows is stored in `trash_entries` in the same transaction.
   Entries are kept for 30 days (variable `TRASH_DAYS`, a project can set
   fewer) and can be restored or deleted for good before. A restored item gets its old ID back. Its history (activity log,
-  sent emails and statistics, files) is not kept.
+  sent emails and statistics, files) is not kept. A poll keeps the answers of
+  invited people, without their remarks.
 
   Senders, API keys, users and projects are never put into the trash.
   """
 
   import Ecto.Query
 
+  alias Keila.Mailings.MessageContent
   alias Keila.Repo
   alias Keila.Trash.Entry
 
@@ -23,7 +25,13 @@ defmodule Keila.Trash do
   # their foreign key column.
   @tables %{
     contact: {"contacts", "email", []},
-    campaign: {"mailings_campaigns", "subject", [{"campaign_group_members", "campaign_id"}]},
+    campaign:
+      {"mailings_campaigns", "subject",
+       [
+         {"campaign_group_members", "campaign_id"},
+         {"campaign_event_blocks", "campaign_id"},
+         {"campaign_poll_blocks", "campaign_id"}
+       ]},
     event:
       {"events_events", "title",
        [
@@ -36,9 +44,16 @@ defmodule Keila.Trash do
        [
          {"poll_options", "poll_id"},
          {"poll_participants", "poll_id"},
+         {"poll_votes", "poll_id"},
+         {"poll_notifications", "poll_id"},
+         {"poll_open_settings", "poll_id"},
          {"campaign_group_polls", "poll_id"}
        ]}
   }
+
+  # Rows of these tables are copied by their number. Their place in the table
+  # can tell in which order people answered an anonymous poll.
+  @numbered ~w(poll_options poll_participants poll_votes poll_notifications)
 
   # References that are set to NULL on restore when the referenced row no
   # longer exists.
@@ -60,7 +75,9 @@ defmodule Keila.Trash do
       {"template_id", "templates"},
       {"event_id", "events_events"}
     ],
-    "poll_participants" => [{"contact_id", "contacts"}]
+    "poll_participants" => [{"contact_id", "contacts"}],
+    "poll_notifications" => [{"message_id", "messages"}],
+    "poll_open_settings" => [{"sensitive_answered_by_id", "users"}]
   }
 
   # Rows that are left out on restore when the referenced row no longer
@@ -115,7 +132,10 @@ defmodule Keila.Trash do
   @spec put_event(Keila.Events.Event.t()) :: :ok
   def put_event(event), do: put(:event, raw_ids(Keila.Events.Event.Id, [event.id]), nil)
 
-  @doc "Copies a draft poll with its options and participants."
+  @doc """
+  Copies a poll with its options, its participants and their answers. The
+  answers to an open date poll have to be deleted before, they are not copied.
+  """
   @spec put_poll(Keila.Polls.Poll.t()) :: :ok
   def put_poll(poll), do: put(:poll, raw_ids(Keila.Polls.Poll.Id, [poll.id]), nil)
 
@@ -127,7 +147,7 @@ defmodule Keila.Trash do
     child_sql =
       Enum.map(children, fn {child, fk} ->
         ", jsonb_build_object('table', '#{child}', 'rows', " <>
-          "coalesce((SELECT jsonb_agg(to_jsonb(d)) FROM #{child} d " <>
+          "coalesce((SELECT jsonb_agg(#{copied_row(child)}#{copy_order(child)}) FROM #{child} d " <>
           "WHERE d.#{fk} = t.id), '[]'::jsonb))"
       end)
 
@@ -154,6 +174,14 @@ defmodule Keila.Trash do
 
     :ok
   end
+
+  # A remark is removed at once when its contact is deleted. A copy in the trash
+  # would outlive that, so there is none.
+  defp copied_row("poll_participants"), do: "to_jsonb(d) || '{\"remark\": null}'::jsonb"
+  defp copied_row(_table), do: "to_jsonb(d)"
+
+  defp copy_order(table) when table in @numbered, do: " ORDER BY d.id"
+  defp copy_order(_table), do: ""
 
   @doc """
   Returns the entries of a project, newest first, paginated.
@@ -259,7 +287,11 @@ defmodule Keila.Trash do
   defp insert_rows(entry) do
     Enum.each(entry.snapshot["tables"], fn %{"table" => table, "rows" => rows} ->
       rows =
-        rows |> prepare_rows(table) |> clear_missing_refs(table) |> drop_missing_refs(table)
+        rows
+        |> prepare_rows(table)
+        |> clear_missing_refs(table)
+        |> drop_missing_refs(table)
+        |> revoke_links(table)
 
       if rows != [] do
         Repo.query!(
@@ -304,7 +336,25 @@ defmodule Keila.Trash do
   defp prepare_rows(rows, "poll_participants"),
     do: Enum.map(rows, &Map.put(&1, "notice_pending", false))
 
+  # The job of an email that had not been sent is gone. Without its row, the
+  # email can be sent again.
+  defp prepare_rows(rows, "poll_notifications") do
+    pending = Ecto.Enum.mappings(Keila.Polls.Notification, :state)[:pending]
+    Enum.reject(rows, &(&1["state"] == pending))
+  end
+
   defp prepare_rows(rows, _table), do: rows
+
+  # As when a contact of an existing poll is deleted: the personal link stops
+  # working.
+  defp revoke_links(rows, "poll_participants") do
+    Enum.map(rows, fn
+      %{"contact_id" => nil} = row -> Map.update!(row, "link_version", &(&1 + 1))
+      row -> row
+    end)
+  end
+
+  defp revoke_links(rows, _table), do: rows
 
   defp drop_missing_refs(rows, table) do
     @required_refs
@@ -350,6 +400,15 @@ defmodule Keila.Trash do
         "UPDATE events_series SET skipped_dates = array_remove(skipped_dates, $1::date) WHERE id = $2",
         [Date.from_iso8601!(date), series_id]
       )
+    end
+
+    :ok
+  end
+
+  defp after_restore(%Entry{kind: :poll} = entry) do
+    with [%{"id" => id, "chosen_option_id" => chosen}] when not is_nil(chosen) <-
+           rows(entry, "polls") do
+      Repo.query!("UPDATE polls SET chosen_option_id = $1 WHERE id = $2", [chosen, id])
     end
 
     :ok
@@ -405,14 +464,37 @@ defmodule Keila.Trash do
   def delete(project_id, entry_ids) do
     entry_ids = cast_ids(entry_ids)
 
-    {_count, kinds} =
-      from(e in Entry,
-        where: e.project_id == ^project_id and e.id in ^entry_ids,
-        select: e.kind
-      )
-      |> Repo.delete_all()
+    from(e in Entry, where: e.project_id == ^project_id and e.id in ^entry_ids)
+    |> delete_entries()
+  end
+
+  defp delete_entries(query) do
+    {:ok, kinds} =
+      Repo.transaction(fn ->
+        entries = Repo.all(from(e in query, select: {e.id, e.kind}, lock: "FOR UPDATE"))
+        ids = Enum.map(entries, &elem(&1, 0))
+
+        erase_poll_emails(ids)
+        Repo.delete_all(from(e in Entry, where: e.id in ^ids))
+        Enum.map(entries, &elem(&1, 1))
+      end)
 
     kinds
+  end
+
+  # As when the answers of a poll are deleted (`Keila.Polls.Retention`): the
+  # emails no longer tell who was invited or reminded.
+  defp erase_poll_emails(entry_ids) do
+    from(e in Entry,
+      where: e.id in ^entry_ids and e.kind == :poll,
+      join: t in fragment("LATERAL jsonb_array_elements(? -> 'tables')", e.snapshot),
+      on: fragment("? ->> 'table' = 'poll_notifications'", t),
+      join: r in fragment("LATERAL jsonb_array_elements(? -> 'rows')", t),
+      on: fragment("? ->> 'message_id' IS NOT NULL", r),
+      select: fragment("(? ->> 'message_id')::bigint", r)
+    )
+    |> MessageContent.with_ids()
+    |> MessageContent.erase()
   end
 
   defp cast_ids(ids) do
@@ -427,8 +509,7 @@ defmodule Keila.Trash do
   @doc "Deletes all entries whose time in the trash has passed."
   @spec purge_expired(DateTime.t()) :: non_neg_integer()
   def purge_expired(now \\ DateTime.utc_now()) do
-    {count, _} = from(e in Entry, where: e.expires_at <= ^now) |> Repo.delete_all()
-    count
+    from(e in Entry, where: e.expires_at <= ^now) |> delete_entries() |> length()
   end
 
   defp raw_ids(id_module, ids) do

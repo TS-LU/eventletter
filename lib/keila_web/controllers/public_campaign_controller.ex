@@ -6,7 +6,9 @@ defmodule KeilaWeb.PublicCampaignController do
   @archive_csp "sandbox allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation; frame-ancestors *"
 
   def show(conn, _params) do
-    case Keila.Mailings.CampaignRenderer.render_preview(conn.assigns.campaign) do
+    # Eventletter: rendered without a contact, so nobody is greeted with the
+    # name of the sample contact
+    case Keila.Mailings.CampaignRenderer.render_preview(conn.assigns.campaign, nil) do
       %{valid?: true, html_body: html} when is_binary(html) ->
         # Eventletter: campaign files on the archive page (ADR 0005)
         campaign = conn.assigns.campaign

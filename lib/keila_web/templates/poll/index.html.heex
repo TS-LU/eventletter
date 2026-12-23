@@ -44,9 +44,14 @@
   <div class="grid gap-4 md:grid-cols-2 md:gap-8">
     <%= for poll <- @polls do %>
       <% counts = @counts[poll.id] %>
+      <% open? = Map.has_key?(@open_polls, poll.id) %>
       <div class="card bg-gray-800">
         <p class="text-sm text-gray-400">
-          {state_label(poll.state)}
+          <%= if open? do %>
+            {open_state_label(poll)} · {audience_label()}
+          <% else %>
+            {state_label(poll.state)}
+          <% end %>
           <%= if poll.anonymous do %>
             · {dgettext("polls", "Anonymous")}
           <% end %>
@@ -67,7 +72,10 @@
             )}
           </p>
         <% end %>
-        <%= if poll.closes_at && poll.state in [:draft, :open] do %>
+        <p :if={open? && poll.state != :draft && counts.answered} data-test="poll-card-answers">
+          {dngettext("polls", "%{count} answer", "%{count} answers", counts.answered)}
+        </p>
+        <%= if poll.closes_at && poll.state in [:draft, :open] && !(open? && Keila.Polls.Open.ended?(poll)) do %>
           <p class="text-gray-300" data-test="poll-card-deadline">
             {dgettext("polls", "Answers until %{date}",
               date: format_datetime(poll.closes_at, poll)

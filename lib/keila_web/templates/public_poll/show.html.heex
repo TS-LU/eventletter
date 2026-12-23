@@ -108,12 +108,22 @@
     >
       <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
       <input type="hidden" name="form" value={@form_token} />
+      <%!-- Before the dates, and so the first button of the form: the Enter key compares and saves nothing. --%>
+      <KeilaWeb.CalendarBox.box
+        :if={@calendar}
+        action={Routes.public_poll_path(@conn, :calendar, @poll.id)}
+        project={@calendar.project}
+        result={@calendar.result}
+        message={@calendar.message}
+        locked={@calendar.locked?}
+      />
       <%= for {month, dates} <- calendar(@poll) do %>
         <h2 class="text-lg font-semibold border-b border-gray-300 pb-1">{month}</h2>
         <ul class="flex flex-col gap-3">
           <%= for date <- dates do %>
             <% totals = @totals[date.id] %>
             <% choose_again? = KeilaWeb.PollView.choose_again?(@form_answers[date.id], @poll) %>
+            <% state = @calendar && @calendar.result && @calendar.result.options[date.option.id] %>
             <li
               id={"poll-date-#{date.id}"}
               class={[
@@ -127,8 +137,15 @@
             >
               <fieldset class="flex flex-col gap-3">
                 <legend class="sr-only">
-                  {date.text}{if show_totals? and date.id in @best,
-                    do: " · " <> dgettext("polls", "Best date so far")}
+                  {date.text}{if state,
+                    do: " · " <> KeilaWeb.CalendarBox.state_text(state)}{if show_totals? and
+                                                                              date.id in @best,
+                                                                            do:
+                                                                              " · " <>
+                                                                                dgettext(
+                                                                                  "polls",
+                                                                                  "Best date so far"
+                                                                                )}
                 </legend>
                 <div class="flex items-center gap-3" aria-hidden="true">
                   <div class="flex flex-col items-center justify-center w-14 h-14 rounded-lg bg-gray-800 text-white shrink-0">
@@ -155,6 +172,7 @@
                 >
                   {dgettext("polls", "Please choose again.")}
                 </p>
+                <KeilaWeb.CalendarBox.note :if={state} state={state} />
                 <div class={[
                   "grid gap-2",
                   if(@poll.allow_maybe, do: "grid-cols-1 sm:grid-cols-3", else: "grid-cols-2")
@@ -277,6 +295,8 @@
         </div>
       <% end %>
     </form>
+    <script :if={@calendar} defer src={Routes.static_path(@conn, "/js/calendar-check.js")}>
+    </script>
 
     <%= if show_totals? and @people != [] do %>
       <% remarks = for {person, _} <- @people, person.remark, do: person %>

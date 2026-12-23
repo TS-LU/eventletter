@@ -154,39 +154,47 @@
       </label>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <div class="flex flex-col">
-        <label for="tpl_reply_mode">{dgettext("eventletter", "Reply mode")}</label>
-        <select id="tpl_reply_mode" name="event_template[payload][reply_mode]" class="text-black">
-          <%= for {label, mode} <- reply_mode_options() do %>
-            <option value={mode} selected={selected?(c, "reply_mode", mode)}>{label}</option>
-          <% end %>
-        </select>
+    <div class="flex flex-col gap-2 reply-mode-choice">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="flex flex-col">
+          <label for="tpl_reply_mode">{dgettext("eventletter", "Reply mode")}</label>
+          <select
+            id="tpl_reply_mode"
+            name="event_template[payload][reply_mode]"
+            class="text-black"
+            aria-describedby="reply-mode-hint"
+          >
+            <%= for {label, mode} <- reply_mode_options() do %>
+              <option value={mode} selected={selected?(c, "reply_mode", mode)}>{label}</option>
+            <% end %>
+          </select>
+        </div>
+        <div class="flex flex-col">
+          <label for="tpl_reply_deadline_days">
+            {dgettext("eventletter", "Reply deadline (days before)")}
+          </label>
+          <input
+            type="number"
+            min="0"
+            id="tpl_reply_deadline_days"
+            name="event_template[payload][reply_deadline_days]"
+            value={value(c, "reply_deadline_days")}
+            class="text-black"
+          />
+        </div>
+        <div class="flex flex-col">
+          <label for="tpl_capacity">{dgettext("eventletter", "Places (optional)")}</label>
+          <input
+            type="number"
+            min="1"
+            id="tpl_capacity"
+            name="event_template[payload][capacity]"
+            value={value(c, "capacity")}
+            class="text-black"
+          />
+        </div>
       </div>
-      <div class="flex flex-col">
-        <label for="tpl_reply_deadline_days">
-          {dgettext("eventletter", "Reply deadline (days before)")}
-        </label>
-        <input
-          type="number"
-          min="0"
-          id="tpl_reply_deadline_days"
-          name="event_template[payload][reply_deadline_days]"
-          value={value(c, "reply_deadline_days")}
-          class="text-black"
-        />
-      </div>
-      <div class="flex flex-col">
-        <label for="tpl_capacity">{dgettext("eventletter", "Places (optional)")}</label>
-        <input
-          type="number"
-          min="1"
-          id="tpl_capacity"
-          name="event_template[payload][capacity]"
-          value={value(c, "capacity")}
-          class="text-black"
-        />
-      </div>
+      <KeilaWeb.ReplyModeHint.hint />
     </div>
     <label class="flex items-center gap-2">
       <input type="hidden" name="event_template[payload][allow_maybe]" value="false" />

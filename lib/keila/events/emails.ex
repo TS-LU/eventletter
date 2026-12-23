@@ -13,7 +13,7 @@ defmodule Keila.Events.Emails do
   use Gettext, backend: KeilaWeb.Gettext.Backend
 
   alias Keila.Events
-  alias Keila.Events.{Attachment, Event, Participant}
+  alias Keila.Events.{Attachment, CalendarFile, Event, Ics, Participant}
 
   @languages ["de", "en", "fr", "lb"]
 
@@ -174,14 +174,17 @@ defmodule Keila.Events.Emails do
   end
 
   defp parts(kind, event, participant, attachments) do
+    # The PDF files do not go with a cancellation, the calendar file does.
+    files =
+      if(kind != :cancellation, do: Enum.map(attachments, & &1.filename), else: []) ++
+        if(CalendarFile.attached?(kind, participant), do: [CalendarFile.filename()], else: [])
+
     [
       opening(kind, event, participant),
       {:event, event, if(kind != :cancellation, do: online_meeting_url(event, participant))},
       if(event.description, do: {:description, event.description}),
       if(event.external_url, do: {:link, event.external_url}),
-      if(attachments != [] and kind != :cancellation,
-        do: {:attachments, Enum.map(attachments, & &1.filename)}
-      ),
+      if(files != [], do: {:attachments, files}),
       reply_part(kind, event, participant),
       withdraw_part(participant),
       if(show_access_code?(kind, event), do: {:access_code, event.access_code})
@@ -481,13 +484,12 @@ defmodule Keila.Events.Emails do
   people the organiser removed.
   """
   @spec online_meeting_url(Event.t(), Participant.t()) :: String.t() | nil
-  def online_meeting_url(%Event{state: :cancelled}, _participant), do: nil
-
   def online_meeting_url(_event, %{state: state})
       when state in [:waitlisted, :cancelled_by_organiser],
       do: nil
 
-  def online_meeting_url(%Event{online_meeting_url: url}, _participant), do: url
+  def online_meeting_url(event, _participant),
+    do: if(not Ics.cancelled?(event), do: event.online_meeting_url)
 
   @doc "The line that names the online meeting, in the current locale."
   @spec online_meeting_line(String.t()) :: String.t()

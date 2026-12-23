@@ -114,7 +114,10 @@
       <% end %>
     </p>
     <div class="flex justify-end">
-      <a href={Routes.two_factor_path(@conn, :show)} class="button button--cta">
+      <a
+        href={Routes.two_factor_path(@conn, :show)}
+        class="button button--cta text-center !whitespace-normal"
+      >
         {dgettext("two_factor", "Manage two-factor sign-in")}
       </a>
     </div>

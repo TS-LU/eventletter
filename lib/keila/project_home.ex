@@ -1,7 +1,8 @@
 defmodule Keila.ProjectHome do
   @moduledoc """
   What the start page of a project shows besides its numbers: the next event
-  with the state of its replies, and what happened last.
+  with the state of its replies, further events of the same day, and what
+  happened last. On the day of an event that event comes first.
   """
   use Keila.Repo
 
@@ -12,13 +13,20 @@ defmodule Keila.ProjectHome do
   alias Keila.Polls.Poll
 
   @activity_limit 5
+  # An event without an end counts as running for this long, so that it does
+  # not hide one that follows later the same day.
+  @assumed_hours 3
 
   @type next_event :: %{
           event: Events.Event.t(),
           total: non_neg_integer(),
           answered: non_neg_integer(),
-          can_remind?: boolean()
+          can_remind?: boolean(),
+          today?: boolean(),
+          people: non_neg_integer()
         }
+
+  @type today_event :: %{event: Events.Event.t(), people: non_neg_integer()}
 
   @type activity ::
           %{kind: :campaign_sent, at: DateTime.t(), id: any(), subject: String.t() | nil}
@@ -38,31 +46,59 @@ defmodule Keila.ProjectHome do
               count: pos_integer()
             }
 
-  @type t :: %{next: next_event() | nil, activity: [activity()]}
+  @type t :: %{
+          next: next_event() | nil,
+          more_today: [today_event()],
+          activity: [activity()]
+        }
 
   @spec load(Keila.Projects.Project.id(), DateTime.t()) :: t()
   def load(project_id, now \\ DateTime.utc_now()) do
-    %{next: next_event(project_id, now), activity: activity(project_id)}
+    today = Events.list_events_today(project_id, now)
+    featured = current(today, now) || Events.get_next_event(project_id, now)
+    sizes = Events.list_sizes(today)
+
+    %{
+      next: featured && next_event(featured, today, sizes, now),
+      more_today:
+        for(
+          event <- today,
+          event.id != featured.id,
+          do: %{event: event, people: Map.get(sizes, event.id, 0)}
+        ),
+      activity: activity(project_id)
+    }
   end
 
-  defp next_event(project_id, now) do
-    case Events.get_next_event(project_id, now) do
-      nil ->
-        nil
+  # Of today's events the one that is running, of several the one that started
+  # last; else the next one. The events are sorted by their start.
+  defp current(events, now) do
+    {started, upcoming} =
+      Enum.split_with(events, &(DateTime.compare(&1.starts_at, now) != :gt))
 
-      event ->
-        {total, answered} = replies(event)
+    running =
+      Enum.filter(started, fn event ->
+        event.all_day or event.ends_at != nil or
+          DateTime.diff(now, event.starts_at, :hour) < @assumed_hours
+      end)
 
-        %{
-          event: event,
-          total: total,
-          answered: answered,
-          can_remind?:
-            not is_nil(event.invitations_sent_at) and
-              DateTime.compare(event.starts_at, now) == :gt and
-              Reminders.manual_recipients?(event, now)
-        }
-    end
+    List.last(running) || List.first(upcoming) || List.last(started)
+  end
+
+  defp next_event(event, today, sizes, now) do
+    {total, answered} = replies(event)
+
+    %{
+      event: event,
+      total: total,
+      answered: answered,
+      can_remind?:
+        not is_nil(event.invitations_sent_at) and
+          DateTime.compare(event.starts_at, now) == :gt and
+          Reminders.manual_recipients?(event, now),
+      today?: Enum.any?(today, &(&1.id == event.id)),
+      people: Map.get(sizes, event.id, 0)
+    }
   end
 
   # Invited contacts and those who replied themselves or through an organiser.
@@ -82,7 +118,9 @@ defmodule Keila.ProjectHome do
   """
   @spec activity(Keila.Projects.Project.id()) :: [activity()]
   def activity(project_id) do
-    (sent_campaigns(project_id) ++ event_replies(project_id) ++ poll_answers(project_id))
+    (sent_campaigns(project_id) ++
+       event_replies(project_id) ++
+       poll_answers(project_id) ++ open_poll_answers(project_id))
     |> Enum.sort_by(& &1.at, {:desc, DateTime})
     |> Enum.take(@activity_limit)
   end
@@ -150,6 +188,13 @@ defmodule Keila.ProjectHome do
       select: %{id: poll.id, at: max(p.answered_at), title: poll.title, count: count(p.id)}
     )
     |> Repo.all()
+    |> Enum.map(&Map.put(&1, :kind, :poll_answers))
+  end
+
+  # Without names: the people who answered are not contacts.
+  defp open_poll_answers(project_id) do
+    project_id
+    |> Keila.Polls.Open.recent_answers(@activity_limit)
     |> Enum.map(&Map.put(&1, :kind, :poll_answers))
   end
 end

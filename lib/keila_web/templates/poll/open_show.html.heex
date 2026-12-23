@@ -1,0 +1,394 @@
+<%!-- The page of an open date poll: answers of people who are not contacts. --%>
+<% project_id = @current_project.id %>
+<% poll = @poll %>
+<% may_manage? = KeilaWeb.EventletterPermissions.may?(@conn, :manage) %>
+<% show_path = &Routes.poll_path(@conn, :show, project_id, poll.id, &1) %>
+<% sort_param = if @sort == "agreement", do: [sort: "agreement"], else: [] %>
+<div class="container flex py-8 sm:py-11 mb-4">
+  <div class="flex-grow gap-4 flex flex-col min-w-0">
+    <p class="text-sm text-gray-400" id="poll-state">
+      {open_state_label(poll)} · {audience_label()}
+    </p>
+    <h1 class="text-2xl sm:text-3xl text-gray-100 [overflow-wrap:anywhere]">{poll.title}</h1>
+    <p :if={poll.location} class="text-gray-300">{poll.location}</p>
+    <p :if={poll.online_meeting_url} class="text-gray-300 [overflow-wrap:anywhere]">
+      {dgettext("polls", "Online meeting:")}
+      <a
+        href={poll.online_meeting_url}
+        rel="noreferrer noopener"
+        class="inline-block py-2.5 -my-2.5 underline"
+      >
+        {poll.online_meeting_url}
+      </a>
+    </p>
+    <p :if={poll.closes_at && not @ended?} class="text-gray-300">
+      {dgettext("polls", "Answers until %{date}", date: format_datetime(poll.closes_at, poll))}
+    </p>
+    <p :if={poll.notify_organizers and not @ended?} class="text-gray-300">
+      {dgettext("polls", "The organisers get an email about new answers.")}
+    </p>
+    <div class="flex flex-wrap gap-4">
+      <a
+        :if={may_edit?(@conn, poll)}
+        href={Routes.poll_path(@conn, :edit, project_id, poll.id)}
+        class="button button--text"
+      >
+        {render_icon(:pencil_alt)} {dgettext("polls", "Edit")}
+      </a>
+      <%= if poll.state == :draft do %>
+        <a
+          :if={KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+          href={Routes.poll_path(@conn, :preview, project_id, poll.id)}
+          class="button button--text"
+          data-test="poll-page-preview"
+        >
+          {render_icon(:eye)} {dgettext("polls", "View preview")}
+        </a>
+        <.form
+          :if={may_manage?}
+          for={%{}}
+          action={Routes.poll_path(@conn, :open, project_id, poll.id)}
+        >
+          <button
+            class={["button button--cta", @missing != [] && "opacity-60"]}
+            aria-disabled={@missing != [] && "true"}
+            aria-describedby={@missing != [] && "poll-missing"}
+            data-test="poll-open"
+          >
+            {render_icon(:check)} {dgettext("polls", "Open for answers")}
+          </button>
+        </.form>
+        <.form
+          :if={may_manage?}
+          for={%{}}
+          method="delete"
+          action={Routes.poll_path(@conn, :delete, project_id, poll.id)}
+        >
+          <button
+            class="button button--text"
+            data-confirm={dgettext("polls", "Delete this draft?")}
+          >
+            {render_icon(:trash)} {dgettext("polls", "Delete")}
+          </button>
+        </.form>
+      <% end %>
+      <.form
+        :if={poll.state == :closed and may_manage?}
+        for={%{}}
+        action={Routes.poll_path(@conn, :archive, project_id, poll.id)}
+      >
+        <button class="button button--text">
+          {render_icon(:archive)} {dgettext("polls", "Archive")}
+        </button>
+      </.form>
+      <.delete_poll_button
+        :if={poll.state in [:closed, :archived] and may_manage?}
+        poll={poll}
+        action={Routes.poll_path(@conn, :delete, project_id, poll.id)}
+        answers={length(@responses)}
+        open?
+      />
+      <.form
+        :if={poll.state != :draft and KeilaWeb.EventletterPermissions.may?(@conn, :edit)}
+        for={%{}}
+        action={Routes.poll_path(@conn, :copy, project_id, poll.id)}
+      >
+        <button class="button button--text">
+          {render_icon(:duplicate)} {dgettext("polls", "Use as new poll")}
+        </button>
+      </.form>
+      <a
+        :if={poll.event_id}
+        href={Routes.event_path(@conn, :show, project_id, poll.event_id)}
+        class="button button--text"
+      >
+        {render_icon(:calendar)} {dgettext("polls", "Open event")}
+      </a>
+      <%= if poll.state in [:closed, :archived] and poll.chosen_option_id && is_nil(poll.event_id) do %>
+        <.form
+          :if={may_manage?}
+          for={%{}}
+          action={Routes.poll_path(@conn, :create_event, project_id, poll.id)}
+        >
+          <button class="button button--cta" aria-describedby="poll-event-note">
+            {render_icon(:calendar)} {dgettext("polls", "Create event from chosen date")}
+          </button>
+        </.form>
+        <p :if={may_manage?} id="poll-event-note" class="w-full text-sm text-gray-400">
+          {event_from_open_poll_note()}
+        </p>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="container max-w-4xl flex flex-col gap-8">
+  <.missing_box
+    :if={@missing != [] and poll.state in [:draft, :open] and not @ended?}
+    conn={@conn}
+    project_id={project_id}
+    poll={poll}
+    missing={@missing}
+  />
+
+  <p :if={poll.description} class="whitespace-pre-line text-gray-300">{poll.description}</p>
+
+  <.link_box
+    conn={@conn}
+    project_id={project_id}
+    poll={poll}
+    settings={@settings}
+    missing={@missing}
+    ended?={@ended?}
+    answer_count={@answer_count || 0}
+    visitor_address?={@visitor_address?}
+  />
+
+  <%= if poll.state != :draft and is_nil(poll.chosen_option_id) do %>
+    {render("_recommendation.html",
+      poll: if(@ended?, do: %{poll | state: :closed}, else: poll),
+      recommendation: @recommendation
+    )}
+  <% end %>
+
+  <section id="poll-results-section" class="flex flex-col gap-3">
+    <h2 class="text-xl">{dgettext("polls", "Results")}</h2>
+    <%= if poll.state != :draft do %>
+      <KeilaWeb.ExportComponents.archive_download
+        project_id={project_id}
+        path={Routes.archive_path(@conn, :poll, project_id, poll.id)}
+      />
+      <KeilaWeb.ExportComponents.numbers_download
+        project_id={project_id}
+        path={Routes.table_export_path(@conn, :poll, project_id, poll.id)}
+      />
+    <% end %>
+    <div :if={@is_admin? and @responses != []} class="flex flex-col gap-1">
+      <KeilaWeb.ExportComponents.list_download
+        conn={@conn}
+        project_id={project_id}
+        action={Routes.poll_path(@conn, :export, project_id, poll.id)}
+        data-test="poll-export"
+      />
+      <p
+        :if={Keila.Exports.lists?(project_id)}
+        class="text-sm text-amber-300"
+        id="poll-export-delete-by"
+      >
+        {Keila.Polls.OpenTable.delete_note(poll, @settings)}
+      </p>
+    </div>
+
+    <%= cond do %>
+      <% poll.options == [] -> %>
+        <p class="text-gray-400">{dgettext("polls", "No options yet.")}</p>
+      <% poll.state == :draft -> %>
+        <ul class="flex flex-col gap-1" id="poll-draft-dates">
+          <li :for={option <- poll.options}>{format_option(option, poll)}</li>
+        </ul>
+      <% true -> %>
+        <.deleted_note :if={not @counts_shown?} poll={poll} answer_count={@answer_count} />
+        <p :if={@counts_shown? and @responses == []} id="poll-no-answers" class="text-gray-300">
+          {if @ended?,
+            do: dgettext("polls", "There are no answers."),
+            else: dgettext("polls", "No answers yet. Pass on the link.")}
+        </p>
+        <nav
+          :if={@responses != []}
+          class="flex gap-2 text-sm"
+          aria-label={dgettext("polls", "Sort options")}
+        >
+          <a
+            href={show_path.([])}
+            class={["button button--text button--small", @sort != "agreement" && "underline"]}
+          >
+            {dgettext("polls", "By date")}
+          </a>
+          <a
+            href={show_path.(sort: "agreement")}
+            class={["button button--text button--small", @sort == "agreement" && "underline"]}
+          >
+            {dgettext("polls", "By agreement")}
+          </a>
+        </nav>
+
+        <% sorted = sorted_options(poll.options, @totals, @sort) %>
+        <%!-- "relative" keeps the hidden texts in the cells inside the scrolling area --%>
+        <div
+          :if={@responses != []}
+          class="hidden md:block relative overflow-x-auto"
+          tabindex="0"
+          role="region"
+          aria-label={dgettext("polls", "Results")}
+        >
+          <table class="text-left text-sm border-collapse" id="poll-results">
+            <thead>
+              <tr class="text-gray-300 align-bottom">
+                <th class="evp-sticky p-2 min-w-[12rem]">
+                  <span class="sr-only">{dgettext("polls", "Name")}</span>
+                </th>
+                <%= for option <- sorted do %>
+                  <% id = to_string(option.id) %>
+                  <th
+                    scope="col"
+                    class={[
+                      "p-2 font-semibold text-center min-w-[8rem]",
+                      id in @best && "bg-green-900"
+                    ]}
+                  >
+                    {format_option(option, poll)}
+                    <span :if={poll.chosen_option_id == option.id} class="block text-green-400">
+                      {dgettext("polls", "chosen")}
+                    </span>
+                    <span :if={id in @best} class="block text-green-200">
+                      {dgettext("polls", "best date")}
+                    </span>
+                    <a
+                      :if={fix_link?(poll) and may_manage?}
+                      href={
+                        Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)
+                      }
+                      class="block mt-1 text-sm font-normal underline touch-target"
+                    >
+                      {dgettext("polls", "Choose this date")}
+                    </a>
+                  </th>
+                <% end %>
+                <td :if={may_manage?} class="p-2"></td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                :for={answer <- Keila.Polls.Poll.answers(poll) -- [:no]}
+                class="border-t border-gray-700 font-semibold"
+              >
+                <th scope="row" class="evp-sticky p-2">
+                  {answer_symbol(answer)} {answer_label(answer)}
+                </th>
+                <td
+                  :for={option <- sorted}
+                  class={["p-2 text-center", to_string(option.id) in @best && "bg-green-900"]}
+                >
+                  {get_in(@totals, [to_string(option.id), answer])}
+                </td>
+                <td :if={may_manage?}></td>
+              </tr>
+              <tr
+                :for={response <- @page_responses}
+                class="border-t border-gray-800"
+                id={"poll-answer-#{response.id}"}
+              >
+                <% answers = answers_of(response) %>
+                <th
+                  scope="row"
+                  class="evp-sticky p-2 font-normal max-w-[16rem] [overflow-wrap:anywhere]"
+                >
+                  {response.name}
+                  <.person_details response={response} poll={poll} />
+                </th>
+                <td
+                  :for={option <- sorted}
+                  class={["p-2 text-center", answer_cell_class(answers[option.id])]}
+                >
+                  <span aria-hidden="true">{answer_symbol(answers[option.id])}</span>
+                  <span class="sr-only">{answer_label(answers[option.id])}</span>
+                </td>
+                <td :if={may_manage?} class="p-2 whitespace-nowrap">
+                  <.delete_link
+                    conn={@conn}
+                    project_id={project_id}
+                    poll={poll}
+                    response={response}
+                    page={@page}
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="md:hidden flex flex-col gap-3" id="poll-result-cards">
+          <%= for option <- sorted do %>
+            <% id = to_string(option.id) %>
+            <li class={[
+              "p-3 rounded border",
+              if(id in @best, do: "border-green-500", else: "border-gray-700")
+            ]}>
+              <p class="font-semibold">
+                {format_option(option, poll)}
+                <span :if={poll.chosen_option_id == option.id} class="text-sm text-green-400">
+                  · {dgettext("polls", "chosen")}
+                </span>
+                <span :if={id in @best} class="text-sm text-green-300">
+                  · {dgettext("polls", "best date")}
+                </span>
+              </p>
+              <p :if={@responses != [] and @totals[id]} class="text-sm text-gray-300">
+                {Enum.map_join(
+                  Keila.Polls.Poll.answers(poll),
+                  " · ",
+                  &labelled(answer_label(&1), @totals[id][&1])
+                )}
+              </p>
+              <a
+                :if={fix_link?(poll) and may_manage?}
+                href={Routes.poll_path(@conn, :fix, project_id, poll.id, option_id: option.id)}
+                class="text-sm underline touch-target"
+              >
+                {dgettext("polls", "Choose this date")}
+              </a>
+              <details :if={@responses != []} class="text-sm">
+                <summary class="cursor-pointer inline-flex items-center min-h-11 underline">
+                  {dgettext("polls", "Show names")}
+                </summary>
+                <%= for answer <- Keila.Polls.Poll.answers(poll) do %>
+                  <% names = names_of(@responses, option, answer) %>
+                  <p :if={names != []} class="[overflow-wrap:anywhere]">
+                    {labelled(answer_label(answer), Enum.join(names, ", "))}
+                  </p>
+                <% end %>
+              </details>
+            </li>
+          <% end %>
+        </ul>
+
+        <%= if @responses != [] do %>
+          <h3 class="md:hidden text-lg">{dgettext("polls", "Answers")}</h3>
+          <.people_rows
+            conn={@conn}
+            project_id={project_id}
+            poll={poll}
+            responses={@page_responses}
+            page={@page}
+          />
+          <.pages
+            conn={@conn}
+            path={&show_path.(sort_param ++ [page: &1])}
+            page={@page}
+            pages={@pages}
+          />
+          <p :if={may_manage?}>
+            <a
+              href={Routes.poll_answers_path(@conn, :confirm_delete_all, project_id, poll.id)}
+              class="underline text-red-300 touch-target"
+              data-test="poll-answers-delete-all"
+            >
+              {dgettext("polls", "Delete all answers")}
+            </a>
+          </p>
+        <% end %>
+
+        <%= if poll.state in [:open, :closed] and is_nil(poll.event_id) do %>
+          {render("_close.html", assigns)}
+        <% end %>
+    <% end %>
+  </section>
+
+  <%!-- Eventletter: what organisers changed --%>
+  <KeilaWeb.PollHistoryComponents.history
+    conn={@conn}
+    poll={@poll}
+    history={@history}
+    since={@history_since}
+  />
+</div>

@@ -1,248 +1,407 @@
 msgid ""
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:188
+#: lib/keila_web/templates/two_factor/code.html.heex:10
+#, elixir-autogen
 msgid "Sign-in code"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:13
+#, elixir-autogen
 msgid "Enter the six-digit code from your authenticator app."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:49
+#: lib/keila_web/templates/two_factor/setup.html.heex:39
+#, elixir-autogen
 msgid "Code"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:62
+#, elixir-autogen
 msgid "No access to your app? Enter one of your recovery codes instead. Each recovery code works once."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:70
+#, elixir-autogen
 msgid "Confirm"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/code.html.heex:75
+#, elixir-autogen
 msgid "Back to sign-in"
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:169
+#, elixir-autogen
 msgid "Please sign in again."
 msgstr ""
 
+#: lib/keila_web/step_up.ex:50
+#: lib/keila_web/views/two_factor_view.ex:6
+#, elixir-autogen
 msgid "The password is not correct."
 msgstr ""
 
+#: lib/keila_web/step_up.ex:69
+#: lib/keila_web/views/two_factor_view.ex:9
+#, elixir-autogen
 msgid "The code is not correct or was already used."
 msgstr ""
 
+#: lib/keila_web/step_up.ex:62
+#: lib/keila_web/views/two_factor_view.ex:13
+#, elixir-autogen
 msgid "Too many wrong codes. Please wait %{minutes} minutes before you try again."
 msgstr ""
 
+#: lib/keila_web/views/two_factor_view.ex:20
+#, elixir-autogen
 msgid "Two-factor sign-in is not on."
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:363
+#: lib/keila_web/templates/account/edit.html.heex:98
+#: lib/keila_web/templates/two_factor/show.html.heex:4
+#, elixir-autogen
 msgid "Two-factor sign-in"
 msgstr ""
 
-msgid "Two-factor sign-in is on. You need your password and a code from your authenticator app to sign in."
+#: lib/keila_web/templates/two_factor/show.html.heex:20
+#, elixir-autogen
+msgid "Two-factor sign-in is on. After your password, confirm with a code from your authenticator app or with a passkey."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:26
+#, elixir-autogen
 msgid "You have %{count} unused recovery code left."
 msgid_plural "You have %{count} unused recovery codes left."
 msgstr[0] ""
 msgstr[1] ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:96
+#, elixir-autogen
 msgid "New recovery codes"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:98
+#, elixir-autogen
 msgid "Creates ten new recovery codes. The old codes stop working."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:106
+#, elixir-autogen
 msgid "Create new recovery codes"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:259
+#, elixir-autogen
 msgid "Turn off"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:261
+#, elixir-autogen
 msgid "After this you sign in with your password only. Your authenticator entry and recovery codes stop working."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:272
+#, elixir-autogen
 msgid "Turn off two-factor sign-in"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:279
+#, elixir-autogen
 msgid "Protect your account with a second step: after the password you enter a code from an authenticator app on your phone, for example Aegis, 2FAS, Google Authenticator, Microsoft Authenticator or a password manager."
 msgstr ""
 
+#: lib/keila_web/step_up.ex:84
+#: lib/keila_web/templates/account/edit.html.heex:60
+#: lib/keila_web/templates/two_factor/show.html.heex:59
+#: lib/keila_web/templates/two_factor/show.html.heex:293
+#: lib/keila_web/views/two_factor_view.ex:28
+#, elixir-autogen
 msgid "Current password"
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:385
+#: lib/keila_web/templates/two_factor/setup.html.heex:11
+#: lib/keila_web/templates/two_factor/show.html.heex:306
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:34
+#, elixir-autogen
 msgid "Set up two-factor sign-in"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:314
+#, elixir-autogen
 msgid "Back to the account settings"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:20
+#, elixir-autogen
 msgid "Open your authenticator app and add a new entry."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:21
+#, elixir-autogen
 msgid "Scan the QR code, or type in the key below."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:22
+#, elixir-autogen
 msgid "Enter the six-digit code that the app shows."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:29
+#, elixir-autogen
 msgid "Key for typing in"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:51
+#, elixir-autogen
 msgid "Turn on"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:56
+#, elixir-autogen
 msgid "Cancel"
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:395
+#: lib/keila_web/recovery_pdf.ex:48
+#: lib/keila_web/templates/two_factor/recovery_codes.html.heex:4
+#, elixir-autogen
 msgid "Recovery codes"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/recovery_codes.html.heex:7
+#, elixir-autogen
 msgid "With a recovery code you can sign in if you lose your phone. Each code works once. Print the codes or keep them in your password manager. They are shown only now."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/recovery_codes.html.heex:33
+#, elixir-autogen
 msgid "Print"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/recovery_codes.html.heex:25
+#, elixir-autogen
+msgid "Download as PDF"
+msgstr ""
+
+#: lib/keila_web/recovery_pdf.ex:49
+#, elixir-autogen
+msgid "Created on %{date}"
+msgstr ""
+
+#: lib/keila_web/recovery_pdf.ex:51
+#, elixir-autogen
+msgid "Each code works once. Anyone who has your password and one of these codes can sign in, so keep this file in a safe place."
+msgstr ""
+
+#: lib/keila_web/templates/two_factor/recovery_codes.html.heex:40
+#, elixir-autogen
 msgid "I have saved the codes"
 msgstr ""
 
+#: lib/keila_web/step_up.ex:97
+#: lib/keila_web/templates/account/edit.html.heex:70
+#: lib/keila_web/views/two_factor_view.ex:37
+#, elixir-autogen
 msgid "Code from the app or recovery code"
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:248
+#, elixir-autogen
 msgid "Two-factor sign-in is now on."
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:314
+#, elixir-autogen
 msgid "Two-factor sign-in is now off."
 msgstr ""
 
+#: lib/keila_web/templates/account/edit.html.heex:108
+#, elixir-autogen
 msgid "Two-factor sign-in is on."
 msgstr ""
 
+#: lib/keila_web/templates/account/edit.html.heex:110
+#, elixir-autogen
 msgid "Protect your account with a code from an authenticator app in addition to the password."
 msgstr ""
 
+#: lib/keila_web/templates/account/edit.html.heex:121
+#, elixir-autogen
 msgid "Manage two-factor sign-in"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:77
+#, elixir-autogen
 msgid "Two-factor sign-in turned on"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:96
+#, elixir-autogen
 msgid "Two-factor sign-in turned off"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:134
+#, elixir-autogen
 msgid "Recovery code used to sign in"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"two-factor sign-in has just been turned on for your account %{email}. From now on you need a code from your authenticator app or a recovery code when you sign in.\n"
-"\n"
-"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:79
+#, elixir-autogen
+msgid "Hello,\n\ntwo-factor sign-in has just been turned on for your account %{email}. From now on you need a code from your authenticator app or a recovery code when you sign in.\n\nIf you did not do this, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"two-factor sign-in has just been turned off for your account %{email}.\n"
-"\n"
-"If you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:98
+#, elixir-autogen
+msgid "Hello,\n\ntwo-factor sign-in has just been turned off for your account %{email}.\n\nIf you did not do this, change your password right away, turn two-factor sign-in on again and contact the administrator of your instance.\n"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"a recovery code was just used to sign in to your account %{email}. Each recovery code works only once. You can create new codes in your account settings.\n"
-"\n"
-"If you did not do this, change your password right away and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:136
+#, elixir-autogen
+msgid "Hello,\n\na recovery code was just used to sign in to your account %{email}. Each recovery code works only once. You can create new codes in your account settings.\n\nIf you did not do this, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:210
+#, elixir-autogen
 msgid "Sign-in locked after wrong codes"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"someone entered the correct password for your account %{email} but then several wrong codes. The code step is locked for %{minutes} minutes.\n"
-"\n"
-"If this was not you, your password is known to someone else. Change it right away and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:212
+#, elixir-autogen
+msgid "Hello,\n\nsomeone entered the correct password for your account %{email} but then several wrong codes. The code step is locked for %{minutes} minutes.\n\nIf this was not you, your password is known to someone else. Change it right away and contact the administrator of your instance.\n"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/setup.html.heex:14
+#, elixir-autogen
 msgid "On this instance, two-factor sign-in is required. Set it up now to continue."
 msgstr ""
 
+#: lib/keila_web/templates/account/edit.html.heex:103
+#: lib/keila_web/templates/two_factor/show.html.heex:12
+#, elixir-autogen
 msgid "Two-factor sign-in is turned off on this instance by its administrator."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:248
+#, elixir-autogen
 msgid "Two-factor sign-in is required on this instance."
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_controller.ex:300
+#, elixir-autogen
 msgid "The setup has expired. Please start it again."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:44
+#: lib/keila_web/templates/two_factor/show.html.heex:83
+#, elixir-autogen
 msgid "Set up a new authenticator entry"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:47
+#, elixir-autogen
 msgid "Your authenticator entry can no longer be read on this server, for example after a key change. Codes from the app do not work. Set up a new entry with your password and one of your recovery codes."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:70
+#, elixir-autogen
 msgid "Recovery code"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor/show.html.heex:53
+#, elixir-autogen
 msgid "New phone or lost app? Set up a new entry with your password and one of your recovery codes. The old entry and the old recovery codes stop working."
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:153
+#, elixir-autogen
 msgid "Password changed"
 msgstr ""
 
-msgid ""
-"Hello,\n"
-"\n"
-"the password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.\n"
-"\n"
-"If you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
+#: lib/keila/two_factor/notice_worker.ex:155
+#, elixir-autogen
+msgid "Hello,\n\nthe password of your account %{email} was just changed in the account settings. Other sessions of your account were ended.\n\nIf you did not do this, reset your password right away with \"Forgot password\" on the sign-in page and contact the administrator of your instance.\n"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:115
+#, elixir-autogen
 msgid "Two-factor sign-in removed by the administrator"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:117
+#, elixir-autogen
 msgid "Hello,\n\nthe administrator of your instance has just removed two-factor sign-in for your account %{email}. Your authenticator entry and recovery codes no longer work, and all your sessions were ended. Sign in with your password and set up two-factor sign-in again in your account settings.\n\nIf you did not ask for this, change your password right away and contact the administrator of your instance.\n"
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_reset_controller.ex:41
+#, elixir-autogen
 msgid "Two-factor sign-in was removed for %{email}."
 msgstr ""
 
+#: lib/keila_web/controllers/two_factor_reset_controller.ex:119
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:4
+#: lib/keila_web/templates/user_admin/index.html.heex:79
+#, elixir-autogen
 msgid "Reset two-factor sign-in"
 msgstr ""
 
+#: lib/keila_web/views/two_factor_reset_view.ex:7
+#, elixir-autogen
 msgid "You cannot reset your own second factor here. Use your account settings instead."
 msgstr ""
 
+#: lib/keila_web/views/two_factor_reset_view.ex:20
+#, elixir-autogen
 msgid "This user has no second factor."
 msgstr ""
 
+#: lib/keila_web/step_up.ex:25
+#: lib/keila_web/views/two_factor_reset_view.ex:23
+#, elixir-autogen
 msgid "Too many attempts. Please wait a few minutes."
 msgstr ""
 
+#: lib/keila_web/views/two_factor_reset_view.ex:14
+#, elixir-autogen
 msgid "Set up your own second factor first in your account settings. Only then can you reset the second factor of others."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:7
+#, elixir-autogen
 msgid "Account: %{email}"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:27
+#, elixir-autogen
 msgid "Two-factor sign-in is turned off on this instance. The operator can still remove a second factor with the command described in the documentation."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:43
+#, elixir-autogen
 msgid "Use this only when the person lost the phone and the recovery codes, and you have checked who is asking, for example by phone or in person. Their authenticator entry and recovery codes stop working, all their sessions end, and they get an email. They then sign in with their password and set up two-factor sign-in again."
 msgstr ""
 
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:62
+#, elixir-autogen
 msgid "Remove the second factor of this account"
 msgstr ""
 
+#: lib/keila_web/templates/two_factor_reset/show.html.heex:70
+#, elixir-autogen
 msgid "Back to the users"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:238
+#, elixir-autogen
 msgid "Sign-in paused after wrong passwords"
 msgstr ""
 
+#: lib/keila/two_factor/notice_worker.ex:240
+#, elixir-autogen
 msgid "Hello,\n\nsomeone entered several wrong passwords for your account %{email}. To protect it, sign-in is paused until %{until}. After that you can sign in as usual.\n\nIf this was not you, change your password and set up two-factor sign-in in your account settings.\n"
 msgstr ""

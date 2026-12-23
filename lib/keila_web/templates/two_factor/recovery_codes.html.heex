@@ -9,14 +9,34 @@
         "With a recovery code you can sign in if you lose your phone. Each code works once. Print the codes or keep them in your password manager. They are shown only now."
       )}
     </p>
-    <ul class="grid grid-cols-2 gap-2 font-mono text-xl max-w-md" data-test="recovery-codes">
+    <ul
+      class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 font-mono text-xl max-w-md"
+      data-test="recovery-codes"
+    >
       <li :for={code <- @codes} class="select-all">{code}</li>
     </ul>
-    <div class="flex gap-4 justify-end mt-4">
-      <button type="button" class="button" x-data @click="window.print()">
+    <div class="flex flex-col gap-3 mt-4 sm:flex-row sm:flex-wrap sm:justify-end">
+      <a
+        href={@pdf_href}
+        download="eventletter-recovery-codes.pdf"
+        class="button justify-center text-center !whitespace-normal"
+        data-test="recovery-codes-pdf"
+      >
+        {dgettext("two_factor", "Download as PDF")}
+      </a>
+      <button
+        type="button"
+        class="button justify-center !whitespace-normal"
+        x-data
+        @click="window.print()"
+      >
         {dgettext("two_factor", "Print")}
       </button>
-      <a href={@continue_path} class="button button--cta" data-test="recovery-codes-continue">
+      <a
+        href={@continue_path}
+        class="button button--cta justify-center text-center !whitespace-normal"
+        data-test="recovery-codes-continue"
+      >
         {dgettext("two_factor", "I have saved the codes")}
       </a>
     </div>

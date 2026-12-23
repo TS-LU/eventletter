@@ -292,6 +292,34 @@ defmodule KeilaWeb.PollControllerTest do
     assert Polls.get_poll(poll.id).state == :archived
   end
 
+  test "a closed poll is deleted after a question with the number of answers", context do
+    %{conn: conn, project: project} = context
+    poll = create_poll(conn, project, %{"allow_remarks" => "true"})
+    contacts = insert_n!(:contact, 2, fn _ -> [project_id: project.id] end)
+    {:ok, 2} = Polls.add_participants(poll, Enum.map(contacts, & &1.id))
+    {:ok, _} = Polls.open_poll(poll)
+    [participant | _] = Polls.get_poll_participants(poll)
+    {:ok, _} = Polls.answer(participant, %{to_string(hd(poll.options).id) => "yes"})
+
+    show = Routes.poll_path(conn, :show, project.id, poll.id)
+    refute conn |> get(show) |> html_response(200) =~ ~s(data-test="poll-delete")
+
+    # Running polls stay, also when the request is sent without the button
+    delete = Routes.poll_path(conn, :delete, project.id, poll.id)
+    assert conn |> delete(delete) |> redirected_to() == show
+    assert Polls.get_poll(poll.id)
+
+    {:ok, _} = Polls.close_poll(Polls.get_poll(poll.id))
+    body = conn |> get(show) |> html_response(200)
+    assert body =~ "Delete this poll with 1 answer? The poll and the answer go to the trash."
+    assert body =~ "Remarks are deleted at once."
+
+    conn = delete(conn, delete)
+    assert redirected_to(conn) == Routes.poll_path(conn, :index, project.id)
+    assert Phoenix.Flash.get(conn.assigns.flash, :info) == "The poll is in the trash."
+    refute Polls.get_poll(poll.id)
+  end
+
   test "results grid with totals, sorting and remarks", %{conn: conn, project: project} do
     poll = create_poll(conn, project, %{"allow_remarks" => "true"})
 
@@ -903,5 +931,40 @@ defmodule KeilaWeb.PollControllerTest do
       assert body =~ "sm:grid-cols-3"
       refute body =~ "Can come if need be"
     end
+  end
+
+  test "tells when the answers are deleted and what stayed", %{conn: conn, project: project} do
+    Keila.ExportHelpers.instance_exports("full")
+    contact = insert!(:contact, project_id: project.id, first_name: "Jane")
+
+    {:ok, poll} =
+      Keila.Polls.create_poll(project.id, %{
+        "title" => "Hike",
+        "anonymous" => true,
+        "options" => [%{"starts_at" => ~U[2030-05-01 18:00:00Z]}]
+      })
+
+    {:ok, 1} = Keila.Polls.add_participants(poll, [contact.id])
+    {:ok, _} = Keila.Polls.open_poll(poll)
+    show = Routes.poll_path(conn, :show, project.id, poll.id)
+    note = fn -> conn |> get(show) |> html_response(200) |> Floki.parse_document!() end
+    text = fn -> note.() |> Floki.find("#poll-retention") |> Floki.text() end
+
+    assert text.() =~ "deleted 12 months after you close it"
+
+    {:ok, poll} = Keila.Polls.close_poll(Keila.Polls.get_poll(poll.id))
+    later = DateTime.shift(poll.closed_at, month: 12)
+    date = Calendar.strftime(DateTime.shift_zone!(later, poll.time_zone), "%d.%m.%Y")
+    assert text.() =~ "deleted after #{date}"
+
+    assert Keila.Polls.Retention.purge(later) == 1
+    assert text.() =~ "were deleted on #{date}"
+    page = note.()
+    refute Floki.text(page) =~ "Jane"
+    assert Floki.find(page, "#poll-unanswered") == []
+    assert page |> Floki.find("#poll-final-counts") |> Floki.text() =~ "1 person on the list"
+
+    export = get(conn, Routes.poll_path(conn, :export, project.id, poll.id))
+    assert redirected_to(export) == show
   end
 end

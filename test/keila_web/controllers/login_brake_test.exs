@@ -93,6 +93,34 @@ defmodule KeilaWeb.LoginBrakeTest do
     assert KeilaWeb.LoginBrake.client_ip(garbage) == nil
   end
 
+  test "an IPv4 address counts alone, an IPv6 address with its /64 network" do
+    network = &KeilaWeb.LoginBrake.network/1
+    assert network.("203.0.113.9") == "203.0.113.9"
+    assert network.("2001:db8:0:1:a:b:c:d") == network.("2001:db8:0:1::1")
+    refute network.("2001:db8:0:2::1") == network.("2001:db8:0:1::1")
+  end
+
+  test "wrong passwords from one IPv6 network count together", %{user: user} do
+    login_from = fn ip, email, password ->
+      build_conn()
+      |> Map.put(:remote_ip, {127, 0, 0, 1})
+      |> put_req_header("x-forwarded-for", ip)
+      |> post(Routes.auth_path(build_conn(), :post_login),
+        user: %{email: email, password: password}
+      )
+    end
+
+    # Always another address of the network and another account
+    for n <- 1..30,
+        do: login_from.("2001:db8:0:1::#{n}", "nobody#{n}@example.org", "wrong")
+
+    conn = login_from.("2001:db8:0:1:ffff::1", user.email, "BatteryHorseStaple")
+    assert html_response(conn, 429) =~ "Sign-in is not possible"
+
+    conn = login_from.("2001:db8:0:2::1", user.email, "BatteryHorseStaple")
+    assert redirected_to(conn, 302)
+  end
+
   test "the last header line counts, and IPv4 in IPv6 form is the same address" do
     conn = %{
       Phoenix.ConnTest.build_conn()

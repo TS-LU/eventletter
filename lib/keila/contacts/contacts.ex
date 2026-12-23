@@ -262,30 +262,8 @@ defmodule Keila.Contacts do
 
     Keila.Trash.put_contacts(ids)
 
-    messages = from(m in Keila.Mailings.Message, where: m.contact_id in ^ids)
-
-    from(m in messages, where: m.status in [:ready, :queued, :unrendered])
-    |> Repo.update_all(
-      set: [status: :failed, retry_at: nil, failed_at: DateTime.utc_now(:second)]
-    )
-
-    message_ids = from(m in messages, select: m.id)
-
-    from(a in Keila.Mailings.MessageAttachment, where: a.message_id in subquery(message_ids))
-    |> Repo.delete_all()
-
-    Repo.update_all(messages,
-      set: [
-        recipient_email: nil,
-        recipient_name: nil,
-        subject: nil,
-        html_body: nil,
-        text_body: nil,
-        cc: [],
-        bcc: [],
-        headers: %{}
-      ]
-    )
+    from(m in Keila.Mailings.Message, where: m.contact_id in ^ids)
+    |> Keila.Mailings.MessageContent.erase()
 
     from(c in Contact, where: c.id in ^ids) |> Repo.delete_all()
   end

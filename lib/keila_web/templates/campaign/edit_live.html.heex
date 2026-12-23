@@ -113,6 +113,7 @@
               <button
                 class="button button--large button--white"
                 @click.prevent="showSendMenu = false; $dispatch('x-show', { dialog: 'send' })"
+                phx-click="review"
               >
                 {render_icon(:paper_airplane)}
                 {gettext("Send")}
@@ -127,6 +128,7 @@
               <button
                 class="button button--large button--white"
                 @click.prevent="showSendMenu = false; $dispatch('x-show', { dialog: 'schedule' })"
+                phx-click="review"
               >
                 {render_icon(:clock)}
                 {gettext("Schedule")}
@@ -138,6 +140,7 @@
           <button
             class="button button--large button--cta"
             @click.prevent="$dispatch('x-show', { dialog: 'schedule' })"
+            phx-click="review"
           >
             {render_icon(:clock)}
             {gettext("Schedule")}
@@ -189,8 +192,12 @@
           )}
         <% end %>
       </div>
+      <%!-- Eventletter: placeholders such as %Vorname% --%>
+      <KeilaWeb.PlaceholderButtons.placeholder_buttons />
 
       <% settings = Ecto.Changeset.get_field(@changeset, :settings) %>
+      <%!-- Eventletter: insert an event or a poll --%>
+      <KeilaWeb.CampaignBlocks.toolbar project_id={@current_project.id} />
       <.live_component
         module={KeilaWeb.EmailEditorLiveComponent}
         id="campaign-email"
@@ -205,6 +212,8 @@
   </div>
   {render("_attachments.html", assigns)}
   {render("_send_dialogs.html", assigns)}
+  <KeilaWeb.CampaignEventBlocks.dialog project_id={@current_project.id} dialog={@event_dialog} />
+  <KeilaWeb.CampaignPollBlocks.dialog project_id={@current_project.id} dialog={@poll_dialog} />
   {render("_settings_dialog.html", assigns)}
   {render(KeilaWeb.EmailEditorView, "_preview_dialog.html", assigns)}
 </div>

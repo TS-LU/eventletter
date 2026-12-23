@@ -107,8 +107,8 @@ defmodule KeilaWeb.CampaignGroupView do
         title: entry.poll.title,
         href: Routes.poll_path(conn, :show, project_id, entry.poll.id),
         figures: [
-          {dgettext("eventletter", "Invited"), entry.invited},
-          {dgettext("eventletter", "Answered"), entry.answered},
+          {dgettext("eventletter", "Invited"), entry.invited || "–"},
+          {dgettext("eventletter", "Answered"), entry.answered || "–"},
           {dgettext("eventletter", "Participation"), percent(entry.rate)}
         ]
       }

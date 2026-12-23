@@ -10,7 +10,8 @@ defmodule KeilaWeb.LoginBrake do
   `X-Forwarded-For` when the request comes from a trusted proxy
   (`TRUSTED_PROXIES`, default `127.0.0.1,::1`). Otherwise only the email
   address is counted, so that all visitors behind one proxy do not lock each
-  other out. The public login of a demo instance is not counted by its email
+  other out. An IPv6 address counts with its whole /64 network, see `network/1`.
+  The public login of a demo instance is not counted by its email
   address (ADR 0021).
   """
   use Gettext, backend: KeilaWeb.Gettext.Backend
@@ -95,6 +96,19 @@ defmodule KeilaWeb.LoginBrake do
     end
   end
 
+  @doc """
+  What limits count for an IP address: an IPv4 address itself, and for IPv6 its
+  /64 network. A single connection usually has a whole /64, so a limit per IPv6
+  address would be none.
+  """
+  @spec network(String.t()) :: String.t()
+  def network(ip) do
+    case :inet.parse_address(String.to_charlist(ip)) do
+      {:ok, {a, b, c, d, _, _, _, _}} -> format_address({a, b, c, d, 0, 0, 0, 0}) <> "/64"
+      _ -> ip
+    end
+  end
+
   @doc "Whether the address is one of `TRUSTED_PROXIES`, single or in a range."
   @spec trusted_proxy?(String.t()) :: boolean()
   def trusted_proxy?(address), do: Keila.InstanceKeys.Cidr.member?(address, trusted_proxies())
@@ -114,7 +128,7 @@ defmodule KeilaWeb.LoginBrake do
 
     case client_ip(conn) do
       nil -> account
-      ip -> account ++ [{:ip, ip}]
+      ip -> account ++ [{:ip, network(ip)}]
     end
   end
 

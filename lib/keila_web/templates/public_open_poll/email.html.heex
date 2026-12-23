@@ -1,0 +1,42 @@
+<.card>
+  <h1 class="text-2xl font-bold">{dgettext("polls", "Is this answer yours?")}</h1>
+  <p>{@poll.title}</p>
+  <p>
+    {dgettext(
+      "polls",
+      "Somebody answered this date poll and entered your email address. Please tell us whether that was you."
+    )}
+  </p>
+  <div class="flex flex-col sm:flex-row gap-3">
+    <form method="post" action={Routes.public_open_poll_path(@conn, :confirm_email)}>
+      <input type="hidden" name="form" value={@form_token} />
+      <button type="submit" class="button button--cta w-full min-h-12 justify-center">
+        {dgettext("polls", "Yes, open my answer")}
+      </button>
+    </form>
+    <form method="post" action={Routes.public_open_poll_path(@conn, :report)}>
+      <input type="hidden" name="form" value={@form_token} />
+      <button
+        type="submit"
+        class="button button--warn w-full min-h-12 justify-center"
+        aria-describedby="open-poll-report-hint"
+      >
+        {dgettext("polls", "This was not me")}
+      </button>
+    </form>
+  </div>
+  <p id="open-poll-report-hint" class="text-sm text-gray-700">
+    {dgettext(
+      "polls",
+      "If it was not you, the answer and your address are deleted at once. The organisers only see that an answer was reported."
+    )}
+  </p>
+  <p>
+    <a
+      href={Routes.public_open_poll_path(@conn, :own_privacy)}
+      class="underline inline-flex items-center min-h-[2.75rem] text-sm"
+    >
+      {dgettext("events", "Privacy notice")}
+    </a>
+  </p>
+</.card>

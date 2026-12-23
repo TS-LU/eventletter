@@ -14,7 +14,7 @@ defmodule Keila.Events.EmailPreview do
 
   alias Keila.Contacts.Contact
   alias Keila.Events
-  alias Keila.Events.{EmailMessage, Event, Participant}
+  alias Keila.Events.{CalendarFile, EmailMessage, Event, Participant}
   alias Keila.Mailings.TransactionalMessage
 
   @kinds [:invitation, :update, :reminder]
@@ -130,6 +130,8 @@ defmodule Keila.Events.EmailPreview do
               _kind ->
                 Events.attach_event_files(message, event)
             end
+
+            CalendarFile.attach(message, kind, event, participant)
 
             {:ok, :ok}
           end

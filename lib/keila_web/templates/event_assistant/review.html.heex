@@ -28,6 +28,20 @@
       <dd :if={@sender}>{@sender.from_name} &lt;{@sender.from_email}&gt;</dd>
       <dd :if={!@sender} class="text-amber-400">
         {dgettext("eventletter", "No sender chosen yet.")}
+        <a
+          class="underline inline-flex items-center min-h-[2.75rem]"
+          href={
+            Routes.event_assistant_path(
+              @conn,
+              :show,
+              @current_project.id,
+              @event.id,
+              "invitation"
+            )
+          }
+        >
+          {dgettext("eventletter", "Choose a sender")}
+        </a>
       </dd>
     </div>
   </dl>

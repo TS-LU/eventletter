@@ -35,6 +35,10 @@ jobs:
           node-version: "22.12.0"
       - name: Test the MJML parts of the fill-in mode
         run: node assets/js/fill-in/mjml-parts.test.mjs
+      - name: Test where a block is inserted into a newsletter
+        run: node assets/js/editor/block-position.test.mjs
+      - name: Test that the footer of a newsletter stays last and locked
+        run: node assets/js/editor/footer.test.mjs
       - name: Test the backup script
         run: ops/backup.test.sh
       # The image is built for tags (the release gate), for pull requests that
@@ -107,7 +111,11 @@ jobs:
         image: postgres:14-alpine
         env:
           POSTGRES_PASSWORD: postgres
+        # The database only lives as long as the run, so it is kept in memory.
+        # A runner of your own removes the service container after a run, but
+        # not the volume with its data, and those volumes fill the disk.
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,size=2g
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
@@ -121,7 +129,8 @@ jobs:
       TEST_MAX_CASES: ${{ vars.TEST_MAX_CASES || '4' }}
     steps:
       - name: Install system packages
-        run: apk add build-base git tar curl cmake
+        # bash and age: the test that runs ops/backup.sh and opens its copy again
+        run: apk add build-base git tar curl cmake bash age
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -146,6 +155,8 @@ jobs:
         run: mix format --check-formatted
       - name: Check that excluded upstream code is absent
         run: test ! -e extra
+      - name: Check that the translation templates hold every text
+        run: mix eventletter.gettext.check
       - name: Migrate database
         run: |
           mix ecto.create

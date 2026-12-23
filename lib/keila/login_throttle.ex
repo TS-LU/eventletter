@@ -8,7 +8,8 @@ defmodule Keila.LoginThrottle do
   - **Email address:** 5 failures lock it for 5 minutes. Each further lock
     while the window is still open doubles the time, up to 60 minutes. A
     successful sign-in clears the counter.
-  - **IP address:** 30 failures lock it for 15 minutes.
+  - **IP address:** 30 failures lock it for 15 minutes. With IPv6 the caller
+    passes the /64 network.
 
   A lock is checked before the password, so a locked address is refused
   even with the right password. Unknown addresses are counted like known

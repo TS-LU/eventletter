@@ -406,7 +406,7 @@ defmodule Keila.PollsTest do
       assert id == p1.id
     end
 
-    test "only drafts can be deleted and only closed polls archived", %{project: project} do
+    test "a running poll cannot be deleted and only closed polls archived", %{project: project} do
       draft = poll!(project)
       assert {:error, :invalid_state} = Polls.archive_poll(draft)
       assert :ok = Polls.delete_poll(draft)
@@ -414,6 +414,10 @@ defmodule Keila.PollsTest do
 
       {open, _} = open_with!(project, 1)
       assert {:error, :invalid_state} = Polls.delete_poll(open)
+      # Also when it was read before it was opened
+      assert {:error, :invalid_state} = Polls.delete_poll(%{open | state: :draft})
+      {:ok, closed} = Polls.close_poll(open)
+      assert :ok = Polls.delete_poll(closed)
     end
 
     test "creates the event from the chosen date with all invitees", %{project: project} do

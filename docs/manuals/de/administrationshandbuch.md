@@ -33,6 +33,10 @@ Datenschutzerklärung unter **Einstellungen**, **Datenschutz** jedes Projekts ei
   `optional`, `required` oder `off`
   ([Two-factor sign-in](../../two-factor.md), [Configuration](../../configuration.md#sign-in-and-sessions)).
   Dieselbe Seite zeigt, wie Sie den zweiten Faktor eines Nutzers zurücksetzen.
+- Mit einem Passkey kann man sich auch ohne E-Mail-Adresse und Passwort
+  anmelden ([Einzelheiten](../../two-factor.md#sign-in-with-a-passkey-alone)).
+  Ein neues Passwort entfernt keine Passkeys; nach dem Zurücksetzen des
+  Passworts listet die Seite sie auf, jeden mit einem Knopf zum Entfernen.
 
 ## 3. Konfiguration
 
@@ -90,11 +94,29 @@ Sichern Sie die Datenbank, das Uploads-Volume und separat die Datei `.env` mit
 **Datensicherungen** anzeigt (**Konto und Info**). Starten Sie es per Cron,
 kopieren Sie die Sicherungen vom Server weg, bewahren Sie sie verschlüsselt auf
 und testen Sie die Wiederherstellung mindestens einmal
-([Backup and restore](../../backup.md)).
+([Backup and restore](../../backup.md)). Übernehmen Sie nach einem Update das
+Skript der neuen Version.
+
+Administratoren können die neueste Sicherung auch auf der Seite
+**Datensicherungen** herunterladen, verschlüsselt mit Ihrem öffentlichen
+Schlüssel. Das ist aus, bis Sie es einrichten
+([Download in the browser](../../backup.md#download-in-the-browser)). Die Seite
+fragt das Passwort erneut ab, erlaubt drei Downloads pro Stunde, informiert
+jeden Administrator per E-Mail und führt 12 Monate lang ein Protokoll.
+
+Eine Wiederherstellung bringt Antworten offener Terminumfragen zurück, die
+inzwischen gelöscht waren. Wiederholen Sie diese Löschungen, bevor Sie die
+Anwendung starten
+([Open date polls after a restore](../../backup.md#open-date-polls-after-a-restore)).
 
 ## 7. Sicherheit
 
 - Liefern Sie nur über HTTPS aus und halten Sie den Server aktuell.
+- Tragen Sie Ihren Reverse-Proxy in `TRUSTED_PROXIES` ein
+  ([Configuration](../../configuration.md#sign-in-and-sessions)). Ohne diesen
+  Eintrag zählt die Bremse für falsche Passwörter nur je E-Mail-Adresse. Mit
+  ihm zählen die Grenzen auch je IP-Adresse, eine IPv6-Adresse mit ihrem ganzen
+  /64-Netz.
 - Halten Sie `SECRET_KEY_BASE` geheim. Stellen Sie mit demselben Wert wieder
   her, sonst müssen Nutzer mit Zwei-Faktor-Anmeldung einen Wiederherstellungscode
   verwenden.
@@ -105,6 +127,11 @@ und testen Sie die Wiederherstellung mindestens einmal
   erlauben ([Exports](../../exports.md)).
 - Klicks zählen und die Schlüssel der Instanz:
   [What you remain responsible for](../../operator-duties.md#counting-clicks-in-newsletters).
+- Der Vergleich einer Terminumfrage mit dem eigenen Kalender ist aus, bis Sie
+  `POLLS_CALENDAR_CHECK=true` setzen; der Server ruft dann Adressen ab, die
+  Personen eintippen. Erledigen Sie vorher, was unter
+  [Comparing with a calendar](../../operator-duties.md#comparing-with-a-calendar)
+  steht.
 
 ## 8. Überwachung und Betrieb
 
@@ -116,10 +143,15 @@ Log ist die erste Anlaufstelle: `docker compose logs --tail 200 eventletter`.
 
 ## 9. Papierkorb und Daten
 
-Gelöschte Kontakte, Kampagnen und Entwürfe bleiben 30 Tage im
+Gelöschte Kontakte, Kampagnen, Umfragen und Entwürfe bleiben 30 Tage im
 [Papierkorb](../../trash.md). `MESSAGE_RETENTION_DAYS` (Standard 30) legt fest,
 nach wie vielen Tagen der Text versendeter und fehlgeschlagener Nachrichten
 gelöscht wird; Zähler und Statistiken bleiben erhalten.
+Namen und Antworten von Umfragen werden nach der Frist gelöscht, die jedes
+Projekt unter **Projekteinstellungen → Daten** festlegt
+([Aufbewahrung der Antworten](../../polls.md#how-long-answers-are-kept)). Neue
+Projekte starten mit 12 Monaten. **Projekte, die es schon vor dieser Einstellung
+gab, haben keine Frist:** Bitten Sie die Verantwortlichen, eine einzutragen.
 Wenn eine Person Auskunft über ihre Daten verlangt, siehe [Exports](../../exports.md).
 
 ## 10. Fehlerbehebung

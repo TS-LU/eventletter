@@ -33,8 +33,13 @@ defmodule Keila.Projects do
         |> Repo.insert()
       end
       |> case do
-        {:ok, project = %Project{}} -> project
-        {:error, changeset = %Changeset{}} -> Repo.rollback(changeset)
+        {:ok, project = %Project{}} ->
+          # Eventletter: a new project deletes the answers of polls after a while
+          Keila.ProjectSettings.create_for_new_project(project.id)
+          project
+
+        {:error, changeset = %Changeset{}} ->
+          Repo.rollback(changeset)
       end
     end)
   end

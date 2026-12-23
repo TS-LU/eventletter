@@ -378,6 +378,71 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     assert Repo.all(Keila.Events.RegistrationSend) == []
   end
 
+  test "keeps the value derived from an address for about 24 hours, as the notice says",
+       context do
+    %{conn: conn, event: event} = context
+    register(conn, event, @ada)
+    [sent] = Repo.all(Keila.Events.RegistrationSend)
+
+    Registrations.purge(DateTime.add(sent.inserted_at, 24 * 3600 - 1))
+    assert [_] = Repo.all(Keila.Events.RegistrationSend)
+
+    Registrations.purge(DateTime.add(sent.inserted_at, 24 * 3600))
+    assert [] = Repo.all(Keila.Events.RegistrationSend)
+
+    # The deletion runs every hour, so a value can be kept for almost 25 hours.
+    {_plugin, options} =
+      Enum.find(
+        Application.fetch_env!(:keila, Oban)[:plugins],
+        &match?({Oban.Cron, _}, &1)
+      )
+
+    assert {"7 * * * *", Keila.Events.RegistrationPurgeWorker} in options[:crontab]
+
+    for {language, text} <- [
+          {"en", "for about 24 hours. From this value alone, the address cannot be read"},
+          {"de", "rund 24 Stunden lang"},
+          {"fr", "pendant environ 24 heures"},
+          {"lb", "ongeféier 24 Stonne laang"}
+        ] do
+      event |> Ecto.Changeset.change(language: language) |> Repo.update!()
+
+      page =
+        build_conn()
+        |> get(Routes.public_registration_path(build_conn(), :privacy, event.id))
+        |> html_response(200)
+
+      assert page =~ text
+    end
+  end
+
+  test "sets the right to object apart from the other rights", context do
+    %{project: project, event: event} = context
+
+    objection = fn action ->
+      build_conn()
+      |> get(Routes.public_registration_path(build_conn(), action, event.id))
+      |> html_response(200)
+      |> Floki.parse_document!()
+      |> Floki.find("#registration-objection")
+      |> Floki.text()
+    end
+
+    for action <- [:new, :privacy] do
+      assert objection.(action) =~ "Your right to object"
+      assert objection.(action) =~ "write to privacy@example.org."
+    end
+
+    {:ok, _} =
+      Keila.ProjectSettings.update(project.id, %{
+        "dpo_appointed" => "true",
+        "dpo_contact" => "officer@example.org"
+      })
+
+    for action <- [:new, :privacy],
+        do: assert(objection.(action) =~ "write to officer@example.org.")
+  end
+
   test "limits the form per visitor", %{event: event} do
     post_from = fn ->
       build_conn()
@@ -389,6 +454,24 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     end
 
     assert_refused_after(build_conn(), 30, 200, fn _ -> post_from.() end)
+  end
+
+  test "limits the form per IPv6 network", %{event: event} do
+    post_from = fn ip ->
+      build_conn()
+      |> Map.put(:remote_ip, {127, 0, 0, 1})
+      |> put_req_header("x-forwarded-for", ip)
+      |> post(Routes.public_registration_path(build_conn(), :new, event.id), %{
+        "website" => "filled"
+      })
+    end
+
+    # Always another address of the same network
+    assert_refused_after(build_conn(), 30, 200, fn _ ->
+      post_from.("2001:db8:0:77:#{Integer.to_string(:rand.uniform(0xFFFF), 16)}::1")
+    end)
+
+    assert post_from.("2001:db8:0:78::1").status == 200
   end
 
   test "offers three guests when an event is opened without a number", %{project: project} do

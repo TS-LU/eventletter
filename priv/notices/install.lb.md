@@ -18,7 +18,7 @@ Dat ass eng kuerz Orientéierung, keng Berodung vun engem Jurist. Wat fir Iech g
 ## Wat EventLetter standardméisseg mécht
 
 - Numm, Adress an E-Mailen vu Mënschen, déi sech fir en Evenement ugemellt hunn, ginn 3 Méint no dem Evenement geläscht. Dir kënnt eng aner Frist astellen; eng méi laang Frist brauch eng Begrënnung.
-- Huet Är Organisatioun e politeschen, reliéisen, ideologeschen, gewerkschaftlechen oder aneren besonneschen Zweck, freet d'Umeldung no enger ausdrécklecher Averständnis, déi zréckgezu ka ginn.
+- Huet Är Organisatioun e politeschen, reliéisen, ideologeschen, gewerkschaftlechen oder aneren besonneschen Zweck, freet d'Umeldung no enger ausdrécklecher Averständnis, déi zeréckgezu ka ginn.
 - D'Umeldung geet eréischt op, wann de Responsabele, d'Kontrollautoritéit an den Zweck vun der Organisatioun aginn sinn.
 - D'Texter vun den Hiweiser zum Dateschutz si keng juristesch Berodung. Si sinn net fir Är Organisatioun gepréift, an keng Autoritéit huet EventLetter fräigi.
 

@@ -28,6 +28,10 @@ privacy policy under **Settings**, **Privacy** of each project.
   `optional`, `required` or `off`
   ([Two-factor sign-in](../two-factor.md), [Configuration](../configuration.md#sign-in-and-sessions)).
   The same page shows how to reset the second factor of a user.
+- A passkey can also sign in on its own, without email address and password
+  ([details](../two-factor.md#sign-in-with-a-passkey-alone)). A new password
+  does not remove passkeys; after a password reset the page lists them, each
+  with a button to remove it.
 
 ## 3. Configuration
 
@@ -83,11 +87,26 @@ Back up the database, the uploads volume and, separately, the `.env` file with
 `BACKUP_KEEP_DAYS` days and writes a status file that the page **Backups**
 shows (**Account and info**). Run it from cron, copy the backups off the
 server, store them encrypted and test a restore at least once
-([Backup and restore](../backup.md)).
+([Backup and restore](../backup.md)). After an update, take over the script of
+the new version.
+
+Administrators can also download the latest backup on the page **Backups**,
+encrypted with your public key. This is off until you set it up
+([Download in the browser](../backup.md#download-in-the-browser)). The page asks
+for the password again, allows three downloads per hour, emails every
+administrator and keeps a log for 12 months.
+
+A restore brings back answers of open date polls that were deleted meanwhile.
+Repeat those deletions before you start the application
+([Open date polls after a restore](../backup.md#open-date-polls-after-a-restore)).
 
 ## 7. Security
 
 - Serve only over HTTPS and keep the server updated.
+- Enter your reverse proxy in `TRUSTED_PROXIES`
+  ([Configuration](../configuration.md#sign-in-and-sessions)). Without it the
+  limit for wrong passwords works per email address only. With it the limits
+  also count per IP address, an IPv6 address with its whole /64 network.
 - Keep `SECRET_KEY_BASE` secret. Restore with the same value, or users with
   two-factor sign-in must use a recovery code.
 - Keys of the instance (monitoring, operation) are separate from project keys
@@ -96,6 +115,11 @@ server, store them encrypted and test a restore at least once
   allow it ([Exports](../exports.md)).
 - Counting clicks and the keys of the instance:
   [What you remain responsible for](../operator-duties.md#counting-clicks-in-newsletters).
+- Comparing date polls with one's own calendar is off until you set
+  `POLLS_CALENDAR_CHECK=true`; the server then fetches addresses that people
+  type in. Do first what
+  [Comparing with a calendar](../operator-duties.md#comparing-with-a-calendar)
+  lists.
 
 ## 8. Monitoring and operation
 
@@ -107,9 +131,14 @@ look: `docker compose logs --tail 200 eventletter`.
 
 ## 9. Trash and data
 
-Deleted contacts, campaigns and drafts stay in the [trash](../trash.md) for 30
+Deleted contacts, campaigns, polls and drafts stay in the [trash](../trash.md) for 30
 days. `MESSAGE_RETENTION_DAYS` (default 30) sets after how many days the text of
 sent and failed messages is deleted; counts and statistics stay.
+The names and answers of polls are deleted after the period that each project
+sets under **Project settings → Data** ([how long answers are
+kept](../polls.md#how-long-answers-are-kept)). New projects start with 12 months.
+**Projects that existed before this setting have no period:** ask the people
+responsible to set one.
 For a person who asks for their data, see [Exports](../exports.md).
 
 ## 10. Troubleshooting

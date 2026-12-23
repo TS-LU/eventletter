@@ -1,0 +1,70 @@
+<% project_id = @current_project.id %>
+<div class="container py-8 sm:py-11">
+  <h1 id="search-heading" class="text-2xl sm:text-3xl text-gray-100">
+    {dpgettext("eventletter", "menu entry", "Search")}
+  </h1>
+</div>
+
+<div class="container mb-8 flex flex-col gap-2">
+  <form
+    method="get"
+    action={Routes.project_search_path(@conn, :index, project_id)}
+    role="search"
+    class="flex flex-col gap-3 sm:flex-row sm:items-stretch max-w-3xl"
+  >
+    <input
+      type="search"
+      name="q"
+      value={@query}
+      maxlength="100"
+      autofocus={@query == ""}
+      aria-labelledby="search-heading"
+      aria-describedby={
+        if @status == :too_short, do: "search-short search-hint", else: "search-hint"
+      }
+      class="text-black w-full min-h-[2.75rem] sm:flex-1"
+    />
+    <button class="button min-h-[2.75rem] justify-center">
+      {render_icon(:search)} {dpgettext("eventletter", "button", "Search")}
+    </button>
+  </form>
+  <p :if={@status == :too_short} id="search-short" class="text-gray-100" data-test="search-short">
+    {dgettext("eventletter", "Enter at least two characters.")}
+  </p>
+  <p id="search-hint" class="text-sm text-gray-400">
+    {dgettext(
+      "eventletter",
+      "Searches the titles of events and polls, the subjects of email campaigns and the locations of events."
+    )}
+  </p>
+</div>
+
+<div class="container mb-8">
+  <p :if={@status == :ok and @sections == []} class="text-gray-300" data-test="search-nothing">
+    {dgettext("eventletter", "Nothing found for “%{query}”.", query: @query)}
+  </p>
+  <section
+    :for={section <- @sections}
+    class="mb-8"
+    aria-labelledby={"search-#{section.kind}"}
+    data-test={"search-#{section.kind}"}
+  >
+    <h2 id={"search-#{section.kind}"} class="text-xl font-bold text-gray-100 mb-2">
+      {section_title(section.kind)} ({length(section.items)}{if section.more?, do: "+"})
+    </h2>
+    <ul class="flex flex-col divide-y divide-gray-800 bg-gray-800">
+      <li :for={item <- section.items}>
+        <KeilaWeb.ProjectSearchView.hit
+          href={hit_path(@conn, section.kind, item)}
+          date={hit_date(section.kind, item)}
+          title={hit_title(section.kind, item)}
+          details={hit_details(section.kind, item)}
+        />
+      </li>
+    </ul>
+    <p :if={section.more?} class="mt-2 text-gray-300" data-test="search-more">
+      {dgettext("eventletter", "There are more results. Add a word.")}
+      <a href={section.list_path} class="underline">{list_label(section.kind)}</a>
+    </p>
+  </section>
+</div>

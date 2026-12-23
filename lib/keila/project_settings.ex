@@ -14,6 +14,18 @@ defmodule Keila.ProjectSettings do
   end
 
   @doc """
+  Saves the settings a new project starts with. Projects from before a setting
+  existed are left without it.
+  """
+  @spec create_for_new_project(Keila.Projects.Project.id()) :: Settings.t()
+  def create_for_new_project(project_id) do
+    Repo.insert!(%Settings{
+      project_id: project_id,
+      poll_retention_months: Keila.Polls.Retention.default_months()
+    })
+  end
+
+  @doc """
   Runs `fun` in a transaction that holds the row of the project, so that a
   change and its log entry are written together and parallel changes read the
   latest values. An error returned by `fun` rolls back.

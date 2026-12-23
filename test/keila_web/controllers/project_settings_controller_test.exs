@@ -309,4 +309,25 @@ defmodule KeilaWeb.ProjectSettingsControllerTest do
     show = Routes.project_settings_path(conn, :show, project.id, "data")
     assert html_response(get(conn, show), 200) =~ "export-log-title"
   end
+
+  test "the period for the answers of polls", %{conn: conn, project: project} do
+    show = Routes.project_settings_path(conn, :show, project.id, "data")
+    path = Routes.project_settings_path(conn, :update, project.id, "data")
+    save = &put(conn, path, %{"settings" => %{"poll_retention_months" => &1}})
+    period = fn -> ProjectSettings.get_or_new(project.id).poll_retention_months end
+    missing = ~s(id="poll-retention-missing")
+
+    save.("6")
+    assert period.() == 6
+    refute conn |> get(show) |> html_response(200) =~ missing
+
+    for invalid <- ["0", "121", "-1"] do
+      assert html_response(save.(invalid), 400)
+      assert period.() == 6
+    end
+
+    save.("")
+    assert period.() == nil
+    assert conn |> get(show) |> html_response(200) =~ missing
+  end
 end

@@ -6,13 +6,14 @@ defmodule Keila.Polls.OrganizerNotice do
   The organisers are the members of the project with the role
   `:responsible` (ADR 0028) who have confirmed their account. An answer
   given or changed through a personal link marks the participant as
-  `notice_pending`, in anonymous polls the poll as a whole
+  `notice_pending`, in anonymous polls and open date polls the poll as a whole
   (`Keila.Polls.NoticeMark`). `run/1` collects the marks of each poll into
   one email per organiser, at most once an hour.
 
   The email is a system email: it needs no sender of the project and names
   no participant, only how many answered. For an anonymous poll it gives no
-  number at all, only that there are new answers. Nothing is collected while
+  number at all, only that there are new answers. For an open date poll it
+  gives the number of all answers so far. Nothing is collected while
   sending is held (ADR 0036), so those answers are reported after the release.
   """
   use Keila.Repo
@@ -21,7 +22,7 @@ defmodule Keila.Polls.OrganizerNotice do
 
   alias Keila.Auth
   alias Keila.Operations.Sending
-  alias Keila.Polls.{NoticeMark, OrganizerNoticeWorker, Participant, Poll}
+  alias Keila.Polls.{NoticeMark, Open, OrganizerNoticeWorker, Participant, Poll}
   alias Keila.Projects
   alias Keila.Roles
   alias KeilaWeb.Router.Helpers, as: Routes
@@ -96,8 +97,8 @@ defmodule Keila.Polls.OrganizerNotice do
     |> Repo.update_all(set: [organizers_notified_at: now])
   end
 
-  # The number of people for the email, `0` for an anonymous poll, which has
-  # none to report, or `nil` if there is nothing new.
+  # The number of people for the email, `0` for a poll that is marked as a whole
+  # and does not know how many are new, or `nil` if there is nothing new.
   defp take_marks(poll_id) do
     {people, _} =
       from(p in Participant, where: p.poll_id == ^poll_id and p.notice_pending)
@@ -127,13 +128,15 @@ defmodule Keila.Polls.OrganizerNotice do
   end
 
   @doc """
-  Sends one email. Nothing is sent if the poll no longer asks for it or the
-  user is no longer one of its organisers.
+  Sends one email. Nothing is sent if the poll no longer asks for it, the user
+  is no longer one of its organisers or all answers to an open date poll have
+  been deleted.
   """
   @spec deliver(Poll.id(), Auth.User.id(), non_neg_integer()) :: :ok | :skipped
   def deliver(poll_id, user_id, count) do
     with %Poll{notify_organizers: true, state: state} = poll when state in @states <-
            Repo.get(Poll, poll_id),
+         false <- answers_gone?(poll),
          %Auth.User{} = user <- Enum.find(recipients(poll.project_id), &(&1.id == user_id)) do
       project = Projects.get_project(poll.project_id)
       Gettext.put_locale(KeilaWeb.Gettext.Backend, user.locale || "en")
@@ -150,6 +153,9 @@ defmodule Keila.Polls.OrganizerNotice do
       _ -> :skipped
     end
   end
+
+  defp answers_gone?(poll),
+    do: Open.answers_kept([poll])[poll.id] == false or Open.answer_counts([poll])[poll.id] == 0
 
   @doc "The email without its sender, in the current locale."
   @spec build(Auth.User.t(), Keila.Projects.Project.t(), Poll.t(), non_neg_integer()) ::
@@ -185,6 +191,27 @@ defmodule Keila.Polls.OrganizerNotice do
   end
 
   defp content(poll, count) do
+    case Open.answer_counts([poll]) do
+      %{} = open when map_size(open) == 0 -> invited_content(poll, count)
+      open -> open_content(poll, open[poll.id])
+    end
+  end
+
+  defp open_content(poll, answered) do
+    news = dgettext("eventletter", "There are new answers in “%{title}”.", title: poll.title)
+
+    so_far =
+      dngettext(
+        "eventletter",
+        "One person has answered so far.",
+        "%{count} people have answered so far.",
+        answered
+      )
+
+    {[news, so_far], dgettext("eventletter", "View answers")}
+  end
+
+  defp invited_content(poll, count) do
     news =
       dngettext(
         "eventletter",

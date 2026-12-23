@@ -36,9 +36,10 @@ defmodule Keila.Mailings.CampaignRenderer do
 
   @doc """
   Renders a campaign preview with a placeholder unsubscribe link and a sample
-  contact (unless one is provided).
+  contact (unless one is provided). With `nil`, it is rendered without a contact,
+  as on the public page of a campaign.
   """
-  @spec render_preview(Campaign.t(), Contact.t()) :: Output.t()
+  @spec render_preview(Campaign.t(), Contact.t() | nil) :: Output.t()
   def render_preview(%Campaign{} = campaign, contact \\ @default_preview_contact) do
     campaign
     |> to_input(contact)
@@ -68,6 +69,8 @@ defmodule Keila.Mailings.CampaignRenderer do
       recipient_email: contact && contact.email,
       assigns: assigns
     }
+    # Eventletter: placeholders such as %Vorname%
+    |> Keila.SimplePlaceholders.to_liquid()
   end
 
   defp put_visual_text_unsubscribe(

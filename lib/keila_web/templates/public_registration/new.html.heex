@@ -133,6 +133,7 @@
         aria-label={dgettext("events", "Privacy")}
       >
         <p>{notice_text(@privacy)}</p>
+        <.objection privacy={@privacy} />
         <p>
           <a
             href={Routes.public_registration_path(@conn, :privacy, @event.id)}

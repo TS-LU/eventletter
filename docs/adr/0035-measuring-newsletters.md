@@ -43,3 +43,16 @@ Numbers are clicks, not people, so there is no click rate and no list of who
 clicked. Opens are not counted. A counting link goes through the server, so
 logs of the web server or of a proxy in front of it can still hold addresses of
 readers; [operator-duties.md](../operator-duties.md) says so.
+
+## Addendum (2026-12-22): the user agent of a click
+
+"No user agent" above is about what is stored. At a click on a counting link the
+server does read the `User-Agent` header that the browser sends, for one
+purpose: to keep two known mail scanners out of the count. The header is
+compared with two fixed texts. EventLetter does not store it and builds no
+statistics from it. A web server or proxy in front of the instance may record it
+in its own logs.
+
+This corrects the statement that nothing is read from the device at a click.
+The reading of Article 5 (3) given above did not take this filter into account;
+each operator has to judge it for their own case, like the counting itself.

@@ -204,7 +204,8 @@ defmodule Keila.Operations.Sending do
     :ok
   end
 
-  defp administrator_ids() do
+  @doc false
+  def administrator_ids() do
     group = Auth.root_group()
 
     from(u in Keila.Auth.UserGroup, where: u.group_id == ^group.id, select: u.user_id)

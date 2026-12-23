@@ -2,6 +2,8 @@
 <% draft? = not editing? or @changeset.data.state == :draft %>
 <% kind = Ecto.Changeset.get_field(@changeset, :kind) %>
 <% rows = option_rows(@changeset, @answered_option_ids) %>
+<% open = @open_form %>
+<% open_fixed? = open != nil and open.fixed? %>
 <% empty_rows = max(min(max_options() - length(rows), max(5 - length(rows), 3)), 0) %>
 <div class="container flex py-8 sm:py-11 sm:mb-4">
   <div class="flex-grow gap-4 flex flex-col sm:flex-row sm:items-center max-w-5xl">
@@ -34,8 +36,13 @@
           value="preview"
           class="button button--cta button--large"
         >
-          <span class="sm:hidden">{dgettext("polls", "Preview & invite")}</span>
-          <span class="hidden sm:inline">{dgettext("polls", "Preview and invite")}</span>
+          <span data-audience="invited">
+            <span class="sm:hidden">{dgettext("polls", "Preview & invite")}</span>
+            <span class="hidden sm:inline">{dgettext("polls", "Preview and invite")}</span>
+          </span>
+          <span :if={open} data-audience="open" class="evp-only-open">
+            {dgettext("polls", "View preview")}
+          </span>
         </button>
       <% end %>
     </div>
@@ -69,6 +76,13 @@
     class="evp-form max-w-2xl flex flex-col gap-4"
   >
     <input type="hidden" name="poll[kind]" value={kind} />
+
+    <%!-- First, because nothing was saved for want of this answer --%>
+    <.sensitive_question
+      :if={open_fixed? and again?(@changeset)}
+      form={open}
+      changeset={@changeset}
+    />
 
     <nav
       :if={not editing?}
@@ -121,13 +135,31 @@
         value={input_value(f, :online_meeting_url)}
         label={dgettext("polls", "Link to the online meeting (optional)")}
         help={
-          dgettext(
-            "polls",
-            "Shown on the answer page, in the emails and in the calendar entry."
-          )
+          if open_fixed?,
+            do:
+              dgettext(
+                "polls",
+                "The link to the meeting is not on the open page. Pass it on yourself."
+              ),
+            else:
+              dgettext(
+                "polls",
+                "Shown on the answer page, in the emails and in the calendar entry."
+              )
         }
         errors={KeilaWeb.OnlineMeetingField.errors(@changeset)}
       />
+      <p
+        :if={open && not open_fixed?}
+        class="text-sm text-gray-400"
+        data-audience="open"
+        id="poll-online-open"
+      >
+        {dgettext(
+          "polls",
+          "If anyone with the link can answer: the link to the meeting is not on the open page. Pass it on yourself."
+        )}
+      </p>
     </div>
 
     <KeilaWeb.DossierPicker.fields
@@ -369,7 +401,11 @@
                 {dgettext("polls", "Start")}
                 <input type="time" class="text-black" data-series="start" />
               </label>
-              <button type="button" class="button" data-poll-action="series">
+              <button
+                type="button"
+                class="button !whitespace-normal text-center"
+                data-poll-action="series"
+              >
                 {if kind == :helpers,
                   do: dgettext("polls", "Add shifts"),
                   else: dgettext("polls", "Add dates")}
@@ -410,61 +446,80 @@
 
     <h2 class="text-xl mt-4">3. {dgettext("polls", "Who and until when")}</h2>
 
-    <%= if editing? do %>
-      <p class="text-sm text-gray-400">
-        {dgettext("polls", "Invitees are added on the poll page with “Add invitees”.")}
-      </p>
-    <% else %>
-      <fieldset class="form-row" id="poll-segments">
-        <legend>{dgettext("polls", "Invite these segments")}</legend>
-        <%= if @segments == [] do %>
-          <p class="text-sm text-gray-400">
-            {dgettext("polls", "No segments yet. You can add invitees later on the poll page.")}
-          </p>
-        <% end %>
-        <%= for segment <- @segments do %>
-          <label class="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="poll[segment_ids][]"
-              value={segment.id}
-              checked={to_string(segment.id) in Enum.map(@selected_segments, &to_string/1)}
-            />
-            {segment.name}
-          </label>
-        <% end %>
-        <p class="text-sm text-gray-400">
-          {dgettext(
-            "polls",
-            "Unsubscribed contacts are left out. Nothing is sent yet: the next step shows the email first."
-          )}
-        </p>
-      </fieldset>
-    <% end %>
+    <.audience :if={open} form={open} conn={@conn} project_id={@current_project.id} />
+    <div :if={open && not again?(@changeset)} data-audience="open">
+      <.sensitive_question form={open} changeset={@changeset} />
+    </div>
 
-    <div class="form-row">
-      <label for="poll_closes_at_local">{dgettext("polls", "Answers until (optional)")}</label>
-      <%= with_validation(f, :closes_at) do %>
-        <input
-          type="datetime-local"
-          name="poll[closes_at_local]"
-          id="poll_closes_at_local"
-          value={closes_at_value(@changeset)}
-          class="text-black"
-        />
+    <div :if={not open_fixed?} data-audience="invited">
+      <%= if editing? do %>
+        <p class="text-sm text-gray-400">
+          {dgettext("polls", "Invitees are added on the poll page with “Add invitees”.")}
+        </p>
+      <% else %>
+        <fieldset class="form-row" id="poll-segments">
+          <legend>{dgettext("polls", "Invite these segments")}</legend>
+          <%= if @segments == [] do %>
+            <p class="text-sm text-gray-400">
+              {dgettext("polls", "No segments yet. You can add invitees later on the poll page.")}
+            </p>
+          <% end %>
+          <%= for segment <- @segments do %>
+            <label class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="poll[segment_ids][]"
+                value={segment.id}
+                checked={to_string(segment.id) in Enum.map(@selected_segments, &to_string/1)}
+              />
+              {segment.name}
+            </label>
+          <% end %>
+          <p class="text-sm text-gray-400">
+            {dgettext(
+              "polls",
+              "Unsubscribed contacts are left out. Nothing is sent yet: the next step shows the email first."
+            )}
+          </p>
+        </fieldset>
       <% end %>
     </div>
 
-    <div class="form-row form-row-checkbox">
-      {checkbox(f, :reminders_enabled)}
-      {label(f, :reminders_enabled, dgettext("polls", "Remind people who have not answered"))}
+    <div class="form-row">
+      <label for="poll_closes_at_local">{dgettext("polls", "Answers until (optional)")}</label>
+      <input
+        type="datetime-local"
+        name="poll[closes_at_local]"
+        id="poll_closes_at_local"
+        value={closes_at_value(@changeset)}
+        class="text-black"
+        aria-describedby="poll-closes-at-errors poll-closes-at-open"
+      />
+      <.closing_time_errors changeset={@changeset} />
+      <p :if={open} id="poll-closes-at-open" class="text-sm text-gray-400" data-audience="open">
+        {if open.settings.data.first_response_at,
+          do:
+            dgettext(
+              "polls",
+              "Someone has answered and was told this end. It can only be moved to an earlier time."
+            ),
+          else:
+            dgettext("polls", "At the last date at the latest. Empty means: at the last date.")}
+      </p>
     </div>
-    <p class="text-sm text-gray-400 -mt-2">
-      {dgettext(
-        "polls",
-        "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
-      )}
-    </p>
+
+    <div :if={not open_fixed?} data-audience="invited" class="flex flex-col gap-4">
+      <div class="form-row form-row-checkbox">
+        {checkbox(f, :reminders_enabled)}
+        {label(f, :reminders_enabled, dgettext("polls", "Remind people who have not answered"))}
+      </div>
+      <p class="text-sm text-gray-400 -mt-2">
+        {dgettext(
+          "polls",
+          "The reminder goes out 48 hours before the closing time, once, to everyone who has not answered. It needs a closing time."
+        )}
+      </p>
+    </div>
     <p :if={kind == :helpers} class="text-sm text-gray-400">
       {dgettext(
         "polls",
@@ -491,7 +546,7 @@
     <details
       class="mt-4 p-3 rounded border border-gray-700 flex flex-col gap-4"
       id="poll-more-options"
-      open={more_options_open?(@changeset)}
+      open={more_options_open?(@changeset) or settings_open?(open)}
     >
       <summary class="cursor-pointer text-lg">{dgettext("polls", "More options")}</summary>
       <p class="text-sm text-gray-400 mt-2">
@@ -504,6 +559,9 @@
           <%= with_validation(f, :sender_id) do %>
             {select(f, :sender_id, sender_options(@senders), class: "text-black")}
           <% end %>
+          <p :if={open} class="text-sm text-gray-400 evp-only-open" data-audience="open">
+            {dgettext("polls", "Without a sender, people cannot leave an email address.")}
+          </p>
         </div>
         <div class="form-row">
           {label(f, :language, dgettext("polls", "Language of emails"))}
@@ -530,63 +588,77 @@
         <% end %>
       </div>
 
-      <div :if={kind != :helpers}>
-        <%= if draft? do %>
-          <div class="form-row form-row-checkbox mt-2">
-            {checkbox(f, :anonymous)}
-            {label(f, :anonymous, dgettext("polls", "Anonymous poll"))}
-          </div>
-          <p class="text-sm text-gray-400">
-            {dgettext(
-              "polls",
-              "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
-            )}
-            {dgettext(
-              "polls",
-              "You see the result only after you close the poll, and only from %{count} answers on.",
-              count: Keila.Polls.min_anonymous_answers()
-            )}
-          </p>
-        <% else %>
-          <p class="text-sm text-gray-400 mt-2">
-            {if @changeset.data.anonymous,
-              do: dgettext("polls", "This poll is anonymous."),
-              else: dgettext("polls", "This poll is not anonymous.")}
-          </p>
-        <% end %>
-      </div>
+      <.settings_fields :if={open} form={open} />
 
-      <div class="form-row form-row-checkbox mt-2">
-        {checkbox(f, :show_names)}
-        {label(f, :show_names, dgettext("polls", "Participants see the answers of the others"))}
-      </div>
+      <div :if={not open_fixed?} data-audience="invited">
+        <div :if={kind != :helpers}>
+          <%= if draft? do %>
+            <div class="form-row form-row-checkbox mt-2">
+              {checkbox(f, :anonymous)}
+              {label(f, :anonymous, dgettext("polls", "Anonymous poll"))}
+            </div>
+            <p class="text-sm text-gray-400">
+              {dgettext(
+                "polls",
+                "Answers are stored without the name. You still see who has answered, but not what. This cannot be changed once the poll is open."
+              )}
+              {dgettext(
+                "polls",
+                "You see the result only after you close the poll, and only from %{count} answers on.",
+                count: Keila.Polls.min_anonymous_answers()
+              )}
+            </p>
+          <% else %>
+            <p class="text-sm text-gray-400 mt-2">
+              {if @changeset.data.anonymous,
+                do: dgettext("polls", "This poll is anonymous."),
+                else: dgettext("polls", "This poll is not anonymous.")}
+            </p>
+          <% end %>
+        </div>
 
-      <div class="form-row form-row-checkbox mt-2">
-        {checkbox(f, :results_hidden)}
-        {label(f, :results_hidden, dgettext("polls", "Hide the results until the poll is closed"))}
-      </div>
-      <p class="text-sm text-gray-400">
-        {dgettext(
-          "polls",
-          "With limited places, people still see when an option is full."
-        )}
-      </p>
+        <div class="form-row form-row-checkbox mt-2">
+          {checkbox(f, :show_names)}
+          {label(f, :show_names, dgettext("polls", "Participants see the answers of the others"))}
+        </div>
 
-      <div class="form-row form-row-checkbox mt-2">
-        {checkbox(f, :allow_remarks)}
-        {label(f, :allow_remarks, dgettext("polls", "People can add a short remark"))}
+        <div class="form-row form-row-checkbox mt-2">
+          {checkbox(f, :results_hidden)}
+          {label(
+            f,
+            :results_hidden,
+            dgettext("polls", "Hide the results until the poll is closed")
+          )}
+        </div>
+        <p class="text-sm text-gray-400">
+          {dgettext(
+            "polls",
+            "With limited places, people still see when an option is full."
+          )}
+        </p>
+
+        <div class="form-row form-row-checkbox mt-2">
+          {checkbox(f, :allow_remarks)}
+          {label(f, :allow_remarks, dgettext("polls", "People can add a short remark"))}
+        </div>
+        <p class="text-sm text-gray-400">
+          {dgettext(
+            "polls",
+            "At most 200 characters, for example “only after 8 pm”. You see the remarks; participants see them only when they see the answers of the others. Not available in anonymous polls."
+          )}
+        </p>
       </div>
-      <p class="text-sm text-gray-400">
-        {dgettext(
-          "polls",
-          "At most 200 characters, for example “only after 8 pm”. You see the remarks; participants see them only when they see the answers of the others. Not available in anonymous polls."
-        )}
-      </p>
     </details>
+    <.settings_summary :if={open} form={open} />
   </.form>
 
   <aside class="evp-preview" hidden data-editor-js aria-label={dgettext("polls", "Preview")}>
-    <p class="text-sm text-gray-400 mb-2">{dgettext("polls", "This is what invitees see")}</p>
+    <p :if={not open_fixed?} class="text-sm text-gray-400 mb-2" data-audience="invited">
+      {dgettext("polls", "This is what invitees see")}
+    </p>
+    <p :if={open} class="text-sm text-gray-400 mb-2 evp-only-open" data-audience="open">
+      {dgettext("polls", "This is about what people with the link see")}
+    </p>
     <div class="evp-sheet" data-poll-preview></div>
   </aside>
 </div>

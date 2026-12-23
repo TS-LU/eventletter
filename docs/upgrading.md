@@ -20,6 +20,87 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.7.0
+
+No setting has to be changed. The update adds tables, columns and indexes and
+changes no existing data. The paragraphs below say what is new, what stays off or
+unchanged until you act, and what to copy to your server.
+
+The update adds the tables `poll_open_settings`, `poll_open_responses` and
+`poll_open_votes` for open date polls. Existing polls do not change. Rolling the
+migration back deletes these tables with all answers to open polls.
+
+It also adds `poll_open_notifications` and `poll_open_sends` for the emails to
+people who answered an open poll. The second one counts emails for less than a
+day and holds no addresses. Rolling this migration back deletes both tables.
+Before going back to an earlier version, make sure that no email of an open poll
+is waiting: its link is only put in when it is sent, which an earlier version
+does not do.
+
+A new job deletes the answers of open polls after their time, every hour at
+minute 37. It also deletes the email addresses that people left, 14 days after
+the end at the latest, and the emails that were sent to them, also from the send
+log. The state of the instance ([admin-api.md](admin-api.md#state)) names
+polls whose answers are overdue.
+
+Open date polls are available from this version on; no variable switches them.
+Before the first one:
+
+- Each project needs its privacy settings, with a link to the privacy policy.
+- Set `BACKUP_KEEP_DAYS` to the days your backups are kept; the notice of the
+  polls names it.
+- Behind a reverse proxy, set `TRUSTED_PROXIES`, so that requests are limited
+  per visitor, and stop it from logging paths that start with `/o/`.
+- Read [the duties of the operator](operator-duties.md#open-date-polls) and,
+  for restores, [backup.md](backup.md#open-date-polls-after-a-restore).
+
+Invited people can compare a date poll with their own calendar. The comparison
+is off after the update and has not yet been tried with real calendar services.
+Before you switch it on with `POLLS_CALENDAR_CHECK=true`, read
+[Comparing with a calendar](operator-duties.md#comparing-with-a-calendar), add it
+to your privacy policy and, if you have to keep one, to your record of
+processing activities. With Docker Compose, also copy the line about
+`POLLS_CALENDAR_CHECK` from `deploy/compose.yaml`. This needs no migration.
+
+`20270101005600_polls_add_retention` adds columns to `project_settings` and
+`polls` and changes no data. Existing projects keep the answers of their polls
+until somebody enters a period under **Project settings → Data**; the first night
+after that deletes the names and answers of all polls whose period is over. New
+projects start with 12 months (see
+[polls.md](polls.md#how-long-answers-are-kept)).
+
+Campaigns replace the words `%First name%`, `%Name%`, `%Email%` and their
+German, French and Luxembourgish spellings with the data of the contact (see
+[content-templates.md](content-templates.md#placeholders-for-the-contact)).
+A campaign that shows one of these words on purpose now shows the data
+instead; write it differently, for example with spaces after the first percent
+sign. Everything else in existing campaigns stays as it is.
+
+Emails about events that are created after the update carry a calendar file.
+This needs no setting.
+
+`20270101004400_campaign_event_blocks_create` adds the table
+`campaign_event_blocks` and changes no data. It remembers which events were
+inserted into a campaign, so that the campaign can point out later changes.
+
+`20270101005000_campaign_poll_blocks_create` adds the table
+`campaign_poll_blocks` for inserted polls, in the same way.
+
+The update adds the table `poll_history_entries` for the change history of
+polls. It records changes from the update on; polls that exist already say
+since when. Entries are deleted after 12 months.
+
+The update adds the column `user_passkeys.sign_in_alone`. Passkeys that exist
+stay a second step only. People who want to sign in with a passkey alone
+remove it and add it again (see [two-factor.md](two-factor.md)).
+
+The update adds the table `backup_download_log`. Copy the new `ops/backup.sh` to
+your server; it also deletes old backups when the backup folder is a symbolic
+link. To offer the encrypted backup for download,
+also copy the two lines about `backup-download` from `deploy/compose.yaml`
+(`BACKUP_DOWNLOAD_DIR` and the volume), then follow
+[Download in the browser](backup.md#download-in-the-browser).
+
 ### 0.6.0
 
 There is no new setting, and no manual step unless you use a shared Amazon SES

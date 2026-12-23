@@ -1,10 +1,12 @@
-import { defaultKeymap } from "@codemirror/commands"
+import { defaultKeymap, isolateHistory } from "@codemirror/commands"
 import { html } from "@codemirror/lang-html"
 import { EditorState } from "@codemirror/state"
 import { EditorView, keymap } from "@codemirror/view"
 import { basicSetup } from "codemirror"
 
+import { insertIntoHtml, insertIntoMjml } from "../../editor/block-position.js"
 import { registerInsertTarget } from "../../editor/insert-at-cursor.js"
+import { registerBlockTarget } from "../../editor/insert-block.js"
 import { indentAndAutocompleteWithTab, saveUpdates } from "./helpers.js"
 import { keilaContentHighlight } from "./keila_content_highlight.js"
 import tags from "./tags.js"
@@ -41,6 +43,20 @@ export default class MjmlEditor {
       this.view.dispatch(this.view.state.replaceSelection(text))
       this.view.focus()
       return true
+    })
+    registerBlockTarget(this.view.dom, (block, { atCursor, signature }) => {
+      const { state } = this.view
+      const insertInto = block.type === "html" ? insertIntoHtml : insertIntoMjml
+      const cursor = atCursor ? state.selection.main.head : null
+      const { at, insert } = insertInto(state.doc.toString(), block, cursor, signature)
+      this.view.dispatch({
+        changes: { from: at, insert },
+        selection: { anchor: at + insert.length },
+        effects: EditorView.scrollIntoView(at + insert.length, { y: "center" }),
+        annotations: isolateHistory.of("full")
+      })
+      this.view.focus()
+      return {}
     })
     source.addEventListener("eventletter:reload", () => {
       const doc = this.view.state.doc.toString()

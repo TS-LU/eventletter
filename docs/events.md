@@ -20,6 +20,16 @@ and the number of expected people. Filters above the list:
 The filters are part of the address, so a filtered list can be bookmarked.
 **Reset filters** shows all events of the period again.
 
+## Event form
+
+The form for a new or an existing event is divided into sections: what and
+when, place, description, replies, places and registration, and emails. Links
+at the top jump to each section. The entry code is in the section for the
+place. **Save** is at the top and at the end of the form.
+
+If saving fails, a line at the top names the sections to check, and the cursor
+is in the first field with an error.
+
 ## Reply modes
 
 Each event has one reply mode:
@@ -208,12 +218,40 @@ cancelled event cannot be downloaded any more.
 - PDF files (for example the agenda) are attached to invitations, updates and
   reminders, up to 5 files and 10 MB per event. See
   [ADR 0003](adr/0003-attachments-access-codes-and-polls.md).
+- A calendar file (`event.ics`) goes with the invitation, the update, the
+  reminder, the confirmation of a registration, the email about a free place
+  and the cancellation. All files of an event belong to the same calendar
+  entry: an update moves it, a cancellation marks it as cancelled, if the
+  calendar app supports this. People on the waiting list get the file only with
+  a cancellation. The entry code and the names of participants are never in it.
 - Each message records the files it was created with (table
   `message_attachments`). If a file is deleted before the message is sent, the
   message fails instead of going out without it. The files themselves stay in
   the database and are never reachable under a public URL; this differs from
   ADR 0003, which planned to store them with Keila's uploads.
 - Every person receives a separate email; recipients do not see each other.
+
+## Event in a newsletter
+
+**Insert an event** above the text of a campaign opens a list of the upcoming
+events of the project (at most 50, without archived and cancelled ones). The
+chosen event is added to the text: title, date and time with the time zone,
+place, meeting point and, if there is one, a button.
+
+- The button leads to the public registration while it is open, otherwise to
+  the link with more information. An event with neither gets no button, for
+  example because it is only for invited people or still a draft; the list says
+  so beforehand. Personal reply links, the entry code and the link of the online
+  meeting are never inserted.
+- The event goes where the cursor is, or to the end of the text. In the visual
+  editor it goes below the selected section, or above the signature and the
+  footer.
+- The block is in the language of the event unless another one is chosen.
+- It is ordinary text afterwards and can be edited. It does **not** change with
+  the event. The dialogs for sending and scheduling therefore name inserted
+  events that have been changed, cancelled or deleted, that will have started
+  at the chosen time or that no longer take registrations. The notes do not
+  stop the sending.
 
 ## Preview and test email
 
@@ -371,7 +409,15 @@ fall back to neutral colours.
 ## Attendance
 
 - **Attendance** on the event page opens a list of everyone invited, with the
-  people who are expected first. A search field filters it by name.
+  people who are expected first. A search field filters it by name. The text
+  stays while entries are saved; it is kept in the browser tab only and is
+  never part of the address. **Still to record** shows the planned people
+  without an entry.
+- On the day of a published event the start page of the project shows it
+  first, with **Record attendance** once people are on its list, and names the
+  other events of the day. "Today" is the day in the time zone of the event
+  and includes running events of several days and evenings that end after
+  midnight. An event without an end lasts until the end of its start day.
 - Each person can be marked **Present**, **Absent** or **Excused** with one
   tap; tapping the active value clears it. Attendance is kept apart from the
   reply and every change is written to the change history.

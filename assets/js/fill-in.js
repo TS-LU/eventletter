@@ -5,6 +5,7 @@
 
 import { Editor } from "@tiptap/core"
 import StarterKit from "@tiptap/starter-kit"
+import { applyInsertion, insertIntoMjml, removeInsertion } from "./editor/block-position.js"
 import {
   addPart,
   countOther,
@@ -191,6 +192,30 @@ export function mount(container, source, options = {}) {
     return true
   })
 
+  // A block, such as an event, goes after the section with the part that was
+  // used last
+  let lastPart = null
+  container.addEventListener("focusin", ({ target }) => {
+    const item = target.closest(".fill-in__part")
+    if (item) lastPart = [...item.parentElement.children].indexOf(item)
+  })
+  const blockTarget = window.EventletterBlocks?.registerBlockTarget(container, (block, { atCursor, signature }) => {
+    const part = atCursor && lastPart !== null ? findParts(mjml)[lastPart] : null
+    const insertion = insertIntoMjml(mjml, block, part ? part.start : null, signature)
+    write(applyInsertion(mjml, insertion))
+    render()
+    const first = findParts(mjml).findIndex(({ start }) => start >= insertion.at)
+    container.querySelectorAll(".fill-in__part")[first]?.scrollIntoView({ block: "center" })
+    return {
+      undo() {
+        const before = removeInsertion(mjml, insertion)
+        if (before === null) return false
+        write(before)
+        render()
+      }
+    }
+  })
+
   const destroyEditors = () => {
     editors.splice(0).forEach((editor) => editor.destroy())
     activeEditor = null
@@ -370,6 +395,7 @@ export function mount(container, source, options = {}) {
       render()
     },
     destroy() {
+      blockTarget?.remove()
       stopImage()
       destroyEditors()
     }

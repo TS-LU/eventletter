@@ -71,10 +71,47 @@ defmodule Keila.Exports.Reports do
     ]
   end
 
-  @doc "A date poll: how many said what for each date."
+  @doc """
+  A date poll: how many said what for each date. Of an open date poll only the
+  number of answers and the chosen date, because its answers are deleted and
+  this table is kept. For the same reason a small number is not given exactly,
+  see `Keila.Polls.Open.min_final_count/0`.
+  """
   @spec poll(Keila.Polls.Poll.t()) :: [Keila.Tables.sheet()]
   def poll(poll) do
     poll = Keila.Repo.preload(poll, :options)
+
+    case Polls.Open.answer_counts([poll]) do
+      %{} = open when map_size(open) == 0 -> invited_poll(poll)
+      open -> open_poll(poll, open[poll.id])
+    end
+  end
+
+  defp open_poll(poll, answered) do
+    chosen =
+      poll.options
+      |> Enum.zip(Polls.option_labels(poll))
+      |> Enum.find_value(fn {option, date} -> if option.id == poll.chosen_option_id, do: date end)
+
+    note = if is_nil(answered), do: hidden_result_row(poll, true), else: []
+
+    [
+      {dgettext("eventletter", "Poll"),
+       [
+         [dgettext("eventletter", "Answered"), open_count(answered) || "–"],
+         [dgettext("eventletter", "Fixed date"), chosen || "–"]
+       ] ++ note}
+    ]
+  end
+
+  defp open_count(nil), do: nil
+
+  defp open_count(count) do
+    min = Polls.Open.min_final_count()
+    if count < min, do: dgettext("eventletter", "fewer than %{count}", count: min), else: count
+  end
+
+  defp invited_poll(poll) do
     totals = Polls.totals(poll)
     answers = Poll.answers(poll)
     missing? = Enum.any?(poll.options, &is_nil(totals[to_string(&1.id)]))
@@ -126,14 +163,13 @@ defmodule Keila.Exports.Reports do
   def dossier(group) do
     rows = group |> CampaignGroups.list_campaigns() |> CampaignStats.rows()
     events = group |> CampaignGroups.list_events() |> DossierStats.events()
-    polls = group |> CampaignGroups.list_polls() |> DossierStats.polls()
 
     events_rows =
       Enum.map(events, fn e ->
         [e.event.title, e.invited, e.replied, e.reply_rate, e.present, e.attendance_rate]
       end)
 
-    polls_rows = Enum.map(polls, &[&1.poll.title, &1.invited, &1.answered, &1.rate])
+    polls_rows = group |> CampaignGroups.list_polls() |> dossier_polls()
 
     [
       campaigns_sheet(dgettext("eventletter", "Emails"), rows),
@@ -160,6 +196,14 @@ defmodule Keila.Exports.Reports do
          | polls_rows
        ]}
     ]
+  end
+
+  # Polls with invited people and open date polls, which have only answers.
+  defp dossier_polls(polls) do
+    for row <- DossierStats.polls(polls) do
+      answered = if row.invited, do: row.answered, else: open_count(row.answered)
+      [row.poll.title, row.invited, answered, row.rate]
+    end
   end
 
   @doc "The sent campaigns of a project in a period."

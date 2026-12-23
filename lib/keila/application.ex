@@ -35,6 +35,9 @@ defmodule Keila.Application do
         %{id: Oban, start: {__MODULE__, :start_oban, []}, type: :supervisor, shutdown: :infinity},
         # Keila Task Supervisor
         {Task.Supervisor, name: Keila.TaskSupervisor},
+        # Eventletter: fetches from outside addresses (ADR 0038)
+        Keila.SafeFetch,
+        Keila.Polls.CalendarLimit,
         # Keila Hashid Config cache
         %{
           id: Keila.Id.Cache,

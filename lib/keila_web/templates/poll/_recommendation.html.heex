@@ -1,0 +1,28 @@
+<% %{poll: poll, recommendation: recommendation} = assigns %>
+<section
+  :if={recommendation}
+  id="poll-recommendation"
+  class="p-4 rounded bg-gray-800 flex flex-col gap-1 max-w-3xl"
+>
+  <h3 class="text-sm text-gray-300">
+    {recommendation_title(poll, recommendation.options)}
+  </h3>
+  <% {shown, more} =
+    if length(recommendation.options) > 3,
+      do: Enum.split(recommendation.options, 3),
+      else: {recommendation.options, []} %>
+  <ul>
+    <li :for={option <- shown} class="text-lg font-semibold break-words">
+      <% {day, time} = split_time(format_option(option, poll)) %>
+      {day}<span class="whitespace-nowrap">{time}</span>
+    </li>
+    <li :if={more != []}>
+      {dngettext("polls", "and %{count} more", "and %{count} more", length(more))}
+    </li>
+  </ul>
+  <p>{recommendation_totals(poll, recommendation)}</p>
+  <p :if={text = comparison_text(recommendation.reason, poll)}>{text}</p>
+  <p :if={not recommendation.complete?} class="text-sm text-gray-300">
+    {dgettext("polls", "Dates without numbers are not compared.")}
+  </p>
+</section>

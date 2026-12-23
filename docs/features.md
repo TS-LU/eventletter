@@ -40,11 +40,15 @@ Keila's newsletter features.
 | [Campaign and event templates](#campaign-and-event-templates) | – | ✓ |
 | [Layouts without HTML](#layouts-without-html) | – | ✓ |
 | [PDF attachments](#pdf-attachments) for campaigns and events | – | ✓ |
+| [Events and polls inserted into newsletters](#events-and-polls-in-the-newsletter), placeholders for the name | – | ✓ |
+| Overview of sender, recipients and content before a newsletter is sent | – | ✓ |
+| Search across events, polls and campaigns of a project | – | ✓ |
+| [Two-factor sign-in and passkeys](#two-factor-sign-in-and-passkeys) | – | ✓ |
 | [Preview, test email and check before sending](#preview-test-email-and-check-before-sending) for event emails | – | ✓ |
 | [Send to more recipients](#send-to-more-recipients) after a campaign went out | – | ✓ |
 | Segment and number of recipients in the campaign list | – | ✓ |
 | [Copy a campaign through the API](#copy-a-campaign-through-the-api) | – | ✓ |
-| [All screens in German and French, public pages also in Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
+| [All screens in German, French and Luxembourgish](#languages) (Keila: its own screens only, no Luxembourgish) | partly | ✓ |
 | [Logo, colours, fonts and name from the configuration](#your-own-look) | – | ✓ |
 
 ### A start page built around your tasks
@@ -53,8 +57,10 @@ Keila's newsletter features.
 for what to do next.
 
 **With EventLetter:** the start page of a project shows the next event with
-its replies, the three usual tasks and what happened last. The interface is
-light or dark as your device is set, until you choose yourself.
+its replies, the three usual tasks and what happened last. On the day of an
+event it comes first, with **Record attendance** and the other events of the
+day. The interface is light or dark as your device is set, until you choose
+yourself.
 
 ![Start page of a project with the next event, three tasks and the latest activity](images/start.png)
 
@@ -82,7 +88,7 @@ list.
 | <img src="images/reply.png" alt="Reply page on a phone" width="300"> | ![Attendance list for the day](images/attendance.png) |
 | Reply page on a phone | Attendance list for the day |
 
-Guide: [events.md](events.md). Reply modes: opt-in, opt-out (planned unless declined), explicit reply with an optional "maybe", and information only. Replies can be changed until a deadline, and every change is kept in the history.
+Guide: [events.md](events.md). Reply modes: opt-in, opt-out (planned unless declined), explicit reply with an optional "maybe", and information only. Replies can be changed until a deadline, and every change is kept in the history. Next to the choice and on the check before sending, a short text says what the chosen mode means; for opt-out it names the number of people who are planned.
 
 ### Date polls
 
@@ -92,7 +98,10 @@ chains, and in the end someone still counts the answers by hand.
 **With EventLetter:** you propose a few dates, members tick yes, if need be
 or no on their phone, again without an account. The best date is
 highlighted in one grid. Fix it with one click: everyone gets the date with
-a calendar entry, and the event is already prepared.
+a calendar entry, and the event is already prepared. If the people are not in
+your contacts, the poll can be open: everybody with the link answers with a
+name or initials, only the organisers see the single answers, and they are
+deleted after the poll.
 
 | | |
 |---|---|
@@ -132,6 +141,19 @@ with a live preview. No HTML needed.
 
 Guide: [content-templates.md](content-templates.md). Keila's email templates are called layouts so they are not mixed up with the content templates.
 
+### Events and polls in the newsletter
+
+**The usual way:** the date of the general assembly and the question about the
+summer party are typed into the newsletter again, and `Dear ,` reaches those
+whose first name is missing.
+
+**With EventLetter:** **Insert an event** or **Insert a poll** adds it as
+finished text, and buttons under the subject put in the first name, the full
+name or the email address. If an event or poll changes afterwards, EventLetter
+says so before the newsletter is sent.
+
+Guides: [placeholders](content-templates.md#placeholders-for-the-contact), [events](events.md#event-in-a-newsletter) and [polls](polls.md#poll-in-a-newsletter) in a newsletter.
+
 ### PDF attachments
 
 **The usual way:** the agenda, the minutes or the registration form have to be
@@ -154,6 +176,11 @@ member, and a correction email follows.
 phone, send it to yourself first, and a check tells you how many people get
 it and what looks wrong, such as a missing sender or a date in the past.
 Mistakes are found before the whole club sees them.
+
+A newsletter shows an overview before it is sent or scheduled: sender,
+recipients and who of the group is left out, subject, content, attachments and
+time. If something shown there changes in the meantime, nothing is sent until
+the changed lines have been confirmed.
 
 ![Email preview with test email](images/email-preview.png)
 
@@ -188,14 +215,15 @@ curl -X POST https://news.example.org/api/v1/campaigns/<id>/actions/clone \
 
 The copy is a draft with the same files; it is sent with `actions/send` or `actions/schedule` as usual. See [campaign-attachments.md](campaign-attachments.md).
 
-### Two-factor sign-in
+### Two-factor sign-in and passkeys
 
 **The usual way:** board members reuse passwords, and whoever knows one can
 read the member list and write to every member.
 
 **With EventLetter:** each user can turn on a second step at sign-in: a
 six-digit code from an authenticator app or a passkey (fingerprint, face or
-device PIN), with recovery codes for a lost phone. Wrong codes lock the step for a while, and the user gets an email
+device PIN), with recovery codes for a lost phone that can be saved as a PDF. A passkey that the device
+stores can also sign in on its own, without email address and password. Wrong codes lock the step for a while, and the user gets an email
 when the second factor is turned on or off. Changing the password needs the
 current password and a code. After a lost phone or a key change on the server,
 users set up a new app entry with the password and a recovery code.
@@ -203,19 +231,20 @@ After five wrong passwords, sign-in pauses for a few minutes and the owner
 gets an email. Whoever lost both can ask an administrator, who removes the second factor
 in the user management after confirming with their own password and code.
 
-Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md), passkeys: [ADR 0014](adr/0014-passkeys.md).
+Guide: [two-factor.md](two-factor.md). Design: [ADR 0013](adr/0013-two-factor-sign-in.md), passkeys: [ADR 0014](adr/0014-passkeys.md) and [ADR 0039](adr/0039-sign-in-with-a-passkey-alone.md).
 
 ### Languages
 
 **The usual way:** members speak Luxembourgish, German or French, and not all
 board members are at ease with English screens.
 
-**With EventLetter:** every screen is in English, German and French. The
-pages and emails members see are also in Luxembourgish. Members can choose
-Luxembourgish as the language of their account; screens without Luxembourgish
-texts yet stay in English.
+**With EventLetter:** every screen is in English, German, French and
+Luxembourgish, and so are the pages and emails members see. Members can choose
+Luxembourgish as the language of their account. Only the visual email editor
+and its fill-in view stay in English for Luxembourgish, and the notes about a
+new version appear in German.
 
-New texts always come in English, German and French; Luxembourgish texts are proofread by a native speaker.
+New texts come in English, German, French and Luxembourgish, and a check in CI reports missing ones. Luxembourgish texts follow the official spelling; corrections are welcome.
 
 ### Your own look
 
@@ -286,9 +315,12 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Meeting point and external organiser of an event | 0.4.1 | Available |
 | Link to an online meeting on an event, in the emails and the calendar file | 0.6.0 | Available |
 | Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
-| Event block in newsletters | 0.9.x | Planned |
+| Event block in newsletters: insert an upcoming event as text with a button, with a note before sending when the event has changed | 0.7.0 | Available |
+| Event form in sections, with links to each of them and the sections to check after a failed save | 0.7.0 | Available |
+| A short text next to the reply mode says who counts, also on the check before sending | 0.7.0 | Available |
+| On the day of an event the start page leads to the attendance list; the list filters the people still to record | 0.7.0 | Available |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
-| Calendar attachment (ICS) in emails | 0.9.x | Planned |
+| Calendar file (ICS) attached to the emails of an event: invitation, update, reminder, confirmation and cancellation | 0.7.0 | Available |
 | Protected calendar feed per organisation | later | Idea, see [Nextcloud](roadmap.md#nextcloud-integration-later) |
 | XLSX export of the participant list | 0.3.16 | Available |
 | Event templates with date picker, "Save as template" on an event (ADR 0010) | 0.3.2 | Available |
@@ -318,9 +350,12 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Email to the responsible members about new answers, per poll, at most once an hour | 0.6.0 | Available |
 | "If need be" can be switched off per date poll | 0.6.0 | Available |
 | Progress on the answer page ("3 of 8 dates answered") and why a date is the best | 0.6.0 | Available |
-| Open poll without a contact | 0.7.0 | Planned |
-| Taken times from a calendar subscription | 0.8.0 | Planned |
-| Poll block in newsletters | 0.9.x | Planned |
+| Open date poll without a contact: one link to pass on, a personal link for each answer, email messages for those who ask, numbers for others only after the end and from five answers, automatic deletion | 0.7.0 | Available |
+| Invited people compare a date poll with their own calendar through its subscription address, with consent, nothing stored; off until the operator switches it on | 0.7.0 | Available |
+| Poll block in newsletters: insert a running or drafted poll as text, without a personal link, with a note before sending when the poll has changed | 0.7.0 | Available |
+| Names and answers of polls are deleted after a period per project, 12 months in new projects; the numbers stay | 0.7.0 | Available |
+| Delete closed and archived polls, with their answers, into the trash | 0.7.0 | Available |
+| Change history of a poll: what organisers did and when, nothing about answers, kept for 12 months | 0.7.0 | Available |
 
 ## Newsletters
 
@@ -362,6 +397,7 @@ These come unchanged from Keila.
 | API keys with rights (read, write, send) that expire after 90 days | 0.4.3, Available |
 | A command that sets up the first project and its responsible person, without open registration | 0.4.3, Available |
 | Two-factor sign-in with an authenticator app and recovery codes, optional per user | 0.3.5, Available |
+| Recovery codes as a PDF download on the page that shows them | 0.7.0, Available |
 | Administrators remove the second factor of a user who lost the phone, with their own password and code | 0.3.8, Available |
 | Brake for wrong passwords: pauses sign-in after five wrong passwords, longer when it goes on, with an email to the owner | 0.3.8, Available |
 | Email delivery per participant of events and date polls (waiting, sent, failed, marked by hand) with a filter; message id header in every email | 0.3.7, Available |
@@ -378,7 +414,7 @@ These come unchanged from Keila.
 | Fill-in mode: phone preview and test email from the form page, photo upload (the file chooser of the phone offers the camera) | 0.3.9, Available |
 | Passkeys (WebAuthn) as a second factor next to the authenticator app | 0.3.10, Available |
 | Page "Backups" (last run, status) and project export as a ZIP file (administrators) | 0.3.10, Available |
-| Download of the encrypted full backup from the page "Backups" (administrators, with confirmation again, warning, log entry and email to the owner), ADR 0024 (draft) | Planned (0.9.x) |
+| Download of the latest backup, encrypted with your public key, from the page "Backups" (administrators, password and code again, warning, hourly limit, log and email to every administrator), ADR 0024 | 0.7.0, Available |
 | "Groups" instead of "Segments" in the German and French interface | 0.3.9, Available |
 | A hint on new contact groups and on groups without a rule that they contain all contacts, with their number | 0.5.7, Available |
 | Menu in groups that open and close, shorter on a phone, icon bar on a tablet in portrait, bar that can be collapsed on a computer; footer links under "Account and info" | 0.3.9, Available |
@@ -410,14 +446,16 @@ These come unchanged from Keila.
 | Numbers of emails, events, date polls, dossiers and campaign statistics as XLSX and CSV, without names; lists of participants and results also as XLSX | 0.3.16, Available |
 | Privacy settings for exports per instance and project (off, numbers only, with lists of people), safe by default; loosening them needs a confirmation and is logged | 0.3.16, Available |
 | Roles per project (responsible, editing, helping, reading) | 0.3.18, Available |
-| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor and the subject line | Planned (0.9.x) |
+| Simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons for the subject line and every editor, and a warning about unknown placeholders before sending | 0.7.0, Available |
+| Overview before a campaign is sent or scheduled: sender, recipients and who is left out, subject, content, attachments and time; nothing is sent if one of them changed meanwhile | 0.7.0, Available |
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | 0.4.0, Available |
 | Helper lists: tasks or shifts with places, sign-up by personal link | 0.4.0, Available |
 | Automatic export of archive PDFs to Nextcloud | Later, frozen |
 | Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.9.x) |
-| Sign-in with a passkey alone | Planned (0.9.x) |
+| Sign-in with a passkey alone, without email address and password; password and code keep working (ADR 0039) | 0.7.0, Available |
+| Search in a project across titles and places of events, titles of polls and subjects of email campaigns; results link only to pages the role may open, deleted items are not found (ADR 0040) | 0.7.0, Available |
 | Preview, test email and check before sending for event emails | Available |
-| All EventLetter screens in English, German and French; reply pages, poll pages and their emails also in Luxembourgish | Available |
+| All screens in English, German, French and Luxembourgish (the visual email editor in English for Luxembourgish) | Available |
 | Logo, colours, fonts and name per instance (`THEME_*`) and per project | Available |
 
 ## Interface languages
@@ -427,8 +465,8 @@ These come unchanged from Keila.
 | English | Available |
 | German, French | Available |
 | Luxembourgish for reply pages and event emails | Available |
-| Luxembourgish as a chosen language of the interface (account setting): texts that exist in Luxembourgish are shown, all others stay in English | Available (partly) |
-| Luxembourgish for the whole interface | Planned |
+| Luxembourgish as a chosen language of the interface (account setting) | Available |
+| Luxembourgish in the visual email editor and its fill-in view | Planned |
 | Further languages from Keila (Spanish, Italian, Hungarian and others) | Available for Keila screens |
 
 ## Project and operations

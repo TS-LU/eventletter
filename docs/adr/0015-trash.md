@@ -57,6 +57,14 @@ Option 2.
   Entries can also be deleted for good by hand, one by one or as a
   selection.
 
+Addition from 2026-12-22: closed and archived polls can be deleted, too. The
+copy then holds the answers of the invited people and which emails they got, so
+that a click by mistake costs nothing. It does not hold remarks (they are
+removed at once when their contact is deleted) or the answers to an open date
+poll (these people were told a date for the deletion). Rows are copied by their
+number, because their place in the table could tell in which order people
+answered an anonymous poll.
+
 ## Consequences
 
 - Deleted personal data stays in the database for up to 30 days longer and

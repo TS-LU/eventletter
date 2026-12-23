@@ -86,13 +86,22 @@ in [docs/upstream.md](docs/upstream.md). Marked small hooks (comment
 ## Translations
 
 Translation files are in `priv/gettext/<locale>/LC_MESSAGES`.
-EventLetter maintains English, German and French. Other languages from Keila
-are kept but may miss strings for new features.
+EventLetter maintains English, German, French and Luxembourgish. Other
+languages from Keila are kept but may miss strings for new features.
 
-Emails and reply pages of events are also in Luxembourgish (`lb`, domain
-`events`). Address readers with the polite form and use the official spelling,
-as spellchecker.lu checks it: for example "Dir", "Iech" and "Mir", and "wgl."
-for "please".
+After adding a text, run `mix gettext.extract` to update the templates in
+`priv/gettext`, and add the translations. CI fails if a text of the code is
+missing from a template (`mix eventletter.gettext.check`), and a test fails if
+a text of a template has no German, French or Luxembourgish translation.
+
+Use the `gettext` macros with a literal text; a call to the `Gettext` module
+is not seen by the extraction. `cloud.pot` holds the texts of the hosted
+variant, which the extraction without `KEILA_CLOUD` does not see either: do
+not commit a shrunk `cloud.pot` (`git checkout priv/gettext/cloud.pot`).
+
+In Luxembourgish (`lb`), address readers with the polite form and use the
+official spelling, as spellchecker.lu checks it: for example "Dir", "Iech" and
+"Mir", and "wgl." for "please".
 
 Help with translations is welcome. Open tasks are listed under
 [good first issue](https://github.com/TS-LU/eventletter/labels/good%20first%20issue).

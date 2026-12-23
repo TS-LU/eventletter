@@ -42,6 +42,8 @@ defmodule KeilaWeb.CampaignEditLive do
       |> assign(:subscription_required, false)
       |> assign(:onboarding_required, false)
       |> assign(:send_preview_error, nil)
+      # Eventletter: the overview the user confirms before sending
+      |> assign(:review, nil)
       |> assign(:attachments, Mailings.CampaignAttachments.list(campaign))
       |> assign(:attachment_error, nil)
       |> assign_dossiers()
@@ -55,11 +57,12 @@ defmodule KeilaWeb.CampaignEditLive do
         auto_upload: true,
         progress: &handle_attachment_progress/3
       )
-      |> put_recipient_count()
       # Eventletter: no sending in the demo instance (ADR 0021)
       |> Keila.Demo.lock_live_sending()
       # Eventletter: sending needs the role for it (ADR 0028)
       |> KeilaWeb.CampaignSendGuard.attach(session)
+      # Eventletter: events and polls inserted into the text
+      |> KeilaWeb.CampaignBlocks.attach()
 
     {:ok, socket}
   end
@@ -67,7 +70,9 @@ defmodule KeilaWeb.CampaignEditLive do
   defp wait_for_attachment(event, _, socket) when event in ["send", "send-preview", "schedule"] do
     if Enum.any?(socket.assigns.uploads.attachment.entries, &(&1.valid? and not &1.done?)) do
       {:halt,
-       put_flash(socket, :error, dgettext("eventletter", "Wait for the upload to finish."))}
+       socket
+       |> put_flash(:error, dgettext("eventletter", "Wait for the upload to finish."))
+       |> close_send_dialogs(event)}
     else
       {:cont, socket}
     end
@@ -81,13 +86,17 @@ defmodule KeilaWeb.CampaignEditLive do
       message =
         dgettext("eventletter", "Sending is held. Nothing is sent until it is released.")
 
-      {:halt, put_flash(socket, :error, message)}
+      {:halt, socket |> put_flash(:error, message) |> close_send_dialogs(event)}
     else
       {:cont, socket}
     end
   end
 
   defp refuse_while_held(_event, _params, socket), do: {:cont, socket}
+
+  # The flash and the field errors are behind the dialog
+  defp close_send_dialogs(socket, "send-preview"), do: socket
+  defp close_send_dialogs(socket, _event), do: push_event(socket, "close-send-dialogs", %{})
 
   # Files of the campaign (ADR 0005). Uploads are stored as soon as they
   # are complete, independently of saving the campaign.
@@ -129,12 +138,7 @@ defmodule KeilaWeb.CampaignEditLive do
   def handle_event("update", params, socket) do
     changeset = merged_changeset(socket, params["campaign"])
 
-    socket =
-      socket
-      |> put_changesets(changeset)
-      |> put_recipient_count()
-
-    {:noreply, socket}
+    {:noreply, put_changesets(socket, changeset)}
   end
 
   def handle_event("update-settings", params, socket) do
@@ -145,7 +149,6 @@ defmodule KeilaWeb.CampaignEditLive do
         socket
         |> file_in_dossiers(params["dossiers"])
         |> put_changesets(changeset)
-        |> put_recipient_count()
         |> push_event("settings_validated", %{valid: true})
 
       {:noreply, socket}
@@ -193,25 +196,15 @@ defmodule KeilaWeb.CampaignEditLive do
     end
   end
 
+  # Eventletter: opening the send or schedule dialog reads what would go out
+  def handle_event("review", _params, socket) do
+    {:noreply, assign(socket, :review, build_review(socket))}
+  end
+
   def handle_event("send", _, socket) do
-    params =
-      Map.put(socket.assigns.changeset.params || %{}, "segment_id", socket.assigns.segment_id)
-
-    Mailings.update_campaign(socket.assigns.campaign.id, params, true)
-    |> case do
-      {:ok, campaign} ->
-        Mailings.deliver_campaign_async(campaign.id, campaign.segment_id)
-
-        {:noreply,
-         redirect(socket,
-           to: Routes.campaign_path(socket, :stats, campaign.project_id, campaign.id)
-         )}
-
-      {:error, changeset} ->
-        {:noreply,
-         socket
-         |> put_changesets(changeset)
-         |> put_flash(:error, gettext("Check campaign settings and recipients."))}
+    case confirm_review(socket) do
+      {:ok, socket} -> send_campaign(socket)
+      {:check_again, socket} -> {:noreply, socket}
     end
   end
 
@@ -222,7 +215,10 @@ defmodule KeilaWeb.CampaignEditLive do
          {:ok, time} <- Time.from_iso8601(t <> ":00"),
          {:ok, datetime} <- DateTime.new(date, time, zone),
          {:ok, scheduled_for} <- DateTime.shift_zone(datetime, "Etc/UTC") do
-      persist_schedule(socket, scheduled_for)
+      case confirm_review(socket) do
+        {:ok, socket} -> persist_schedule(socket, scheduled_for)
+        {:check_again, socket} -> {:noreply, socket}
+      end
     else
       _ ->
         changeset =
@@ -230,7 +226,7 @@ defmodule KeilaWeb.CampaignEditLive do
           |> Ecto.Changeset.add_error(:scheduled_for, "is invalid")
           |> Map.put(:action, :update)
 
-        {:noreply, put_changesets(socket, changeset)}
+        {:noreply, socket |> put_changesets(changeset) |> close_send_dialogs("schedule")}
     end
   end
 
@@ -290,9 +286,53 @@ defmodule KeilaWeb.CampaignEditLive do
   # editor.
   def handle_info(_message, socket), do: {:noreply, socket}
 
+  # Eventletter: what the editor would send, with the chosen contact group
+  # even if it has been deleted since
+  defp send_params(socket) do
+    Map.put(
+      socket.assigns.changeset.params || %{},
+      "segment_id",
+      Ecto.Changeset.get_field(socket.assigns.changeset, :segment_id)
+    )
+  end
+
+  defp build_review(socket),
+    do: KeilaWeb.CampaignSendReview.build(socket.assigns.campaign, send_params(socket))
+
+  # Eventletter: only what the user has just seen is sent
+  defp confirm_review(socket) do
+    current = build_review(socket)
+
+    case KeilaWeb.CampaignSendReview.confirm(socket.assigns.review, current) do
+      :ok -> {:ok, socket}
+      {:check_again, review} -> {:check_again, assign(socket, :review, review)}
+    end
+  end
+
+  defp send_campaign(socket) do
+    params = send_params(socket)
+
+    Mailings.update_campaign(socket.assigns.campaign.id, params, true)
+    |> case do
+      {:ok, campaign} ->
+        Mailings.deliver_campaign_async(campaign.id, campaign.segment_id)
+
+        {:noreply,
+         socket
+         |> push_event("campaign-sending", %{})
+         |> redirect(to: Routes.campaign_path(socket, :stats, campaign.project_id, campaign.id))}
+
+      {:error, changeset} ->
+        {:noreply,
+         socket
+         |> put_changesets(changeset)
+         |> put_flash(:error, gettext("Check campaign settings and recipients."))
+         |> close_send_dialogs("send")}
+    end
+  end
+
   defp persist_schedule(socket, scheduled_for) do
-    params =
-      Map.put(socket.assigns.changeset.params || %{}, "segment_id", socket.assigns.segment_id)
+    params = send_params(socket)
 
     # Eventletter: a refused schedule keeps the campaign as it was
     result =
@@ -310,14 +350,18 @@ defmodule KeilaWeb.CampaignEditLive do
     case result do
       {:ok, campaign} ->
         {:noreply,
-         redirect(socket, to: Routes.campaign_path(socket, :index, campaign.project_id))}
+         socket
+         |> push_event("campaign-sending", %{})
+         |> redirect(to: Routes.campaign_path(socket, :index, campaign.project_id))}
 
       {:error, changeset} ->
         form = socket.assigns.changeset
         errors = Enum.uniq(changeset.errors ++ form.errors)
 
         {:noreply,
-         put_changesets(socket, %{form | errors: errors, valid?: false, action: :update})}
+         socket
+         |> put_changesets(%{form | errors: errors, valid?: false, action: :update})
+         |> close_send_dialogs("schedule")}
     end
   end
 
@@ -519,36 +563,6 @@ defmodule KeilaWeb.CampaignEditLive do
   end
 
   defp maybe_parse_json_body(params), do: params
-
-  defp put_recipient_count(socket) do
-    segment_id = Ecto.Changeset.get_field(socket.assigns.changeset, :segment_id)
-
-    if !Map.has_key?(socket.assigns, :segment_id) ||
-         Map.get(socket.assigns, :segment_id) != segment_id do
-      # Eventletter: the same contacts as the delivery (ADR 0031)
-      segment_filter =
-        socket.assigns.segments
-        |> Enum.find(&(&1.id == segment_id))
-        |> Keila.Events.Registrations.audience_filter()
-
-      filter = %{"$and" => [segment_filter, %{"status" => "active"}]}
-
-      recipient_count =
-        Keila.Contacts.get_project_contacts_count(socket.assigns.current_project.id,
-          filter: filter
-        )
-
-      segment_name =
-        Enum.find_value(socket.assigns.segments, &if(&1.id == segment_id, do: &1.name))
-
-      socket
-      |> assign(:segment_id, segment_id)
-      |> assign(:segment_name, segment_name)
-      |> assign(:recipient_count, recipient_count)
-    else
-      socket
-    end
-  end
 
   def put_changesets(socket, changeset) do
     socket

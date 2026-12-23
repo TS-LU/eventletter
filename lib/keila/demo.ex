@@ -17,6 +17,7 @@ defmodule Keila.Demo do
     the banner shows on the sign-in page.
   """
 
+  use Gettext, backend: KeilaWeb.Gettext.Backend
   require Logger
 
   @doc "Whether the instance runs as a demo."
@@ -51,12 +52,7 @@ defmodule Keila.Demo do
     if enabled?() do
       Phoenix.LiveView.attach_hook(socket, :demo_lock, :handle_event, fn
         event, _params, socket when event in ["send", "schedule", "send-preview"] ->
-          message =
-            Gettext.dgettext(
-              KeilaWeb.Gettext.Backend,
-              "eventletter",
-              "No emails are sent in the demo."
-            )
+          message = dgettext("eventletter", "No emails are sent in the demo.")
 
           socket = Phoenix.LiveView.put_flash(socket, :error, message)
 
@@ -157,6 +153,8 @@ defmodule Keila.Demo do
     # A cancelled event and a fixed date are announced by email
     ~r{^/projects/[^/]+/events/[^/]+/cancel$},
     ~r{^/projects/[^/]+/polls/[^/]+/fix$},
+    # The link and the answers of an open date poll
+    ~r{^/projects/[^/]+/polls/[^/]+/(public_link|open_answers)(/|$)},
     ~r{^/projects/[^/]+/polls/[^/]+/preview/test$}
   ]
 

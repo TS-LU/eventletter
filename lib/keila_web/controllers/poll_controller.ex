@@ -7,8 +7,9 @@ defmodule KeilaWeb.PollController do
   use KeilaWeb, :controller
 
   alias Keila.Polls
-  alias Keila.Polls.EmailPreview
-  alias KeilaWeb.PollView
+  alias Keila.Polls.{EmailPreview, Emails, Open, OpenSettings}
+  alias Keila.Polls.History
+  alias KeilaWeb.{OpenPollScreens, PollView}
 
   plug :authorize when action not in [:index, :new, :create]
   plug :require_admin when action in [:export]
@@ -20,6 +21,7 @@ defmodule KeilaWeb.PollController do
     conn
     |> assign(:polls, polls)
     |> assign(:counts, Polls.participant_counts(polls))
+    |> assign(:open_polls, Open.answers_kept(polls))
     |> assign(:best, Polls.best_options(polls))
     |> assign(:archived?, archived?)
     |> put_meta(:title, dgettext("polls", "Polls"))
@@ -42,7 +44,10 @@ defmodule KeilaWeb.PollController do
     empty = fn -> %{Polls.new_poll(project.id) | kind: kind} end
 
     with {:ok, parsed} <- PollView.parse_params(params, kind),
-         {:ok, poll} <- Polls.create_poll_with_invitees(project.id, parsed, segment_ids) do
+         {:ok, poll} <- create_poll(conn, project, parsed, segment_ids) do
+      History.record(poll, actor(conn), "created")
+      record_invitees(conn, poll, segment_ids)
+
       to =
         if all_params["next"] == "preview",
           do: Routes.poll_path(conn, :preview, project.id, poll.id),
@@ -59,6 +64,11 @@ defmodule KeilaWeb.PollController do
         |> assign(:selected_segments, segment_ids)
         |> render_form(Ecto.Changeset.change(empty.()), :new)
 
+      {:error, reason} when is_atom(reason) ->
+        conn
+        |> put_flash(:error, PollView.error_message(reason))
+        |> redirect(to: Routes.poll_path(conn, :new, project.id, kind: kind))
+
       {:error, changeset} ->
         conn
         |> assign(:selected_segments, segment_ids)
@@ -66,9 +76,56 @@ defmodule KeilaWeb.PollController do
     end
   end
 
+  defp create_poll(conn, project, params, segment_ids) do
+    case open_changes(conn, params) do
+      %{audience: :open} = changes ->
+        Polls.create_open_poll(project.id, PollView.without_unavailable(params), changes)
+
+      _invited ->
+        Polls.create_poll_with_invitees(project.id, params, segment_ids)
+    end
+  end
+
+  # What the form changes for an open date poll, see `Keila.Polls.Open`. Fields
+  # that are not in the form stay as they are.
+  defp open_changes(conn, params) do
+    %{
+      audience: PollView.parse_audience(params["audience"]),
+      settings: if(is_map(params["open"]), do: params["open"], else: %{}),
+      sensitive_answer: PollView.parse_sensitive_answer(params["sensitive_answer"]),
+      user_id: conn.assigns.current_user.id
+    }
+  end
+
   # Preview and invite (ADR 0011, step 3): email preview, test email and the
   # check before sending, then opening and inviting with one click.
   def preview(conn, params) do
+    case Open.settings(conn.assigns.poll) do
+      nil -> email_preview(conn, params)
+      settings -> page_preview(conn, settings)
+    end
+  end
+
+  # Nobody is invited to an open date poll, so there is no email to check. The
+  # page itself is shown here, because the public one knows no signed-in people.
+  defp page_preview(conn, settings) do
+    poll = conn.assigns.poll
+
+    # Drawn here and not in the template, because it is in the poll's language
+    page =
+      Emails.with_locale(poll, fn ->
+        %{poll: poll, settings: settings}
+        |> OpenPollScreens.page_preview()
+        |> Phoenix.HTML.Safe.to_iodata()
+      end)
+
+    conn
+    |> assign(:page, {:safe, page})
+    |> put_meta(:title, dgettext("polls", "Preview"))
+    |> render("open_preview.html")
+  end
+
+  defp email_preview(conn, params) do
     poll = conn.assigns.poll
     kind = EmailPreview.parse_kind(params["kind"])
     width = if params["width"] == "phone", do: :phone, else: :desktop
@@ -109,8 +166,11 @@ defmodule KeilaWeb.PollController do
     back = Routes.poll_path(conn, :preview, poll.project_id, poll.id)
 
     with [] <- EmailPreview.send_check(poll).problems,
-         {:ok, poll} <- if(poll.state == :draft, do: Polls.open_poll(poll), else: {:ok, poll}),
+         {:ok, poll} <-
+           if(poll.state == :draft, do: open_and_record(conn, poll), else: {:ok, poll}),
          {:ok, count} <- Polls.Mailer.send_invitations(poll) do
+      History.record_count(poll, actor(conn), "invitations_sent", count)
+
       conn
       |> put_flash(
         :info,
@@ -132,6 +192,58 @@ defmodule KeilaWeb.PollController do
   end
 
   def show(conn, params) do
+    case Open.settings(conn.assigns.poll) do
+      nil -> show_invited(conn, params)
+      settings -> show_open(conn, settings, params)
+    end
+  end
+
+  @responses_per_page 50
+
+  defp show_open(conn, settings, params) do
+    poll = conn.assigns.poll
+    totals = Polls.totals(poll)
+    counts_shown? = Polls.counts_shown?(poll)
+    responses = poll |> Open.list_responses() |> Enum.reverse()
+    pages = max(ceil(length(responses) / @responses_per_page), 1)
+    page = params["page"] |> parse_page() |> min(pages)
+
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> assign(:settings, settings)
+    |> assign(:missing, Open.missing(poll))
+    |> assign(:ended?, Open.ended?(poll))
+    |> assign(:responses, responses)
+    |> assign(
+      :page_responses,
+      Enum.slice(responses, (page - 1) * @responses_per_page, @responses_per_page)
+    )
+    |> assign(:page, page)
+    |> assign(:pages, pages)
+    |> assign(:answer_count, Open.answer_counts([poll])[poll.id])
+    |> assign(:date_recipient_count, Polls.OpenMailer.date_recipient_count(poll))
+    |> assign(:visitor_address?, not is_nil(KeilaWeb.LoginBrake.client_ip(conn)))
+    |> assign(:totals, totals)
+    |> assign(:counts_shown?, counts_shown?)
+    |> assign(:best, Polls.best_option_ids(poll, totals))
+    |> assign(:recommendation, Polls.Recommendation.explain(poll, totals))
+    |> assign(:history, History.list(poll))
+    |> assign(:history_since, History.recorded_since(poll))
+    |> assign(:sort, if(params["sort"] == "agreement", do: "agreement", else: "date"))
+    |> put_meta(:title, poll.title)
+    |> render("open_show.html")
+  end
+
+  defp parse_page(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {page, ""} when page > 0 -> page
+      _ -> 1
+    end
+  end
+
+  defp parse_page(_value), do: 1
+
+  defp show_invited(conn, params) do
     poll = conn.assigns.poll
     totals = Polls.totals(poll)
 
@@ -140,6 +252,7 @@ defmodule KeilaWeb.PollController do
 
     conn
     |> assign(:participants, participants)
+    |> assign(:retention, Polls.Retention.status(poll))
     |> assign(:delivery, delivery)
     |> assign(:delivery_failed?, params["delivery"] == "failed")
     |> assign(:delivery_failed_count, Enum.count(delivery, fn {_id, s} -> s == :failed end))
@@ -150,6 +263,8 @@ defmodule KeilaWeb.PollController do
     |> assign(:counts_shown?, Polls.counts_shown?(poll))
     |> assign(:best, Polls.best_option_ids(poll, totals))
     |> assign(:recommendation, Polls.Recommendation.explain(poll, totals))
+    |> assign(:history, History.list(poll))
+    |> assign(:history_since, History.recorded_since(poll))
     |> assign(:sort, if(params["sort"] == "agreement", do: "agreement", else: "date"))
     |> put_meta(:title, poll.title)
     |> render("show.html")
@@ -228,18 +343,27 @@ defmodule KeilaWeb.PollController do
   end
 
   def edit(conn, _params) do
-    render_form(conn, Ecto.Changeset.change(conn.assigns.poll), :edit)
+    poll = conn.assigns.poll
+
+    if Open.settings(poll) && Open.ended?(poll),
+      do: error_redirect(conn, poll, :poll_closed),
+      else: render_form(conn, Ecto.Changeset.change(poll), :edit)
   end
 
   def update(conn, %{"poll" => params}) do
     poll = conn.assigns.poll
 
     with {:ok, parsed} <- PollView.parse_params(params, poll.kind),
-         {:ok, poll} <- Polls.update_poll(poll, parsed) do
+         changes = open_changes(conn, parsed),
+         parsed = if(open?(poll, changes), do: PollView.without_unavailable(parsed), else: parsed),
+         open_before = Open.settings(poll),
+         {:ok, saved} <- Polls.update_poll(poll, parsed, changes) do
+      History.record_edit(poll, saved, actor(conn), {open_before, Open.settings(saved)})
+
       conn
       |> put_flash(:info, dgettext("polls", "Poll saved."))
-      |> KeilaWeb.DossierPicker.save(:poll, poll)
-      |> redirect(to: show_path(conn, poll))
+      |> KeilaWeb.DossierPicker.save(:poll, saved)
+      |> redirect(to: show_path(conn, saved))
     else
       {:error, :invalid_form} ->
         conn
@@ -255,10 +379,13 @@ defmodule KeilaWeb.PollController do
     end
   end
 
+  defp open?(_poll, %{audience: audience}) when not is_nil(audience), do: audience == :open
+  defp open?(poll, _changes), do: not is_nil(Open.settings(poll))
+
   def open(conn, _params) do
     poll = conn.assigns.poll
 
-    case Polls.open_poll(poll) do
+    case open_and_record(conn, poll) do
       {:ok, poll} ->
         conn
         |> put_flash(:info, dgettext("polls", "The poll is open for answers."))
@@ -274,10 +401,14 @@ defmodule KeilaWeb.PollController do
     option_id = if params["option_id"] in [nil, ""], do: nil, else: params["option_id"]
 
     case Polls.close_poll(poll, option_id) do
-      {:ok, poll} ->
+      {:ok, closed} ->
+        # Closing again without another choice changes nothing
+        if poll.state != :closed or closed.chosen_option_id != poll.chosen_option_id,
+          do: History.record(closed, actor(conn), "closed")
+
         conn
         |> put_flash(:info, dgettext("polls", "The poll is closed."))
-        |> redirect(to: show_path(conn, poll))
+        |> redirect(to: show_path(conn, closed))
 
       {:error, reason} ->
         error_redirect(conn, poll, reason)
@@ -289,6 +420,8 @@ defmodule KeilaWeb.PollController do
 
     case Polls.create_event(poll, actor(conn)) do
       {:ok, event} ->
+        History.record(poll, actor(conn), "event_created")
+
         conn
         |> put_flash(
           :info,
@@ -317,11 +450,14 @@ defmodule KeilaWeb.PollController do
       |> assign(:changes_date?, changes?)
       |> assign(:previous_option, Enum.find(poll.options, &(&1.id == poll.chosen_option_id)))
       |> assign(:invited_event, if(changes?, do: Polls.invited_event(poll)))
+      |> assign(:open?, not is_nil(Open.settings(poll)))
+      |> assign(:responses, Open.list_responses(poll))
       |> assign(:participants, Polls.get_poll_participants(poll))
       |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
       |> assign(:totals, totals)
       |> assign(:comparison, Polls.Recommendation.compare(poll, totals, option))
       |> assign(:recipient_count, length(Polls.Mailer.date_fixed_recipients(poll)))
+      |> assign(:date_recipient_count, Polls.OpenMailer.date_recipient_count(poll))
       |> put_meta(:title, dgettext("polls", "Choose this date"))
       |> render("fix.html")
     end
@@ -335,7 +471,10 @@ defmodule KeilaWeb.PollController do
       inform: params["inform"] == "true"
     ]
 
-    case Polls.fix_date(poll, params["option_id"], opts, actor(conn)) do
+    result = Polls.fix_date(poll, params["option_id"], opts, actor(conn))
+    record_fixed_date(conn, poll, result)
+
+    case result do
       {:ok, %{event: nil, moved_event: true, informed: informed}} ->
         conn
         |> put_flash(
@@ -380,6 +519,9 @@ defmodule KeilaWeb.PollController do
 
     case Polls.Mailer.remind_now(poll) do
       {:ok, count} ->
+        # Without the number, which would tell how many had not answered yet
+        if count > 0, do: History.record(poll, actor(conn), "reminder_sent")
+
         conn
         |> put_flash(
           :info,
@@ -402,6 +544,9 @@ defmodule KeilaWeb.PollController do
 
     case Polls.copy_poll(poll) do
       {:ok, copy} ->
+        History.record(copy, actor(conn), "created")
+        record_invitees(conn, copy, :copied)
+
         conn
         |> put_flash(
           :info,
@@ -421,8 +566,12 @@ defmodule KeilaWeb.PollController do
     poll = conn.assigns.poll
 
     case Polls.archive_poll(poll) do
-      {:ok, _} -> redirect(conn, to: Routes.poll_path(conn, :index, poll.project_id))
-      {:error, reason} -> error_redirect(conn, poll, reason)
+      {:ok, _} ->
+        History.record(poll, actor(conn), "archived")
+        redirect(conn, to: Routes.poll_path(conn, :index, poll.project_id))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
     end
   end
 
@@ -430,12 +579,23 @@ defmodule KeilaWeb.PollController do
     poll = conn.assigns.poll
 
     case Polls.delete_poll(poll) do
-      :ok -> redirect(conn, to: Routes.poll_path(conn, :index, poll.project_id))
-      {:error, reason} -> error_redirect(conn, poll, reason)
+      :ok ->
+        conn
+        |> put_flash(:info, dgettext("polls", "The poll is in the trash."))
+        |> redirect(to: Routes.poll_path(conn, :index, poll.project_id))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
     end
   end
 
   def invite(conn, params) do
+    if Open.settings(conn.assigns.poll),
+      do: error_redirect(conn, conn.assigns.poll, :open_poll),
+      else: choose_invitees(conn, params)
+  end
+
+  defp choose_invitees(conn, params) do
     poll = conn.assigns.poll
     segment_ids = List.wrap(params["segment_ids"])
 
@@ -458,10 +618,15 @@ defmodule KeilaWeb.PollController do
     poll = conn.assigns.poll
     back = show_path(conn, poll)
 
-    KeilaWeb.ListExport.run(conn, params, back, "poll_results", poll.id, fn conn ->
-      sheets = [{dgettext("eventletter", "Poll"), Polls.results_table(poll)}]
-      KeilaWeb.TableDownload.send_table(conn, params["format"], "poll_#{poll.id}", sheets)
-    end)
+    # Nothing is written down about a list that has no answers any more.
+    if poll.answers_deleted_at || Open.answers_kept([poll])[poll.id] == false do
+      error_redirect(conn, poll, :answers_deleted)
+    else
+      KeilaWeb.ListExport.run(conn, params, back, "poll_results", poll.id, fn conn ->
+        sheets = [{dgettext("eventletter", "Poll"), Polls.results_table(poll)}]
+        KeilaWeb.TableDownload.send_table(conn, params["format"], "poll_#{poll.id}", sheets)
+      end)
+    end
   end
 
   def send_invitations(conn, _params) do
@@ -469,6 +634,8 @@ defmodule KeilaWeb.PollController do
 
     case Polls.Mailer.send_invitations(poll) do
       {:ok, count} ->
+        History.record_count(poll, actor(conn), "invitations_sent", count)
+
         conn
         |> put_flash(
           :info,
@@ -491,6 +658,8 @@ defmodule KeilaWeb.PollController do
 
     case Polls.add_participants(poll, List.wrap(params["contact_ids"])) do
       {:ok, count} ->
+        History.record_count(poll, actor(conn), "invitees_added", count)
+
         conn
         |> put_flash(
           :info,
@@ -547,10 +716,39 @@ defmodule KeilaWeb.PollController do
     poll = conn.assigns.poll
 
     case Polls.remove_participant(poll, participant_id) do
-      :ok -> redirect(conn, to: show_path(conn, poll))
-      {:error, reason} -> error_redirect(conn, poll, reason)
+      :ok ->
+        History.record(poll, actor(conn), "invitee_removed")
+        redirect(conn, to: show_path(conn, poll))
+
+      {:error, reason} ->
+        error_redirect(conn, poll, reason)
     end
   end
+
+  defp open_and_record(conn, poll) do
+    with {:ok, opened} <- Polls.open_poll(poll) do
+      History.record(opened, actor(conn), "opened")
+      {:ok, opened}
+    end
+  end
+
+  # The people put on the list together with a new poll
+  defp record_invitees(_conn, _poll, []), do: :ok
+
+  defp record_invitees(conn, poll, _source) do
+    count = length(Polls.get_poll_participants(poll))
+    History.record_count(poll, actor(conn), "invitees_added", count)
+  end
+
+  # In an open poll the number of people informed is the number of those who
+  # left an address with their answer, so it is not recorded.
+  defp record_fixed_date(conn, poll, {:ok, %{informed: informed, event: event}}) do
+    informed = if Open.settings(poll), do: 0, else: informed
+    History.record(poll, actor(conn), "date_fixed", %{informed: informed})
+    if event, do: History.record(poll, actor(conn), "event_created")
+  end
+
+  defp record_fixed_date(_conn, _poll, _error), do: :ok
 
   defp render_form(conn, changeset, mode) do
     project = current_project(conn)
@@ -577,11 +775,43 @@ defmodule KeilaWeb.PollController do
       )
     )
     |> assign(:answered?, mode == :edit and Polls.answered?(changeset.data))
+    |> assign(:open_form, open_form(conn, changeset, mode))
     |> put_meta(
       :title,
       if(mode == :edit, do: dgettext("polls", "Edit poll"), else: dgettext("polls", "New poll"))
     )
     |> render("form.html")
+  end
+
+  # The part of the form for open date polls, or `nil` when there is none.
+  defp open_form(conn, changeset, mode) do
+    project = current_project(conn)
+    poll = %{changeset.data | project_id: project.id}
+    kind = Ecto.Changeset.get_field(changeset, :kind)
+    settings = if mode == :edit, do: Open.settings(poll)
+
+    if kind == :date and (settings || (Open.enabled?() and poll.state == :draft)) do
+      sent = if(changeset.action, do: open_changes(conn, conn.params["poll"] || %{}), else: %{})
+      settings_changeset = settings_changeset(settings, sent)
+
+      %{
+        settings: settings_changeset,
+        audience: sent[:audience] || if(settings, do: :open, else: :invited),
+        fixed?: poll.state != :draft,
+        lock: if(is_nil(settings), do: Open.audience_lock(%{poll | kind: kind})),
+        details_missing?: Open.missing_details(project.id) != [],
+        sensitive_answer: sent[:sensitive_answer]
+      }
+    end
+  end
+
+  defp settings_changeset(settings, sent) do
+    settings = settings || %OpenSettings{}
+
+    case sent[:settings] do
+      nil -> Ecto.Changeset.change(settings)
+      params -> settings |> OpenSettings.changeset(params) |> Map.put(:action, :update)
+    end
   end
 
   defp error_redirect(conn, poll, reason) do

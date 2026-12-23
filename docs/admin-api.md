@@ -90,21 +90,27 @@ health check of the container.
 
 ```json
 {"data": {
-  "version": "0.6.0", "revision": "…", "started_at": "…", "uptime_seconds": 12345,
+  "version": "0.7.0", "revision": "…", "started_at": "…", "uptime_seconds": 12345,
   "database": {"ok": true, "migrations": {"applied": 100, "expected": 100, "pending": 0}},
   "queues": {"mailer": {"available": 0, "executing": 0, "scheduled": 0, "retryable": 0, "oldest_age_seconds": null}},
   "sending": {"state": "open", "reason": null, "since": null, "set_by": null, "start_held": false},
   "maintenance": {"enabled": false, "message": null, "retry_after_seconds": 600, "since": null, "set_by": null},
   "activity": {"sending_now": false, "running_campaigns": 0, "executing_jobs": 0},
   "backup": {"state": "ok", "last_success_at": "…", "age_hours": 6, "stale": false},
+  "polls": {"deletion_overdue": 0},
+  "open_polls": {"deletion_overdue": 0},
   "update": {"check_enabled": true, "newer_version": null}
 }}
 ```
 
 Look at `activity` before an update or a backup. `revision` is the state of the
 sources the image was built from, or `null`. `backup` needs
-`BACKUP_STATUS_FILE` ([backup.md](backup.md)). The answer is up to ten seconds
-old.
+`BACKUP_STATUS_FILE` ([backup.md](backup.md)). `open_polls.deletion_overdue` is
+the number of open date polls whose answers, or email addresses of people who
+answered, should have been deleted more than 24 hours ago; anything but 0 means that the hourly job does not run or fails.
+`polls.deletion_overdue` is the same for the other polls: the number of those
+whose answers should have been deleted more than two days ago by the daily job.
+The answer is up to ten seconds old.
 
 ## Stop sending
 

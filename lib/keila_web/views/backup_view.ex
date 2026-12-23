@@ -26,4 +26,10 @@ defmodule KeilaWeb.BackupView do
   def state_class(:unknown), do: "border-gray-500"
   def state_class(:not_configured), do: "border-gray-500"
   def state_class(_), do: "border-red-500"
+
+  @doc "Result of an entry of the download log as text."
+  def result_title("downloaded"), do: dgettext("eventletter", "downloaded")
+  def result_title("refused"), do: dgettext("eventletter", "refused: wrong password or code")
+  def result_title("limited"), do: dgettext("eventletter", "refused: hourly limit")
+  def result_title(other), do: other
 end

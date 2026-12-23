@@ -79,6 +79,62 @@ defmodule KeilaWeb.PublicEventControllerTest do
     refute body =~ "ATTENDEE"
   end
 
+  test "the calendar file names the online meeting, but not on the waiting list", %{
+    conn: conn,
+    event: event,
+    participant: p
+  } do
+    url = "https://meet.example.org/monthly"
+    {:ok, _} = Events.update_event(event, %{"online_meeting_url" => url}, {:user, 1})
+
+    conn = get(conn, link_path(p))
+    ics = conn |> recycle() |> get("/e/r/#{event.id}/calendar.ics") |> response(200)
+    assert String.replace(ics, "\r\n ", "") =~ "URL:#{url}"
+
+    Keila.Repo.update!(Ecto.Changeset.change(Events.get_participant(p.id), state: :waitlisted))
+    ics = conn |> recycle() |> get("/e/r/#{event.id}/calendar.ics") |> response(200)
+    refute String.replace(ics, "\r\n ", "") =~ "meet.example.org"
+  end
+
+  test "the reply page links the online meeting and says who gets it", %{
+    conn: conn,
+    event: event,
+    participant: p
+  } do
+    url = "https://meet.example.org/monthly"
+    {:ok, _} = Events.update_event(event, %{"online_meeting_url" => url}, {:user, 1})
+    conn = get(conn, link_path(p))
+    page = fn -> conn |> recycle() |> get("/e/r/#{event.id}") |> html_response(200) end
+
+    body = page.()
+    assert body =~ ~s(href="#{url}" rel="noreferrer noopener")
+    assert body =~ "Open the meeting"
+    assert body =~ "meet.example.org</span>"
+
+    Keila.Repo.update!(Ecto.Changeset.change(Events.get_participant(p.id), state: :waitlisted))
+    body = page.()
+    assert body =~ "Everyone who has a place gets the link by email."
+    refute body =~ url
+
+    Keila.Repo.update!(Ecto.Changeset.change(Events.get_participant(p.id), state: :accepted))
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    # Meetings run over: the link stays for two hours after the end.
+    for {hours, shown?} <- [{1, true}, {3, false}] do
+      ended_at = DateTime.add(now, -hours * 3600, :second)
+
+      Keila.Events.Event
+      |> Keila.Repo.get!(event.id)
+      |> Ecto.Changeset.change(
+        starts_at: DateTime.add(ended_at, -3600, :second),
+        ends_at: ended_at
+      )
+      |> Keila.Repo.update!()
+
+      assert page.() =~ url == shown?
+    end
+  end
+
   test "shows entry code and files in the event language and serves the files", %{
     conn: conn,
     event: event,

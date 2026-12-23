@@ -26,9 +26,9 @@ defmodule Keila.Events.Ics do
         "DTSTAMP:#{format_utc(event.updated_at || DateTime.utc_now())}",
         time_lines(event),
         "SUMMARY:#{escape(event.title)}",
-        event.location && "LOCATION:#{escape(event.location)}",
+        location_line(event),
         description(event),
-        url_line(event.external_url),
+        url_line(event.external_url || event.online_meeting_url),
         "STATUS:#{if event.state == :cancelled, do: "CANCELLED", else: "CONFIRMED"}",
         "END:VEVENT",
         "END:VCALENDAR"
@@ -39,11 +39,22 @@ defmodule Keila.Events.Ics do
     Enum.map_join(lines, "", &(fold(&1) <> "\r\n"))
   end
 
-  # The meeting point belongs to what people read in their calendar.
+  # Without a place, the online meeting is the place: calendar apps offer to
+  # join from there.
+  defp location_line(event) do
+    if place = event.location || event.online_meeting_url, do: "LOCATION:#{escape(place)}"
+  end
+
+  # The online meeting and the meeting point belong to what people read in
+  # their calendar.
   defp description(event) do
     meeting =
       Keila.Events.Emails.with_event_locale(event, fn ->
-        Keila.Events.Emails.meeting_lines(event)
+        online =
+          if url = event.online_meeting_url,
+            do: Keila.Events.Emails.online_meeting_line(url)
+
+        [online | Keila.Events.Emails.meeting_lines(event)]
       end)
 
     text = [event.description | meeting] |> Enum.reject(&is_nil/1) |> Enum.join("\n")

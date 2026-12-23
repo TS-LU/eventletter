@@ -84,7 +84,7 @@ einmal gewählt:
 
 | Art | Verwenden Sie sie, um … |
 |---|---|
-| Terminumfrage (Date poll) | einen Termin zu finden: Ja, Notfalls oder Nein für bis zu 20 Termine |
+| Terminumfrage (Date poll) | einen Termin zu finden: Ja, Wenn nötig (abschaltbar) oder Nein für bis zu 20 Termine |
 | Abstimmung | Ja, Nein oder Enthaltung einzuholen |
 | Auswahl | Personen einen oder mehrere Texte wählen zu lassen |
 | Helferliste | sich für Aufgaben oder Schichten mit begrenzter Platzzahl einzutragen |
@@ -93,6 +93,22 @@ Einladungen, persönliche Links, Erinnerungen, Abschliessen und Archivieren
 funktionieren bei allen vier gleich. Umfragen können anonym sein: Das Ergebnis
 erscheint dann erst nach dem Schliessen und ab drei Antworten, und Plätze lassen
 sich nicht begrenzen. Ergebnisse lassen sich als CSV exportieren.
+
+Bei Terminumfragen:
+
+- Beim Antworten zeigt die Seite, wie viele Termine schon beantwortet sind.
+  Offene Termine werden als Nein gespeichert.
+- Die Seite der Umfrage nennt den besten Termin und
+  [begründet ihn](../../polls.md#why-a-date-is-the-best).
+
+Bei allen vier Arten:
+
+- **Link zum Online-Treffen** steht in den E-Mails und in der Kalenderdatei.
+  Veranstaltungen haben dasselbe Feld
+  ([Online meeting](../../events.md#online-meeting)).
+- **Verantwortliche per E-Mail über neue Antworten informieren** schickt den
+  Verantwortlichen des Projekts höchstens einmal pro Stunde eine E-Mail
+  ([Einzelheiten](../../polls.md#email-about-new-answers)).
 
 ## 6. Exporte und Berichte
 

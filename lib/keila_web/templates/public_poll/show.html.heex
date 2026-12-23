@@ -5,6 +5,18 @@
     <p><span class="font-semibold">{dgettext("polls", "Where")}:</span> {@poll.location}</p>
   <% end %>
 
+  <p :if={url = online_meeting_url(@poll)} class="min-w-0 [overflow-wrap:anywhere]">
+    <span class="font-semibold">{dgettext("polls", "Online meeting:")}</span>
+    <a
+      href={url}
+      rel="noreferrer noopener"
+      class="inline-block align-top py-2.5 -my-2.5 underline"
+    >
+      {dgettext("polls", "Open the meeting")}
+      <span class="block text-sm text-gray-600">{URI.parse(url).host}</span>
+    </a>
+  </p>
+
   <p
     :if={note = Keila.Polls.Emails.time_zone_note(@poll, @poll.options, @poll.closes_at)}
     class="text-sm text-gray-600"
@@ -31,7 +43,7 @@
   <% end %>
 
   <%= if @error do %>
-    <p class="p-3 bg-red-100 rounded" role="alert">{error_message(@error)}</p>
+    <p class="p-3 bg-red-100 rounded" role="alert">{error_message(@error, @participant)}</p>
   <% end %>
 
   <%= if @poll.kind == :date do %>
@@ -91,7 +103,8 @@
     <form
       method="post"
       action={Routes.public_poll_path(@conn, :answer, @poll.id)}
-      class="[counter-reset:unanswered] flex flex-col gap-4"
+      class="[counter-reset:answered] flex flex-col gap-4"
+      id="poll-date-form"
     >
       <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
       <input type="hidden" name="form" value={@form_token} />
@@ -100,11 +113,12 @@
         <ul class="flex flex-col gap-3">
           <%= for date <- dates do %>
             <% totals = @totals[date.id] %>
+            <% choose_again? = KeilaWeb.PollView.choose_again?(@form_answers[date.id], @poll) %>
             <li
               id={"poll-date-#{date.id}"}
               class={[
                 "border-2 rounded-lg p-3 flex flex-col gap-3",
-                "[counter-increment:unanswered] has-[:checked]:[counter-increment:none]",
+                "has-[:checked]:[counter-increment:answered]",
                 if(show_totals? and date.id in @best,
                   do: "border-green-600",
                   else: "border-gray-300"
@@ -112,29 +126,48 @@
               ]}
             >
               <fieldset class="flex flex-col gap-3">
-                <legend class="sr-only">{date.text}</legend>
+                <legend class="sr-only">
+                  {date.text}{if show_totals? and date.id in @best,
+                    do: " · " <> dgettext("polls", "Best date so far")}
+                </legend>
                 <div class="flex items-center gap-3" aria-hidden="true">
                   <div class="flex flex-col items-center justify-center w-14 h-14 rounded-lg bg-gray-800 text-white shrink-0">
                     <span class="text-2xl font-bold leading-none">{date.day}</span>
                   </div>
-                  <div class="flex flex-col">
-                    <span class="font-semibold">{date.weekday}, {date.date}</span>
-                    <span class="text-gray-700">{date.time || date.text}</span>
+                  <div class="flex-grow flex flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                    <div class="flex flex-col">
+                      <span class="font-semibold">{date.weekday}, {date.date}</span>
+                      <span class={["text-gray-700", date.time && "whitespace-nowrap"]}>
+                        {date.time || date.text}
+                      </span>
+                    </div>
+                    <%= if show_totals? and date.id in @best do %>
+                      <span class="text-sm font-semibold text-green-800">
+                        {dgettext("polls", "Best date so far")}
+                      </span>
+                    <% end %>
                   </div>
-                  <%= if show_totals? and date.id in @best do %>
-                    <span class="ml-auto text-sm font-semibold text-green-800">
-                      {dgettext("polls", "Best date so far")}
-                    </span>
-                  <% end %>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <%= for value <- answer_values() do %>
+                <p
+                  :if={choose_again?}
+                  id={"poll-date-#{date.id}-again"}
+                  class="font-semibold text-red-800"
+                >
+                  {dgettext("polls", "Please choose again.")}
+                </p>
+                <div class={[
+                  "grid gap-2",
+                  if(@poll.allow_maybe, do: "grid-cols-1 sm:grid-cols-3", else: "grid-cols-2")
+                ]}>
+                  <%= for value <- answer_values(@poll) do %>
                     <label class="flex">
                       <input
                         type="radio"
                         name={"answers[#{date.id}]"}
                         value={value}
-                        checked={Map.get(@answers, date.id) == value}
+                        checked={@form_answers[date.id] == value}
+                        required={choose_again?}
+                        aria-describedby={choose_again? && "poll-date-#{date.id}-again"}
                         disabled={
                           not @open? or
                             (value == :yes and places_left(date.option, @taken) == 0 and
@@ -155,17 +188,21 @@
               </p>
               <%= if show_totals? and totals != nil do %>
                 <p class="text-sm text-gray-700">
-                  {answer_label(:yes)}: {totals.yes} · {answer_label(:maybe)}: {totals.maybe} · {answer_label(
-                    :no
-                  )}: {totals.no}
+                  {Enum.map_join(
+                    answer_values(@poll),
+                    " · ",
+                    &KeilaWeb.PollView.labelled(answer_label(&1), totals[&1])
+                  )}
                 </p>
                 <%= if @people != [] do %>
                   <details class="text-sm md:hidden">
                     <summary class="cursor-pointer">{dgettext("polls", "Show names")}</summary>
-                    <%= for value <- answer_values() do %>
+                    <%= for value <- answer_values(@poll) do %>
                       <% names = names_with(@people, date.id, value) %>
                       <%= if names != [] do %>
-                        <p>{answer_label(value)}: {Enum.join(names, ", ")}</p>
+                        <p>
+                          {KeilaWeb.PollView.labelled(answer_label(value), Enum.join(names, ", "))}
+                        </p>
                       <% end %>
                     <% end %>
                   </details>
@@ -186,7 +223,7 @@
             maxlength={Keila.Polls.remark_length()}
             rows="2"
             class="border-2 border-gray-300 rounded p-2"
-          >{@participant.remark}</textarea>
+          >{@form_remark}</textarea>
           <p class="text-sm text-gray-600">
             <%= if @poll.show_names do %>
               {dgettext(
@@ -202,16 +239,39 @@
           </p>
         </div>
       <% end %>
-      <%= if @open? do %>
-        <div class="flex flex-col gap-2">
-          <p class="text-sm text-gray-700">
-            {dgettext("polls", "Dates without a choice:")}
-            <span class="font-semibold before:content-[counter(unanswered)]"></span>. {dgettext(
-              "polls",
-              "They are saved as “No”."
-            )}
-          </p>
-          <button type="submit" class="button button--cta self-start">
+      <%= if @open? and @poll.options != [] do %>
+        <% {before, rest} = progress_parts(length(@poll.options)) %>
+        <div
+          id="poll-progress"
+          class="bg-white border-t border-gray-300 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+        >
+          <div>
+            <p class="font-semibold" data-test="poll-progress">
+              {before}<span class="before:content-[counter(answered)]"></span>{rest}
+            </p>
+            <%!-- The button refers to the group: a sentence that does not apply is hidden --%>
+            <div id="poll-progress-hints" class="text-sm text-gray-700">
+              <p id="poll-progress-hint">
+                {dgettext("polls", "Dates without an answer are saved as “No”.")}
+              </p>
+              <p
+                :if={
+                  Enum.any?(@form_answers, fn {_id, answer} ->
+                    KeilaWeb.PollView.choose_again?(answer, @poll)
+                  end)
+                }
+                id="poll-progress-again"
+                class="font-semibold text-red-800"
+              >
+                {dgettext("polls", "Please choose again for the marked dates.")}
+              </p>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="button button--cta button--large w-full sm:w-auto shrink-0 min-h-12 justify-center"
+            aria-describedby="poll-progress-hints"
+          >
             {dgettext("polls", "Save answers")}
           </button>
         </div>
@@ -225,7 +285,7 @@
           <strong>{person_name(person)}</strong> “{person.remark}”
         </li>
       </ul>
-      <section id="poll-grid" class="hidden md:block overflow-x-auto">
+      <section id="poll-grid" class="hidden md:block relative overflow-x-auto">
         <h2 class="font-semibold mb-2">{dgettext("polls", "All answers")}</h2>
         <table class="text-sm border-collapse">
           <thead>
@@ -268,7 +328,8 @@
               <%= for option <- @poll.options do %>
                 <% id = to_string(option.id) %>
                 <td class={["p-2 text-center", if(id in @best, do: "bg-green-100")]}>
-                  {answer_symbol(:yes)} {@totals[id].yes} · {answer_symbol(:maybe)} {@totals[id].maybe}
+                  {(answer_values(@poll) -- [:no])
+                  |> Enum.map_join(" · ", &"#{answer_symbol(&1)} #{@totals[id][&1]}")}
                 </td>
               <% end %>
             </tr>

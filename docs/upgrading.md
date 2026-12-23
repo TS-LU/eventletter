@@ -20,6 +20,35 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.6.0
+
+There is no new setting, and no manual step unless you use a shared Amazon SES
+sender (see below). Three migrations run on start; they
+only add columns, an index and a table, and change no existing data.
+
+The update adds the column `online_meeting_url` to events and polls.
+
+It also adds the columns `polls.notify_organizers`,
+`polls.organizers_notified_at` and `poll_participants.notice_pending` with a
+small index, and the table `poll_notice_marks`. No poll is switched on by the
+update. The email about new answers is sent by the system mailer
+(`MAILER_SMTP_*`), like the password emails.
+
+It also adds the column `polls.allow_maybe`. Existing polls keep the answer
+"if need be".
+
+If you use or have used a shared Amazon SES sender: earlier versions could write
+its access key and secret to the application log. After the update, create a new
+access key in AWS, enter it in the shared sender and delete the old key in AWS.
+Then check the old logs, including copies in backups or a log service, and
+delete those that contain the key.
+
+EventLetter now confirms sender addresses with this access key and no longer
+with an AWS role of the server. Besides sending, the key needs the permissions
+`ses:CreateCustomVerificationEmailTemplate`,
+`ses:DeleteCustomVerificationEmailTemplate` and
+`ses:SendCustomVerificationEmail`.
+
 ### 0.5.8
 
 The update changes stored data of anonymous polls: their answers are written

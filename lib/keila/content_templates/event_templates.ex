@@ -16,7 +16,7 @@ defmodule Keila.ContentTemplates.EventTemplates do
   alias Keila.Events
   alias Keila.Events.Event
 
-  @copied_fields ~w(title description location external_url invitation_text
+  @copied_fields ~w(title description location external_url online_meeting_url invitation_text
                     access_code_in_emails signatur template_id time_zone all_day
                     allow_maybe capacity language sender_id type_id reply_mode)
   @extra_fields ~w(start_time duration_minutes reply_deadline_days change_deadline_days)
@@ -195,6 +195,8 @@ defmodule Keila.ContentTemplates.EventTemplates do
 
   defp normalize(_key, value) when is_atom(value) and not is_boolean(value) and not is_nil(value),
     do: to_string(value)
+
+  defp normalize("online_meeting_url", value) when is_binary(value), do: String.trim(value)
 
   defp normalize(_key, value), do: value
 

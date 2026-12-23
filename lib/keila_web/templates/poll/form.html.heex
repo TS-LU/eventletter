@@ -42,7 +42,11 @@
   </div>
 </div>
 
-<div class="container evp" data-poll-editor data-texts={preview_texts(kind)}>
+<div
+  class="container evp"
+  data-poll-editor
+  data-texts={preview_texts(kind, @changeset.data.allow_maybe)}
+>
   <div class="evp-tabs" hidden data-editor-js role="tablist">
     <button type="button" role="tab" aria-selected="true" data-editor-tab="edit">
       {dgettext("polls", "Edit")}
@@ -108,6 +112,22 @@
       <%= with_validation(f, :location) do %>
         {text_input(f, :location, class: "text-black")}
       <% end %>
+    </div>
+
+    <div class="form-row">
+      <KeilaWeb.OnlineMeetingField.field
+        id="poll_online_meeting_url"
+        name="poll[online_meeting_url]"
+        value={input_value(f, :online_meeting_url)}
+        label={dgettext("polls", "Link to the online meeting (optional)")}
+        help={
+          dgettext(
+            "polls",
+            "Shown on the answer page, in the emails and in the calendar entry."
+          )
+        }
+        errors={KeilaWeb.OnlineMeetingField.errors(@changeset)}
+      />
     </div>
 
     <KeilaWeb.DossierPicker.fields
@@ -357,6 +377,35 @@
             </div>
           </details>
         </div>
+
+        <%= cond do %>
+          <% kind != :date -> %>
+          <% @answered? -> %>
+            <p :if={refused?(@changeset, :answered)} class="form-errors" role="alert">
+              {dgettext(
+                "polls",
+                "Someone has answered in the meantime, so the possible answers stay as they are. Nothing was saved yet. Please check the form and save again."
+              )}
+            </p>
+            <p id="poll-maybe-fixed" class="text-sm text-gray-400">
+              {dgettext(
+                "polls",
+                "Possible answers: %{answers}. This is fixed because someone has already answered.",
+                answers: answers_text(@changeset.data)
+              )}
+            </p>
+          <% true -> %>
+            <div class="form-row form-row-checkbox min-h-11">
+              {checkbox(f, :allow_maybe, class: "shrink-0", "aria-describedby": "poll-maybe-help")}
+              {label(f, :allow_maybe, dgettext("polls", "Offer “If need be” as an answer"))}
+            </div>
+            <p id="poll-maybe-help" class="text-sm text-gray-400 -mt-2">
+              {dgettext(
+                "polls",
+                "Without it, people can only answer Yes or No. You can change this until the first person has answered."
+              )}
+            </p>
+        <% end %>
     <% end %>
 
     <h2 class="text-xl mt-4">3. {dgettext("polls", "Who and until when")}</h2>
@@ -406,7 +455,7 @@
       <% end %>
     </div>
 
-    <div class="form-row flex items-center gap-2">
+    <div class="form-row form-row-checkbox">
       {checkbox(f, :reminders_enabled)}
       {label(f, :reminders_enabled, dgettext("polls", "Remind people who have not answered"))}
     </div>
@@ -420,6 +469,16 @@
       {dgettext(
         "polls",
         "People who signed up also get a reminder on the day before their shift."
+      )}
+    </p>
+    <div class="form-row form-row-checkbox min-h-11">
+      {checkbox(f, :notify_organizers, class: "shrink-0", "aria-describedby": "poll-notify-help")}
+      {label(f, :notify_organizers, dgettext("polls", "Email the organisers about new answers"))}
+    </div>
+    <p id="poll-notify-help" class="text-sm text-gray-400 -mt-2">
+      {dgettext(
+        "polls",
+        "At most one email per hour, to all members with the role “Responsible”. It names no participants, and in anonymous polls no numbers either."
       )}
     </p>
     <div :if={kind == :helpers} class="form-row">
@@ -473,7 +532,7 @@
 
       <div :if={kind != :helpers}>
         <%= if draft? do %>
-          <div class="form-row flex items-center gap-2 mt-2">
+          <div class="form-row form-row-checkbox mt-2">
             {checkbox(f, :anonymous)}
             {label(f, :anonymous, dgettext("polls", "Anonymous poll"))}
           </div>
@@ -497,12 +556,12 @@
         <% end %>
       </div>
 
-      <div class="form-row flex items-center gap-2 mt-2">
+      <div class="form-row form-row-checkbox mt-2">
         {checkbox(f, :show_names)}
         {label(f, :show_names, dgettext("polls", "Participants see the answers of the others"))}
       </div>
 
-      <div class="form-row flex items-center gap-2 mt-2">
+      <div class="form-row form-row-checkbox mt-2">
         {checkbox(f, :results_hidden)}
         {label(f, :results_hidden, dgettext("polls", "Hide the results until the poll is closed"))}
       </div>
@@ -513,7 +572,7 @@
         )}
       </p>
 
-      <div class="form-row flex items-center gap-2 mt-2">
+      <div class="form-row form-row-checkbox mt-2">
         {checkbox(f, :allow_remarks)}
         {label(f, :allow_remarks, dgettext("polls", "People can add a short remark"))}
       </div>

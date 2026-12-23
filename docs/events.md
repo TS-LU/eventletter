@@ -98,6 +98,17 @@ own; together with the link for more information you can use an event to ask
 who comes along. Both appear in the emails, on the reply page and in the
 calendar entry.
 
+## Online meeting
+
+An event can name the link to an online meeting. Only a complete `https://`
+link is accepted. The emails name it, and so does the calendar file; without a
+place, the link is the place of the calendar entry. It is not given out for a
+cancelled event or to people on the waiting list. The reply page shows it until
+two hours after the event has ended, and not for an archived event. The public
+registration page and the email that asks to confirm a registration never name
+it, so only people who have a place or were invited get the link. EventLetter
+does not open the link and does not check where it leads.
+
 ## Places, guests and waiting list
 
 - **Maximum number of participants** limits the places. Without it, the event

@@ -2,8 +2,25 @@ defmodule KeilaWeb.PublicEventView do
   use KeilaWeb, :view
 
   alias Keila.Events.Emails
+  alias Keila.Events.OnlineMeeting
 
   def format_when(event), do: Emails.format_when(event)
+
+  @doc """
+  What the reply page shows about the online meeting: the link, the note for
+  the waiting list, or nothing.
+  """
+  def online_meeting(%{online_meeting_url: nil}, _participant), do: nil
+
+  def online_meeting(event, participant) do
+    cond do
+      event.state in [:cancelled, :archived] -> nil
+      Keila.Events.Event.ended?(event, OnlineMeeting.cutoff()) -> nil
+      participant.state == :waitlisted -> :waitlisted
+      url = Emails.online_meeting_url(event, participant) -> {:link, url}
+      true -> nil
+    end
+  end
 
   def reply_label(:pending), do: dgettext("events", "No reply yet")
   def reply_label(:planned), do: dgettext("events", "Planned (you have not declined)")

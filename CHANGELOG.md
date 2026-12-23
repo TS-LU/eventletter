@@ -10,6 +10,37 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+Date polls and events: a link to the online meeting, an email about new answers, polls without "if need be", and the reason why a date is the best. The update adds columns and one table; see [the upgrade notes](docs/upgrading.md#060). Based on Keila 0.40.2.
+
+### Added
+
+- Events and polls take a link to an online meeting, only as a complete `https://` address. The invitation and the other emails name it, and so does the calendar file, where it also is the place when none is entered. It is not sent for a cancelled event, to people on a waiting list or in the email that asks to confirm a registration. It is copied with the event, the series, the template and the event created from a date poll, and is part of the REST API (`online_meeting_url`), the exports and the archive. The reply page of an event and the answer page of a poll show it as "Open the meeting" with the name of the server, until two hours after the event or the fixed date has ended; archived events and polls do not show it. The public registration page only says that people with a place receive the link by email.
+- A poll can email the people responsible for the project when new answers arrive. It is off unless it is switched on for the poll, comes at most once an hour, and states how many people answered, without names. For an anonymous poll it only says that there are new answers. Answers that organisers enter themselves do not count. The email is a system email of the instance, so the poll needs no sender for it.
+- Date polls: **Offer “If need be” as an answer** in the form can be switched off. People then answer only yes or no: on the answer page, in answers entered by organisers, in the results, when the date is chosen and in the downloads. The setting is on for existing and new polls and can be changed until the first person has answered.
+- Date polls: while people answer, the page says how many dates they have answered ("3 of 8 dates answered"). The text and the save button stay in view at the bottom of the screen after the first choice.
+- Date polls: the poll page names the best date with its numbers and says why it is the best, for example "Most yes: 7. The next best date has 5." The page for choosing a date says the same, or names the date that is better. In an anonymous poll, this appears only together with the numbers.
+
+### Changed
+
+- In an event template, the field that was called "Link (e.g. video call)" is now "Link with more information (optional)", next to the new field for the online meeting. Links already entered stay where they are.
+
+### Fixed
+
+- When several dates of a poll are equally good, the form for closing the poll no longer selects the first of them.
+- When only one of several dates of an anonymous poll has enough answers to show its numbers, it is no longer called the best date, highlighted or selected in advance.
+- On tablets and computers, the page of a poll with many dates no longer scrolls sideways; only the table does.
+- Screen readers name the best date on the answer page of a date poll.
+- On phones, the form for an event template no longer scrolls sideways.
+- The checkboxes in the poll form sit beside their labels, not above them.
+- Confirming a sender address through a shared Amazon SES sender uses the access key of that sender.
+
+### Security
+
+- The access key and the secret of a shared Amazon SES sender could appear in the application log. This is fixed, also with `LOG_LEVEL=debug`. The passwords and keys of all senders are now hidden when the settings of a sender are written to the log. If you use such a sender, replace its access key and check your old logs; see [the upgrade notes](docs/upgrading.md#060). Installations without a shared Amazon SES sender are not affected.
+- The HTTP client hackney is updated from 4.12.5 to 4.15.0. It fixes three advisories rated high, by which a server that EventLetter contacts could use up memory or processor time (CVE-2026-141131, CVE-2026-147783, CVE-2026-150083). EventLetter uses hackney only to confirm sender addresses through a shared Amazon SES sender.
+
 ## [0.5.8] - 2026-12-22
 
 A privacy release: anonymous polls name nobody, in the stored data and in the numbers. Read [the upgrade notes](docs/upgrading.md#058) before updating. Based on Keila 0.40.2.
@@ -1550,7 +1581,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.5.8...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.6.0...main
+[0.6.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.6.0
 [0.5.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.8
 [0.5.7]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.7
 [0.5.6]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.6

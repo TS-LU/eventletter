@@ -60,6 +60,59 @@ defmodule KeilaWeb.PollControllerTest do
     assert body =~ "Open for answers"
   end
 
+  test "the organiser email is off until it is ticked", %{conn: conn, project: project} do
+    body = conn |> get(Routes.poll_path(conn, :new, project.id)) |> html_response(200)
+    ticked_box = ~r/<input[^>]*checked[^>]*name="poll\[notify_organizers\]"/
+    assert body =~ ~s|name="poll[notify_organizers]"|
+    refute body =~ ticked_box
+
+    poll = create_poll(conn, project)
+    refute poll.notify_organizers
+
+    line = "The organisers get an email about new answers."
+    show = Routes.poll_path(conn, :show, project.id, poll.id)
+    refute conn |> get(show) |> html_response(200) =~ line
+
+    update = Routes.poll_path(conn, :update, project.id, poll.id)
+
+    options =
+      for {option, index} <- Enum.with_index(poll.options), into: %{} do
+        {to_string(index), %{"id" => to_string(option.id), "date" => "2099-03-0#{index + 2}"}}
+      end
+
+    params = %{"title" => poll.title, "time_zone" => "Europe/Luxembourg", "options" => options}
+    ticked = Map.put(params, "notify_organizers", "true")
+    put(conn, update, %{"poll" => ticked})
+
+    assert Polls.get_poll(poll.id).notify_organizers
+    edit = Routes.poll_path(conn, :edit, project.id, poll.id)
+    assert conn |> get(edit) |> html_response(200) =~ ticked_box
+    assert conn |> get(show) |> html_response(200) =~ line
+
+    {:ok, opened} = Polls.open_poll(Polls.get_poll(poll.id))
+    assert conn |> get(show) |> html_response(200) =~ line
+
+    {:ok, _} = Polls.close_poll(opened)
+    refute conn |> get(show) |> html_response(200) =~ line
+  end
+
+  test "the organiser email switch of a helper list", %{conn: conn, project: project} do
+    path = Routes.poll_path(conn, :new, project.id) <> "?kind=helpers"
+    body = conn |> get(path) |> html_response(200)
+
+    positions =
+      for text <- [
+            "a reminder on the day before their shift",
+            "Email the organisers about new answers",
+            "Belongs to the event"
+          ] do
+        {position, _length} = :binary.match(body, text)
+        position
+      end
+
+    assert positions == Enum.sort(positions)
+  end
+
   test "an invalid date row shows the form again", %{conn: conn, project: project} do
     params = %{
       "title" => "Meeting",
@@ -270,8 +323,9 @@ defmodule KeilaWeb.PollControllerTest do
     {card_b, _} = :binary.match(cards, format(second, poll))
     assert card_a < card_b
 
-    {pos_a, _} = :binary.match(body, format(first, poll))
-    {pos_b, _} = :binary.match(body, format(second, poll))
+    [_, grid] = String.split(body, ~s(id="poll-results"), parts: 2)
+    {pos_a, _} = :binary.match(grid, format(first, poll))
+    {pos_b, _} = :binary.match(grid, format(second, poll))
     assert pos_a < pos_b
 
     body = conn |> get(show <> "?sort=agreement") |> html_response(200)
@@ -611,6 +665,79 @@ defmodule KeilaWeb.PollControllerTest do
     assert copy.options == []
   end
 
+  describe "the best date" do
+    defp answered_poll(conn, project, answers) do
+      poll = create_poll(conn, project)
+      contacts = insert_n!(:contact, length(answers), fn _ -> [project_id: project.id] end)
+      {:ok, _} = Polls.add_participants(poll, Enum.map(contacts, & &1.id))
+      {:ok, _} = Polls.open_poll(poll)
+      poll = Polls.get_poll(poll.id)
+      ids = Enum.map(poll.options, &to_string(&1.id))
+
+      for {participant, given} <- Enum.zip(Polls.get_poll_participants(poll), answers),
+          do: {:ok, _} = Polls.answer_all(participant, Map.new(Enum.zip(ids, given)))
+
+      poll
+    end
+
+    defp page(conn, project, poll) do
+      conn
+      |> get(Routes.poll_path(conn, :show, project.id, poll.id))
+      |> html_response(200)
+      |> Floki.parse_document!()
+    end
+
+    defp selected(page), do: Floki.attribute(page, "#poll-close-option option[selected]", "value")
+
+    test "is explained, preselected and compared when another one is chosen", %{
+      conn: conn,
+      project: project
+    } do
+      poll = answered_poll(conn, project, [["yes", "yes"], ["no", "yes"]])
+      [a, b] = poll.options
+      page = page(conn, project, poll)
+
+      box = page |> Floki.find("#poll-recommendation") |> Floki.text()
+      assert box =~ "Best date so far"
+      assert box =~ format(b, poll)
+      assert box =~ "Most yes: 2. The next best date has 1."
+      assert selected(page) == [to_string(b.id)]
+
+      sentence = fn option ->
+        conn
+        |> get(Routes.poll_path(conn, :fix, project.id, poll.id, option_id: option.id))
+        |> html_response(200)
+        |> Floki.parse_document!()
+        |> Floki.find("#poll-fix-comparison")
+        |> Floki.text()
+      end
+
+      assert sentence.(b) == "Most yes: 2. The next best date has 1."
+      assert sentence.(a) == "#{format(b, poll)} has more yes: 2 instead of 1."
+
+      {:ok, _} = Polls.close_poll(poll, a.id)
+      page = page(conn, project, poll)
+      assert Floki.find(page, "#poll-recommendation") == []
+      assert Floki.text(page) =~ "Highlighted: most yes"
+      assert selected(page) == [to_string(a.id)]
+    end
+
+    test "is not preselected when several dates are equally good", %{conn: conn, project: project} do
+      poll = answered_poll(conn, project, [["yes", "no"], ["no", "yes"]])
+      page = page(conn, project, poll)
+
+      assert page |> Floki.find("#poll-recommendation") |> Floki.text() =~
+               "2 dates are equally good."
+
+      assert selected(page) == []
+    end
+
+    test "is missing while nobody can come", %{conn: conn, project: project} do
+      poll = answered_poll(conn, project, [["no", "no"]])
+      assert conn |> page(project, poll) |> Floki.find("#poll-recommendation") == []
+    end
+  end
+
   test "poll cards show the deadline and the best date so far", %{conn: conn, project: project} do
     poll = create_poll(conn, project)
     contact = insert!(:contact, project_id: project.id)
@@ -685,6 +812,96 @@ defmodule KeilaWeb.PollControllerTest do
 
     assert_raise KeilaWeb.NotFoundError, fn ->
       post(conn2, Routes.poll_path(conn2, :close, other.id, poll.id))
+    end
+  end
+
+  describe "\"if need be\" of a date poll" do
+    defp with_person(poll, project) do
+      contact = insert!(:contact, project_id: project.id)
+      {:ok, 1} = Polls.add_participants(poll, [contact.id])
+      {:ok, _} = Polls.open_poll(poll)
+      [participant] = Polls.get_poll_participants(poll)
+      participant
+    end
+
+    defp maybe_box(body),
+      do:
+        body
+        |> Floki.parse_document!()
+        |> Floki.find(~s|input[type="checkbox"][name="poll[allow_maybe]"]|)
+
+    test "is offered by default, only for date polls", %{conn: conn, project: project} do
+      form = fn kind ->
+        conn |> get(Routes.poll_path(conn, :new, project.id, kind: kind)) |> html_response(200)
+      end
+
+      assert [box] = maybe_box(form.("date"))
+      assert Floki.attribute(box, "checked") != []
+      for kind <- ["vote", "choice", "helpers"], do: assert(maybe_box(form.(kind)) == [])
+
+      assert create_poll(conn, project).allow_maybe
+      refute create_poll(conn, project, %{"allow_maybe" => "false"}).allow_maybe
+    end
+
+    test "is a sentence once somebody has answered", %{conn: conn, project: project} do
+      poll = create_poll(conn, project, %{"allow_maybe" => "false"})
+      person = with_person(poll, project)
+      edit = Routes.poll_path(conn, :edit, project.id, poll.id)
+      assert [_] = conn |> get(edit) |> html_response(200) |> maybe_box()
+
+      {:ok, _} = Polls.answer_all(person, %{to_string(hd(poll.options).id) => "yes"})
+
+      body = conn |> get(edit) |> html_response(200)
+      assert maybe_box(body) == []
+      assert body =~ "Possible answers: Yes, No."
+
+      # A form opened before the answer came in
+      conn =
+        put(conn, Routes.poll_path(conn, :update, project.id, poll.id), %{
+          "poll" => %{"title" => "New title", "allow_maybe" => "true"}
+        })
+
+      body = html_response(conn, 200)
+      assert body =~ "Someone has answered in the meantime"
+      assert body =~ "New title"
+      assert body =~ "Possible answers: Yes, No."
+      assert %{allow_maybe: false, title: "Next board meeting"} = Polls.get_poll(poll.id)
+    end
+
+    test "is left out of the results, the entry form and the date page", %{
+      conn: conn,
+      project: project
+    } do
+      poll = create_poll(conn, project, %{"allow_maybe" => "false"})
+      person = with_person(poll, project)
+      [a, b] = Enum.map(poll.options, &to_string(&1.id))
+      entry = Routes.poll_path(conn, :edit_answers, project.id, poll.id, person.id)
+      refute conn |> get(entry) |> html_response(200) =~ ~s|value="maybe"|
+
+      save = Routes.poll_path(conn, :save_answers, project.id, poll.id, person.id)
+      shown = Jason.encode!(Polls.shown_options(Polls.get_poll(poll.id)))
+      params = %{"shown" => shown, "answers" => %{a => "yes", b => "maybe"}}
+      body = conn |> post(save, params) |> html_response(422)
+      assert body =~ "“If need be” is no longer available in this poll."
+      assert body =~ "poll-date-#{b}-again"
+      refute body =~ "poll-date-#{a}-again"
+
+      page = Floki.parse_document!(body)
+      assert [_, _] = Floki.find(page, ~s|input[name="answers[#{b}]"][required]|)
+      assert [] = Floki.find(page, ~s|input[name="answers[#{a}]"][required]|)
+
+      {:ok, _} = Polls.answer_all(person, %{a => "yes"})
+
+      body = conn |> get(Routes.poll_path(conn, :show, project.id, poll.id)) |> html_response(200)
+      assert body =~ "Most yes: 1. The next best date has 0."
+      assert body =~ "Yes: 1 · No: 0"
+      refute body =~ ~r/if need be/i
+
+      fix = Routes.poll_path(conn, :fix, project.id, poll.id, option_id: a)
+      body = conn |> get(fix) |> html_response(200)
+      assert body =~ "Can come"
+      assert body =~ "sm:grid-cols-3"
+      refute body =~ "Can come if need be"
     end
   end
 end

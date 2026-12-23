@@ -4,7 +4,7 @@ Polls ask invited contacts a question. There are four kinds:
 
 | Kind | The options | How people answer |
 |---|---|---|
-| **Date poll** | up to 20 dates | **Yes**, **If need be** or **No** for each date |
+| **Date poll** | up to 20 dates | **Yes**, **If need be** (can be switched off) or **No** for each date |
 | **Vote** | yes, no and abstain | one of the three |
 | **Choice** | up to 20 texts | one or several, as the organisers set it |
 | **Helper list** | up to 20 tasks or shifts with a time and a number of places | sign up for tasks and sign off again |
@@ -43,6 +43,14 @@ described in [ADR 0007](adr/0007-date-polls.md) and
 The rest of this page describes date polls. Where it speaks of dates, the
 same applies to the options of the other kinds, except for fixing the date,
 the calendar file and creating an event, which only date polls have.
+
+## Online meeting
+
+A poll can name the link to an online meeting, only as a complete `https://`
+link. The invitation, the reminders and the email with the fixed date name it,
+and so does the calendar file. The answer page shows it until two hours after
+the fixed date has ended, and not for an archived poll. The event created from
+the chosen date takes it over.
 
 ## The form
 
@@ -134,14 +142,41 @@ form also works without JavaScript, then with plain fields.
   whom it was set, and removing it leaves no trace. **… emails did not
   arrive** above the grid shows only these people.
 
+## Email about new answers
+
+A poll can tell the organisers about new answers. It is off unless **Email
+the organisers about new answers** is ticked in the poll form, below the
+reminder. The poll page then says so while the poll is a draft or open. The
+switch applies to all organisers. Editors can set it while the poll is a
+draft, afterwards only *responsible* members.
+
+- The email goes to the members of the project with the role *responsible*
+  (see [roles.md](roles.md)) who have confirmed their account.
+- It comes at most once an hour for each poll. The first one follows within
+  about five minutes of an answer; later answers are collected for the next one.
+- It names the poll, how many people answered or changed an answer since the
+  last email, and how many on the list have answered. It names no participant.
+  A button opens the poll.
+- For an anonymous poll it only says that there are new answers, with no number
+  of any kind, because numbers would let an organiser work out single answers.
+- Answers that an organiser enters for somebody do not count.
+- It is a system email of the instance in the language of the member, so it
+  needs no sender of the project. While sending is held, the answers are kept
+  and reported after the release. An email that was already waiting when
+  sending was held goes out after the release too, so the next one can follow
+  it sooner than an hour later.
+
 ## What participants see
 
 - The dates are listed like a calendar: a heading for each month, and for
   each date the day, weekday, date and time.
-- Each date has three wide buttons: **yes**, **if need be** and **no**, each
+- Each date has three wide buttons: **yes**, **if need be** and **no** (two
+  without [“If need be”](#without-if-need-be)), each
   with its own colour and symbol. The page works without JavaScript.
-- Above the save button, the page counts the dates without a choice. Saving
-  stores them as **no**, so the totals have no gaps.
+- A bar with the save button says how many dates are answered ("3 of 8 dates
+  answered"). Once a date has an answer, it stays at the bottom of the screen,
+  except on very low screens. Saving stores the dates without an answer as
+  **no**, so the totals have no gaps.
 - After saving, the page shows the person's own answers and until when they
   can be changed, the totals per date (yes, if need be, no) and the best
   dates so far: most yes, then most yes and if need be. In an anonymous poll,
@@ -158,6 +193,43 @@ form also works without JavaScript, then with plain fields.
   opened another person's link in the meantime, nothing is saved and the
   page asks to check the answers again.
 - When the contact is deleted, its personal link stops working.
+
+## Why a date is the best
+
+The best date is the one with the most yes, then the one with the most yes and
+if need be. As long as no date is chosen, the poll page names it above the
+results, with its numbers and what decided:
+
+- It has more yes than the next best date.
+- It has as many yes, but more "if need be".
+- No date has a yes, and it has the most "if need be".
+- Several dates are equally good. Then all of them are named, and the form for
+  closing the poll selects none of them.
+
+On the page for choosing a date, the same sentence stands below the numbers. If
+another date is better, the page names it with the difference. You can still
+choose any date.
+
+In an anonymous poll, this appears together with the numbers (see
+[Anonymous polls](#anonymous-polls)) and only when at least two dates have
+numbers, or when the poll has a single date. If only one of several dates has
+numbers, no date is called the best one, highlighted or selected in advance. If
+dates without numbers were left out, the page says so.
+
+## Without “If need be”
+
+**Offer “If need be” as an answer**, below the dates in the form, is on for
+every new date poll. Switched off, people answer only yes or no, and "if need
+be" is missing everywhere: on the answer page, in answers entered by
+organisers, in the results, when the date is chosen and in the downloads. The
+best date is then the one with the most yes.
+
+The setting can be changed, also while the poll runs, until the first person
+has answered. After that it is fixed in both directions, because everybody
+should have had the same answers to choose from. If somebody sends "if need be"
+from a page opened before it was switched off, nothing is saved: the page keeps
+the other choices and marks the dates to choose again; it can only be sent
+once these have an answer. **Use as new poll** takes the setting over.
 
 ## Anonymous polls
 
@@ -241,7 +313,8 @@ date (in an anonymous poll, no best date until the counts appear).
 - **Results.** One grid with the dates as columns and the invited people as
   rows. The rows **Yes** and **If need be** at the top hold the totals, the
   best dates are highlighted, and a line above the grid says how many people
-  have not answered yet. The dates can be sorted by date or by agreement. On
+  have not answered yet. Above the grid, the page names the best date and
+  [why it is the best](#why-a-date-is-the-best). The dates can be sorted by date or by agreement. On
   a phone, each date is a card with its totals, sorted by agreement, and a
   **Show names** link. In anonymous polls, the rows only say whether a person
   has answered.
@@ -294,6 +367,7 @@ row per invited contact with email, first and last name, the time of the
 invitation and of the answer, whether an organiser entered the answers
 (`true` or `false`), the remark, and one column per date (local date and time
 in the poll's time zone) with `yes`, `maybe`, `no` or empty. Three rows at
-the end (`total_yes`, `total_maybe`, `total_no`) hold the totals per date.
+the end (`total_yes`, `total_maybe`, `total_no`) hold the totals per date;
+without [“If need be”](#without-if-need-be), `total_maybe` is missing.
 In an anonymous poll, the rows of people have no answers, only the totals.
 Values that start like a spreadsheet formula are prefixed with `'`.

@@ -284,6 +284,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Public registration page with confirmation by email | 0.4.1 | Available |
 | Privacy by default for the open registration: controller named first, explicit consent for special purposes with withdrawal, deletion after a retention period | 0.4.1 | Available |
 | Meeting point and external organiser of an event | 0.4.1 | Available |
+| Link to an online meeting on an event, in the emails and the calendar file | 0.6.0 | Available |
 | Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
 | Event block in newsletters | 0.9.x | Planned |
 | REST API for event types and events (list, create, update), see [api.md](api.md) | 0.3.4 | Available |
@@ -313,7 +314,10 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Helper lists with shifts, reminder on the day before, print list, link to an event | 0.4.0 | Available |
 | Time zone named on the answer page and in the emails of date polls | 0.5.7 | Available |
 | Anonymous polls: counts only after closing and from three answers per option, no limit of places, answers stored without time or order | 0.5.8 | Available |
-| Link for the online meeting, "if need be" per poll, email to the organiser about new answers, progress on phones | 0.6.0 | Planned |
+| Link to an online meeting on a poll, in the emails and the calendar file | 0.6.0 | Available |
+| Email to the responsible members about new answers, per poll, at most once an hour | 0.6.0 | Available |
+| "If need be" can be switched off per date poll | 0.6.0 | Available |
+| Progress on the answer page ("3 of 8 dates answered") and why a date is the best | 0.6.0 | Available |
 | Open poll without a contact | 0.7.0 | Planned |
 | Taken times from a calendar subscription | 0.8.0 | Planned |
 | Poll block in newsletters | 0.9.x | Planned |

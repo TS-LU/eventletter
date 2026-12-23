@@ -373,6 +373,7 @@ defmodule Keila.Events do
         :description,
         :location,
         :external_url,
+        :online_meeting_url,
         :meeting_point,
         :external_organiser,
         :invitation_text,

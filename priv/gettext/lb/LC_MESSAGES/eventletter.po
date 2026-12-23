@@ -757,3 +757,65 @@ msgstr "Keng Kontakter, déi net erreechbar sinn."
 #, elixir-autogen, elixir-format
 msgid "The connection is back. Please choose the file again."
 msgstr "D’Verbindung ass erëm do. Wielt wgl. d’Datei nach eng Kéier aus."
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting"
+msgstr "Online-Reunioun"
+
+#, elixir-autogen, elixir-format
+msgid "Link to the online meeting (optional)"
+msgstr "Link fir d’Online-Reunioun (fakultativ)"
+
+#, elixir-autogen, elixir-format
+msgid "Shown on the reply page, in the emails and in the calendar entry. The public registration page does not show it."
+msgstr "Steet op der Äntwertsäit, an den E-Mailen an am Kalennerandrag. Op der ëffentlecher Umeldungssäit steet en net."
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting:"
+msgstr "Online-Reunioun:"
+
+#, elixir-autogen, elixir-format
+msgid "Responsible"
+msgstr "Verantwortlech"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "New answers"
+msgstr "Nei Äntwerten"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "New answers: %{title}"
+msgstr "Nei Äntwerten: %{title}"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "One person has answered or changed an answer in “%{title}”."
+msgid_plural "%{count} people have answered or changed an answer in “%{title}”."
+msgstr[0] "Eng Persoun huet an „%{title}“ geäntwert oder eng Äntwert geännert."
+msgstr[1] "%{count} Persounen hunn an „%{title}“ geäntwert oder eng Äntwert geännert."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "%{answered} of %{total} people on the list have answered."
+msgstr "%{answered} vun %{total} Persounen op der Lëscht hu geäntwert."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "View answers"
+msgstr "Äntwerten ukucken"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "You get this email because you are responsible for the project “%{project}”. It comes at most once an hour. It can be switched off in the settings of the poll, then for everyone."
+msgstr "Dir kritt dës E-Mail, well Dir fir de Projet „%{project}“ verantwortlech sidd. Si kënnt héchstens eemol an der Stonn. An den Astellunge vun der Ëmfro kann ee se ausschalten, dann fir all."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "There are new answers in “%{title}”."
+msgstr "Et gëtt nei Äntwerten an „%{title}“."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "View the poll"
+msgstr "D’Ëmfro ukucken"

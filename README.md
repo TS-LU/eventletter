@@ -35,7 +35,7 @@ trouve des dates et envoie la newsletter des associations, des entreprises et de
 en français, les pages pour les membres aussi en luxembourgeois. Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.5. The data model can still
+> **Status:** in active use by a club, version 0.6. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
 
@@ -128,7 +128,8 @@ chains, and in the end someone still counts the answers by hand.
 **With EventLetter:** you propose a few dates, members tick yes, if need be
 or no on their phone, again without an account. The best date is
 highlighted in one grid. Fix it with one click: everyone gets the date with
-a calendar entry, and the event is already prepared.
+a calendar entry, and the event is already prepared. For a meeting online, the
+link goes into the invitation and the calendar entry.
 
 | | |
 |---|---|

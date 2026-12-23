@@ -68,7 +68,7 @@ events, and a message to participants.
 
 | Kind | Use it to |
 |---|---|
-| Date poll | Find a date: Yes, If need be or No for up to 20 dates |
+| Date poll | Find a date: Yes, If need be (can be switched off) or No for up to 20 dates |
 | Vote | Collect yes, no or abstain |
 | Choice | Let people pick one or several texts |
 | Helper list | Sign up for tasks or shifts with a limited number of places |
@@ -77,6 +77,21 @@ Invitations, personal links, reminders, closing and archiving work the same
 for all four. Polls can be anonymous: the result then appears only after closing
 and from three answers on, and places cannot be limited. Results can be exported
 as CSV.
+
+For date polls:
+
+- While people answer, the page shows how many dates they have answered. Dates
+  left open are saved as No.
+- The poll page names the best date and
+  [says why](../polls.md#why-a-date-is-the-best).
+
+For all four kinds:
+
+- **Link to the online meeting** goes into the emails and the calendar file.
+  Events have the same field ([Online meeting](../events.md#online-meeting)).
+- **Email the organisers about new answers** tells the people responsible for
+  the project, at most once an hour
+  ([details](../polls.md#email-about-new-answers)).
 
 ## 6. Exports and reports
 

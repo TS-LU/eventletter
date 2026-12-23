@@ -82,6 +82,7 @@ curl -X POST https://news.example.org/api/v1/event-types \
 | PATCH | `/api/v1/events/:id` | Update |
 
 Fields you can set: `title`, `description`, `location`, `external_url`,
+`online_meeting_url` (only `https://`),
 `invitation_text`, `access_code`, `access_code_in_emails`, `signatur`,
 `starts_at`, `ends_at`, `time_zone`, `all_day`, `reply_mode`, `allow_maybe`,
 `reply_deadline`, `change_deadline`, `capacity`, `language`, `sender_id`,

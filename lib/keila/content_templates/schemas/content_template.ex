@@ -29,6 +29,7 @@ defmodule Keila.ContentTemplates.ContentTemplate do
     |> validate_required([:project_id, :kind, :name])
     |> validate_length(:name, max: 255)
     |> validate_length(:description, max: 2_000)
+    |> validate_online_meeting()
   end
 
   @doc false
@@ -40,6 +41,24 @@ defmodule Keila.ContentTemplates.ContentTemplate do
     |> validate_required([:name])
     |> validate_length(:name, max: 255)
     |> validate_length(:description, max: 2_000)
+    |> validate_online_meeting()
+  end
+
+  # The link to an online meeting in an event template is checked when the
+  # template is saved, not only when an event is created from it.
+  defp validate_online_meeting(changeset) do
+    with :event <- get_field(changeset, :kind),
+         %{} = payload <- get_change(changeset, :payload) do
+      {%{}, %{online_meeting_url: :string}}
+      |> cast(payload, [:online_meeting_url])
+      |> Keila.Events.OnlineMeeting.validate()
+      |> Map.fetch!(:errors)
+      |> Enum.reduce(changeset, fn {field, {message, opts}}, changeset ->
+        add_error(changeset, field, message, opts)
+      end)
+    else
+      _ -> changeset
+    end
   end
 
   defp trim(nil), do: nil

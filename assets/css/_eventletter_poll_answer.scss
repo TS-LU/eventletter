@@ -1,0 +1,30 @@
+/* Answer page of a date poll: the bar with the progress and the save button. */
+/* It works without JavaScript. */
+
+/* It stays in view once something is chosen, unless the screen is so low */
+/* (phone held sideways, large zoom) that it would hide the dates. */
+@media (min-height: 30rem) {
+  #poll-date-form:has(:checked) #poll-progress {
+    position: sticky;
+    bottom: 0;
+  }
+
+  /* Keeps a date or the remark reached with the keyboard above the bar */
+  html:has(#poll-progress) {
+    scroll-padding-bottom: 13rem;
+  }
+}
+
+/* Text and button side by side, also where rows wrap on tablets */
+@media (min-width: 640px) {
+  #poll-progress {
+    flex-wrap: nowrap;
+  }
+}
+
+/* The sentences below the count show only while they apply. Dates marked to
+   be chosen again are required, they are not saved as "no" by themselves. */
+#poll-date-form:not(:has(input[type="radio"]:indeterminate:not(:required))) #poll-progress-hint,
+#poll-date-form:not(:has(input[type="radio"]:indeterminate:required)) #poll-progress-again {
+  display: none;
+}

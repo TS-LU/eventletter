@@ -65,6 +65,25 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     assert Events.get_event(event.id).title == title
   end
 
+  test "the email before the confirmation does not name the online meeting", context do
+    %{conn: conn, event: event} = context
+    url = "https://meet.example.org/open-day"
+    {:ok, _} = Events.update_event(event, %{"online_meeting_url" => url}, :system)
+
+    page =
+      conn
+      |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+      |> html_response(200)
+
+    assert page =~ "Everyone who has a place gets the link by email."
+    refute page =~ "meet.example.org"
+
+    assert conn |> register(event, @ada) |> html_response(200)
+    message = Repo.one!(from(m in Keila.Mailings.Message))
+    refute message.text_body =~ "meet.example.org"
+    refute message.html_body =~ "meet.example.org"
+  end
+
   test "registers only after the click on the confirmation page", context do
     %{conn: conn, project: project, event: event} = context
 

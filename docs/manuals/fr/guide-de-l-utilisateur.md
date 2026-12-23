@@ -53,12 +53,22 @@ Les [sondages](../../polls.md) posent une question aux contacts invités. Le typ
 
 | Type | À utiliser pour |
 |---|---|
-| Sondage de dates (Date poll) | Trouver une date : Oui, Si nécessaire ou Non pour jusqu'à 20 dates |
+| Sondage de dates (Date poll) | Trouver une date : Oui, Si nécessaire (désactivable) ou Non pour jusqu'à 20 dates |
 | Vote | Recueillir oui, non ou abstention |
 | Choix | Laisser les personnes choisir un ou plusieurs textes |
 | Liste de bénévoles | S'inscrire à des tâches ou à des permanences avec un nombre de places limité |
 
 Les invitations, liens personnels, rappels, clôture et archivage fonctionnent de la même manière pour les quatre types. Les sondages peuvent être anonymes : le résultat n'apparaît alors qu'après la clôture et à partir de trois réponses, et les places ne peuvent pas être limitées. Les résultats peuvent être exportés en CSV.
+
+Pour les sondages de dates :
+
+- Pendant la réponse, la page indique combien de dates ont déjà reçu une réponse. Les dates laissées ouvertes sont enregistrées comme Non.
+- La page du sondage nomme la meilleure date et [explique pourquoi](../../polls.md#why-a-date-is-the-best).
+
+Pour les quatre types :
+
+- **Lien de la réunion en ligne** figure dans les emails et dans le fichier de calendrier. Les événements ont le même champ ([Online meeting](../../events.md#online-meeting)).
+- **Informer les responsables des nouvelles réponses par e-mail** envoie un email aux responsables du projet, au plus une fois par heure ([détails](../../polls.md#email-about-new-answers)).
 
 ## 6. Exports et rapports
 

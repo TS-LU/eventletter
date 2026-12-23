@@ -16,12 +16,28 @@ defmodule KeilaWeb.PublicPollView do
   def results_visible?(_poll, participant, open?),
     do: not is_nil(participant.answered_at) or not open?
 
+  @doc """
+  The text "3 of 8 dates answered", split where the first number belongs: the page
+  counts it with CSS while people choose, so it works without JavaScript.
+  """
+  def progress_parts(total) do
+    marker = "\u{E000}"
+
+    [before, rest] =
+      "polls"
+      |> dgettext("%{answered} of %{total} dates answered", answered: marker, total: total)
+      |> String.split(marker, parts: 2)
+
+    {before, rest}
+  end
+
   def answer_label(:yes), do: dgettext("polls", "Yes")
   def answer_label(:maybe), do: dgettext("polls", "If need be")
   def answer_label(:no), do: dgettext("polls", "No")
   def answer_label(nil), do: dgettext("polls", "Not answered")
 
-  def answer_values, do: [:yes, :maybe, :no]
+  @doc "The answers people can choose from in a date poll."
+  defdelegate answer_values(poll), to: Keila.Polls.Poll, as: :answers
 
   @doc "Symbol of an answer, shown next to its text and in the grid."
   def answer_symbol(:yes), do: "✓"
@@ -153,6 +169,25 @@ defmodule KeilaWeb.PublicPollView do
     own ++ others
   end
 
+  @doc "What went wrong, for a person who may have answered before."
+  def error_message(:maybe_not_offered, participant) do
+    saved =
+      if participant.answered_at,
+        do: dgettext("polls", "Your change has not been saved yet."),
+        else: dgettext("polls", "Nothing was saved yet.")
+
+    Enum.join(
+      [
+        KeilaWeb.PollView.maybe_not_offered(),
+        saved,
+        KeilaWeb.PollView.choose_marked_dates()
+      ],
+      " "
+    )
+  end
+
+  def error_message(reason, _participant), do: error_message(reason)
+
   def error_message(:poll_closed), do: dgettext("polls", "This poll no longer accepts answers.")
 
   def error_message(:other_person),
@@ -181,4 +216,36 @@ defmodule KeilaWeb.PublicPollView do
     do: dgettext("polls", "This invitation has been withdrawn.")
 
   def error_message(_), do: dgettext("polls", "Your answers could not be saved.")
+
+  @doc """
+  The link to the online meeting as the answer page shows it: not for an
+  archived poll, and not once the fixed date is over.
+  """
+  def online_meeting_url(%{state: :archived}), do: nil
+
+  def online_meeting_url(poll) do
+    chosen = Enum.find(poll.options, &(&1.id == poll.chosen_option_id))
+
+    unless chosen && over?(chosen, poll.time_zone), do: poll.online_meeting_url
+  end
+
+  # A date without an end lasts until the end of its day.
+  defp over?(%{starts_at: nil}, _time_zone), do: false
+
+  defp over?(%{all_day: false, ends_at: %DateTime{} = ends_at}, _time_zone),
+    do: DateTime.compare(ends_at, Keila.Events.OnlineMeeting.cutoff()) == :lt
+
+  defp over?(option, time_zone) do
+    local = DateTime.shift_zone!(option.ends_at || option.starts_at, time_zone)
+    day_after = local |> DateTime.to_date() |> Date.add(1)
+
+    midnight =
+      case DateTime.new(day_after, ~T[00:00:00], time_zone) do
+        {:ok, midnight} -> midnight
+        {:ambiguous, first, _second} -> first
+        {:gap, _before, just_after} -> just_after
+      end
+
+    DateTime.compare(midnight, Keila.Events.OnlineMeeting.cutoff()) == :lt
+  end
 end

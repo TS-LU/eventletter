@@ -13,7 +13,9 @@ defmodule Keila.Mailings.Sender.Config do
     field :rate_limit_per_minute, :integer
     field :rate_limit_per_second, :integer
 
-    SenderAdapters.schema_fields() |> Enum.each(fn {name, type} -> field(name, type) end)
+    # Eventletter: these fields hold passwords and keys, so none is shown in logs
+    SenderAdapters.schema_fields()
+    |> Enum.each(fn {name, type} -> field(name, type, redact: true) end)
   end
 
   @spec changeset(Ecto.Changeset.data(), map()) :: Ecto.Changeset.t(t())

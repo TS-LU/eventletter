@@ -124,6 +124,22 @@
     </div>
 
     <div class="form-row">
+      <KeilaWeb.OnlineMeetingField.field
+        id="event_online_meeting_url"
+        name="event[online_meeting_url]"
+        value={input_value(f, :online_meeting_url)}
+        label={dgettext("eventletter", "Link to the online meeting (optional)")}
+        help={
+          dgettext(
+            "eventletter",
+            "Shown on the reply page, in the emails and in the calendar entry. The public registration page does not show it."
+          )
+        }
+        errors={KeilaWeb.OnlineMeetingField.errors(@changeset)}
+      />
+    </div>
+
+    <div class="form-row">
       {label(f, :meeting_point, dgettext("eventletter", "Meeting point (optional)"))}
       <%= with_validation(f, :meeting_point) do %>
         {text_input(f, :meeting_point, class: "text-black")}

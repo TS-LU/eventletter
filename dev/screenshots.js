@@ -7,7 +7,7 @@ const ids = JSON.parse(process.env.SCREENSHOT_IDS);
 const out = path.join(__dirname, "..", "docs", "images");
 const desktop = { width: 1180, height: 820 };
 const phone = { width: 375, height: 740 };
-const heights = { resend: 880 };
+const heights = { resend: 880, "poll-results": 1060 };
 const project = `/projects/${ids.project}`;
 
 // Name, path and, where needed, the steps before the picture is taken.
@@ -27,7 +27,7 @@ const pages = [
 // Pages of recipients: no login, light or dark is not theirs to pick.
 const publicPages = [
   ["reply", ids.reply, { width: 430, height: 500 }],
-  ["poll-answer", ids.answer, { width: 390, height: 664 }],
+  ["poll-answer", ids.answer, { width: 390, height: 664 }, answerFirstDate],
 ];
 
 async function fillLayout(page) {
@@ -40,6 +40,11 @@ async function chooseSegment(page) {
   await page.selectOption('select[name="segment_id"]', { label: "Choir" });
   await page.getByRole("button", { name: "Show recipients" }).click();
   await page.waitForLoadState("networkidle");
+}
+
+// The bar with the progress shows only after the first choice.
+async function answerFirstDate(page) {
+  await page.locator('#poll-date-form input[value="yes"]').first().check({ force: true });
 }
 
 function scrollTo(selector) {
@@ -89,9 +94,9 @@ async function shot(page, name, url, prepare) {
     const light = await open(browser, desktop, "light");
     await shot(light.page, "start-light", project);
 
-    for (const [name, url, viewport] of publicPages) {
+    for (const [name, url, viewport, prepare] of publicPages) {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: "en-GB" });
-      await shot(await context.newPage(), name, url);
+      await shot(await context.newPage(), name, url, prepare);
     }
 
     const small = await open(browser, phone, "dark");

@@ -88,3 +88,6 @@ msgstr "doit être égal à %{number}"
 
 msgid "must be at least %{offset} seconds in the future"
 msgstr "doit être au moins %{offset} secondes dans le futur"
+
+msgid "must be a complete link that starts with https://"
+msgstr "doit être un lien complet commençant par https://"

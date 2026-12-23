@@ -430,12 +430,6 @@ msgstr ""
 msgid "Show names"
 msgstr ""
 
-msgid "Dates without a choice:"
-msgstr ""
-
-msgid "They are saved as “No”."
-msgstr ""
-
 msgid "All answers"
 msgstr ""
 
@@ -1181,6 +1175,22 @@ msgstr ""
 msgid "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
 msgstr ""
 
+#, elixir-autogen, elixir-format
+msgid "Link to the online meeting (optional)"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Shown on the answer page, in the emails and in the calendar entry."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Open the meeting"
+msgstr ""
+
 msgid "You will see the result once the poll is closed and at least %{count} people have answered."
 msgstr ""
 
@@ -1197,4 +1207,121 @@ msgid "Once someone has answered an anonymous poll, no option can be added."
 msgstr ""
 
 msgid "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
+msgstr ""
+
+#: lib/keila_web/templates/poll/form.html.heex
+#, elixir-autogen, elixir-format
+msgid "Email the organisers about new answers"
+msgstr ""
+
+#: lib/keila_web/templates/poll/form.html.heex
+#, elixir-autogen, elixir-format
+msgid "At most one email per hour, to all members with the role “Responsible”. It names no participants, and in anonymous polls no numbers either."
+msgstr ""
+
+#: lib/keila_web/templates/poll/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "The organisers get an email about new answers."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Offer “If need be” as an answer"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Without it, people can only answer Yes or No. You can change this until the first person has answered."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Possible answers: %{answers}. This is fixed because someone has already answered."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Someone has answered in the meantime, so the possible answers stay as they are. Nothing was saved yet. Please check the form and save again."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Highlighted: most yes."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "“If need be” is no longer available in this poll."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Nothing was saved yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Your change has not been saved yet."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose Yes or No for the marked dates and save again."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose again."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{answered} of %{total} dates answered"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Dates without an answer are saved as “No”."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Best dates so far"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Best date"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Best dates"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Most yes: %{yes}. The next best date has %{next}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "As many yes as the next best date, but more “if need be”: %{maybe} instead of %{next}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "No date has a yes. This one has the most “if need be”: %{maybe}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{dates} dates are equally good."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{date} has more yes: %{best} instead of %{own}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{date} has as many yes, but more “if need be”: %{best} instead of %{own}."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Dates without numbers are not compared."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "and %{count} more"
+msgid_plural "and %{count} more"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "Please choose again for the marked dates."
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{value}"
 msgstr ""

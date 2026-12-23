@@ -45,3 +45,18 @@
     {text_input(@f, :location, class: "text-black w-full min-w-0")}
   <% end %>
 </div>
+<div class="flex flex-col">
+  <KeilaWeb.OnlineMeetingField.field
+    id="event_online_meeting_url"
+    name="event[online_meeting_url]"
+    value={input_value(@f, :online_meeting_url)}
+    label={dgettext("eventletter", "Link to the online meeting (optional)")}
+    help={
+      dgettext(
+        "eventletter",
+        "Shown on the reply page, in the emails and in the calendar entry. The public registration page does not show it."
+      )
+    }
+    errors={KeilaWeb.OnlineMeetingField.errors(@changeset)}
+  />
+</div>

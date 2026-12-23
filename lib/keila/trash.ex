@@ -291,7 +291,19 @@ defmodule Keila.Trash do
     do: Enum.map(rows, &Map.merge(&1, %{"sent_at" => nil, "scheduled_for" => nil}))
 
   # Options are inserted after the poll, so the chosen option is set later.
-  defp prepare_rows(rows, "polls"), do: Enum.map(rows, &Map.put(&1, "chosen_option_id", nil))
+  # Entries trashed before an update lack the columns added by it.
+  defp prepare_rows(rows, "polls") do
+    Enum.map(rows, fn row ->
+      %{"notify_organizers" => false, "allow_maybe" => true}
+      |> Map.merge(row)
+      |> Map.put("chosen_option_id", nil)
+    end)
+  end
+
+  # A restored answer is no news to the organisers.
+  defp prepare_rows(rows, "poll_participants"),
+    do: Enum.map(rows, &Map.put(&1, "notice_pending", false))
+
   defp prepare_rows(rows, _table), do: rows
 
   defp drop_missing_refs(rows, table) do

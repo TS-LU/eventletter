@@ -4,7 +4,9 @@ defmodule Keila.Polls.Participant do
   link; increasing it revokes all links issued before. `answered_at` records
   that the person answered, also in anonymous polls. `entered_by_organiser`
   marks answers that an organiser entered for the person (ADR 0011), and
-  `remark` holds the optional short remark of the person.
+  `remark` holds the optional short remark of the person. `notice_pending`
+  marks an answer that the organisers have not been told about yet (see
+  `Keila.Polls.OrganizerNotice`).
   """
   use Keila.Schema, prefix: "plp"
 
@@ -20,6 +22,7 @@ defmodule Keila.Polls.Participant do
     field(:answered_at, :utc_datetime)
     field(:entered_by_organiser, :boolean, default: false)
     field(:remark, :string)
+    field(:notice_pending, :boolean, default: false)
 
     timestamps()
   end

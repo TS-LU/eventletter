@@ -115,6 +115,7 @@ defmodule Keila.Archive.Documents do
     details = [
       [dgettext("eventletter", "Date"), period(event.starts_at, event.ends_at, event, context)],
       [dgettext("eventletter", "Place"), present(event.location)],
+      [dgettext("eventletter", "Online meeting"), present(event.online_meeting_url)],
       [dgettext("eventletter", "Meeting point"), present(event.meeting_point)],
       [dgettext("eventletter", "Organised by"), present(event.external_organiser)],
       [
@@ -191,6 +192,7 @@ defmodule Keila.Archive.Documents do
 
     details = [
       [dgettext("eventletter", "Place"), present(poll.location)],
+      [dgettext("eventletter", "Online meeting"), present(poll.online_meeting_url)],
       [
         dgettext("eventletter", "Answers until"),
         poll.closes_at && datetime(poll.closes_at, context)

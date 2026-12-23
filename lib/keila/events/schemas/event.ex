@@ -27,6 +27,7 @@ defmodule Keila.Events.Event do
     field(:description, :string)
     field(:location, :string)
     field(:external_url, :string)
+    field(:online_meeting_url, :string)
     field(:meeting_point, :string)
     field(:external_organiser, :string)
     field(:invitation_text, :string)
@@ -64,6 +65,7 @@ defmodule Keila.Events.Event do
     :description,
     :location,
     :external_url,
+    :online_meeting_url,
     :meeting_point,
     :external_organiser,
     :invitation_text,
@@ -95,6 +97,7 @@ defmodule Keila.Events.Event do
     :time_zone,
     :all_day,
     :external_url,
+    :online_meeting_url,
     :meeting_point,
     :access_code
   ]
@@ -172,6 +175,7 @@ defmodule Keila.Events.Event do
     |> validate_format(:external_url, ~r{^https?://},
       message: "must start with http:// or https://"
     )
+    |> Keila.Events.OnlineMeeting.validate()
     |> validate_number(:capacity, greater_than: 0)
     |> default_guests_of_open_registration()
     |> validate_required([:max_guests])

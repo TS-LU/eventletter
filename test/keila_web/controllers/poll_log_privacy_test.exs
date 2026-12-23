@@ -65,7 +65,8 @@ defmodule KeilaWeb.PollLogPrivacyTest do
     refute log =~ hmac
     refute log =~ ballot_key
     refute log =~ token
-    refute log =~ "maybe"
+    # The column of the setting is no answer
+    refute log =~ ~r/(?<!allow_)maybe/
     refute log =~ ~s(INSERT INTO "poll_votes")
     refute log =~ ~s(DELETE FROM "poll_votes")
   end

@@ -66,6 +66,27 @@ defmodule KeilaWeb.EventControllerTest do
     assert body =~ "Create event"
   end
 
+  test "the form stores the online meeting and the event page links it", context do
+    %{conn: conn, project: project, sender: sender} = context
+    url = "https://meet.example.org/board"
+    event = create_event(conn, project, sender, %{"online_meeting_url" => url})
+    assert event.online_meeting_url == url
+
+    body = html_response(get(conn, Routes.event_path(conn, :show, project.id, event.id)), 200)
+    assert body =~ ~s(href="#{url}" rel="noreferrer noopener")
+
+    conn =
+      put(conn, Routes.event_path(conn, :update, project.id, event.id), %{
+        "event" => %{"online_meeting_url" => "http://meet.example.org/board"}
+      })
+
+    body = response(conn, 200)
+    assert body =~ "must be a complete link that starts with https://"
+    assert body =~ ~s(value="http://meet.example.org/board")
+    assert body =~ ~s(aria-invalid="true")
+    assert Events.get_event(event.id).online_meeting_url == url
+  end
+
   test "event links and combined segment labels survive storage", context do
     %{conn: conn, project: project, sender: sender} = context
     url = "https://example.org/" <> String.duplicate("x", 280)

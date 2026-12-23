@@ -1360,9 +1360,6 @@ msgstr "Modèle d’événement"
 msgid "Event templates"
 msgstr "Modèles d’événement"
 
-msgid "Link (e.g. video call)"
-msgstr "Lien (p. ex. visioconférence)"
-
 msgid "New event template"
 msgstr "Nouveau modèle d’événement"
 
@@ -3701,3 +3698,61 @@ msgstr "Aucun contact injoignable."
 #, elixir-autogen, elixir-format
 msgid "The connection is back. Please choose the file again."
 msgstr "La connexion est rétablie. Veuillez sélectionner à nouveau le fichier."
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting"
+msgstr "Réunion en ligne"
+
+#, elixir-autogen, elixir-format
+msgid "Link to the online meeting (optional)"
+msgstr "Lien de la réunion en ligne (facultatif)"
+
+#, elixir-autogen, elixir-format
+msgid "Shown on the reply page, in the emails and in the calendar entry. The public registration page does not show it."
+msgstr "Affiché sur la page de réponse, dans les e-mails et dans l’agenda. La page d’inscription publique ne l’affiche pas."
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting:"
+msgstr "Réunion en ligne :"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "New answers"
+msgstr "Nouvelles réponses"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "New answers: %{title}"
+msgstr "Nouvelles réponses : %{title}"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "One person has answered or changed an answer in “%{title}”."
+msgid_plural "%{count} people have answered or changed an answer in “%{title}”."
+msgstr[0] "Une personne a répondu ou modifié une réponse dans « %{title} »."
+msgstr[1] "%{count} personnes ont répondu ou modifié une réponse dans « %{title} »."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "%{answered} of %{total} people on the list have answered."
+msgstr "%{answered} personnes sur %{total} de la liste ont répondu."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "View answers"
+msgstr "Voir les réponses"
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "You get this email because you are responsible for the project “%{project}”. It comes at most once an hour. It can be switched off in the settings of the poll, then for everyone."
+msgstr "Vous recevez cet e-mail parce que vous êtes responsable du projet « %{project} ». Il arrive au plus une fois par heure. Il se désactive dans les réglages du sondage, alors pour tout le monde."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "There are new answers in “%{title}”."
+msgstr "Il y a de nouvelles réponses dans « %{title} »."
+
+#: lib/keila/polls/organizer_notice.ex
+#, elixir-autogen, elixir-format
+msgid "View the poll"
+msgstr "Voir le sondage"

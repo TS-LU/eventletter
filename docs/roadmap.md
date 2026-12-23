@@ -38,12 +38,20 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.4.5 | Who opened or clicked is removed after a set time; refused emails are tried again; for those who run their own instance: keys of the instance, health checks, state and numbers, stop sending and a maintenance mode |
 | 0.4.6 | Fixes from the code check: no recipient data in summaries and logs, correct numbers in reports and lists, and much less data read for long lists and exports |
 | 0.5.0 | The checked state after several rounds of fixes in sending, events, polls, campaigns, forms and the interface on phone, tablet and computer; no new features |
+| 0.5.2 | Fix for the logo in dark mode: a logo with dark parts sits on a panel in the colour of the page instead of a white box |
+| 0.5.3 | The logo stands directly in the header in dark mode, an instance can set a second logo for dark mode, and browsers that send only a regional language code such as `de-DE` get the base language |
+| 0.5.4 | New sign-in pages: a brand panel with the logo of the instance and a compact form, a button to show the password, and a switch between automatic, dark and light appearance |
+| 0.5.5 | Fix for the sign-in pages on phones: tinted header with the logo on a tile, form card that overlaps the header, larger fields and buttons for touch |
+| 0.5.6 | Phone sign-in pages: the logo stands directly on the tinted header without a tile, and the header and the card edge use the accent colour of the instance |
+| 0.5.7 | Fixes only: answers of date polls no longer run out of their buttons on narrow phones, reply pages and emails of events and polls name the time zone, a date poll counts people on the list, sent invitations and open answers separately; date fields of an event have names for screen readers, an empty contact search says so, the search is kept after editing a contact, a lost file choice of the CSV import is announced, and a contact group without a rule now says that it contains all contacts |
+| 0.5.8 | Privacy release for anonymous polls: the stored answers can no longer be matched to people through time, order or the stored emails, counts appear only after closing and from three answers per option, anonymous polls take no limit of places, and personal event links are no longer written to the request log |
+| 0.6.0 | Date polls and events: a link to the online meeting in the emails, on the reply and answer pages and in the calendar file; "if need be" can be switched off per date poll; an email to the people responsible about new answers, at most once an hour; progress while answering ("3 of 8 dates answered") and why a date is the best |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
 ## Code check and after
 
-After 0.4.1 no new features are added for a while. Independent reviewers
+After 0.4.1 no new features were added until 0.6.0. Independent reviewers
 check the public code: security, correctness, tests, accessibility on
 phones and tablets, and the upgrade path. They get the public repository only,
 without secrets, server names or personal data (the same snapshot check as for
@@ -55,14 +63,6 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| 0.5.2 | Fix for the logo in dark mode: a logo with dark parts sits on a panel in the colour of the page instead of a white box |
-| 0.5.3 | The logo stands directly in the header in dark mode, an instance can set a second logo for dark mode, and browsers that send only a regional language code such as `de-DE` get the base language |
-| 0.5.4 | New sign-in pages: a brand panel with the logo of the instance and a compact form, a button to show the password, and a switch between automatic, dark and light appearance |
-| 0.5.5 | Fix for the sign-in pages on phones: tinted header with the logo on a tile, form card that overlaps the header, larger fields and buttons for touch |
-| 0.5.6 | Phone sign-in pages: the logo stands directly on the tinted header without a tile, and the header and the card edge use the accent colour of the instance |
-| 0.5.7 | Fixes only: answers of date polls no longer run out of their buttons on narrow phones, reply pages and emails of events and polls name the time zone, a date poll counts people on the list, sent invitations and open answers separately; date fields of an event have names for screen readers, an empty contact search says so, the search is kept after editing a contact, a lost file choice of the CSV import is announced, and a contact group without a rule now says that it contains all contacts |
-| 0.5.8 | Privacy release for anonymous polls: the stored answers can no longer be matched to people through time, order or the stored emails, counts appear only after closing and from three answers per option, anonymous polls take no limit of places, and personal event links are no longer written to the request log |
-| 0.6.0 | Date polls and events: a link for the online meeting in the invitation and the calendar file, "if need be" can be switched off per poll, an email to the organiser about new answers, progress on phones ("3 of 8 answered") and why a date is recommended |
 | 0.7.0 | Open poll: people answer without being in the contacts |
 | 0.8.0 | Times that are already taken, read from a calendar subscription, when dates are proposed |
 | 0.9.x | Easier writing and running: simple placeholders for emails (`%Vorname%`, `%Name%`, `%E-Mail%` and the same in French, English and Luxembourgish) with buttons in the editor, a send overview before sending, clearer reply types, check-in on the day of an event, calendar attachment (ICS) in emails, event and poll block in newsletters, bounces read through IMAP, download of the encrypted full backup (ADR 0024, draft), the whole interface in Luxembourgish, sign-in with a passkey alone, search across events, polls and campaigns, device groups of opens and clicks as sums, change history of polls, event form in sections |

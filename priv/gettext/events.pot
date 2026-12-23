@@ -559,3 +559,19 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "All times are local time in %{zone} (%{offset})."
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting:"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Open the meeting"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "Everyone who has a place gets the link by email."
+msgstr ""

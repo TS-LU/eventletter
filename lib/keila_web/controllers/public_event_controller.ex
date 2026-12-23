@@ -154,10 +154,15 @@ defmodule KeilaWeb.PublicEventController do
       conn
       |> put_resp_content_type("text/calendar")
       |> put_resp_header("content-disposition", ~s(attachment; filename="event.ics"))
-      |> send_resp(200, Keila.Events.Ics.build(event))
+      |> send_resp(200, Keila.Events.Ics.build(with_meeting_of(event, participant)))
     else
       _ -> render_invalid(conn)
     end
+  end
+
+  # The calendar file names the online meeting only for those who may get it.
+  defp with_meeting_of(event, participant) do
+    %{event | online_meeting_url: Keila.Events.Emails.online_meeting_url(event, participant)}
   end
 
   @spec attachment(Plug.Conn.t(), map()) :: Plug.Conn.t()

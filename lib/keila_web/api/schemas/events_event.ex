@@ -15,6 +15,12 @@ defmodule KeilaWeb.Api.Schemas.EventsEvent do
     description: %{type: :string, nullable: true, example: "Agenda: budget, summer party."},
     location: %{type: :string, nullable: true, example: "Club house"},
     external_url: %{type: :string, nullable: true, example: "https://example.org/meeting"},
+    online_meeting_url: %{
+      type: :string,
+      nullable: true,
+      description: "Link to an online meeting. Only https links are accepted.",
+      example: "https://example.org/meet/monthly"
+    },
     meeting_point: %{type: :string, nullable: true, example: "Station, 8:30"},
     external_organiser: %{type: :string, nullable: true},
     invitation_text: %{type: :string, nullable: true},
@@ -73,6 +79,7 @@ defmodule KeilaWeb.Api.Schemas.EventsEvent do
     :description,
     :location,
     :external_url,
+    :online_meeting_url,
     :meeting_point,
     :external_organiser,
     :invitation_text,

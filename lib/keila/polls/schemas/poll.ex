@@ -3,7 +3,8 @@ defmodule Keila.Polls.Poll do
   A poll (ADR 0007, ADR 0029): the organiser proposes up to 20 options and
   invited people answer them. The `kind` says what the options are:
 
-    * `:date` - dates; people answer yes, maybe or no for each one
+    * `:date` - dates; people answer yes, maybe or no for each one. Without
+      `allow_maybe` they answer yes or no
     * `:vote` - yes, no and abstain; people choose one
     * `:choice` - texts; people choose one or several (`max_choices`)
     * `:helpers` - tasks or shifts with a time and a number of places; people
@@ -12,6 +13,8 @@ defmodule Keila.Polls.Poll do
   States: `draft` (being prepared), `open` (answers accepted until
   `closes_at`), `closed` (optionally with a chosen option) and `archived`.
   In an `anonymous` poll, answers are stored without a link to the person.
+  With `notify_organizers`, the responsible members of the project get an
+  email about new answers (see `Keila.Polls.OrganizerNotice`).
   """
   use Keila.Schema, prefix: "pll"
 
@@ -25,6 +28,14 @@ defmodule Keila.Polls.Poll do
 
   @doc "The fixed options of a vote, stored as their `label`."
   def vote_options, do: @vote_options
+
+  @doc """
+  The answers of a poll for its totals and exports. Only a date poll can be
+  without `maybe`.
+  """
+  @spec answers(t()) :: [atom()]
+  def answers(%__MODULE__{kind: :date, allow_maybe: false}), do: [:yes, :no]
+  def answers(%__MODULE__{}), do: Keila.Polls.Vote.answers()
 
   @doc "Maximum number of options of a poll."
   def max_options, do: @max_options
@@ -42,6 +53,7 @@ defmodule Keila.Polls.Poll do
     field(:title, :string)
     field(:description, :string)
     field(:location, :string)
+    field(:online_meeting_url, :string)
     field(:time_zone, :string, default: "Europe/Luxembourg")
     field(:language, :string)
     field(:signatur, :string)
@@ -52,6 +64,9 @@ defmodule Keila.Polls.Poll do
     field(:show_names, :boolean, default: false)
     field(:reminders_enabled, :boolean, default: true)
     field(:allow_remarks, :boolean, default: false)
+    field(:allow_maybe, :boolean, default: true)
+    field(:notify_organizers, :boolean, default: false)
+    field(:organizers_notified_at, :utc_datetime)
     field(:opened_at, :utc_datetime)
     field(:closed_at, :utc_datetime)
 
@@ -65,6 +80,7 @@ defmodule Keila.Polls.Poll do
     :title,
     :description,
     :location,
+    :online_meeting_url,
     :time_zone,
     :language,
     :signatur,
@@ -72,6 +88,7 @@ defmodule Keila.Polls.Poll do
     :show_names,
     :reminders_enabled,
     :allow_remarks,
+    :notify_organizers,
     :max_choices,
     :results_hidden,
     :sender_id,
@@ -88,6 +105,7 @@ defmodule Keila.Polls.Poll do
     changeset
     |> validate_required([:project_id, :kind])
     |> named_helpers(kind)
+    |> cast_maybe(params, kind)
     |> put_options(params, kind)
     |> cast_event(params, kind)
     |> validate_common()
@@ -115,6 +133,7 @@ defmodule Keila.Polls.Poll do
     poll
     |> cast(params, fields)
     |> named_helpers(poll.kind)
+    |> cast_maybe(params, poll.kind)
     |> update_options(
       poll.kind,
       answered_option_ids,
@@ -129,6 +148,15 @@ defmodule Keila.Polls.Poll do
   # A helper list is there to see who helps, so it is never anonymous.
   defp named_helpers(changeset, :helpers), do: put_change(changeset, :anonymous, false)
   defp named_helpers(changeset, _kind), do: changeset
+
+  # The other kinds have no "maybe" that could be switched off.
+  defp cast_maybe(changeset, params, :date) do
+    changeset
+    |> cast(params, [:allow_maybe])
+    |> validate_required([:allow_maybe])
+  end
+
+  defp cast_maybe(changeset, _params, _kind), do: changeset
 
   # Only a helper list is linked to an event by hand. A date poll gets its
   # event when the event is created from it.
@@ -181,6 +209,7 @@ defmodule Keila.Polls.Poll do
     |> validate_length(:title, max: 255)
     |> validate_length(:description, max: 20_000)
     |> validate_length(:location, max: 255)
+    |> Keila.Events.OnlineMeeting.validate()
     |> validate_inclusion(:language, Keila.Events.Emails.languages())
     |> validate_time_zone()
     |> validate_options()

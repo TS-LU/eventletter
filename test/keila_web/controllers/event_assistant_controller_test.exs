@@ -48,6 +48,21 @@ defmodule KeilaWeb.EventAssistantControllerTest do
     refute event.invitations_sent_at
   end
 
+  test "the first step keeps the online meeting and refuses a http link",
+       %{conn: conn, project: project} do
+    conn1 =
+      create(conn, project, Map.put(@basics, "online_meeting_url", "http://meet.example.org"))
+
+    assert html_response(conn1, 400) =~ "must be a complete link that starts with https://"
+
+    create(conn, project, Map.put(@basics, "online_meeting_url", "https://meet.example.org"))
+    event = only_event(project)
+    assert event.online_meeting_url == "https://meet.example.org"
+
+    review = html_response(get(conn, path(conn, project, event, "review")), 200)
+    assert review =~ "https://meet.example.org"
+  end
+
   test "a missing title is asked again", %{conn: conn, project: project} do
     conn1 = create(conn, project, Map.put(@basics, "title", ""))
 

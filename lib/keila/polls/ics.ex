@@ -23,6 +23,8 @@ defmodule Keila.Polls.Ics do
           updated_at: stamp,
           title: poll.title,
           location: poll.location,
+          online_meeting_url: poll.online_meeting_url,
+          language: poll.language,
           description: poll.description,
           time_zone: poll.time_zone,
           starts_at: option.starts_at,

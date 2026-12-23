@@ -148,7 +148,8 @@ defmodule KeilaWeb.PollController do
     |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
     |> assign(:totals, totals)
     |> assign(:counts_shown?, Polls.counts_shown?(poll))
-    |> assign(:best, Polls.best_option_ids(totals))
+    |> assign(:best, Polls.best_option_ids(poll, totals))
+    |> assign(:recommendation, Polls.Recommendation.explain(poll, totals))
     |> assign(:sort, if(params["sort"] == "agreement", do: "agreement", else: "date"))
     |> put_meta(:title, poll.title)
     |> render("show.html")
@@ -188,12 +189,13 @@ defmodule KeilaWeb.PollController do
       nil ->
         error_redirect(conn, poll, :not_found)
 
-      {:error, :invalid_answer} ->
+      {:error, reason} when reason in [:invalid_answer, :maybe_not_offered] ->
         participant = poll_participant(poll, participant_id)
 
         conn
         |> put_status(422)
-        |> render_answers_form(participant, answers, :invalid_answer)
+        |> assign(:poll, Polls.get_poll(poll.id))
+        |> render_answers_form(participant, answers, reason, params["remark"])
 
       {:error, reason} ->
         error_redirect(conn, poll, reason)
@@ -215,11 +217,12 @@ defmodule KeilaWeb.PollController do
     |> Enum.find(&(to_string(&1.id) == to_string(participant_id) and &1.contact))
   end
 
-  defp render_answers_form(conn, participant, answers, error) do
+  defp render_answers_form(conn, participant, answers, error, remark \\ nil) do
     conn
     |> assign(:participant, participant)
     |> assign(:answers, Map.new(answers, fn {k, v} -> {to_string(k), to_string(v)} end))
     |> assign(:error, error)
+    |> assign(:remark, if(is_binary(remark), do: remark, else: participant.remark))
     |> put_meta(:title, dgettext("polls", "Enter answers"))
     |> render("answers.html")
   end
@@ -307,6 +310,7 @@ defmodule KeilaWeb.PollController do
       error_redirect(conn, poll, if(option, do: :invalid_state, else: :unknown_option))
     else
       changes? = Polls.changes_date?(poll, option.id)
+      totals = Polls.totals(poll)
 
       conn
       |> assign(:option, option)
@@ -315,7 +319,8 @@ defmodule KeilaWeb.PollController do
       |> assign(:invited_event, if(changes?, do: Polls.invited_event(poll)))
       |> assign(:participants, Polls.get_poll_participants(poll))
       |> assign(:answers, Map.new(Polls.answers_by_person(poll), fn {p, a} -> {p.id, a} end))
-      |> assign(:totals, Polls.totals(poll))
+      |> assign(:totals, totals)
+      |> assign(:comparison, Polls.Recommendation.compare(poll, totals, option))
       |> assign(:recipient_count, length(Polls.Mailer.date_fixed_recipients(poll)))
       |> put_meta(:title, dgettext("polls", "Choose this date"))
       |> render("fix.html")
@@ -571,6 +576,7 @@ defmodule KeilaWeb.PollController do
         else: MapSet.new()
       )
     )
+    |> assign(:answered?, mode == :edit and Polls.answered?(changeset.data))
     |> put_meta(
       :title,
       if(mode == :edit, do: dgettext("polls", "Edit poll"), else: dgettext("polls", "New poll"))

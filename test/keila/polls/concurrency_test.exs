@@ -170,4 +170,20 @@ defmodule Keila.Polls.ConcurrencyTest do
       assert late == 0
     end)
   end
+
+  test "an answer and switching off \"maybe\" never both win", %{poll: poll} do
+    [participant | _] = unboxed(fn -> Polls.get_poll_participants(poll) end)
+    [option | _] = poll.options
+
+    [answered, updated] =
+      in_parallel([
+        fn -> Polls.answer_all(participant, %{to_string(option.id) => "maybe"}) end,
+        fn -> Polls.update_poll(poll, %{"allow_maybe" => false}) end
+      ])
+
+    case answered do
+      {:ok, _} -> assert {:error, %Ecto.Changeset{}} = updated
+      {:error, :maybe_not_offered} -> assert {:ok, %{allow_maybe: false}} = updated
+    end
+  end
 end

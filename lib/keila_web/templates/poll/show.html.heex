@@ -13,11 +13,24 @@
     <%= if poll.location do %>
       <p class="text-gray-300">{poll.location}</p>
     <% end %>
+    <p :if={poll.online_meeting_url} class="text-gray-300 [overflow-wrap:anywhere]">
+      {dgettext("polls", "Online meeting:")}
+      <a
+        href={poll.online_meeting_url}
+        rel="noreferrer noopener"
+        class="inline-block py-2.5 -my-2.5 underline"
+      >
+        {poll.online_meeting_url}
+      </a>
+    </p>
     <%= if poll.closes_at do %>
       <p class="text-gray-300">
         {dgettext("polls", "Answers until %{date}", date: format_datetime(poll.closes_at, poll))}
       </p>
     <% end %>
+    <p :if={poll.notify_organizers and poll.state in [:draft, :open]} class="text-gray-300">
+      {dgettext("polls", "The organisers get an email about new answers.")}
+    </p>
     <div class="flex flex-wrap gap-4">
       <%= if editable?(poll) and (KeilaWeb.EventletterPermissions.may?(@conn, :manage) or (KeilaWeb.EventletterPermissions.may?(@conn, :edit) and poll.state == :draft)) do %>
         <a href={Routes.poll_path(@conn, :edit, project_id, poll.id)} class="button button--text">
@@ -303,6 +316,35 @@
         {hidden_result_note(poll)}
       </p>
 
+      <% recommendation = if is_nil(poll.chosen_option_id), do: @recommendation %>
+      <section
+        :if={recommendation}
+        id="poll-recommendation"
+        class="p-4 rounded bg-gray-800 flex flex-col gap-1 max-w-3xl"
+      >
+        <h3 class="text-sm text-gray-300">
+          {recommendation_title(poll, recommendation.options)}
+        </h3>
+        <% {shown, more} =
+          if length(recommendation.options) > 3,
+            do: Enum.split(recommendation.options, 3),
+            else: {recommendation.options, []} %>
+        <ul>
+          <li :for={option <- shown} class="text-lg font-semibold break-words">
+            <% {day, time} = split_time(format_option(option, poll)) %>
+            {day}<span class="whitespace-nowrap">{time}</span>
+          </li>
+          <li :if={more != []}>
+            {dngettext("polls", "and %{count} more", "and %{count} more", length(more))}
+          </li>
+        </ul>
+        <p>{recommendation_totals(poll, recommendation)}</p>
+        <p :if={text = comparison_text(recommendation.reason, poll)}>{text}</p>
+        <p :if={not recommendation.complete?} class="text-sm text-gray-300">
+          {dgettext("polls", "Dates without numbers are not compared.")}
+        </p>
+      </section>
+
       <ul :if={poll.kind != :date} class="flex flex-col gap-2" id="poll-bars">
         <li :for={option <- sorted} class="flex flex-col gap-1">
           <% id = to_string(option.id) %>
@@ -336,7 +378,8 @@
       >
         {dgettext("eventletter", "Participants")}
       </label>
-      <div class="hidden peer-checked:block md:block overflow-x-auto">
+      <%!-- "relative" keeps the hidden texts in the cells inside the scrolling area --%>
+      <div class="hidden peer-checked:block md:block relative overflow-x-auto">
         <table class="text-left text-sm border-collapse" id="poll-results">
           <thead>
             <tr class="text-gray-300 align-bottom">
@@ -371,7 +414,8 @@
             </tr>
           </thead>
           <tbody>
-            <% total_rows = if poll.kind == :date, do: [:yes, :maybe], else: [:yes] %>
+            <% total_rows =
+              if poll.kind == :date, do: Keila.Polls.Poll.answers(poll) -- [:no], else: [:yes] %>
             <%= for answer <- if(@counts_shown?, do: total_rows, else: []) do %>
               <tr class="border-t border-gray-700 font-semibold">
                 <th class="p-2">{answer_symbol(answer)} {answer_label(answer)}</th>
@@ -560,9 +604,11 @@
               –
             </p>
             <p :if={poll.kind == :date and t != nil} class="text-sm text-gray-300">
-              {answer_symbol(:yes)} {t.yes} · {answer_symbol(:maybe)} {t.maybe} · {answer_symbol(
-                :no
-              )} {t.no}
+              {Enum.map_join(
+                Keila.Polls.Poll.answers(poll),
+                " · ",
+                &"#{answer_symbol(&1)} #{t[&1]}"
+              )}
             </p>
             <%= if fix_link?(poll) and KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
               <a
@@ -575,10 +621,10 @@
             <%= if not poll.anonymous do %>
               <details class="text-sm">
                 <summary class="cursor-pointer">{dgettext("polls", "Show names")}</summary>
-                <%= for answer <- [:yes, :maybe, :no] do %>
+                <%= for answer <- Keila.Polls.Poll.answers(poll) do %>
                   <% names = names_with(people, @answers, option, answer) %>
                   <%= if names != [] do %>
-                    <p>{answer_label(answer)}: {Enum.join(names, ", ")}</p>
+                    <p>{labelled(answer_label(answer), Enum.join(names, ", "))}</p>
                   <% end %>
                 <% end %>
               </details>
@@ -587,9 +633,11 @@
         <% end %>
       </ul>
 
-      <%= if poll.kind == :date and @best != [] do %>
+      <%= if poll.kind == :date and @best != [] and is_nil(recommendation) do %>
         <p class="text-sm text-gray-400">
-          {dgettext("polls", "Highlighted: most yes, then most yes and if need be.")}
+          {if poll.allow_maybe,
+            do: dgettext("polls", "Highlighted: most yes, then most yes and if need be."),
+            else: dgettext("polls", "Highlighted: most yes.")}
         </p>
       <% end %>
 
@@ -629,7 +677,7 @@
                   selected={
                     poll.chosen_option_id == option.id or
                       (poll.kind == :date and is_nil(poll.chosen_option_id) and
-                         to_string(option.id) == List.first(@best))
+                         @best == [to_string(option.id)])
                   }
                 >
                   {format_option(option, poll)}

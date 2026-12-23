@@ -412,6 +412,93 @@ defmodule KeilaWeb.PollView do
 
   def card_date(_poll, _best), do: nil
 
+  @doc """
+  The sentence that says why a date is the best one, or which date is better
+  (see `Keila.Polls.Recommendation`). `nil` when there is nothing to compare.
+  """
+  def comparison_text(nil, _poll), do: nil
+
+  def comparison_text({:most_yes, yes, next}, _poll),
+    do:
+      dgettext("polls", "Most yes: %{yes}. The next best date has %{next}.", yes: yes, next: next)
+
+  def comparison_text({:more_maybe, maybe, next}, _poll),
+    do:
+      dgettext(
+        "polls",
+        "As many yes as the next best date, but more “if need be”: %{maybe} instead of %{next}.",
+        maybe: maybe,
+        next: next
+      )
+
+  def comparison_text({:only_maybe, maybe}, _poll),
+    do:
+      dgettext("polls", "No date has a yes. This one has the most “if need be”: %{maybe}.",
+        maybe: maybe
+      )
+
+  def comparison_text({:tie, dates}, _poll),
+    do: dgettext("polls", "%{dates} dates are equally good.", dates: dates)
+
+  def comparison_text({:other, option, :yes, best, own}, poll),
+    do:
+      dgettext("polls", "%{date} has more yes: %{best} instead of %{own}.",
+        date: format_option(option, poll),
+        best: best,
+        own: own
+      )
+
+  def comparison_text({:other, option, :maybe, best, own}, poll),
+    do:
+      dgettext(
+        "polls",
+        "%{date} has as many yes, but more “if need be”: %{best} instead of %{own}.",
+        date: format_option(option, poll),
+        best: best,
+        own: own
+      )
+
+  @doc "A label with its value; French has a space before the colon."
+  def labelled(label, value),
+    do: dgettext("polls", "%{label}: %{value}", label: label, value: value)
+
+  @doc "Splits the text of a date before its time, so that the time stays in one line."
+  def split_time(text) do
+    case Regex.run(~r/^(.*?)(\d\d:\d\d – \d\d:\d\d)$/u, text, capture: :all_but_first) do
+      [day, time] -> {day, time}
+      nil -> {text, nil}
+    end
+  end
+
+  @doc "Heading above the best date or dates of a poll."
+  def recommendation_title(%Poll{state: :open}, [_]), do: dgettext("polls", "Best date so far")
+  def recommendation_title(%Poll{state: :open}, _), do: dgettext("polls", "Best dates so far")
+  def recommendation_title(_poll, [_]), do: dgettext("polls", "Best date")
+  def recommendation_title(_poll, _), do: dgettext("polls", "Best dates")
+
+  @doc """
+  The numbers of the best dates in words. Dates that are equally good can
+  differ in their "no", which does not decide, so it is left out for them.
+  """
+  def recommendation_totals(poll, %{options: options, totals: totals}) do
+    answers = if match?([_], options), do: Poll.answers(poll), else: Poll.answers(poll) -- [:no]
+    Enum.map_join(answers, " · ", &labelled(answer_label(&1), totals[&1]))
+  end
+
+  @doc "Whether this answer from an earlier page has to be given again."
+  def choose_again?(answer, %Poll{allow_maybe: allow_maybe}),
+    do: to_string(answer) == "maybe" and not allow_maybe
+
+  def maybe_not_offered,
+    do: dgettext("polls", "“If need be” is no longer available in this poll.")
+
+  def choose_marked_dates,
+    do: dgettext("polls", "Please choose Yes or No for the marked dates and save again.")
+
+  @doc "The answers of a date poll in words, for example `Yes, If need be, No`."
+  def answers_text(poll),
+    do: poll |> Poll.answers() |> Enum.map_join(", ", &answer_label/1)
+
   def poll_kind_label(:date), do: dgettext("polls", "Find a date")
   def poll_kind_label(:vote), do: dgettext("polls", "Vote")
   def poll_kind_label(:choice), do: dgettext("polls", "Choice")
@@ -438,10 +525,13 @@ defmodule KeilaWeb.PollView do
   def kind_examples(:helpers), do: ["2 / 4"]
 
   @doc "The texts of the live preview in the form, as JSON for its script."
-  def preview_texts(kind) do
+  def preview_texts(kind, allow_maybe \\ true) do
     Jason.encode!(%{
       kind: kind,
+      allow_maybe: allow_maybe,
       untitled: dgettext("polls", "Title"),
+      meeting: dgettext("polls", "Online meeting:"),
+      open: dgettext("polls", "Open the meeting"),
       empty: "…",
       date: dgettext("polls", "Please mark for each date whether you can come."),
       one: dgettext("polls", "Please choose one."),
@@ -593,6 +683,9 @@ defmodule KeilaWeb.PollView do
 
   def error_message(:options_changed),
     do: dgettext("polls", "The options have changed. Please open the form again.")
+
+  def error_message(:maybe_not_offered),
+    do: maybe_not_offered() <> " " <> choose_marked_dates()
 
   def error_message(:no_options), do: dgettext("polls", "Add at least one option first.")
 

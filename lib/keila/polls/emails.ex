@@ -85,7 +85,8 @@ defmodule Keila.Polls.Emails do
          dgettext("polls", "Thank you for helping. This is what you signed up for tomorrow:")},
         {:box, poll.title,
          Enum.map(shifts, &OptionText.text(&1, poll)) ++
-           Enum.reject([time_zone_note(poll, shifts)], &is_nil/1) ++ (location || [])},
+           Enum.reject([time_zone_note(poll, shifts)], &is_nil/1) ++
+           (location || []) ++ online_meeting(poll)},
         {:paragraphs,
          dgettext("polls", "If you cannot come, please tell the organisers in good time.")},
         {:button, dgettext("polls", "See your sign-up"), Polls.answer_url(participant),
@@ -105,10 +106,16 @@ defmodule Keila.Polls.Emails do
       option &&
         EventEmails.format_span(option.starts_at, option.ends_at, option.all_day, poll.time_zone),
       option && time_zone_note(poll, [option]),
-      if(poll.location, do: dgettext("polls", "Where: %{location}", location: poll.location))
+      if(poll.location, do: dgettext("polls", "Where: %{location}", location: poll.location)),
+      online_meeting(poll)
     ]
+    |> List.flatten()
     |> Enum.reject(&is_nil/1)
   end
+
+  # A line of the box of `Keila.Events.Emails.render/3` with the link.
+  defp online_meeting(%Poll{online_meeting_url: nil}), do: []
+  defp online_meeting(%Poll{online_meeting_url: url}), do: [{:online_meeting, url}]
 
   @doc """
   The line that names the time zone of the poll, for the times of the given
@@ -189,6 +196,7 @@ defmodule Keila.Polls.Emails do
 
     [
       if(poll.location, do: dgettext("polls", "Where: %{location}", location: poll.location)),
+      online_meeting(poll),
       dates,
       if(poll.closes_at,
         do:

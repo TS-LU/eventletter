@@ -68,6 +68,15 @@ defmodule KeilaWeb.PublicPollController do
           |> put_status(409)
           |> render_show(poll, participant, reason)
 
+        # The page is shown with what the person has just chosen: an empty one,
+        # saved again, would turn every date into a "no".
+        {:error, :maybe_not_offered} ->
+          conn
+          |> put_status(422)
+          |> assign(:form_answers, sent_answers(params))
+          |> assign(:form_remark, sent_remark(params))
+          |> render_show(Polls.get_poll(poll.id), participant, :maybe_not_offered)
+
         {:error, reason} ->
           conn
           |> put_status(422)
@@ -87,6 +96,17 @@ defmodule KeilaWeb.PublicPollController do
 
   defp answers_param(_poll, _params), do: %{}
 
+  defp sent_answers(%{"answers" => answers}) do
+    for {id, answer} <- answers,
+        value <- Keila.Polls.Vote.answers(),
+        to_string(value) == answer,
+        into: %{},
+        do: {id, value}
+  end
+
+  defp sent_remark(%{"remark" => remark}) when is_binary(remark), do: remark
+  defp sent_remark(_params), do: nil
+
   defp remark_opts(%{"remark" => remark}) when is_binary(remark), do: [remark: remark]
   defp remark_opts(_params), do: []
 
@@ -95,16 +115,19 @@ defmodule KeilaWeb.PublicPollController do
     totals = Polls.totals(poll)
     open? = Polls.accepts_answers?(poll)
     counts_shown? = Polls.counts_shown?(poll)
+    answers = Polls.answers_of(participant)
 
     render(conn, "show.html",
       poll: poll,
       participant: participant,
-      answers: Polls.answers_of(participant),
+      answers: answers,
+      form_answers: conn.assigns[:form_answers] || answers,
+      form_remark: conn.assigns[:form_remark] || participant.remark,
       totals: totals,
       counts_shown?: counts_shown?,
       # For "Full", also while the numbers of an anonymous poll are hidden
       taken: if(open? or counts_shown?, do: Polls.taken_places(poll), else: %{}),
-      best: Polls.best_option_ids(totals),
+      best: Polls.best_option_ids(poll, totals),
       people:
         if(poll.show_names and not (poll.results_hidden and Polls.accepts_answers?(poll)),
           do: Polls.answers_by_person(poll),

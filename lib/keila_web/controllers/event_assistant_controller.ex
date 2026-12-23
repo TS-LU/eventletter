@@ -16,7 +16,7 @@ defmodule KeilaWeb.EventAssistantController do
   alias KeilaWeb.EventView
 
   @steps ~w(basics replies invitation review)
-  @basics ~w(title starts_at_local ends_at_local time_zone all_day location)
+  @basics ~w(title starts_at_local ends_at_local time_zone all_day location online_meeting_url)
 
   plug :authorize when action not in [:new, :create]
 

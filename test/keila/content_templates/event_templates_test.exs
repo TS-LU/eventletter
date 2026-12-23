@@ -18,6 +18,26 @@ defmodule Keila.ContentTemplates.EventTemplatesTest do
     %{path: path, filename: name}
   end
 
+  test "a template checks the link to the online meeting when it is saved", %{
+    project: project
+  } do
+    params = fn url ->
+      %{"name" => "Board", "payload" => %{"title" => "Board", "online_meeting_url" => url}}
+    end
+
+    assert {:error, changeset} = EventTemplates.create(project.id, params.("http://example.org"))
+    assert Keyword.has_key?(changeset.errors, :online_meeting_url)
+
+    {:ok, template} = EventTemplates.create(project.id, params.(" https://example.org/board "))
+    assert template.payload["online_meeting_url"] == "https://example.org/board"
+
+    assert {:error, changeset} = EventTemplates.update(template, params.("javascript:alert(1)"))
+    assert Keyword.has_key?(changeset.errors, :online_meeting_url)
+
+    {:ok, event} = EventTemplates.create_event(template, "2027-03-11")
+    assert event.online_meeting_url == "https://example.org/board"
+  end
+
   test "an event becomes a template and the template a draft event on a new date", %{
     project: project,
     sender: sender

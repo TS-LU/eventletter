@@ -433,12 +433,6 @@ msgstr "Meilleure date pour l’instant"
 msgid "Show names"
 msgstr "Afficher les noms"
 
-msgid "Dates without a choice:"
-msgstr "Dates sans choix :"
-
-msgid "They are saved as “No”."
-msgstr "Elles seront enregistrées comme « Non »."
-
 msgid "All answers"
 msgstr "Toutes les réponses"
 
@@ -1184,6 +1178,22 @@ msgstr "Communiquer la date aux invités par e-mail, avec un fichier d’agenda"
 msgid "Nobody who was sent an invitation can be reached by email, so there is nobody to tell."
 msgstr "Aucune personne ayant reçu une invitation n’est joignable par e-mail, il n’y a donc personne à prévenir."
 
+#, elixir-autogen, elixir-format
+msgid "Link to the online meeting (optional)"
+msgstr "Lien de la réunion en ligne (facultatif)"
+
+#, elixir-autogen, elixir-format
+msgid "Shown on the answer page, in the emails and in the calendar entry."
+msgstr "Affiché sur la page de réponse, dans les e-mails et dans l’agenda."
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting:"
+msgstr "Réunion en ligne :"
+
+#, elixir-autogen, elixir-format
+msgid "Open the meeting"
+msgstr "Ouvrir la réunion"
+
 msgid "You will see the result once the poll is closed and at least %{count} people have answered."
 msgstr "Vous verrez le résultat une fois le sondage clos, si au moins %{count} personnes ont répondu."
 
@@ -1201,3 +1211,120 @@ msgstr "Dès qu'une personne a répondu à un sondage anonyme, plus aucune optio
 
 msgid "Places are limited here: “Full” shows while the poll is running and can reveal what a person chose."
 msgstr "Les places sont limitées ici : la mention « Complet » apparaît pendant le sondage et peut révéler ce qu'une personne a choisi."
+
+#: lib/keila_web/templates/poll/form.html.heex
+#, elixir-autogen, elixir-format
+msgid "Email the organisers about new answers"
+msgstr "Informer les responsables des nouvelles réponses par e-mail"
+
+#: lib/keila_web/templates/poll/form.html.heex
+#, elixir-autogen, elixir-format
+msgid "At most one email per hour, to all members with the role “Responsible”. It names no participants, and in anonymous polls no numbers either."
+msgstr "Au plus un e-mail par heure, à tous les membres ayant le rôle « Responsable ». Il ne nomme personne et, pour un sondage anonyme, n’indique aucun chiffre."
+
+#: lib/keila_web/templates/poll/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "The organisers get an email about new answers."
+msgstr "Les responsables reçoivent un e-mail en cas de nouvelles réponses."
+
+#, elixir-autogen, elixir-format
+msgid "Offer “If need be” as an answer"
+msgstr "Proposer la réponse « Si nécessaire »"
+
+#, elixir-autogen, elixir-format
+msgid "Without it, people can only answer Yes or No. You can change this until the first person has answered."
+msgstr "Sans elle, on ne peut répondre que par Oui ou Non. Modifiable jusqu’à la première réponse."
+
+#, elixir-autogen, elixir-format
+msgid "Possible answers: %{answers}. This is fixed because someone has already answered."
+msgstr "Réponses possibles : %{answers}. Ce choix est définitif, car quelqu’un a déjà répondu."
+
+#, elixir-autogen, elixir-format
+msgid "Someone has answered in the meantime, so the possible answers stay as they are. Nothing was saved yet. Please check the form and save again."
+msgstr "Quelqu’un a répondu entre-temps, les réponses possibles restent donc inchangées. Rien n’est encore enregistré. Vérifie le formulaire et enregistre à nouveau."
+
+#, elixir-autogen, elixir-format
+msgid "Highlighted: most yes."
+msgstr "En évidence : le plus de oui."
+
+#, elixir-autogen, elixir-format
+msgid "“If need be” is no longer available in this poll."
+msgstr "« Si nécessaire » n’est plus proposé dans ce sondage."
+
+#, elixir-autogen, elixir-format
+msgid "Nothing was saved yet."
+msgstr "Rien n’est encore enregistré."
+
+#, elixir-autogen, elixir-format
+msgid "Your change has not been saved yet."
+msgstr "Votre modification n’est pas encore enregistrée."
+
+#, elixir-autogen, elixir-format
+msgid "Please choose Yes or No for the marked dates and save again."
+msgstr "Merci de choisir Oui ou Non pour les dates signalées, puis d’enregistrer à nouveau."
+
+#, elixir-autogen, elixir-format
+msgid "Please choose again."
+msgstr "Veuillez choisir à nouveau."
+
+#, elixir-autogen, elixir-format
+msgid "%{answered} of %{total} dates answered"
+msgstr "%{answered} sur %{total} avec réponse"
+
+#, elixir-autogen, elixir-format
+msgid "Dates without an answer are saved as “No”."
+msgstr "Les dates sans réponse sont enregistrées comme « Non »."
+
+#, elixir-autogen, elixir-format
+msgid "Best dates so far"
+msgstr "Meilleures dates pour l’instant"
+
+#, elixir-autogen, elixir-format
+msgid "Best date"
+msgstr "Meilleure date"
+
+#, elixir-autogen, elixir-format
+msgid "Best dates"
+msgstr "Meilleures dates"
+
+#, elixir-autogen, elixir-format
+msgid "Most yes: %{yes}. The next best date has %{next}."
+msgstr "Le plus de « Oui » : %{yes}. La date suivante en a %{next}."
+
+#, elixir-autogen, elixir-format
+msgid "As many yes as the next best date, but more “if need be”: %{maybe} instead of %{next}."
+msgstr "Autant de « Oui » que la date suivante, mais plus de « Si nécessaire » : %{maybe} au lieu de %{next}."
+
+#, elixir-autogen, elixir-format
+msgid "No date has a yes. This one has the most “if need be”: %{maybe}."
+msgstr "Aucune date n’a de « Oui ». Celle-ci a le plus de « Si nécessaire » : %{maybe}."
+
+#, elixir-autogen, elixir-format
+msgid "%{dates} dates are equally good."
+msgstr "%{dates} dates sont à égalité."
+
+#, elixir-autogen, elixir-format
+msgid "%{date} has more yes: %{best} instead of %{own}."
+msgstr "Plus de « Oui » pour %{date} : %{best} au lieu de %{own}."
+
+#, elixir-autogen, elixir-format
+msgid "%{date} has as many yes, but more “if need be”: %{best} instead of %{own}."
+msgstr "Autant de « Oui », mais plus de « Si nécessaire » pour %{date} : %{best} au lieu de %{own}."
+
+#, elixir-autogen, elixir-format
+msgid "Dates without numbers are not compared."
+msgstr "Les dates sans chiffres ne sont pas comparées."
+
+#, elixir-autogen, elixir-format
+msgid "and %{count} more"
+msgid_plural "and %{count} more"
+msgstr[0] "et %{count} autre"
+msgstr[1] "et %{count} autres"
+
+#, elixir-autogen, elixir-format
+msgid "Please choose again for the marked dates."
+msgstr "Veuillez choisir à nouveau pour les dates signalées."
+
+#, elixir-autogen, elixir-format
+msgid "%{label}: %{value}"
+msgstr "%{label} : %{value}"

@@ -11,7 +11,7 @@ defmodule Keila.Exports.Reports do
   alias Keila.DossierStats
   alias Keila.Events
   alias Keila.Polls
-  alias Keila.Polls.Vote
+  alias Keila.Polls.Poll
 
   @doc "A campaign: its numbers and the clicks per link."
   @spec campaign(Keila.Mailings.Campaign.t()) :: [Keila.Tables.sheet()]
@@ -76,6 +76,7 @@ defmodule Keila.Exports.Reports do
   def poll(poll) do
     poll = Keila.Repo.preload(poll, :options)
     totals = Polls.totals(poll)
+    answers = Poll.answers(poll)
     missing? = Enum.any?(poll.options, &is_nil(totals[to_string(&1.id)]))
 
     rows =
@@ -84,7 +85,7 @@ defmodule Keila.Exports.Reports do
       |> Enum.map(fn {option, date} ->
         [
           date
-          | Enum.map(Vote.answers(), fn answer ->
+          | Enum.map(answers, fn answer ->
               get_in(totals, [to_string(option.id), answer]) || "–"
             end)
         ]
@@ -94,10 +95,8 @@ defmodule Keila.Exports.Reports do
       if(poll.kind == :date,
         do: dgettext("eventletter", "Date"),
         else: dgettext("eventletter", "Option")
-      ),
-      dgettext("eventletter", "Yes"),
-      dgettext("eventletter", "If need be"),
-      dgettext("eventletter", "No")
+      )
+      | Enum.map(answers, &answer_name/1)
     ]
 
     counts =
@@ -113,6 +112,10 @@ defmodule Keila.Exports.Reports do
       {dgettext("eventletter", "Dates"), [header | rows]}
     ]
   end
+
+  defp answer_name(:yes), do: dgettext("eventletter", "Yes")
+  defp answer_name(:maybe), do: dgettext("eventletter", "If need be")
+  defp answer_name(:no), do: dgettext("eventletter", "No")
 
   # Explains the dashes in the table below.
   defp hidden_result_row(_poll, false), do: []

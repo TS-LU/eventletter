@@ -71,6 +71,62 @@ defmodule KeilaWeb.PublicPollControllerTest do
     assert content.html_body =~ "All times are local time in Luxembourg (UTC+"
   end
 
+  test "the answer page links the online meeting", %{conn: conn, poll: poll, p1: p} do
+    url = "https://meet.example.org/party"
+    Keila.Repo.update!(Ecto.Changeset.change(poll, online_meeting_url: url))
+
+    conn = get(conn, link_path(p))
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+    assert body =~ ~s(href="#{url}" rel="noreferrer noopener")
+    assert body =~ "Open the meeting"
+  end
+
+  test "the answer page drops the link once the fixed date is over", %{
+    conn: conn,
+    poll: poll,
+    p1: p
+  } do
+    url = "https://meet.example.org/party"
+    Keila.Repo.update!(Ecto.Changeset.change(poll, online_meeting_url: url))
+    [option | _] = poll.options
+    {:ok, _} = Polls.close_poll(Polls.get_poll(poll.id), option.id)
+    conn = get(conn, link_path(p))
+    page = fn -> html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200) end
+    hours_ago = &(DateTime.utc_now() |> DateTime.add(-&1 * 3600) |> DateTime.truncate(:second))
+
+    move = fn starts_at, ends_at ->
+      Keila.Polls.Option
+      |> Keila.Repo.get!(option.id)
+      |> Ecto.Changeset.change(starts_at: starts_at, ends_at: ends_at)
+      |> Keila.Repo.update!()
+    end
+
+    move.(hours_ago.(72), hours_ago.(1))
+    assert page.() =~ url
+
+    move.(hours_ago.(72), hours_ago.(3))
+    refute page.() =~ url
+
+    # Without an end the date lasts until the end of its day.
+    move.(hours_ago.(0), nil)
+    assert page.() =~ url
+
+    move.(hours_ago.(72), nil)
+    refute page.() =~ url
+  end
+
+  test "the answer page of an archived poll has no meeting link", %{
+    conn: conn,
+    poll: poll,
+    p1: p
+  } do
+    url = "https://meet.example.org/party"
+    conn = get(conn, link_path(p))
+    Keila.Repo.update!(Ecto.Changeset.change(poll, online_meeting_url: url, state: :archived))
+
+    refute get(recycle(conn), "/p/r/#{poll.id}").resp_body =~ url
+  end
+
   test "opening the link only shows the form", %{conn: conn, poll: poll, p1: p} do
     conn = get(conn, link_path(p))
     assert redirected_to(conn) == "/p/r/#{poll.id}"
@@ -126,8 +182,16 @@ defmodule KeilaWeb.PublicPollControllerTest do
     conn = get(conn, link_path(p))
 
     body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
-    assert body =~ "Dates without a choice:"
-    assert body =~ "They are saved as “No”."
+    # The first number is counted by CSS while the person chooses
+    assert body
+           |> Floki.parse_document!()
+           |> Floki.find("[data-test=poll-progress]")
+           |> Floki.text() =~
+             ~r/^\s*of 2 dates answered\s*$/
+
+    assert body =~ "Dates without an answer are saved as “No”."
+    assert body =~ ~s|aria-describedby="poll-progress-hints"|
+    refute body =~ "poll-progress-again"
     assert body =~ ~s(class="peer sr-only")
 
     conn =
@@ -141,6 +205,38 @@ defmodule KeilaWeb.PublicPollControllerTest do
 
     assert body =~ "Your answers"
     assert body =~ "You can change your answers on this page as long as the poll is open."
+  end
+
+  test "the progress keeps the order of the words in every language", %{poll: poll} do
+    for {locale, before, rest} <- [
+          {"de", "", " von 8 beantwortet"},
+          {"fr", "", " sur 8 avec réponse"},
+          {"en", "", " of 8 dates answered"}
+        ] do
+      Gettext.with_locale(KeilaWeb.Gettext.Backend, locale, fn ->
+        assert KeilaWeb.PublicPollView.progress_parts(8) == {before, rest}
+      end)
+    end
+
+    assert length(poll.options) == 2
+  end
+
+  test "a closed poll shows no progress; the best date is named for screen readers", %{
+    conn: conn,
+    poll: poll,
+    p1: p
+  } do
+    [a, _b] = option_ids(poll)
+    {:ok, _} = Polls.answer_all(p, %{a => "yes"})
+    {:ok, _} = Polls.close_poll(poll)
+    conn = get(conn, link_path(p))
+    body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+    refute body =~ "poll-progress"
+
+    legends = body |> Floki.parse_document!() |> Floki.find("legend") |> Enum.map(&Floki.text/1)
+    assert [best, other] = legends
+    assert best =~ "Best date so far"
+    refute other =~ "Best date so far"
   end
 
   test "the summary names the answer deadline", %{conn: conn, poll: poll, p1: p} do
@@ -390,6 +486,79 @@ defmodule KeilaWeb.PublicPollControllerTest do
 
       assert html_response(get(recycle(conn), "/p/r/#{poll.id}"), 404)
       assert html_response(get(build_conn(), link_path(p1)), 404)
+    end
+  end
+
+  describe "without \"if need be\"" do
+    setup %{poll: poll} do
+      {:ok, _} = Polls.update_poll(poll, %{"allow_maybe" => false, "allow_remarks" => true})
+      %{poll: Polls.get_poll(poll.id)}
+    end
+
+    test "people choose between yes and no", %{conn: conn, poll: poll, p1: p} do
+      conn = get(conn, link_path(p))
+      body = html_response(get(recycle(conn), "/p/r/#{poll.id}"), 200)
+      assert body =~ ~s|value="yes"|
+      assert body =~ ~s|value="no"|
+      refute body =~ ~s|value="maybe"|
+      refute body =~ "If need be"
+
+      [a, _] = option_ids(poll)
+
+      conn =
+        post(recycle(conn), "/p/r/#{poll.id}", %{
+          "form" => form(p, poll),
+          "answers" => %{a => "yes"}
+        })
+
+      body = html_response(conn, 200)
+      assert body =~ "Yes: 1 · No: 0"
+      refute body =~ "If need be"
+    end
+
+    test "an answer from an earlier page keeps the other choices", %{
+      conn: conn,
+      poll: poll,
+      p1: p
+    } do
+      conn = get(conn, link_path(p))
+      [a, b] = option_ids(poll)
+
+      params = %{
+        "form" => form(p, poll),
+        "answers" => %{a => "yes", b => "maybe"},
+        "remark" => "only after 8 pm"
+      }
+
+      body = conn |> recycle() |> post("/p/r/#{poll.id}", params) |> html_response(422)
+      assert Polls.answers_of(p) == %{}
+
+      assert body =~ "“If need be” is no longer available in this poll. Nothing was saved yet."
+      assert body =~ "only after 8 pm"
+
+      page = Floki.parse_document!(body)
+      assert [_] = Floki.find(page, ~s|input[name="answers[#{a}]"][value="yes"][checked]|)
+      assert [] = Floki.find(page, ~s|input[name="answers[#{b}]"][checked]|)
+      assert Floki.text(Floki.find(page, "#poll-date-#{b}-again")) =~ "Please choose again."
+      assert [] = Floki.find(page, "#poll-date-#{a}-again")
+
+      assert [_, _] =
+               Floki.find(page, ~s|input[aria-describedby="poll-date-#{b}-again"]|)
+
+      # Without a new choice the browser holds the form back; otherwise the
+      # date would be saved as a "no".
+      assert [_, _] = Floki.find(page, ~s|input[name="answers[#{b}]"][required]|)
+      assert [] = Floki.find(page, ~s|input[name="answers[#{a}]"][required]|)
+
+      assert page |> Floki.find("#poll-progress-hints #poll-progress-again") |> Floki.text() =~
+               "Please choose again for the marked dates."
+
+      # The date counts as answered only once it has a new choice.
+      assert page |> Floki.find("#poll-date-#{b}") |> Floki.attribute("class") |> hd() =~
+               "has-[:checked]:[counter-increment:answered]"
+
+      malformed = %{params | "remark" => %{"x" => "1"}}
+      assert conn |> recycle() |> post("/p/r/#{poll.id}", malformed) |> html_response(422)
     end
   end
 end

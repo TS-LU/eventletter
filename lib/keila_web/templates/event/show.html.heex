@@ -11,6 +11,16 @@
         · {@event.location}
       <% end %>
     </p>
+    <p :if={@event.online_meeting_url} class="text-gray-300 [overflow-wrap:anywhere]">
+      {dgettext("eventletter", "Online meeting:")}
+      <a
+        href={@event.online_meeting_url}
+        rel="noreferrer noopener"
+        class="inline-block py-2.5 -my-2.5 underline"
+      >
+        {@event.online_meeting_url}
+      </a>
+    </p>
     <p :if={@event.meeting_point} class="text-gray-300">
       {dgettext("eventletter", "Meeting point")}: {@event.meeting_point}
     </p>

@@ -434,3 +434,19 @@ msgstr "All Auerzäite sinn an UTC."
 #, elixir-autogen, elixir-format
 msgid "All times are local time in %{zone} (%{offset})."
 msgstr "All Auerzäite sinn d’Ortszäit vu %{zone} (%{offset})."
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting:"
+msgstr "Online-Reunioun:"
+
+#, elixir-autogen, elixir-format
+msgid "Online meeting"
+msgstr "Online-Reunioun"
+
+#, elixir-autogen, elixir-format
+msgid "Open the meeting"
+msgstr "D’Reunioun opmaachen"
+
+#, elixir-autogen, elixir-format
+msgid "Everyone who has a place gets the link by email."
+msgstr "Jiddereen, deen eng Plaz huet, kritt de Link per E-Mail."

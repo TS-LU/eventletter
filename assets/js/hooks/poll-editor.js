@@ -314,6 +314,27 @@ function initPreview(root) {
     })
   }
 
+  // As text only: a preview is not a place to leave the form from.
+  const meeting = () => {
+    const value = root.querySelector(`[name="poll[online_meeting_url]"]`)?.value.trim() || ""
+    if (!/^https:\/\/[^\s/\\]/i.test(value)) return ""
+    try {
+      const url = new URL(value)
+      if (url.username || url.password) return ""
+      return `${texts.meeting} ${texts.open} (${url.hostname})`
+    } catch {
+      return ""
+    }
+  }
+
+  // Without the switch (somebody has answered) the server says which answers
+  // the poll has.
+  const answers = () => {
+    const box = root.querySelector('input[type="checkbox"][name="poll[allow_maybe]"]')
+    const maybe = box ? box.checked : texts.allow_maybe
+    return [texts.yes, ...(maybe ? [texts.maybe] : []), texts.no].join(" · ")
+  }
+
   const render = () => {
     const single = texts.kind === "vote" || root.querySelector(`[name="poll[max_choices]"]`)?.value === "1"
     const hint = {
@@ -328,6 +349,7 @@ function initPreview(root) {
     sheet.replaceChildren(
       element("h3", { textContent: root.querySelector(`[name="poll[title]"]`).value || texts.untitled }),
       element("p", { textContent: root.querySelector(`[name="poll[description]"]`).value }),
+      ...(meeting() ? [element("p", { textContent: meeting() })] : []),
       element("p", { textContent: hint }),
       ...list.map(option => {
         const row = element("div", { className: "evp-sheet__row" })
@@ -338,7 +360,7 @@ function initPreview(root) {
         row.append(element("span", { textContent: option.text }))
         const note =
           texts.kind === "date"
-            ? `${texts.yes} · ${texts.maybe} · ${texts.no}`
+            ? answers()
             : option.places
               ? `${texts.places}: ${option.places}`
               : ""

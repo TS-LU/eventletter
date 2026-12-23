@@ -67,6 +67,7 @@ defmodule KeilaWeb.PollAnonymousCountsTest do
     assert body =~ "You will see the result once the poll is closed"
     refute body =~ "✓ 3 ·"
     refute body =~ "best date"
+    refute body =~ "poll-recommendation"
     refute body =~ "By agreement"
     refute body =~ "poll-fix-link"
     refute body =~ "Fewer than 3 answers"
@@ -88,6 +89,7 @@ defmodule KeilaWeb.PollAnonymousCountsTest do
     body = organiser_page(conn, project, poll)
     assert body =~ "✓ 3 ·"
     assert body =~ "best date"
+    assert body =~ "Most yes: 3. The next best date has 0."
     assert body =~ "poll-fix-link"
     refute body =~ "poll-result-hidden"
 
@@ -160,6 +162,35 @@ defmodule KeilaWeb.PollAnonymousCountsTest do
     assert page =~ "Yes: 3"
     assert page =~ "Fewer than 3 answers"
     refute page =~ "If need be: 1"
+  end
+
+  test "closed: the only date with numbers is not called the best one", %{
+    conn: conn,
+    project: project
+  } do
+    {poll, [p1 | _] = participants} = open_with!(project, 3)
+    [a, b] = Enum.map(poll.options, &to_string(&1.id))
+    Enum.each(participants, &({:ok, _} = Polls.answer(&1, %{a => "yes"})))
+    {:ok, _} = Polls.close_poll(poll)
+    poll = Polls.get_poll(poll.id)
+    assert Map.keys(Polls.totals(poll)) == [a]
+    refute Map.has_key?(Polls.totals(poll), b)
+
+    body = organiser_page(conn, project, poll)
+    assert body =~ "✓ 3 ·"
+    refute body =~ "best date"
+    refute body =~ "Highlighted:"
+    refute body =~ "poll-recommendation"
+    refute body =~ "bg-green-900"
+    form = body |> Floki.parse_document!() |> Floki.find("#poll-close-option")
+    assert Floki.find(form, "option[selected]") == []
+
+    index = conn |> get(Routes.poll_path(conn, :index, project.id)) |> html_response(200)
+    refute index =~ "Best date so far"
+
+    page = answer_page(p1, poll)
+    assert page =~ "Yes: 3"
+    refute page =~ "Best date so far"
   end
 
   test "a limit from an earlier version is explained on both pages", %{

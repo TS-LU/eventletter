@@ -261,6 +261,7 @@ defmodule Keila.ProjectExport do
       "starts_at",
       "time_zone",
       "location",
+      "online_meeting_url",
       "created_at"
     ]
 
@@ -274,6 +275,7 @@ defmodule Keila.ProjectExport do
           time(e.starts_at),
           e.time_zone,
           e.location,
+          e.online_meeting_url,
           time(e.inserted_at)
         ]
       end)
@@ -282,11 +284,19 @@ defmodule Keila.ProjectExport do
   end
 
   defp polls_csv(polls) do
-    header = ["id", "title", "state", "closes_at", "location", "created_at"]
+    header = ["id", "title", "state", "closes_at", "location", "online_meeting_url", "created_at"]
 
     rows =
       Enum.map(polls, fn p ->
-        [p.id, p.title, p.state, time(p.closes_at), p.location, time(p.inserted_at)]
+        [
+          p.id,
+          p.title,
+          p.state,
+          time(p.closes_at),
+          p.location,
+          p.online_meeting_url,
+          time(p.inserted_at)
+        ]
       end)
 
     Events.to_csv([header | rows])

@@ -27,7 +27,7 @@
     x-on:change="setUnsavedReminder(true)"
     x-on:submit="setUnsavedReminder(false)"
   >
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="flex flex-col">
         {label(f, :name, dgettext("eventletter", "Template name"))}
         <%= with_validation(f, :name) do %>
@@ -63,7 +63,7 @@
         class="text-black"
       />
     </div>
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="flex flex-col">
         <label for="tpl_location">{dgettext("eventletter", "Location")}</label>
         <input
@@ -75,18 +75,36 @@
         />
       </div>
       <div class="flex flex-col">
-        <label for="tpl_external_url">{dgettext("eventletter", "Link (e.g. video call)")}</label>
-        <input
-          type="url"
-          id="tpl_external_url"
-          name="event_template[payload][external_url]"
-          value={value(c, "external_url")}
-          class="text-black"
+        <KeilaWeb.OnlineMeetingField.field
+          id="tpl_online_meeting_url"
+          name="event_template[payload][online_meeting_url]"
+          value={value(c, "online_meeting_url")}
+          label={dgettext("eventletter", "Link to the online meeting (optional)")}
+          help={
+            dgettext(
+              "eventletter",
+              "Shown on the reply page, in the emails and in the calendar entry. The public registration page does not show it."
+            )
+          }
+          errors={KeilaWeb.OnlineMeetingField.errors(c)}
         />
       </div>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-4">
+    <div class="flex flex-col">
+      <label for="tpl_external_url">
+        {dgettext("eventletter", "Link with more information (optional)")}
+      </label>
+      <input
+        type="url"
+        id="tpl_external_url"
+        name="event_template[payload][external_url]"
+        value={value(c, "external_url")}
+        class="text-black"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
       <div class="flex flex-col">
         <label for="tpl_start_time">{dgettext("eventletter", "Start time")}</label>
         <input
@@ -136,7 +154,7 @@
       </label>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
       <div class="flex flex-col">
         <label for="tpl_reply_mode">{dgettext("eventletter", "Reply mode")}</label>
         <select id="tpl_reply_mode" name="event_template[payload][reply_mode]" class="text-black">
@@ -181,7 +199,7 @@
       {dgettext("eventletter", "Allow \"maybe\" as reply")}
     </label>
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div class="flex flex-col">
         <label for="tpl_type">{dgettext("eventletter", "Event type")}</label>
         <select id="tpl_type" name="event_template[payload][type_id]" class="text-black">

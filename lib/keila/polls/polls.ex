@@ -27,7 +27,7 @@ defmodule Keila.Polls do
 
   alias Keila.Contacts.Contact
   alias Keila.PersonalLinks
-  alias Keila.Polls.{Option, Participant, Poll, Vote}
+  alias Keila.Polls.{NoticeMark, Option, Participant, Poll, Vote}
 
   # Fewer answers than this are not counted in an anonymous poll
   @min_anonymous_answers 3
@@ -94,7 +94,7 @@ defmodule Keila.Polls do
   end
 
   @doc """
-  The best options so far of each poll (see `best_option_ids/1`), for the
+  The best options so far of each poll (see `best_option_ids/2`), for the
   poll list: `%{poll_id => [option_id]}`, with one query for all polls. Options
   whose numbers may not be shown (see `counted_option_ids/1`) are left out.
   """
@@ -128,7 +128,7 @@ defmodule Keila.Polls do
            end)}
         end
 
-      {poll.id, best_option_ids(totals)}
+      {poll.id, best_option_ids(poll, totals)}
     end)
   end
 
@@ -250,6 +250,7 @@ defmodule Keila.Polls do
     :title,
     :description,
     :location,
+    :online_meeting_url,
     :time_zone,
     :language,
     :signatur,
@@ -257,6 +258,8 @@ defmodule Keila.Polls do
     :show_names,
     :reminders_enabled,
     :allow_remarks,
+    :allow_maybe,
+    :notify_organizers,
     :sender_id,
     :template_id
   ]
@@ -327,16 +330,53 @@ defmodule Keila.Polls do
         taken = if poll.anonymous, do: %{}, else: taken_places(poll)
         changeset = Poll.update_changeset(poll, params, answered_option_ids(poll), taken)
 
+        changeset = keep_answers_to_choose_from(changeset)
+
         answered =
           from(p in Participant, where: p.poll_id == ^poll.id and not is_nil(p.answered_at))
 
         if Ecto.Changeset.get_change(changeset, :show_names) == true and Repo.exists?(answered) do
           {:error, :answers_private}
         else
+          if changeset.valid?, do: forget_earlier_answers(changeset)
           Repo.update(changeset)
         end
       end
     end)
+  end
+
+  # Everybody has the same answers to choose from, so "maybe" cannot be switched
+  # on or off once somebody has answered.
+  defp keep_answers_to_choose_from(%{data: poll} = changeset) do
+    if Map.has_key?(changeset.changes, :allow_maybe) and answered?(poll),
+      do:
+        Ecto.Changeset.add_error(changeset, :allow_maybe, "cannot be changed",
+          validation: :answered
+        ),
+      else: changeset
+  end
+
+  @doc """
+  Whether somebody has answered the poll. The answers count too: those of an
+  anonymous poll stay when the person is removed.
+  """
+  @spec answered?(Poll.t()) :: boolean()
+  def answered?(%Poll{id: poll_id}) do
+    Repo.exists?(from(v in Vote, where: v.poll_id == ^poll_id)) or
+      Repo.exists?(
+        from(p in Participant, where: p.poll_id == ^poll_id and not is_nil(p.answered_at))
+      )
+  end
+
+  # Organisers who switch the notice on are told about answers from now on,
+  # not about ones left over from an earlier time it was on.
+  defp forget_earlier_answers(%{data: poll} = changeset) do
+    if Ecto.Changeset.get_change(changeset, :notify_organizers) == true do
+      from(p in Participant, where: p.poll_id == ^poll.id and p.notice_pending)
+      |> Repo.update_all(set: [notice_pending: false])
+
+      from(m in NoticeMark, where: m.poll_id == ^poll.id) |> Repo.delete_all()
+    end
   end
 
   @doc """
@@ -590,6 +630,7 @@ defmodule Keila.Polls do
         "title" => poll.title,
         "description" => poll.description,
         "location" => poll.location,
+        "online_meeting_url" => poll.online_meeting_url,
         "time_zone" => poll.time_zone,
         "language" => poll.language,
         "sender_id" => poll.sender_id,
@@ -1054,10 +1095,29 @@ defmodule Keila.Polls do
 
         participant
         |> Ecto.Changeset.change(Map.put(changes, :answered_at, now))
+        |> mark_for_organizers(poll, changes)
         |> Repo.update!()
       end)
     end
   end
+
+  # Answers that organisers enter themselves are no news to them. An anonymous
+  # poll is marked as a whole (see `Keila.Polls.NoticeMark`). The change of the
+  # participant is forced because it may have been read before the last notice.
+  # The poll row is not written here: answers may hold only a shared lock on it,
+  # and two of them writing the row would deadlock.
+  defp mark_for_organizers(changeset, %Poll{notify_organizers: true} = poll, %{
+         entered_by_organiser: false
+       }) do
+    if poll.anonymous do
+      Repo.insert_all(NoticeMark, [%{poll_id: poll.id}], on_conflict: :nothing)
+      changeset
+    else
+      Ecto.Changeset.force_change(changeset, :notice_pending, true)
+    end
+  end
+
+  defp mark_for_organizers(changeset, _poll, _changes), do: changeset
 
   # Choice limits can change while an answer waits for the poll lock.
   # Decide from the immutable kind, not from an earlier capacity snapshot.
@@ -1109,6 +1169,13 @@ defmodule Keila.Polls do
   defp check_choices(%Poll{kind: :helpers}, _participant, answers) do
     if Enum.any?(answers, fn {_id, answer} -> answer == :maybe end),
       do: {:error, :invalid_answer},
+      else: :ok
+  end
+
+  # The page may have been open since before "maybe" was switched off.
+  defp check_choices(%Poll{kind: :date, allow_maybe: false}, _participant, answers) do
+    if Enum.any?(answers, fn {_id, answer} -> answer == :maybe end),
+      do: {:error, :maybe_not_offered},
       else: :ok
   end
 
@@ -1321,6 +1388,15 @@ defmodule Keila.Polls do
   end
 
   @doc """
+  The best options of a poll as they may be named to people. Empty when only
+  one of several options has numbers (see `counted_option_ids/1`): then there
+  is nothing to compare it with.
+  """
+  @spec best_option_ids(Poll.t(), %{String.t() => map()}) :: [String.t()]
+  def best_option_ids(%Poll{options: [_, _ | _]}, totals) when map_size(totals) < 2, do: []
+  def best_option_ids(%Poll{}, totals), do: best_option_ids(totals)
+
+  @doc """
   Returns the ids of the best options: most `yes`, then most `yes` plus
   `maybe`. Empty while nobody answered yes or maybe.
   """
@@ -1364,7 +1440,8 @@ defmodule Keila.Polls do
   The results as CSV for project admins: one row per invited contact with
   email, name, invitation and answer time, whether an organiser entered the
   answers, the remark and the answer per date
-  (`yes`, `maybe`, `no` or empty), then one row each with the totals. In an
+  (`yes`, `maybe`, `no` or empty), then one row each with the totals (none for
+  `maybe` when the poll does not offer it). In an
   anonymous poll, the rows of people stay without answers, and the totals of an
   option stay empty while they may not be shown (see `counted_option_ids/1`).
   """
@@ -1424,7 +1501,7 @@ defmodule Keila.Polls do
       end)
 
     total_rows =
-      for answer <- Vote.answers() do
+      for answer <- Poll.answers(poll) do
         ["total_#{answer}", nil, nil, nil, nil, nil, nil] ++
           Enum.map(option_ids, &get_in(totals, [&1, answer]))
       end

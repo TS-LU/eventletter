@@ -19,6 +19,7 @@
   <%= if @error do %>
     <p class="p-3 mb-4 rounded bg-red-900 text-white" role="alert">
       {dgettext("polls", "The answers could not be saved.")}
+      {if @error == :maybe_not_offered, do: error_message(@error)}
     </p>
   <% end %>
 
@@ -32,16 +33,22 @@
     <%= if poll.kind == :date do %>
       <%= for option <- poll.options do %>
         <% id = to_string(option.id) %>
+        <% choose_again? = choose_again?(@answers[id], poll) %>
         <fieldset class="flex flex-col gap-2 p-3 rounded bg-gray-800">
           <legend class="font-semibold">{format_option(option, poll)}</legend>
-          <div class="grid grid-cols-3 gap-2">
-            <%= for value <- [:yes, :maybe, :no] do %>
+          <p :if={choose_again?} id={"poll-date-#{id}-again"} class="font-semibold text-amber-300">
+            {dgettext("polls", "Please choose again.")}
+          </p>
+          <div class={["grid gap-2", if(poll.allow_maybe, do: "grid-cols-3", else: "grid-cols-2")]}>
+            <%= for value <- Keila.Polls.Poll.answers(poll) do %>
               <label class="flex">
                 <input
                   type="radio"
                   name={"answers[#{id}]"}
                   value={value}
                   checked={Map.get(@answers, id) == to_string(value)}
+                  required={choose_again?}
+                  aria-describedby={choose_again? && "poll-date-#{id}-again"}
                   class="peer sr-only"
                 />
                 <span class={[
@@ -80,7 +87,7 @@
           maxlength={Keila.Polls.remark_length()}
           rows="2"
           class="text-black"
-        >{@participant.remark}</textarea>
+        >{@remark}</textarea>
       </div>
     <% end %>
 

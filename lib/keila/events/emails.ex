@@ -166,7 +166,7 @@ defmodule Keila.Events.Emails do
     [
       {:paragraphs, greeting(participant)},
       {:paragraphs, message.body},
-      {:event, event},
+      {:event, event, online_meeting_url(event, participant)},
       if(attachments != [], do: {:attachments, Enum.map(attachments, & &1.filename)}),
       withdraw_part(participant)
     ]
@@ -176,7 +176,7 @@ defmodule Keila.Events.Emails do
   defp parts(kind, event, participant, attachments) do
     [
       opening(kind, event, participant),
-      {:event, event},
+      {:event, event, if(kind != :cancellation, do: online_meeting_url(event, participant))},
       if(event.description, do: {:description, event.description}),
       if(event.external_url, do: {:link, event.external_url}),
       if(attachments != [] and kind != :cancellation,
@@ -190,7 +190,9 @@ defmodule Keila.Events.Emails do
     |> Enum.reject(&is_nil/1)
   end
 
-  defp slot_of({kind, _}) when kind in [:event, :link], do: "infos"
+  defp slot_of({:event, _}), do: "infos"
+  defp slot_of({:event, _, _}), do: "infos"
+  defp slot_of({:link, _}), do: "infos"
   defp slot_of({:box, _title, _lines}), do: "infos"
   defp slot_of({:button, _label, _url, _note}), do: "schluss"
   defp slot_of({:access_code, _}), do: "infos"
@@ -375,7 +377,11 @@ defmodule Keila.Events.Emails do
     end)
   end
 
-  defp html_part({:event, event}, style) do
+  # An event without the link to the online meeting, for emails to people who
+  # have not taken part yet, such as the confirmation of a registration.
+  defp html_part({:event, event}, style), do: html_part({:event, event, nil}, style)
+
+  defp html_part({:event, event, meeting_url}, style) do
     where =
       if event.location,
         do:
@@ -387,6 +393,8 @@ defmodule Keila.Events.Emails do
         &~s(<p style="margin:4px 0 0;">#{escape(&1)}</p>)
       )
 
+    online = if meeting_url, do: online_meeting_html(meeting_url, style)
+
     zone =
       if note = event_time_zone_note(event),
         do: ~s(<p style="margin:4px 0 0;font-size:14px;">#{escape(note)}</p>)
@@ -395,13 +403,17 @@ defmodule Keila.Events.Emails do
     <div style="margin:8px 0 24px;padding:16px;border-left:4px solid #{style.accent};background:#{style.box_background};">
     <p style="margin:0 0 4px;font-weight:bold;">#{escape(event.title)}</p>
     <p style="margin:0;font-size:20px;font-weight:bold;color:#{style.accent};">#{escape(format_when(event))}</p>
-    #{zone}#{where}#{more}
+    #{zone}#{where}#{online}#{more}
     </div>
     """
   end
 
   defp html_part({:box, title, lines}, style) do
-    items = Enum.map_join(lines, "\n", &~s(<p style="margin:4px 0 0;">#{escape(&1)}</p>))
+    items =
+      Enum.map_join(lines, "\n", fn
+        {:online_meeting, url} -> online_meeting_html(url, style)
+        line -> ~s(<p style="margin:4px 0 0;">#{escape(line)}</p>)
+      end)
 
     """
     <div style="margin:8px 0 24px;padding:16px;border-left:4px solid #{style.accent};background:#{style.box_background};">
@@ -463,6 +475,29 @@ defmodule Keila.Events.Emails do
     """
   end
 
+  @doc """
+  The link to the online meeting that `participant` may get, or `nil`. It is
+  not given out for a cancelled event, to people on the waiting list or to
+  people the organiser removed.
+  """
+  @spec online_meeting_url(Event.t(), Participant.t()) :: String.t() | nil
+  def online_meeting_url(%Event{state: :cancelled}, _participant), do: nil
+
+  def online_meeting_url(_event, %{state: state})
+      when state in [:waitlisted, :cancelled_by_organiser],
+      do: nil
+
+  def online_meeting_url(%Event{online_meeting_url: url}, _participant), do: url
+
+  @doc "The line that names the online meeting, in the current locale."
+  @spec online_meeting_line(String.t()) :: String.t()
+  def online_meeting_line(url), do: dgettext("events", "Online meeting:") <> " " <> url
+
+  # A long link breaks instead of widening the email on a phone.
+  defp online_meeting_html(url, style) do
+    ~s(<p style="margin:4px 0 0;word-break:break-all;">#{escape(dgettext("events", "Online meeting:"))} <a href="#{escape(url)}" style="color:#{style.link};">#{escape(url)}</a></p>)
+  end
+
   @doc "Meeting point and external organiser, as lines in the current locale."
   def meeting_lines(%Event{} = event) do
     [
@@ -487,12 +522,15 @@ defmodule Keila.Events.Emails do
   defp text_part({:description, text}), do: text_part({:paragraphs, text})
   defp text_part({:paragraphs, text}), do: text |> split_paragraphs() |> Enum.join("\n\n")
 
-  defp text_part({:event, event}) do
+  defp text_part({:event, event}), do: text_part({:event, event, nil})
+
+  defp text_part({:event, event, meeting_url}) do
     [
       event.title,
       ">> " <> format_when(event),
       event_time_zone_note(event),
       if(event.location, do: dgettext("events", "Where:") <> " " <> event.location),
+      if(meeting_url, do: online_meeting_line(meeting_url)),
       meeting_lines(event)
     ]
     |> List.flatten()
@@ -502,8 +540,15 @@ defmodule Keila.Events.Emails do
 
   defp text_part({:link, url}), do: url
 
-  defp text_part({:box, title, lines}),
-    do: Enum.join([title | Enum.map(lines, &("- " <> &1))], "\n")
+  defp text_part({:box, title, lines}) do
+    items =
+      Enum.map(lines, fn
+        {:online_meeting, url} -> "- " <> online_meeting_line(url)
+        line -> "- " <> line
+      end)
+
+    Enum.join([title | items], "\n")
+  end
 
   defp text_part({:button, label, url, note}) do
     [label <> ":", url, note && "", note]

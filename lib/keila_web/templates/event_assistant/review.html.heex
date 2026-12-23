@@ -15,6 +15,10 @@
       <dt class="text-sm text-gray-300">{dgettext("eventletter", "Location")}</dt>
       <dd>{@event.location}</dd>
     </div>
+    <div :if={@event.online_meeting_url}>
+      <dt class="text-sm text-gray-300">{dgettext("eventletter", "Online meeting")}</dt>
+      <dd>{@event.online_meeting_url}</dd>
+    </div>
     <div :if={@event.reply_deadline}>
       <dt class="text-sm text-gray-300">{dgettext("eventletter", "Reply until")}</dt>
       <dd>{KeilaWeb.EventView.format_deadline(@event, :reply_deadline)}</dd>

@@ -1,0 +1,72 @@
+# EventLetter with PostgreSQL for a Synology or QNAP NAS in the home or office
+# network. Paste this file into Container Manager or Container Station and
+# replace every value that starts with CHANGE.
+# Guides: https://github.com/TS-LU/eventletter/blob/main/docs/installation-synology.md
+#         https://github.com/TS-LU/eventletter/blob/main/docs/installation-qnap.md
+#
+# This file serves EventLetter over plain HTTP. Do not open port 4000 to the
+# internet. The guides say what to change for a domain with HTTPS.
+# Use letters and digits only in passwords and keys. Write $$ for a dollar sign.
+
+name: eventletter
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: eventletter
+      POSTGRES_USER: eventletter
+      # The same password as in DB_URL below.
+      POSTGRES_PASSWORD: "CHANGE_DATABASE_PASSWORD"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventletter -d eventletter"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  eventletter:
+    image: ghcr.io/ts-lu/eventletter:0.8.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      # The IP address of the NAS, exactly as you type it into the browser.
+      URL_HOST: "CHANGE_NAS_IP_ADDRESS"
+      URL_SCHEMA: http
+      URL_PORT: "4000"
+      PORT: "4000"
+      # At least 64 characters. Keep a copy: without it, links and two-factor
+      # sign-in stop working after a new installation.
+      SECRET_KEY_BASE: "CHANGE_64_RANDOM_CHARACTERS"
+      # Replace only CHANGE_DATABASE_PASSWORD.
+      DB_URL: "postgres://eventletter:CHANGE_DATABASE_PASSWORD@db/eventletter"
+      # The first administrator, created at the first start. The password needs
+      # at least 10 characters.
+      KEILA_USER: "CHANGE_YOUR_EMAIL_ADDRESS"
+      KEILA_PASSWORD: "CHANGE_FIRST_PASSWORD"
+      DISABLE_REGISTRATION: "true"
+      USER_CONTENT_DIR: /data/uploads
+      # Sign-in and password emails. Without an SMTP server leave these lines
+      # as they are; EventLetter runs, but sends no such emails.
+      MAILER_SMTP_FROM_EMAIL: "noreply@eventletter.invalid"
+      MAILER_SMTP_HOST: "smtp.invalid"
+      MAILER_SMTP_PORT: "587"
+      MAILER_SMTP_USER: ""
+      MAILER_SMTP_PASSWORD: ""
+    volumes:
+      - uploads:/data/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/health/live"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+
+volumes:
+  db_data:
+  uploads:

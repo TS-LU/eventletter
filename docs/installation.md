@@ -3,6 +3,8 @@
 This guide sets up EventLetter with Docker Compose and PostgreSQL on a Linux
 server. It takes about 30 minutes if DNS and an SMTP service are ready.
 For a quick look without a server, see [Development setup](development.md).
+On Proxmox VE, [one command](installation-proxmox.md) does all of this.
+For a NAS see [Synology](installation-synology.md) and [QNAP](installation-qnap.md).
 
 ## Requirements
 
@@ -31,7 +33,7 @@ Edit `.env`. At least set:
 
 | Variable | Value |
 |---|---|
-| `EVENTLETTER_VERSION` | The latest [release](https://github.com/TS-LU/eventletter/releases), for example `0.7.0` |
+| `EVENTLETTER_VERSION` | The latest [release](https://github.com/TS-LU/eventletter/releases), for example `0.8.0` |
 | `URL_HOST` | Your domain, for example `events.example.org` |
 | `SECRET_KEY_BASE` | Random value, create with `openssl rand -base64 64 \| tr -d '\n'` |
 | `POSTGRES_PASSWORD` | Random value, create with `openssl rand -hex 24` |

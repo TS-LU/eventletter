@@ -35,10 +35,12 @@ services:
       URL_HOST: "${URL_HOST:?set URL_HOST in .env}"
       URL_SCHEMA: https
       URL_PORT: "443"
+      URL_ADDITIONAL_ORIGINS: "${URL_ADDITIONAL_ORIGINS:-}"
       SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set SECRET_KEY_BASE in .env}"
       DB_URL: "postgres://eventletter:${POSTGRES_PASSWORD}@db/eventletter"
       DISABLE_REGISTRATION: "${DISABLE_REGISTRATION:-true}"
       DISABLE_UPDATE_CHECK: "${DISABLE_UPDATE_CHECK:-false}"
+      MANAGED_SERVICE: "${MANAGED_SERVICE:-false}"
       EXPORTS: "${EXPORTS:-summary}"
       TRASH_DAYS: "${TRASH_DAYS:-30}"
       CRON_OFFSET_MINUTES: "${CRON_OFFSET_MINUTES:-0}"

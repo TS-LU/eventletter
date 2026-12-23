@@ -14,6 +14,10 @@ defmodule Keila.Notices do
   notice is a digest of the English text, so a changed text is shown again.
   One acknowledgement by an administrator is enough for the instance.
 
+  With `MANAGED_SERVICE`, somebody else runs the instance for the person who
+  manages it. The files are then `priv/notices/install_managed.<language>.md`,
+  with the same fallbacks, and their own version.
+
   ## Terms of use of the operator
 
   An operator who wants one puts a Markdown file at `TERMS_FILE`. It is shown
@@ -146,10 +150,14 @@ defmodule Keila.Notices do
 
   defp install_path(language) do
     if language =~ ~r/^[a-z]{2}$/ do
-      Path.join(dir(), "install.#{language}.md")
+      Path.join(dir(), "#{install_name()}.#{language}.md")
     else
-      Path.join(dir(), "install.en.md")
+      Path.join(dir(), "#{install_name()}.en.md")
     end
+  end
+
+  defp install_name() do
+    if Keyword.get(config(), :managed, false), do: "install_managed", else: "install"
   end
 
   defp digest(text), do: :crypto.hash(:sha256, text) |> Base.encode16(case: :lower)

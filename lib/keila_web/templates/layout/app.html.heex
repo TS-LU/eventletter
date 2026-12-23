@@ -1,6 +1,8 @@
 <main role="main" class="static-container flex-grow bg-gray-950 text-gray-300 min-h-screen">
   <%!-- Eventletter: banner of the demo instance (ADR 0021) --%>
   <KeilaWeb.DemoBanner.banner :if={Keila.Demo.enabled?()} signed_in?={!!assigns[:current_user]} />
+  <%!-- Eventletter: the page was opened at an address that is not allowed --%>
+  <KeilaWeb.LiveOriginNotice.notice />
   <%!-- Eventletter: maintenance mode (ADR 0036) --%>
   <KeilaWeb.SendingBanner.maintenance
     :if={assigns[:current_user]}

@@ -20,7 +20,7 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
         )
 
       assert_error_sent 404, fn ->
-        get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+        get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
       end
     end
 
@@ -29,7 +29,7 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
       Keila.Mailings.delete_campaign(campaign.id)
 
       assert_error_sent 404, fn ->
-        get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+        get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
       end
     end
 
@@ -44,7 +44,7 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
         )
 
       assert_error_sent 404, fn ->
-        get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+        get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
       end
     end
 
@@ -58,7 +58,7 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
           sent_at: DateTime.utc_now(:second)
         )
 
-      conn = get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+      conn = get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
       assert text_response(conn, 200) =~ "This is a plain text campaign body."
     end
 
@@ -73,7 +73,7 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
           sent_at: DateTime.utc_now() |> DateTime.truncate(:second)
         )
 
-      conn = get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+      conn = get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
       assert response = html_response(conn, 200)
       assert response =~ "<title>My Amazing Campaign</title>"
       assert response =~ "<strong>Markdown</strong>"
@@ -96,7 +96,9 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
       insert!(:contact, project_id: project.id, first_name: "Ada", email: "ada@example.org")
 
       response =
-        conn |> get(Routes.public_campaign_path(conn, :show, campaign.id)) |> html_response(200)
+        conn
+        |> get(Routes.public_campaign_path(conn, :show, campaign.public_key))
+        |> html_response(200)
 
       assert response =~ "<title>are you coming?</title>"
       assert response =~ "Hello, welcome"
@@ -117,7 +119,7 @@ defmodule KeilaWeb.PublicCampaignControllerTest do
         )
 
       assert_error_sent 404, fn ->
-        get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+        get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
       end
     end
   end

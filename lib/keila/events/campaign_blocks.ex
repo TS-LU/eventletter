@@ -64,7 +64,10 @@ defmodule Keila.Events.CampaignBlocks do
     do: Registrations.open?(event, now) and not Registrations.full?(event)
 
   defp registration_url(event),
-    do: KeilaWeb.Router.Helpers.public_registration_url(KeilaWeb.Endpoint, :new, event.id)
+    do: registration_url(event, Keila.PublicAddress.segment(event))
+
+  defp registration_url(_event, segment),
+    do: KeilaWeb.Router.Helpers.public_registration_url(KeilaWeb.Endpoint, :new, segment)
 
   @doc "Remembers the event as it is now. A later insertion replaces an earlier one."
   @spec record(Campaign.id(), Event.t(), button()) :: CampaignBlock.t()
@@ -163,6 +166,10 @@ defmodule Keila.Events.CampaignBlocks do
   def new_link(%CampaignBlock{button: :link, button_url: url}, %Event{external_url: now})
       when url != now,
       do: now || ""
+
+  def new_link(%CampaignBlock{button: :register, button_url: url}, %Event{id_address: false} = e) do
+    if url == registration_url(e, e.id), do: registration_url(e)
+  end
 
   def new_link(_block, _event), do: nil
 

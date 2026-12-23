@@ -4340,3 +4340,33 @@ msgstr[1] "Ce projet n’a pas encore de délai, les noms et les réponses reste
 #, elixir-autogen, elixir-format
 msgid "Option"
 msgstr "Option"
+
+#: lib/keila_web/live_origin_notice.ex
+#, elixir-autogen, elixir-format
+msgid "This page was opened at an address that is not set up for this installation, so parts of it do not work, for example the editors and the contact import. Open it at %{url}, or ask your administrator to allow this address with the setting URL_ADDITIONAL_ORIGINS."
+msgstr "Cette page a été ouverte à une adresse qui n’est pas configurée pour cette installation. Certaines parties ne fonctionnent donc pas, par exemple les éditeurs et l’importation de contacts. Ouvrez-la à l’adresse %{url} ou demandez à votre administrateur d’autoriser cette adresse avec le réglage URL_ADDITIONAL_ORIGINS."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "This address was created before the update. You can replace it with a new one."
+msgstr "Cette adresse date d’avant la mise à jour. Vous pouvez la remplacer par une nouvelle."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address is switched off."
+msgstr "L’ancienne adresse est désactivée."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address stops working, also in links you have shared, in newsletters and in embedded forms. Continue?"
+msgstr "L’ancienne adresse ne fonctionnera plus, ni dans les liens que vous avez partagés, ni dans les newsletters, ni dans les formulaires intégrés. Continuer ?"
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use a new address"
+msgstr "Utiliser une nouvelle adresse"
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Allow the old address again"
+msgstr "Autoriser à nouveau l’ancienne adresse"

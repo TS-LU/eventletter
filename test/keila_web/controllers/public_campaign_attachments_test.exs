@@ -37,7 +37,7 @@ defmodule KeilaWeb.PublicCampaignAttachmentsTest do
     Routes.archive_file_path(
       conn,
       :show,
-      campaign.id,
+      campaign.public_key,
       file.id,
       token || CampaignAttachments.archive_token(file.id)
     )
@@ -46,7 +46,9 @@ defmodule KeilaWeb.PublicCampaignAttachmentsTest do
   test "the archive lists files without links by default", %{conn: conn, project: project} do
     {campaign, file} = sent_campaign!(project, :markdown)
 
-    body = html_response(get(conn, Routes.public_campaign_path(conn, :show, campaign.id)), 200)
+    body =
+      html_response(get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key)), 200)
+
     assert body =~ "Files sent with this email"
     assert body =~ "Agenda &lt;2027&gt;.pdf"
     assert body =~ "(1 KB)"
@@ -62,7 +64,7 @@ defmodule KeilaWeb.PublicCampaignAttachmentsTest do
   } do
     {campaign, file} = sent_campaign!(project, :markdown, true)
 
-    conn1 = get(conn, Routes.public_campaign_path(conn, :show, campaign.id))
+    conn1 = get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key))
     body = html_response(conn1, 200)
     assert body =~ file_path(conn, campaign, file)
     assert [csp] = get_resp_header(conn1, "content-security-policy")
@@ -107,7 +109,10 @@ defmodule KeilaWeb.PublicCampaignAttachmentsTest do
 
   test "text campaigns list the files below the text", %{conn: conn, project: project} do
     {campaign, file} = sent_campaign!(project, :text, true)
-    body = text_response(get(conn, Routes.public_campaign_path(conn, :show, campaign.id)), 200)
+
+    body =
+      text_response(get(conn, Routes.public_campaign_path(conn, :show, campaign.public_key)), 200)
+
     assert body =~ "Hello **members**"
     assert body =~ "- Agenda <2027>.pdf (1 KB)"
     assert body =~ file_path(conn, campaign, file)

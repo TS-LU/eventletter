@@ -34,6 +34,7 @@ defmodule KeilaWeb.ApiFormView do
   defp form_data(form) do
     form
     |> Map.take(@properties)
+    |> Map.put(:public_url, public_url(form))
     |> Map.update!(:settings, &settings_data/1)
     |> Map.put(:welcome_email, email_data(form.welcome_email))
     |> Map.put(:double_opt_in_email, email_data(form.double_opt_in_email))
@@ -46,6 +47,10 @@ defmodule KeilaWeb.ApiFormView do
       |> Map.put(:fields, field_settings)
     end)
   end
+
+  # Eventletter: the address cannot be built from the id, see `Keila.PublicAddress`
+  defp public_url(form),
+    do: Routes.public_form_url(KeilaWeb.Endpoint, :show, Keila.PublicAddress.segment(form))
 
   defp email_data(%Keila.Mailings.Email{} = email), do: Map.take(email, @email_properties)
   defp email_data(_email), do: nil

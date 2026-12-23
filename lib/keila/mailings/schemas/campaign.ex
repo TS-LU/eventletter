@@ -37,6 +37,9 @@ defmodule Keila.Mailings.Campaign do
     field :data, Keila.Repo.JsonField
 
     field :public_link_enabled, :boolean
+    # Eventletter: address of the archive page, see `Keila.PublicAddress`
+    field :public_key, :string, read_after_writes: true
+    field :id_address, :boolean
 
     field :sent_at, :utc_datetime
     field :scheduled_for, :utc_datetime

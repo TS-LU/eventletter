@@ -37,7 +37,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     do:
       post(
         conn,
-        Routes.public_registration_path(build_conn(), :new, event.id),
+        Routes.public_registration_path(build_conn(), :new, event.public_key),
         Map.merge(%{"registration" => params}, extra)
       )
 
@@ -72,7 +72,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
 
     page =
       conn
-      |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+      |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
       |> html_response(200)
 
     assert page =~ "Everyone who has a place gets the link by email."
@@ -88,7 +88,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     %{conn: conn, project: project, event: event} = context
 
     assert conn
-           |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+           |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
            |> html_response(200) =~ "Open day"
 
     assert conn |> register(event, @ada) |> html_response(200) =~ "Check your email"
@@ -224,7 +224,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
            |> html_response(422) =~ "All places"
 
     assert conn
-           |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+           |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
            |> html_response(200) =~ "All places"
   end
 
@@ -246,7 +246,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
     Repo.update!(Ecto.Changeset.change(event, visibility: :invited))
 
     assert conn
-           |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+           |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
            |> html_response(404)
 
     refute Registrations.open?(Events.get_event(event.id))
@@ -332,7 +332,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
 
     html =
       conn
-      |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+      |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
       |> html_response(200)
 
     assert html =~ "Example Club"
@@ -340,7 +340,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
 
     page =
       conn
-      |> get(Routes.public_registration_path(build_conn(), :privacy, event.id))
+      |> get(Routes.public_registration_path(build_conn(), :privacy, event.public_key))
       |> html_response(200)
 
     assert page =~ "Example Data Protection Authority"
@@ -409,7 +409,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
 
       page =
         build_conn()
-        |> get(Routes.public_registration_path(build_conn(), :privacy, event.id))
+        |> get(Routes.public_registration_path(build_conn(), :privacy, event.public_key))
         |> html_response(200)
 
       assert page =~ text
@@ -421,7 +421,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
 
     objection = fn action ->
       build_conn()
-      |> get(Routes.public_registration_path(build_conn(), action, event.id))
+      |> get(Routes.public_registration_path(build_conn(), action, event.public_key))
       |> html_response(200)
       |> Floki.parse_document!()
       |> Floki.find("#registration-objection")
@@ -448,7 +448,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
       build_conn()
       |> Map.put(:remote_ip, {127, 0, 0, 1})
       |> put_req_header("x-forwarded-for", "198.51.100.77")
-      |> post(Routes.public_registration_path(build_conn(), :new, event.id), %{
+      |> post(Routes.public_registration_path(build_conn(), :new, event.public_key), %{
         "website" => "filled"
       })
     end
@@ -461,7 +461,7 @@ defmodule KeilaWeb.PublicRegistrationControllerTest do
       build_conn()
       |> Map.put(:remote_ip, {127, 0, 0, 1})
       |> put_req_header("x-forwarded-for", ip)
-      |> post(Routes.public_registration_path(build_conn(), :new, event.id), %{
+      |> post(Routes.public_registration_path(build_conn(), :new, event.public_key), %{
         "website" => "filled"
       })
     end

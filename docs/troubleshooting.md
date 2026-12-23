@@ -43,6 +43,9 @@ to `info` afterwards.
   `curl -I http://127.0.0.1:4000` on the server.
 - **Links in emails point to `localhost` or `http`:** set `URL_HOST`, and keep
   `URL_SCHEMA=https` and `URL_PORT=443` behind a TLS proxy.
+- **Editors, contact import or adding a sender do not react at an IP address
+  or a second name:** list that address in `URL_ADDITIONAL_ORIGINS`
+  ([further addresses](configuration.md#further-addresses)).
 - **The editor keeps reconnecting** or buttons react only after a reload: the
   proxy does not pass WebSockets. Add the `Upgrade` and `Connection` headers
   from the [installation guide](installation.md#4-reverse-proxy).

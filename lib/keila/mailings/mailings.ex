@@ -996,22 +996,25 @@ defmodule Keila.Mailings do
   """
   @spec get_public_campaign(campaign_id :: Campaign.id()) :: Campaign.t() | nil
   def get_public_campaign(campaign_id) do
-    from(c in Campaign,
-      where: c.id == ^campaign_id and c.public_link_enabled == true and not is_nil(c.sent_at),
-      preload: [:template]
-    )
-    |> Repo.one()
+    # Eventletter: by the key or the old address, see `Keila.PublicAddress`
+    if id = Keila.PublicAddress.resolve(Campaign, campaign_id) do
+      from(c in Campaign,
+        where: c.id == ^id and c.public_link_enabled == true and not is_nil(c.sent_at),
+        preload: [:template]
+      )
+      |> Repo.one()
+    end
   end
 
   @doc """
-  Returns the public campaign link URL for a given campaign ID.
+  Returns the public campaign link URL for a given campaign.
 
   This is just a convenience function and doesn't actually check whether the
   public link is enabled for the given campaign.
   """
-  @spec get_public_campaign_link(campaign_id :: Campaign.id()) :: String.t()
-  def get_public_campaign_link(campaign_id) do
-    Routes.public_campaign_url(KeilaWeb.Endpoint, :show, campaign_id)
+  @spec get_public_campaign_link(Campaign.t()) :: String.t()
+  def get_public_campaign_link(%Campaign{} = campaign) do
+    Routes.public_campaign_url(KeilaWeb.Endpoint, :show, Keila.PublicAddress.segment(campaign))
   end
 
   @doc """

@@ -271,6 +271,19 @@ instance with invented data.
 
 ## Quick start
 
+On a **Proxmox VE** host, one command creates a container with EventLetter and
+PostgreSQL ([guide and settings](docs/installation-proxmox.md)):
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/TS-LU/eventletter/main/deploy/proxmox/eventletter.sh)"
+```
+
+On a **Synology** or **QNAP** NAS with an Intel or AMD processor, paste one file
+into Container Manager or Container Station ([Synology](docs/installation-synology.md),
+[QNAP](docs/installation-qnap.md); not tested on a NAS yet).
+
+On any other Linux server:
+
 EventLetter runs as a Docker container next to PostgreSQL:
 
 ```sh
@@ -289,7 +302,7 @@ Then put a reverse proxy with TLS in front of it. The step-by-step guide is in
 
 | For | Read |
 |---|---|
-| Administrators | [Installation](docs/installation.md) · [Installation with Plesk](docs/installation-plesk.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
+| Administrators | [Installation](docs/installation.md) · [Installation with Plesk](docs/installation-plesk.md) · [Installation on Proxmox VE](docs/installation-proxmox.md) · [Synology](docs/installation-synology.md) · [QNAP](docs/installation-qnap.md) · [Configuration](docs/configuration.md) · [Upgrading](docs/upgrading.md) · [Backup](docs/backup.md) · [Troubleshooting](docs/troubleshooting.md) |
 | Organisers | [Tips](docs/tips.md) · [Events](docs/events.md) · [Date polls](docs/polls.md) · [Templates](docs/content-templates.md) · [Campaign attachments](docs/campaign-attachments.md) · [Send to more recipients](docs/campaign-resend.md) · [REST API](docs/api.md) · [Instance keys](docs/admin-api.md) · [Two-factor sign-in and passkeys](docs/two-factor.md) · [Trash](docs/trash.md) · [Dossiers](docs/dossiers.md) · [Exports and archive](docs/exports.md) · [Roles](docs/roles.md) · [Theming](docs/theming.md) · [Newsletter editor (Keila docs)](https://www.keila.io/docs/) |
 | Contributors | [Contributing](CONTRIBUTING.md) · [Development setup](docs/development.md) · [Architecture decisions](docs/adr/README.md) · [Working with upstream Keila](docs/upstream.md) |
 | Everyone | [Features](docs/features.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md) |

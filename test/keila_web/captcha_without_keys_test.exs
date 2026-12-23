@@ -56,11 +56,11 @@ defmodule KeilaWeb.CaptchaWithoutKeysTest do
     form =
       insert!(:contacts_form, project_id: project.id, settings: %{captcha_required: true})
 
-    conn = get(conn, Routes.public_form_path(conn, :show, form.id))
+    conn = get(conn, Routes.public_form_path(conn, :show, form.public_key))
     refute_captcha(html_response(conn, 200))
 
     params = %{contact: %{email: "guest@example.org"}}
-    conn = post(conn, Routes.public_form_path(conn, :submit, form.id), params)
+    conn = post(conn, Routes.public_form_path(conn, :submit, form.public_key), params)
 
     assert html_response(conn, 200)
     assert [contact] = Contacts.get_project_contacts(project.id)

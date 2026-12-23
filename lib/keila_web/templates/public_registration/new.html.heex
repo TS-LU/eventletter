@@ -40,7 +40,9 @@
   <% else %>
     <form
       method="post"
-      action={Routes.public_registration_path(@conn, :create, @event.id)}
+      action={
+        Routes.public_registration_path(@conn, :create, Keila.PublicAddress.segment(@event))
+      }
       class="flex flex-col gap-3"
       id="registration-form"
     >
@@ -136,7 +138,13 @@
         <.objection privacy={@privacy} />
         <p>
           <a
-            href={Routes.public_registration_path(@conn, :privacy, @event.id)}
+            href={
+              Routes.public_registration_path(
+                @conn,
+                :privacy,
+                Keila.PublicAddress.segment(@event)
+              )
+            }
             class="underline inline-flex items-center min-h-[2.75rem]"
           >
             {dgettext("events", "Privacy notice")}

@@ -93,8 +93,10 @@ defmodule Keila.Mailings.CampaignRenderer do
       else: campaign.mjml_body
   end
 
-  defp maybe_put_public_link(assigns, %{public_link_enabled: true, id: id}) when not is_nil(id) do
-    put_in(assigns, ["campaign", "public_link"], Keila.Mailings.get_public_campaign_link(id))
+  defp maybe_put_public_link(assigns, %{public_link_enabled: true, id: id} = campaign)
+       when not is_nil(id) do
+    link = Keila.Mailings.get_public_campaign_link(campaign)
+    put_in(assigns, ["campaign", "public_link"], link)
   end
 
   defp maybe_put_public_link(assigns, _campaign), do: assigns

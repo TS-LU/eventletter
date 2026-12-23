@@ -16,6 +16,10 @@ defmodule Keila.Contacts.Form do
     embeds_one(:welcome_email, Email, on_replace: :update)
     embeds_one(:double_opt_in_email, Email, on_replace: :update)
 
+    # Eventletter: address of the public page, see `Keila.PublicAddress`
+    field(:public_key, :string, read_after_writes: true)
+    field(:id_address, :boolean)
+
     timestamps()
   end
 

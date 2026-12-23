@@ -43,7 +43,7 @@ Test emails sent from the editor carry the same files.
 ## Files on the public archive page
 
 When the public link of a campaign is enabled, its archive page
-(`/archive/<id>`) lists the files with name and size below the email, so
+(`/archive/<key>`, see [public addresses](public-addresses.md)) lists the files with name and size below the email, so
 readers of the web version see that the email carried files.
 
 - By default the files cannot be downloaded there; the page says that they

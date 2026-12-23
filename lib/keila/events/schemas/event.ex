@@ -57,6 +57,10 @@ defmodule Keila.Events.Event do
     has_many(:participants, Keila.Events.Participant)
     has_many(:attachments, Keila.Events.Attachment)
 
+    # Address of the registration page, see `Keila.PublicAddress`
+    field :public_key, :string, read_after_writes: true
+    field :id_address, :boolean
+
     timestamps()
   end
 

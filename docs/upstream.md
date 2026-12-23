@@ -68,13 +68,16 @@ Red paths (Keila files; EventLetter's own files in the same folders are green):
 
 Keila files in the red zone that EventLetter already changes (each a small
 hook, see the list below): `lib/keila/auth/token.ex`,
-`lib/keila/contacts/contacts.ex`, `lib/keila/mailer.ex`, `lib/keila/mailings/campaign_renderer.ex`, `lib/keila/mailings/delivery_worker.ex`,
+`lib/keila/contacts/contacts.ex`, `lib/keila/repo/id.ex`, `lib/keila/mailer.ex`, `lib/keila/mailings/campaign_renderer.ex`, `lib/keila/mailings/delivery_worker.ex`,
 `lib/keila/mailings/mailings.ex`, `lib/keila/mailings/transactional_message.ex`, the two body renderers
 `lib/keila/mailings/renderer/body_renderer/block.ex` and `markdown.ex`,
 `lib/keila_web/api/plugs/api_authorization_plug.ex`,
 `lib/keila_web/controllers/public_campaign_controller.ex`,
 `lib/keila_web/endpoint.ex`, `lib/keila_web/controllers/auth_controller.ex` and `account_controller.ex`,
 and the session helpers `auth_session.ex`, `auth_session_plug.ex` and `require_auth_plug.ex`.
+Public addresses with a random key (`Keila.PublicAddress`) add a hook to
+`lib/keila/mailings/campaign_renderer.ex`, `mailings.ex`, the form and campaign
+schemas, `public_form_controller.ex` and the form view of the API.
 
 ## Keila files we have changed
 
@@ -127,7 +130,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `config/config.exs` | Oban cron entry that removes expired registrations (ADR 0031, one line) and one that erases registrations after the retention period (ADR 0032, one line) |
 | `lib/keila_web/controllers/project_controller.ex`, `lib/keila_web/templates/project/new.html.heex` | The question about the purpose of the organisation when a project is created, saved with `Keila.Privacy.save/3` (ADR 0032) |
 | `lib/keila_web/views/helpers/theme_helpers.ex` | The source link of the public pages points to the tag of the running version (`Keila.Instance.source_code_url/0`, ADR 0032, one line) |
-| `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `TERMS_FILE`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings; update check with `DISABLE_UPDATE_CHECK` |
+| `config/runtime.exs` | Theme, source-code-link, `TWO_FACTOR`, `TRUSTED_PROXIES`, `TERMS_FILE`, `MANAGED_SERVICE`, `SESSION_DAYS` and `SESSION_MAX_DAYS` settings; update check with `DISABLE_UPDATE_CHECK` |
 | `lib/keila_web/helpers/captcha/captcha.ex`, `lib/keila_web/views/public_form_view.ex`, `lib/keila_web/controllers/public_form_controller.ex` | Without both captcha keys no widget is shown, nothing is checked and no captcha is noted, marked |
 | `config/config.exs`, `config/runtime.exs` | The test keys of hCaptcha are no longer the default; they are set for tests only |
 | `lib/keila/instance.ex` | The update check reads the releases of EventLetter instead of those of Keila |
@@ -165,6 +168,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila_web/controllers/account_controller.ex` | Changing the password needs the current password and, with two-factor sign-in, a code; the new session keeps the choice to stay signed in |
 | `lib/keila_web/controllers/auth_controller.ex` | Code step before the session starts when the user has a second factor; the reset link is used up in the transaction that changes the password; brake for wrong passwords and reset requests (`KeilaWeb.LoginBrake`) (ADR 0013); choice "Stay signed in on this device"; notice "session expired" on the sign-in page after an expired form; terms of use of the operator at the registration (ADR 0033); the demo login is filled in and not kept by default |
 | `lib/keila_web/endpoint.ex` | EventLetter endpoint settings; session cookie kept for 30 days (`max_age`); personal links and the pages of open polls (`/o`) stay out of the request log; size limits for requests (uploads 12 MB, form fields of uploads 1 MB, JSON 8 MB) |
+| `lib/keila_web/endpoint.ex`, `config/runtime.exs`, `assets/js/app.js`, `lib/keila_web/templates/layout/app.html.heex` | Further addresses for the live connection with `URL_ADDITIONAL_ORIGINS` and a message when an address is refused (`KeilaWeb.AllowedOrigins`, `LiveOriginPlug`, `LiveOriginNotice`, `hooks/live-origin.js`) |
 | `lib/keila_web/helpers/auth_session/auth_session.ex` | The session token gets its lifetime from `KeilaWeb.AuthSession.Lifetime` |
 | `lib/keila_web/helpers/auth_session/auth_session_plug.ex` | Extends the session token while it is used; marks an expired session |
 | `lib/keila_web/helpers/auth_session/require_auth_plug.ex` | Notice "You were signed out" after an expired session; administrators go to the notes before the start until they are acknowledged (ADR 0033, one call) |

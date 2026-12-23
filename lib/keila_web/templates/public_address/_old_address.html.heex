@@ -1,0 +1,31 @@
+<div :if={is_boolean(@record.id_address)} class="flex flex-wrap items-center gap-3 mt-2">
+  <p class="text-sm">
+    <%= if @record.id_address do %>
+      {dgettext(
+        "eventletter",
+        "This address was created before the update. You can replace it with a new one."
+      )}
+    <% else %>
+      {dgettext("eventletter", "The old address is switched off.")}
+    <% end %>
+  </p>
+  <%= if @record.id_address do %>
+    <.link
+      href={"#{@path}?enabled=false"}
+      method="post"
+      class="button"
+      data-confirm={
+        dgettext(
+          "eventletter",
+          "The old address stops working, also in links you have shared, in newsletters and in embedded forms. Continue?"
+        )
+      }
+    >
+      {dgettext("eventletter", "Use a new address")}
+    </.link>
+  <% else %>
+    <.link href={"#{@path}?enabled=true"} method="post" class="button">
+      {dgettext("eventletter", "Allow the old address again")}
+    </.link>
+  <% end %>
+</div>

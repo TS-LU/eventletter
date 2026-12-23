@@ -15,14 +15,8 @@ defmodule Keila.Id do
 
       use Keila.Id, prefix: "u"
 
-  ## Deprecation Notice
-  Due to a bug in previous Keila versions, up to Keila 0.11.1, all generated
-  hash IDs were encoded with a fixed salt rather than a salt based on runtime
-  configuration.
-
-  All IDs generated after the bug was fixed are prefixed with "n". IDs using the
-  deprecated salt can still be decoded. This option will eventually be
-  removed.
+  All IDs are prefixed with "n". The form without this prefix, which Keila
+  used before 0.11.1, is not read.
   """
 
   defmacro __using__(opts \\ []) do
@@ -57,17 +51,6 @@ defmodule Keila.Id do
           end
         end
 
-        # Eventletter: the old form uses a salt that everybody knows. Only
-        # the types that exist in Keila have links in that form.
-        if @prefix not in Keila.Id.eventletter_prefixes() do
-          def decode(@prefix <> @separator <> hashid) do
-            case Hashids.decode(deprecated_hashid_config(), hashid) do
-              {:ok, [id]} -> {:ok, id}
-              _ -> :error
-            end
-          end
-        end
-
         def decode(_), do: :error
 
         @impl true
@@ -91,11 +74,6 @@ defmodule Keila.Id do
     end
   end
 
-  @doc false
-  # Eventletter: ID types that never had the old form
-  def eventletter_prefixes,
-    do: ~w(ev evr evs evt evn evf evm eva evp pll plo plp pln plv tr)
-
   def cached_hashid_config() do
     case Process.whereis(Keila.Id.Cache) do
       pid when is_pid(pid) -> Agent.get(pid, & &1)
@@ -111,17 +89,5 @@ defmodule Keila.Id do
     min_len = config |> Keyword.fetch!(:min_len)
 
     Hashids.new(alphabet: alphabet, salt: salt, min_len: min_len)
-  end
-
-  @deprecated_salt "bF4QzDjqV"
-  @deprecated_alphabet "abcdefghijkmnopqrstuvwxyz23456789ABCDEFGHJKLMNPQRSTUVWXYZ_"
-  @deprecated_min_len 8
-  @spec deprecated_hashid_config() :: Hashids.t()
-  def deprecated_hashid_config() do
-    Hashids.new(
-      alphabet: @deprecated_alphabet,
-      salt: @deprecated_salt,
-      min_len: @deprecated_min_len
-    )
   end
 end

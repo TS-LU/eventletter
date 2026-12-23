@@ -10,6 +10,29 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-23
+
+Installation on Proxmox VE with one command, guides for Synology and QNAP NAS, addresses with a random key for new public pages, a limit for public form submissions and further addresses for the interface. The update adds columns and needs no new setting; see [the upgrade notes](docs/upgrading.md#080). Based on Keila 0.40.2.
+
+### Added
+
+- The public pages of new forms, sent emails in the archive and event registrations have an address with a random key. Addresses shared before the update keep working and can be replaced per entry with a new one ([details](docs/public-addresses.md)).
+- The API returns the address of a form in `public_url`.
+- Installation on Proxmox VE with one command: a script creates a Debian 13 container, installs EventLetter with PostgreSQL and shows the address and the initial password ([guide](docs/installation-proxmox.md)).
+- Guides and a ready compose file for a Synology NAS (Container Manager) and a QNAP NAS (Container Station) with an Intel or AMD processor ([Synology](docs/installation-synology.md), [QNAP](docs/installation-qnap.md)). The steps have not been tested on such a device yet.
+- `URL_ADDITIONAL_ORIGINS` allows further addresses, such as an IP address or a name in a VPN, at which the editors, the contact import and adding a sender work ([configuration](docs/configuration.md#further-addresses)). The default stays as before: only the host name in `URL_HOST`.
+- Public forms accept 60 submissions per visitor and hour, behind a reverse proxy named in `TRUSTED_PROXIES`.
+- `MANAGED_SERVICE=true` for instances run for somebody else: the notes before the start then address the person who manages the instance and say what the provider takes care of. Off by default ([configuration](docs/configuration.md)).
+
+### Changed
+
+- A browser whose first language is Luxembourgish now gets the interface and the public pages in Luxembourgish, without choosing it first. A language set in the account or with `?lang=` still goes first.
+- Links with the short ids that Keila used before 0.11.1 are no longer accepted. This only concerns databases taken over from such a version ([upgrade notes](docs/upgrading.md#080)).
+
+### Fixed
+
+- A page opened at an address that is not allowed says so, instead of staying without reaction.
+
 ## [0.7.0] - 2026-12-23
 
 Open date polls for everybody with the link, events and polls as text in newsletters, an overview before sending, readable placeholders, sign-in with a passkey alone, a search in a project, a period after which the answers of a poll are deleted and the interface in Luxembourgish. The update adds tables and columns and needs no new setting; see [the upgrade notes](docs/upgrading.md#070). Based on Keila 0.40.2.

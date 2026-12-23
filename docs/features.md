@@ -474,11 +474,19 @@ These come unchanged from Keila.
 | Feature | Status |
 |---|---|
 | Docker image `ghcr.io/ts-lu/eventletter` with SBOM and provenance, built on release tags | Available |
+| Installation on Proxmox VE with one command (LXC with Docker Compose) | 0.8.0, Available |
+| Compose file and guides for a Synology or QNAP NAS (Intel or AMD; not tested on a device) | 0.8.0, Available |
 | EventLetter name and mark, source code link on every page, one page "Licence and notices" under "Account and info" with the copyright notices | Available |
 | Compose example with PostgreSQL, Mailpit override for test instances | Available |
 | Set up the first project, its responsible person and an SMTP sender from the command line | Available |
 | Guides: installation, configuration, Plesk, upgrading, backup, tips, troubleshooting | Available |
 | Theming: logo, colours, fonts and name per instance and per project | Available |
+| Further addresses for the interface, such as an IP address or a name in a VPN (`URL_ADDITIONAL_ORIGINS`), and a message at an address that is not allowed | 0.8.0, Available |
+| Addresses with a random key for new forms, archive pages and event registrations; earlier addresses keep working and can be replaced per entry ([details](public-addresses.md)) | 0.8.0, Available |
+| A limit of 60 public form submissions per visitor and hour, behind a trusted reverse proxy | 0.8.0, Available |
+| Luxembourgish for a browser that asks for it first | 0.8.0, Available |
+| The API returns the address of a form in `public_url` | 0.8.0, Available |
+| `MANAGED_SERVICE` for instances run for somebody else: the notes before the start address the person who manages the instance | 0.8.0, Available |
 | CI: compile, format and tests on every pull request; Docker build for pull requests that change how the image is built, after merges that change what goes into it, and for every tag | Available |
 | Monthly check for new Keila releases | Available |
 | Nextcloud integration (files, calendar, contacts, login) | Later, frozen, see [roadmap](roadmap.md#nextcloud-integration-later) |

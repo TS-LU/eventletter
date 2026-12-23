@@ -43,7 +43,7 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
 
   defp register(conn, event, params),
     do:
-      post(conn, Routes.public_registration_path(build_conn(), :new, event.id), %{
+      post(conn, Routes.public_registration_path(build_conn(), :new, event.public_key), %{
         "registration" => params
       })
 
@@ -106,7 +106,7 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
       refute Registrations.open?(event)
 
       assert conn
-             |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+             |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
              |> html_response(404)
     end
 
@@ -128,7 +128,7 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
     test "the box is shown, never pre-ticked", %{conn: conn, event: event} do
       html =
         conn
-        |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+        |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
         |> html_response(200)
 
       assert html =~ ~s(name="registration[art9_consent]")
@@ -164,7 +164,7 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
 
       html =
         conn
-        |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+        |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
         |> html_response(200)
 
       refute html =~ "art9_consent"
@@ -576,7 +576,7 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
 
       html =
         conn
-        |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+        |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
         |> html_response(200)
 
       assert html =~ "(optional)"
@@ -589,8 +589,8 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
       event = open!(project, event, %{"organisation_purposes" => ["political"]})
 
       pages = [
-        get(conn, Routes.public_registration_path(build_conn(), :new, event.id)),
-        get(conn, Routes.public_registration_path(build_conn(), :privacy, event.id))
+        get(conn, Routes.public_registration_path(build_conn(), :new, event.public_key)),
+        get(conn, Routes.public_registration_path(build_conn(), :privacy, event.public_key))
       ]
 
       for page <- pages do
@@ -621,7 +621,7 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
       link = ~s(href="https://github.com/TS-LU/eventletter/tree/v#{version}")
 
       assert conn
-             |> get(Routes.public_registration_path(build_conn(), :new, event.id))
+             |> get(Routes.public_registration_path(build_conn(), :new, event.public_key))
              |> html_response(200) =~ link
 
       register(conn, event, @ada)

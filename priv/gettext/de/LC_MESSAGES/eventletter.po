@@ -4340,3 +4340,33 @@ msgstr[1] "Dieses Projekt hat noch keine Frist, Namen und Antworten bleiben also
 #, elixir-autogen, elixir-format
 msgid "Option"
 msgstr "Option"
+
+#: lib/keila_web/live_origin_notice.ex
+#, elixir-autogen, elixir-format
+msgid "This page was opened at an address that is not set up for this installation, so parts of it do not work, for example the editors and the contact import. Open it at %{url}, or ask your administrator to allow this address with the setting URL_ADDITIONAL_ORIGINS."
+msgstr "Diese Seite wurde unter einer Adresse geöffnet, die für diese Installation nicht eingerichtet ist. Deshalb funktionieren Teile nicht, zum Beispiel die Editoren und der Kontaktimport. Öffnen Sie sie unter %{url} oder bitten Sie Ihre Administration, diese Adresse mit der Einstellung URL_ADDITIONAL_ORIGINS zuzulassen."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "This address was created before the update. You can replace it with a new one."
+msgstr "Diese Adresse stammt aus der Zeit vor dem Update. Du kannst sie durch eine neue ersetzen."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address is switched off."
+msgstr "Die alte Adresse ist abgeschaltet."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address stops working, also in links you have shared, in newsletters and in embedded forms. Continue?"
+msgstr "Die alte Adresse funktioniert dann nicht mehr, auch nicht in geteilten Links, in Newslettern und in eingebetteten Formularen. Fortfahren?"
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use a new address"
+msgstr "Neue Adresse verwenden"
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Allow the old address again"
+msgstr "Alte Adresse wieder zulassen"

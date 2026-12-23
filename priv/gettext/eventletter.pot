@@ -6818,3 +6818,33 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Source code"
 msgstr ""
+
+#: lib/keila_web/live_origin_notice.ex
+#, elixir-autogen, elixir-format
+msgid "This page was opened at an address that is not set up for this installation, so parts of it do not work, for example the editors and the contact import. Open it at %{url}, or ask your administrator to allow this address with the setting URL_ADDITIONAL_ORIGINS."
+msgstr ""
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "This address was created before the update. You can replace it with a new one."
+msgstr ""
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address is switched off."
+msgstr ""
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address stops working, also in links you have shared, in newsletters and in embedded forms. Continue?"
+msgstr ""
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use a new address"
+msgstr ""
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Allow the old address again"
+msgstr ""

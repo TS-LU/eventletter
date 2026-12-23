@@ -4,13 +4,59 @@ defmodule KeilaWeb.PublicFormControllerTest do
   alias Keila.Mailings
   @endpoint KeilaWeb.Endpoint
 
+  describe "limit per visitor" do
+    @describetag :public_form_controller
+
+    setup %{conn: conn} do
+      previous = Application.get_env(:keila, KeilaWeb.PublicFormController, [])
+
+      Application.put_env(:keila, KeilaWeb.PublicFormController, submits_per_visitor: {2, 60_000})
+
+      on_exit(fn ->
+        Application.put_env(:keila, KeilaWeb.PublicFormController, previous)
+      end)
+
+      {_conn, project} = with_login_and_project(conn)
+
+      form =
+        insert!(:contacts_form,
+          project_id: project.id,
+          settings: %{captcha_required: false, csrf_disabled: true}
+        )
+
+      %{path: Routes.public_form_path(build_conn(), :submit, form.public_key)}
+    end
+
+    test "stops further forms of the same visitor only", %{path: path} do
+      submit = fn address, email ->
+        build_conn()
+        |> put_req_header("x-forwarded-for", address)
+        |> post(path, %{"contact" => %{"email" => email}})
+      end
+
+      assert submit.("192.0.2.1", "a@example.org").status == 200
+      assert submit.("192.0.2.1", "b@example.org").status == 200
+      conn = submit.("192.0.2.1", "c@example.org")
+      assert html_response(conn, 429) =~ "Too many requests"
+      refute Keila.Repo.get_by(Contacts.Contact, email: "c@example.org")
+      assert submit.("192.0.2.2", "d@example.org").status == 200
+    end
+
+    test "does not apply while the address is unknown", %{path: path} do
+      for n <- 1..4 do
+        conn = post(build_conn(), path, %{"contact" => %{"email" => "n#{n}@example.org"}})
+        assert conn.status == 200
+      end
+    end
+  end
+
   describe "GET /forms/:id" do
     @describetag :public_form_controller
     test "displays configured form", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       {:ok, form} = Contacts.create_empty_form(project.id)
 
-      conn = get(conn, Routes.public_form_path(conn, :show, form.id))
+      conn = get(conn, Routes.public_form_path(conn, :show, form.public_key))
       assert html_response(conn, 200) =~ ~r{#{form.name}\s*</h1>}
     end
 
@@ -30,7 +76,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
       conn =
         get(
           conn,
-          Routes.public_form_path(conn, :show, form.id) <>
+          Routes.public_form_path(conn, :show, form.public_key) <>
             "?email=test@example.com&data[foo]=bar"
         )
 
@@ -52,7 +98,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
           }
         )
 
-      conn = get(conn, Routes.public_form_path(conn, :show, form.id))
+      conn = get(conn, Routes.public_form_path(conn, :show, form.public_key))
       response = html_response(conn, 200)
       assert response =~ ~s{<a>x</a><a href="https://example.com">Privacy</a>}
       refute response =~ "evil()"
@@ -65,7 +111,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
       {conn, project} = with_login_and_project(conn)
       form = insert!(:contacts_form, project_id: project.id, settings: %{captcha_required: false})
       params = params(:contact, project_id: project.id)
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: params)
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: params)
       assert html_response(conn, 200) =~ ~r{Thank you}
       assert [contact] = Contacts.get_project_contacts(project.id)
       assert contact.email == params["email"]
@@ -86,7 +132,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
         )
 
       params = params(:contact, project_id: project.id, email: existing_contact.email)
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: params)
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: params)
       assert html_response(conn, 200) =~ ~r{Thank you}
       assert [contact] = Contacts.get_project_contacts(project.id)
       assert contact.id == existing_contact.id
@@ -102,7 +148,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
       params = params(:contact, project_id: project.id)
 
       conn =
-        post(conn, Routes.public_form_path(conn, :show, form.id),
+        post(conn, Routes.public_form_path(conn, :show, form.public_key),
           contact: params,
           h: %{foo: "bar"}
         )
@@ -114,7 +160,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
     test "Requires Captcha and validates fields", %{conn: conn} do
       {conn, project} = with_login_and_project(conn)
       form = insert!(:contacts_form, project_id: project.id, settings: %{captcha_required: true})
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: %{})
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: %{})
       assert html_response(conn, 400) =~ ~r{Please complete the captcha}
       assert html_response(conn, 400) =~ ~r{can&#39;t be blank}
       assert [] == Contacts.get_project_contacts(project.id)
@@ -130,7 +176,7 @@ defmodule KeilaWeb.PublicFormControllerTest do
         )
 
       params = params(:contact, project_id: project.id)
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: params)
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: params)
       assert redirected_to(conn, 302) == "https://example.com"
     end
   end

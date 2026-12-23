@@ -75,8 +75,14 @@
         type="text"
         readonly
         class="text-black w-full max-w-2xl"
-        value={Routes.public_registration_url(@conn, :new, @event.id)}
+        value={Routes.public_registration_url(@conn, :new, Keila.PublicAddress.segment(@event))}
       />
+      <%= if KeilaWeb.EventletterPermissions.may?(@conn, :manage) do %>
+        {KeilaWeb.PublicAddressView.render("_old_address.html",
+          record: @event,
+          path: Routes.public_address_path(@conn, :event, @event.project_id, @event.id)
+        )}
+      <% end %>
     <% true -> %>
       <p class="text-gray-300">{dgettext("eventletter", "The registration is closed.")}</p>
   <% end %>

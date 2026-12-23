@@ -15,7 +15,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
-| `EVENTLETTER_VERSION` | Image tag to run, for example `0.7.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.8.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
 | `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
 | `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
 | `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |
@@ -45,6 +45,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `URL_SCHEMA` | `https` on port 443 | `http` or `https` |
 | `URL_PORT` | `443` for https | Public port |
 | `URL_PATH` | `/` | Path if EventLetter runs in a sub-path |
+| `URL_ADDITIONAL_ORIGINS` | empty | *EventLetter.* Further [addresses](#further-addresses) at which the interface may be opened, comma-separated |
 | `PORT` | `4000` | Port inside the container |
 | `DISABLE_REGISTRATION` | `false` | Set to `true` so that only the administrator can create users |
 | `DISABLE_UPDATE_CHECK` | `false` | *EventLetter.* Once a day the server asks `api.github.com` for the releases of EventLetter, so that administrators see when a newer version is out. GitHub sees the IP address of the server with this request; no data of the instance is sent, and browsers of users are not involved. `true` turns the check off |
@@ -58,16 +59,41 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `HEALTH_ENDPOINTS` | `all` | *EventLetter.* Which of `/health/live` and `/health/ready` answer without a key: `all`, `live` or `off` ([admin-api.md](admin-api.md#health)) |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |
 | `SOURCE_CODE_URL` | Tag of the running version in the EventLetter repository | *EventLetter.* Source code link in the footer and on the public pages. Set it to your own repository if you run a modified version (AGPL-3.0) |
+| `MANAGED_SERVICE` | `false` | *EventLetter.* `true` where you run the instance for somebody else, for example as a hosting provider. The notes before the start then address the person who manages the instance and say what the provider takes care of. The texts refer to a data processing agreement, to daily backups and to updates by the provider, so use it only where that is true. Switching it on shows these notes once, also where the other notes were already acknowledged |
 | `TERMS_FILE` | not set | *EventLetter.* Path of a Markdown file with your own terms of use. If it exists, the registration of an account shows the text in a scroll area and asks for the acknowledgement; the time and the version are recorded. Without the file there is no such step. See [Operator duties](operator-duties.md) |
 | `BACKUP_KEEP_DAYS` | `7` | *EventLetter.* Days your backups are kept. Use the value of your backup script; the privacy notices of the open registration and of open date polls name it as the time after which deleted data are gone from the backups |
 | `BACKUP_DOWNLOAD_DIR` | set in the compose file | *EventLetter.* Folder of the encrypted copy of the latest backup, as the application sees it. Administrators can download it when [the backup script makes one](backup.md#download-in-the-browser) |
 | `USER_CONTENT_DIR` | `./uploads` | Upload directory, must be on a volume |
 | `USER_CONTENT_BASE_URL` | none | Public URL under which another web server serves `USER_CONTENT_DIR`. When set, EventLetter no longer serves the files itself |
-| `HASHID_SALT` | derived from `SECRET_KEY_BASE` | Salt for the short public ids in links. Set it once and never change it, or existing links stop working |
+| `HASHID_SALT` | a built-in value | Salt for the short ids in links. A new installation can set its own random value before the first start. Never change it, and never add it to an installation that is in use: existing links stop working. `deploy/compose.yaml` and `deploy/compose.nas.yaml` do not pass it on; add it to the `environment` section of your Compose file |
 | `LOG_LEVEL` | `info` | `debug`, `info` or `error`. At `error` the log misses the deleted answers of [open date polls](backup.md#open-date-polls-after-a-restore) |
 | `DISABLE_TZDATA_UPDATES` | `false` | Set to `true` on servers without internet access; time zone data is then not updated at runtime |
 
 Recommended for clubs and associations: `DISABLE_REGISTRATION=true`.
+
+## Further addresses
+
+The editors, the contact import and adding a sender use a live connection. It is
+accepted only if the page was opened at the host name in `URL_HOST`. Opened at
+an IP address or a second name, for example in a VPN, these pages do not work
+and a message says so.
+
+List such addresses in `URL_ADDITIONAL_ORIGINS`, separated by commas:
+
+```
+URL_ADDITIONAL_ORIGINS=http://192.168.1.20:4000,http://box.tailnet-name.ts.net:4000
+```
+
+Each entry is scheme, host and, if it is not the standard one, port, exactly as
+in the address bar. Paths and wildcards are refused, and an invalid entry stops
+the start with a message. Restart EventLetter after a change. List only names
+you control.
+
+- With `URL_SCHEMA=https` the further addresses must use `https` too, because
+  the sign-in cookie is only sent over encrypted connections.
+- Links in emails, public pages and uploaded pictures keep using `URL_HOST`.
+- Passkeys are tied to `URL_HOST` and do not work at another address. Sign in
+  there with password and, if set up, the code of your authenticator app.
 
 ## System email (SMTP)
 
@@ -141,7 +167,7 @@ on your instance, configure a captcha.
 
 | Variable | Default | Description |
 |---|---|---|
-| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses or ranges (`172.16.0.0/12`) of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address (with IPv6 per /64 network); otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. Open [date polls](polls.md#open-date-polls) limit the requests per visitor only for requests from these addresses; otherwise only per poll. See [two-factor.md](two-factor.md) |
+| `TRUSTED_PROXIES` | `127.0.0.1,::1` | *EventLetter.* Comma-separated addresses or ranges (`172.16.0.0/12`) of reverse proxies whose `X-Forwarded-For` header is trusted. Only for requests from these addresses the brake for wrong passwords also counts per IP address (with IPv6 per /64 network); otherwise it counts per email address only. Add the address the proxy has as seen from the app, for example the Docker gateway. Open [date polls](polls.md#open-date-polls) limit the requests per visitor only for requests from these addresses; otherwise only per poll. A visitor can also send 60 public forms per hour, counted only for requests from these addresses. See [two-factor.md](two-factor.md) |
 | `SES_SNS_TOPIC_ARNS` | empty | *EventLetter.* Comma-separated ARNs of the Amazon SNS topics that may report bounces and complaints of Amazon SES. Empty accepts every validly signed topic, also one of another AWS account. Set it when you use SES |
 | `SESSION_DAYS` | `14` | *EventLetter.* Days a session lasts with the box "Stay signed in on this device" (checked by default). Without the box a session lasts one day. A session is extended when less than half of its time is left, so it ends only after this time without use. From 1 to 30 |
 | `SESSION_MAX_DAYS` | `30` | *EventLetter.* Days after sign-in when every session ends, used or not. From 1 to 30, the lifetime of the session cookie |

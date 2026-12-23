@@ -48,6 +48,9 @@ defmodule KeilaWeb.Endpoint do
     event_prefix: [:phoenix, :endpoint],
     log: {__MODULE__, :request_log_level, []}
 
+  # Eventletter: why the live connection was refused (URL_ADDITIONAL_ORIGINS)
+  plug KeilaWeb.LiveOriginPlug
+
   # Eventletter: requests to the instance interface stay small (ADR 0036)
   @instance_api_parsers Plug.Parsers.init(
                           parsers: [

@@ -17,7 +17,7 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
       form = insert_doi_form(project.id)
 
       params = params(:contact) |> Map.delete(:project_id)
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: params)
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: params)
       assert html_response(conn, 200) =~ ~r{Please confirm your email}
       assert [] = Contacts.get_project_contacts(project.id)
       assert form_params = Repo.one(Contacts.FormParams)
@@ -37,7 +37,7 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
       form = insert_doi_form(project.id)
 
       params = params(:contact, email: contact.email)
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: params)
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: params)
 
       assert html_response(conn, 200) =~ ~r{Please confirm your email}
       assert contact == Contacts.get_contact(contact.id)
@@ -55,7 +55,7 @@ defmodule KeilaWeb.PublicFormControllerDoubleOptInTest do
       form = insert_doi_form(project.id, %{double_opt_in_url: "https://example.com"})
 
       params = params(:contact) |> Map.delete(:project_id)
-      conn = post(conn, Routes.public_form_path(conn, :show, form.id), contact: params)
+      conn = post(conn, Routes.public_form_path(conn, :show, form.public_key), contact: params)
       assert redirected_to(conn, 302) == form.settings.double_opt_in_url
     end
   end

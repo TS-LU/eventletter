@@ -797,7 +797,7 @@
               class="w-full bg-gray-900"
               readonly
               x-ref="form-link"
-              value={Routes.public_form_url(@socket, :show, @form.id)}
+              value={Routes.public_form_url(@socket, :show, Keila.PublicAddress.segment(@form))}
             />
             <button
               type="button"
@@ -807,6 +807,10 @@
               {gettext("Copy")}
             </button>
           </div>
+          {KeilaWeb.PublicAddressView.render("_old_address.html",
+            record: @form,
+            path: Routes.public_address_path(@socket, :form, @form.project_id, @form.id)
+          )}
         </div>
 
         <%= inputs_for(f, :settings, [skip_hidden: true], fn fs -> %>

@@ -308,8 +308,9 @@ if config_env() == :prod do
     case System.get_env("HASHID_SALT") do
       empty when empty in [nil, ""] ->
         Logger.warning("""
-        You have not configured a Hashid salt. Defaulting to
-        :crypto.hash(:sha256, SECRET_KEY_BASE <> "hashid_salt") |> Base.url_encode64()
+        HASHID_SALT is not set, so the built-in value is used. Set your own only
+        before the first start of a new installation: changing or adding it later
+        breaks the links that are already in use.
         """)
 
         :crypto.hash(:sha256, secret_key_base <> "hashid_salt") |> Base.url_encode64()
@@ -357,6 +358,20 @@ if config_env() == :prod do
     - URL_SCHEMA (defaults to "https" for port 443, otherwise to "http")
     - URL_PATH (defaults to "/")
     """)
+  end
+
+  # Eventletter: further addresses for the live parts of the interface
+  additional_origins = System.get_env("URL_ADDITIONAL_ORIGINS")
+
+  if check_origin = KeilaWeb.AllowedOrigins.check_origin(url_host, additional_origins) do
+    config(:keila, KeilaWeb.Endpoint, check_origin: check_origin)
+
+    if url_schema == "https" and Enum.any?(check_origin, &String.starts_with?(&1, "http://")) do
+      Logger.warning("""
+      URL_ADDITIONAL_ORIGINS contains an http address while URL_SCHEMA is https.
+      The session cookie is only sent over https, so nobody can sign in there.
+      """)
+    end
   end
 
   # File Storage
@@ -573,6 +588,11 @@ if config_env() == :prod do
   # Terms of use of the operator, shown at the registration of an account
   # (ADR 0033). A Markdown file; without it there is no such step.
   config :keila, Keila.Notices, terms_file: System.get_env("TERMS_FILE")
+
+  # Set where somebody else runs the instance for its customer. The notes before
+  # the start then address the person who manages the instance, not an operator.
+  config :keila, Keila.Notices,
+    managed: System.get_env("MANAGED_SERVICE") in ["1", "true", "TRUE"]
 
   # Message body retention
   message_retention_days =

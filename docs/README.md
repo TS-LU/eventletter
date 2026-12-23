@@ -17,6 +17,9 @@ One guide per reader, in English, [Deutsch](manuals/de/installationshandbuch.md)
 
 - [Installation](installation.md): run EventLetter with Docker Compose
 - [Installation with Plesk](installation-plesk.md): the same on a server that Plesk manages
+- [Installation on Proxmox VE](installation-proxmox.md): one command creates a container
+- [Installation on a Synology NAS](installation-synology.md): with Container Manager
+- [Installation on a QNAP NAS](installation-qnap.md): with Container Station
 - [Configuration](configuration.md): environment variables, email sending, sender domain
 - [Upgrading](upgrading.md): update to a new version and roll back
 - [Backup and restore](backup.md)

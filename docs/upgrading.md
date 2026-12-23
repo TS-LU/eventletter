@@ -20,6 +20,41 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.8.0
+
+The update adds two columns to forms, emails and events. Forms, emails and
+events that already exist keep their public address; new ones get an address
+with a random key ([public addresses](public-addresses.md)). If a program of
+yours builds form addresses from the ID, use `public_url` of the API for new
+forms; the addresses of new emails and events are copied from the interface.
+After going back to 0.7.0, the database needs no rollback, but new addresses
+with a random key do not open, and old addresses that were switched off open
+again. Forms, emails and events created while on 0.7.0 are not marked as
+earlier ones: after updating again, the address with their ID does not open, so
+share their new address.
+
+No setting has to be changed. To allow further
+[addresses](configuration.md#further-addresses), copy the new line
+`URL_ADDITIONAL_ORIGINS` from `deploy/compose.yaml` into your own Compose file
+and set the variable in `.env`.
+
+If you run instances for somebody else, `MANAGED_SERVICE=true` is new
+([configuration](configuration.md)); with your own Compose file, copy the line
+from `deploy/compose.yaml` as well. Without it nothing changes.
+
+Visitors and users without a language in their account whose browser asks for
+Luxembourgish first now see Luxembourgish instead of German or French.
+
+- **Databases taken over from Keila older than 0.11.1:** links with the short
+  ids of that time, which have no `n` at the start, are no longer accepted.
+  That includes form addresses, archive pages and unsubscribe links in emails
+  sent back then. All other installations are not affected.
+- Keep `HASHID_SALT` as it is. If you never set it, do not add it now, or
+  existing links stop working ([configuration](configuration.md)).
+- Behind a reverse proxy with `TRUSTED_PROXIES` set, a visitor can send 60
+  public forms per hour. A server of yours that posts to `/forms/…` for many
+  people should use the API instead.
+
 ### 0.7.0
 
 No setting has to be changed. The update adds tables, columns and indexes and

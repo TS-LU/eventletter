@@ -138,6 +138,25 @@ defmodule KeilaWeb.NoticeControllerTest do
       refute Notices.install_notice("en").hash == Notices.install_notice("de").hash
     end
 
+    test "a managed instance shows its own notes and asks once more", %{admin_conn: conn} do
+      own = Notices.install_notice("en")
+      post(conn, "/admin/notice", %{"acknowledged" => "true", "hash" => own.hash})
+      refute Notices.install_pending?()
+
+      Application.put_env(:keila, Notices, install_notice: true, managed: true)
+
+      assert Notices.install_pending?()
+      assert Notices.install_notice("en").html =~ "This instance is run for you"
+      assert Notices.install_notice("de").html =~ "Diese Instanz wird für Sie betrieben"
+      assert Notices.install_notice("fr").html =~ "Cette instance est exploitée pour vous"
+      assert Notices.install_notice("lb").html =~ "Dës Installatioun gëtt fir Iech bedriwwen"
+      refute Notices.install_notice("de").html =~ "Sie betreiben diese Instanz"
+
+      html = conn |> get("/admin/notice") |> html_response(200)
+      assert html =~ "What the provider takes care of"
+      refute html =~ "You run this instance"
+    end
+
     test "the demo instance has no notice" do
       System.put_env("DEMO_MODE", "true")
       on_exit(fn -> System.delete_env("DEMO_MODE") end)

@@ -64,14 +64,14 @@ defmodule KeilaWeb.LuxembourgishTest do
       assert get_session(conn, :locale) == "lb"
     end
 
-    test "a browser with Luxembourgish first gets German", %{conn: conn} do
+    test "a browser with Luxembourgish first gets Luxembourgish", %{conn: conn} do
       html =
         conn
         |> put_req_header("accept-language", "lb-LU,de;q=0.8")
         |> get(Routes.auth_path(conn, :login))
         |> html_response(200)
 
-      assert html =~ ~s(<html lang="de")
+      assert html =~ ~s(<html lang="lb")
     end
   end
 

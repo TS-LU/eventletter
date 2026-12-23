@@ -31,8 +31,13 @@ defmodule KeilaWeb.PutLocalePlugTest do
     assert locale_for("de,en;q=0.5") == "de"
   end
 
-  test "Luxembourgish is chosen on purpose, not by the browser" do
-    # With ?lang=lb
+  test "a browser that asks for Luxembourgish gets it" do
+    assert locale_for("lb") == "lb"
+    assert locale_for("lb-LU,de;q=0.8,fr;q=0.5") == "lb"
+    assert locale_for("de,lb;q=0.8") == "de"
+  end
+
+  test "?lang=lb chooses Luxembourgish" do
     Gettext.put_locale("en")
 
     build_conn(:get, "/?lang=lb")
@@ -41,11 +46,6 @@ defmodule KeilaWeb.PutLocalePlugTest do
     |> KeilaWeb.PutLocalePlug.call([])
 
     assert Gettext.get_locale() == "lb"
-
-    # A browser that asks for Luxembourgish first gets the next language
-    assert locale_for("lb-LU,de;q=0.8,fr;q=0.5") == "de"
-    assert locale_for("lb,fr;q=0.5") == "fr"
-    assert locale_for("lb") == "en"
   end
 
   test "the account setting can be Luxembourgish" do

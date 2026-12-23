@@ -93,7 +93,8 @@ defmodule KeilaWeb.PublicRegistrationController do
   end
 
   defp with_open_event(conn, id, fun) do
-    with %{} = event <- Events.get_event(id),
+    with event_id when not is_nil(event_id) <- Keila.PublicAddress.resolve(Events.Event, id),
+         %{} = event <- Events.get_event(event_id),
          true <- Registrations.open?(event) do
       put_event_locale(event)
       fun.(conn, event)

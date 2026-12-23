@@ -78,7 +78,7 @@
   </p>
   <p>
     <a
-      href={Routes.public_registration_path(@conn, :new, @event.id)}
+      href={Routes.public_registration_path(@conn, :new, Keila.PublicAddress.segment(@event))}
       class="underline inline-flex items-center min-h-[2.75rem]"
     >
       {dgettext("events", "Back to the registration")}

@@ -33,7 +33,7 @@ defmodule KeilaWeb.PublicFormExistingContactTest do
 
   test "a submission fills only empty fields", %{conn: conn, contact: contact, form: form} do
     conn =
-      post(conn, "/forms/#{form.id}", %{
+      post(conn, "/forms/#{form.public_key}", %{
         "contact" => %{
           "email" => contact.email,
           "first_name" => "Changed",
@@ -56,13 +56,13 @@ defmodule KeilaWeb.PublicFormExistingContactTest do
   } do
     Keila.Contacts.update_contact_status(contact.id, :unsubscribed)
 
-    post(conn, "/forms/#{form.id}", %{"contact" => %{"email" => contact.email}})
+    post(conn, "/forms/#{form.public_key}", %{"contact" => %{"email" => contact.email}})
 
     assert Keila.Repo.reload!(contact).status == :unsubscribed
   end
 
   test "the redirect does not reveal stored values", %{conn: conn, contact: contact, form: form} do
-    conn = post(conn, "/forms/#{form.id}", %{"contact" => %{"email" => contact.email}})
+    conn = post(conn, "/forms/#{form.public_key}", %{"contact" => %{"email" => contact.email}})
 
     refute redirected_to(conn) =~ "Original"
   end

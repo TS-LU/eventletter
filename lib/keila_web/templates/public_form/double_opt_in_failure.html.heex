@@ -13,8 +13,12 @@
   <p>
     {gettext("Please submit the form again to receive a new confirmation link.")}
   </p>
-  <p>
-    <a href={Routes.public_form_path(@conn, :show, @form.id)} class="button">
+  <%!-- Not after the old address was switched off: the link would show the new one --%>
+  <p :if={@form.id_address != false}>
+    <a
+      href={Routes.public_form_path(@conn, :show, Keila.PublicAddress.segment(@form))}
+      class="button"
+    >
       {gettext("Back to form")}
     </a>
   </p>

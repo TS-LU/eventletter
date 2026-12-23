@@ -7,6 +7,12 @@ defmodule KeilaWeb.Api.Schemas.Form do
       description: "Form ID",
       example: "frm_12345"
     },
+    public_url: %{
+      type: :string,
+      readOnly: true,
+      description:
+        "Address of the public page of the form. Use it instead of building one from the ID."
+    },
     name: %{
       type: :string,
       example: "My Form"

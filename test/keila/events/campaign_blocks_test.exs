@@ -68,7 +68,7 @@ defmodule Keila.Events.CampaignBlocksTest do
     test "leads to the registration while it is open", %{project: project} do
       event = public_event!(project, %{"external_url" => "https://example.org"})
       assert {:register, url} = CampaignBlocks.button(event)
-      assert url =~ "/register/#{event.id}"
+      assert url =~ "/register/#{event.public_key}"
     end
 
     test "leads to the link of the event otherwise", %{project: project} do
@@ -247,7 +247,7 @@ defmodule Keila.Events.CampaignBlocksTest do
               "Meeting point: At the bridge",
               "local time in Luxembourg",
               "Register",
-              "/register/#{event.id}"
+              "/register/#{event.public_key}"
             ] do
           assert text =~ part, "#{type} without #{part}"
         end
@@ -265,7 +265,8 @@ defmodule Keila.Events.CampaignBlocksTest do
       for {_type, text} <- all_text(event) do
         refute text =~ "meet.example.org"
         refute text =~ "4711-X"
-        refute text =~ "37"
+        # the random key in the link may hold these digits
+        refute String.replace(to_string(inspect(text)), event.public_key, "") =~ "37"
       end
     end
 

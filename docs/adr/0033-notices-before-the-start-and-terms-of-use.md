@@ -48,6 +48,9 @@ their own for the accounts of that service.
   other languages fall back to English. The privacy
   statements in the notes are not legal advice, and
   nothing says that an instance complies with the GDPR.
+- **Managed instances.** Where somebody else runs the instance, `MANAGED_SERVICE`
+  selects the files `install_managed.*.md`, which address the person who manages
+  it and name what the provider takes care of. They have a version of their own.
 
 ## Consequences
 

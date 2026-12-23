@@ -93,7 +93,7 @@ defmodule KeilaWeb.ArchiveFiles do
     KeilaWeb.Router.Helpers.archive_file_url(
       KeilaWeb.Endpoint,
       :show,
-      campaign.id,
+      Keila.PublicAddress.segment(campaign),
       file.id,
       CampaignAttachments.archive_token(file.id)
     )

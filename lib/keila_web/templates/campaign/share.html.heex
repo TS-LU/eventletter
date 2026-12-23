@@ -45,7 +45,7 @@
             class="w-full bg-gray-800"
             readonly
             x-ref="campaign-link"
-            value={Keila.Mailings.get_public_campaign_link(@campaign.id)}
+            value={Keila.Mailings.get_public_campaign_link(@campaign)}
           />
           <button
             type="button"
@@ -55,6 +55,10 @@
             {gettext("Copy")}
           </button>
         </div>
+        {KeilaWeb.PublicAddressView.render("_old_address.html",
+          record: @campaign,
+          path: Routes.public_address_path(@conn, :campaign, @campaign.project_id, @campaign.id)
+        )}
 
         <br />
 

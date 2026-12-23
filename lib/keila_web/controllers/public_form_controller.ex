@@ -8,6 +8,7 @@ defmodule KeilaWeb.PublicFormController do
   import Keila.Mailings.Renderer.LiquidRenderer, only: [render_liquid: 2, process_assigns: 1]
 
   plug :fetch when action in [:show, :submit]
+  plug :check_signature when action in [:double_opt_in, :cancel_double_opt_in]
   plug :fetch_form_params when action in [:double_opt_in, :cancel_double_opt_in]
 
   plug :maybe_put_protect_from_forgery
@@ -21,6 +22,8 @@ defmodule KeilaWeb.PublicFormController do
     render_form(conn, changeset, form)
   end
 
+  # Eventletter: a visitor can send a limited number of forms per hour
+  plug :rate_limit when action == :submit
   plug :check_honeypot when action == :submit
   @spec submit(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def submit(conn, params) do
@@ -219,7 +222,8 @@ defmodule KeilaWeb.PublicFormController do
       |> assign(:form, form)
       |> render("double_opt_in_cancelled.html")
     else
-      conn |> redirect(to: Routes.public_form_path(conn, :show, form.id))
+      conn
+      |> redirect(to: Routes.public_form_path(conn, :show, Keila.PublicAddress.segment(form)))
     end
   end
 
@@ -275,15 +279,27 @@ defmodule KeilaWeb.PublicFormController do
   end
 
   defp fetch(conn, _) do
-    form_id = conn.path_params["id"]
+    # Eventletter: by the key or the old address, see `Keila.PublicAddress`
+    form_id = Keila.PublicAddress.resolve(Contacts.Form, conn.path_params["id"])
 
-    case Contacts.get_form(form_id) do
+    case form_id && Contacts.get_form(form_id) do
       nil ->
         raise KeilaWeb.NotFoundError
 
       form ->
         assign(conn, :form, form)
     end
+  end
+
+  # Eventletter: without a valid signature these pages open only for forms that
+  # may be opened by their id. A used or expired link still has a valid one.
+  defp check_signature(conn, _) do
+    %{"form_id" => form_id, "form_params_id" => params_id, "hmac" => hmac} = conn.path_params
+
+    if Contacts.valid_double_opt_in_hmac?(hmac, form_id, params_id) or
+         Keila.PublicAddress.resolve(Contacts.Form, form_id) != nil,
+       do: conn,
+       else: raise(KeilaWeb.NotFoundError)
   end
 
   defp fetch_form_params(conn, _) do
@@ -309,6 +325,48 @@ defmodule KeilaWeb.PublicFormController do
       conn
     else
       protect_from_forgery(conn)
+    end
+  end
+
+  @submits_per_visitor {60, :timer.hours(1)}
+
+  # Only with a known address (`TRUSTED_PROXIES`): otherwise all visitors would
+  # share the address of the proxy.
+  defp rate_limit(conn, _) do
+    {limit, window} =
+      :keila
+      |> Application.get_env(__MODULE__, [])
+      |> Keyword.get(:submits_per_visitor, @submits_per_visitor)
+
+    case KeilaWeb.LoginBrake.client_ip(conn) do
+      nil ->
+        warn_unknown_address()
+        conn
+
+      ip ->
+        bucket = "public-form:" <> KeilaWeb.LoginBrake.network(ip)
+
+        case ExRated.check_rate(bucket, window, limit) do
+          {:ok, _} ->
+            conn
+
+          {:error, _} ->
+            conn
+            |> put_status(429)
+            |> put_meta(:title, conn.assigns.form.name)
+            |> assign(:mode, :full)
+            |> render("rate_limited.html")
+            |> halt()
+        end
+    end
+  end
+
+  # At most once an hour.
+  defp warn_unknown_address do
+    if match?({:ok, _}, ExRated.check_rate("public-form-no-ip", :timer.hours(1), 1)) do
+      Logger.warning(
+        "Public forms cannot limit per visitor: the address is unknown. Set TRUSTED_PROXIES."
+      )
     end
   end
 

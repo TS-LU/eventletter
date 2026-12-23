@@ -129,7 +129,7 @@ defmodule KeilaWeb.ThemeControllerTest do
     form =
       insert!(:contacts_form, project_id: project.id, settings: %{captcha_required: false})
 
-    body = html_response(get(build_conn(), "/forms/#{form.id}"), 200)
+    body = html_response(get(build_conn(), "/forms/#{form.public_key}"), 200)
     assert body =~ "--accent-500: 51 102 204"
     assert body =~ ~s(<img src="/theme/projects/#{project.id}/logo)
   end

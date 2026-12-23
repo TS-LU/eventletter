@@ -51,7 +51,7 @@ defmodule KeilaWeb.PublicFormView do
 
     form_for(
       changeset,
-      Routes.public_form_url(KeilaWeb.Endpoint, :submit, form.id),
+      Routes.public_form_url(KeilaWeb.Endpoint, :submit, Keila.PublicAddress.segment(form)),
       form_opts,
       fn f ->
         [

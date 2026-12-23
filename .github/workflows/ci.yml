@@ -41,6 +41,8 @@ jobs:
         run: node assets/js/editor/footer.test.mjs
       - name: Test the backup script
         run: ops/backup.test.sh
+      - name: Test the Proxmox installer
+        run: deploy/proxmox/test.sh
       # The image is built for tags (the release gate), for pull requests that
       # change how it is built, and after a merge to main that changed what
       # goes into it. Other changes to config/ and assets/ are built once on

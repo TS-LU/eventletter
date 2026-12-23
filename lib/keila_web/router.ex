@@ -230,6 +230,10 @@ defmodule KeilaWeb.Router do
     get "/projects/:project_id/forms", FormController, :index
     get "/projects/:project_id/forms/new", FormController, :new
     get "/projects/:project_id/forms/:id", FormController, :edit
+    # Eventletter: switch the old public address off and on
+    post "/projects/:project_id/forms/:id/address", PublicAddressController, :form
+    post "/projects/:project_id/campaigns/:id/address", PublicAddressController, :campaign
+    post "/projects/:project_id/events/:id/address", PublicAddressController, :event
     delete "/projects/:project_id/forms", FormController, :delete
 
     get "/projects/:project_id/templates", TemplateController, :index

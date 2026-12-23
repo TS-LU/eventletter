@@ -379,14 +379,9 @@ defmodule KeilaWeb.ProjectRolesTest do
       assert status(conn, :post, path, %{"reply" => "decline"}) == 302
     end
 
-    test "a layout of a form email counts as in use, however its ID is written", context do
+    test "a layout of a form email counts as in use", context do
       %{project: project} = context
       template = insert!(:template, project_id: project.id)
-      {:ok, number} = Keila.Templates.Template.Id.decode(to_string(template.id))
-
-      old =
-        "tpl_" <> Hashids.encode(Keila.Id.deprecated_hashid_config(), number)
-
       {:ok, form} = Keila.Contacts.create_empty_form(project.id)
 
       form
@@ -400,9 +395,7 @@ defmodule KeilaWeb.ProjectRolesTest do
       })
       |> Keila.Repo.update!()
 
-      for id <- [to_string(template.id), old] do
-        assert KeilaWeb.EventletterPermissions.template_in_use?(project.id, id)
-      end
+      assert KeilaWeb.EventletterPermissions.template_in_use?(project.id, to_string(template.id))
     end
 
     test "only a responsible member deletes a poll", %{conn: conn, project: project} = context do

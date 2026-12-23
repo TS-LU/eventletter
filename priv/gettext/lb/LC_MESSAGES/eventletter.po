@@ -4392,3 +4392,33 @@ msgstr "Fir wat ass d’Lëscht?"
 #, elixir-autogen, elixir-format
 msgid "Yes"
 msgstr "Jo"
+
+#: lib/keila_web/live_origin_notice.ex
+#, elixir-autogen, elixir-format
+msgid "This page was opened at an address that is not set up for this installation, so parts of it do not work, for example the editors and the contact import. Open it at %{url}, or ask your administrator to allow this address with the setting URL_ADDITIONAL_ORIGINS."
+msgstr "Dës Säit gouf ënner enger Adress opgemaach, déi fir dës Installatioun net ageriicht ass. Dofir funktionéieren Deeler dovun net, zum Beispill d’Editoren an den Import vu Kontakter. Maacht se ënner %{url} op oder frot Ären Administrateur, dës Adress mat der Astellung URL_ADDITIONAL_ORIGINS zouzeloossen."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "This address was created before the update. You can replace it with a new one."
+msgstr "Dës Adress staamt aus der Zäit virum Update. Dir kënnt se duerch eng nei ersetzen."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address is switched off."
+msgstr "Déi al Adress ass ausgeschalt."
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "The old address stops working, also in links you have shared, in newsletters and in embedded forms. Continue?"
+msgstr "Déi al Adress funktionéiert dann net méi, och net a Linken, déi Dir gedeelt hutt, an Newsletteren an an agebettene Formulairen. Weiderfueren?"
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use a new address"
+msgstr "Nei Adress benotzen"
+
+#: lib/keila_web/templates/public_address/_old_address.html.heex
+#, elixir-autogen, elixir-format
+msgid "Allow the old address again"
+msgstr "Déi al Adress erëm erlaben"

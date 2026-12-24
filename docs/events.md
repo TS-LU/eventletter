@@ -344,9 +344,12 @@ The mark does not change the contact in the
 newsletter part. Above the list, **… emails did not arrive** shows only
 these people, for example to call them.
 
-Returned emails (bounces) that arrive later by email are not read yet. Every
-email carries the header `X-Eventletter-Message` with the id of its message,
-so a later version can match them.
+Returned emails (bounces) that arrive later by email are read if the person who
+runs the instance has set up a
+[mailbox for them](configuration.md#returned-emails). The person then shows as
+**Failed**, up to ten minutes after the report arrived. Every email carries the
+header `X-Eventletter-Message` with the id of its message, by which the report
+is matched.
 
 ## Message to participants
 

@@ -59,6 +59,12 @@ services:
       MAILER_SMTP_PASSWORD: "${MAILER_SMTP_PASSWORD:-}"
       MAILER_SMTP_TLS_MODE: "${MAILER_SMTP_TLS_MODE:-auto}"
       MAILER_SMTP_AUTH_METHOD: "${MAILER_SMTP_AUTH_METHOD:-auto}"
+      # Optional: mailbox whose returned emails are read (docs/configuration.md).
+      BOUNCE_IMAP_HOST: "${BOUNCE_IMAP_HOST:-}"
+      BOUNCE_IMAP_PORT: "${BOUNCE_IMAP_PORT:-993}"
+      BOUNCE_IMAP_USER: "${BOUNCE_IMAP_USER:-}"
+      BOUNCE_IMAP_PASSWORD: "${BOUNCE_IMAP_PASSWORD:-}"
+      BOUNCE_IMAP_FOLDER: "${BOUNCE_IMAP_FOLDER:-INBOX}"
       LOG_LEVEL: "${LOG_LEVEL:-info}"
       THEME_NAME: "${THEME_NAME:-}"
       THEME_ACCENT_COLOR: "${THEME_ACCENT_COLOR:-}"

@@ -35,7 +35,7 @@ trouve des dates et envoie la newsletter des associations, des entreprises et de
 en français et en luxembourgeois (l’éditeur visuel reste en anglais pour le luxembourgeois). Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.7. The data model can still
+> **Status:** in active use by a club, version 0.9. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
 

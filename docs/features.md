@@ -451,7 +451,7 @@ These come unchanged from Keila.
 | Choice polls, yes/no/abstain votes, limit per option, hidden results until closing | 0.4.0, Available |
 | Helper lists: tasks or shifts with places, sign-up by personal link | 0.4.0, Available |
 | Automatic export of archive PDFs to Nextcloud | Later, frozen |
-| Reading returned emails (bounces) from a mailbox through IMAP | Planned (0.9.x) |
+| Reading returned emails (bounces) from a mailbox through IMAP and marking them; off unless configured ([configuration](configuration.md#returned-emails)) | 0.9.0, Available |
 | Sign-in with a passkey alone, without email address and password; password and code keep working (ADR 0039) | 0.7.0, Available |
 | Search in a project across titles and places of events, titles of polls and subjects of email campaigns; results link only to pages the role may open, deleted items are not found (ADR 0040) | 0.7.0, Available |
 | Preview, test email and check before sending for event emails | Available |

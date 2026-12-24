@@ -54,12 +54,14 @@ defmodule KeilaWeb.CampaignStatsComponents do
             value={@summary.sums.hard_bounces}
             detail={percent(@summary.rates.hard_bounces)}
           />
-          <.figure
-            key="complaints"
-            label={dgettext("eventletter", "Complaints")}
-            value={@summary.sums.complaints}
-            detail={percent(@summary.rates.complaints)}
-          />
+          <%= if @summary.complaints_recorded? do %>
+            <.figure
+              key="complaints"
+              label={dgettext("eventletter", "Complaints")}
+              value={@summary.sums.complaints}
+              detail={percent(@summary.rates.complaints)}
+            />
+          <% end %>
         <% else %>
           <.figure
             key="hard_bounces"

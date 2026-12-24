@@ -15,7 +15,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
-| `EVENTLETTER_VERSION` | Image tag to run, for example `0.8.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.9.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
 | `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
 | `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
 | `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |
@@ -124,6 +124,43 @@ Mailgun or Postmark.
 | `SMTP_MAX_CONNECTIONS` | `3` | The most SMTP connections the instance holds open at the same time, from 1 to 5. One connection is kept for system emails (sign-in, notices), the others deliver campaigns, so a value of 1 can briefly use two. Delivery waits for a free connection. Raise it only if your mail server allows more parallel connections |
 | `DISABLE_PRECEDENCE_HEADER` | `false` | Set to `true` to leave out the `Precedence: bulk` header |
 | `ENABLE_QUOTAS` | `false` | Sending credits per account, from Keila's hosted service. Not needed for self-hosted instances |
+
+## Returned emails
+
+*EventLetter.* A mail server that cannot deliver an email sends a report back to
+the sender. EventLetter can read these reports from a mailbox and mark the email
+as bounced. Off unless `BOUNCE_IMAP_HOST` is set.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BOUNCE_IMAP_HOST` | empty | IMAP server of the mailbox. The connection always uses TLS and checks the certificate |
+| `BOUNCE_IMAP_PORT` | `993` | Port for IMAP over TLS. STARTTLS on port 143 is not supported |
+| `BOUNCE_IMAP_USER` | empty | Required with a host |
+| `BOUNCE_IMAP_PASSWORD` | empty | Required with a host. An app password if the provider offers one |
+| `BOUNCE_IMAP_FOLDER` | `INBOX` | Folder that receives the reports, in ASCII |
+
+- One mailbox per instance. Use the one that receives the returns of your sender
+  address. If several senders return to different addresses, forward the reports
+  to this mailbox.
+- The mailbox is read every ten minutes, 200 emails at a time. Nothing in it is
+  moved, deleted or marked as read. Of emails that are not delivery reports only
+  the `Content-Type` header is fetched.
+- A report counts if it follows the standard format (RFC 3464), returns the
+  header `X-Eventletter-Message` and names the recipient of that email as
+  failed. Reports about a delay, out-of-office replies and reports in other
+  formats are ignored.
+- Emails of Amazon SES senders are not marked from the mailbox; SES reports
+  their bounces itself.
+- When the mailbox is set up for the first time, it is read from its oldest
+  email on, so new reports in a large mailbox take a while to appear. Start with
+  an empty folder if you can.
+- Reports are not authenticated. Somebody who got an email can send a report
+  for that one email; this marks it and changes nothing else.
+- The email is marked as bounced. The contact is not changed and nobody is
+  unsubscribed. Remove or correct the address yourself.
+- Providers that only allow sign-in with OAuth, such as Microsoft 365, do not
+  work.
+- Errors appear in the log as `Bounce mailbox could not be read`.
 
 ## Sender domain
 

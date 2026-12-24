@@ -10,6 +10,18 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-24
+
+Returned emails can be read from a mailbox through IMAP. The update adds one table and needs no new setting; see [the upgrade notes](docs/upgrading.md#090). Based on Keila 0.40.2.
+
+### Added
+
+- Returned emails (bounces) can be read from a mailbox through IMAP. A failed delivery is then shown for the participant and in the statistics; the contact is not changed. Off unless configured ([returned emails](docs/configuration.md#returned-emails)).
+
+### Changed
+
+- The header `X-Eventletter-Message` is reserved: a custom email header of that name is rejected.
+
 ## [0.8.0] - 2026-12-23
 
 Installation on Proxmox VE with one command, guides for Synology and QNAP NAS, addresses with a random key for new public pages, a limit for public form submissions and further addresses for the interface. The update adds columns and needs no new setting; see [the upgrade notes](docs/upgrading.md#080). Based on Keila 0.40.2.
@@ -1673,7 +1685,9 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.7.0...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.9.0...main
+[0.9.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.9.0
+[0.8.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.8.0
 [0.7.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.7.0
 [0.6.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.6.0
 [0.5.8]: https://github.com/TS-LU/eventletter/releases/tag/v0.5.8

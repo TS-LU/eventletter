@@ -10,7 +10,7 @@ defmodule Keila.EmailHeader do
   @reserved_header_names ~w(
     to from cc bcc sender reply-to subject date message-id return-path
     received dkim-signature domainkey-signature content-type
-    content-transfer-encoding mime-version
+    content-transfer-encoding mime-version x-eventletter-message
   )
 
   # RFC 5322 ftext: printable ASCII excluding the colon (0x3A), no spaces/controls.

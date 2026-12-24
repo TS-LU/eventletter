@@ -20,6 +20,13 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.9.0
+
+The update adds one table. No setting has to be changed, and going back to
+0.8.0 needs no database rollback. To have returned emails read, copy the lines
+`BOUNCE_IMAP_…` from `deploy/compose.yaml` into your own Compose file and set
+them in `.env` ([returned emails](configuration.md#returned-emails)).
+
 ### 0.8.0
 
 The update adds two columns to forms, emails and events. Forms, emails and

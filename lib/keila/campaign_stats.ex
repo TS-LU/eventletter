@@ -114,7 +114,13 @@ defmodule Keila.CampaignStats do
   """
   @spec summary([row()]) :: map()
   def summary(rows) do
-    Map.put(totals(rows), :bounces_recorded?, bounces_recorded?(Enum.map(rows, & &1.campaign)))
+    campaigns = Enum.map(rows, & &1.campaign)
+    reporting = bounce_senders(campaigns)
+
+    totals(rows)
+    |> Map.put(:bounces_recorded?, Keila.Bounces.enabled?() or reporting != MapSet.new())
+    # Only the sending service reports complaints, a mailbox does not.
+    |> Map.put(:complaints_recorded?, reporting != MapSet.new())
   end
 
   defp totals(rows) do
@@ -158,8 +164,6 @@ defmodule Keila.CampaignStats do
 
   defp rate(_part, 0), do: nil
   defp rate(part, total), do: Float.round(part * 100 / total, 1)
-
-  defp bounces_recorded?(campaigns), do: bounce_senders(campaigns) != MapSet.new()
 
   # The senders of the campaigns whose service reports bounces.
   defp bounce_senders(campaigns) do
@@ -231,12 +235,12 @@ defmodule Keila.CampaignStats do
     rows
     |> Enum.group_by(& &1.campaign.project_id)
     |> Enum.map(fn {project_id, rows} ->
+      reporting? = Enum.any?(rows, &(&1.campaign.sender_id in bouncing))
+
       summary =
-        Map.put(
-          totals(rows),
-          :bounces_recorded?,
-          Enum.any?(rows, &(&1.campaign.sender_id in bouncing))
-        )
+        totals(rows)
+        |> Map.put(:bounces_recorded?, Keila.Bounces.enabled?() or reporting?)
+        |> Map.put(:complaints_recorded?, reporting?)
 
       %{project_id: project_id, name: Map.get(names, project_id), summary: summary}
     end)

@@ -131,6 +131,8 @@ config :keila, Oban,
        {"1 0 * * *", Keila.Instance.UpdateCronWorker},
        {"0 0 * * *", Keila.Mailings.MessagePruner},
        {"*/15 * * * *", Keila.Events.ReminderWorker},
+       # Eventletter: returned emails from a mailbox, if one is configured
+       {"*/10 * * * *", Keila.Bounces.Worker},
        # Eventletter: tell organisers about new answers, at most hourly per poll
        {"*/5 * * * *", Keila.Polls.OrganizerNoticeWorker},
        # Eventletter: remove expired open registrations (ADR 0031)

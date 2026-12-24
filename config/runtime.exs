@@ -461,6 +461,43 @@ if config_env() == :prod do
 
   config :keila, Keila.Trash, days: trash_days
 
+  # Eventletter: mailbox whose returned emails are read through IMAP (Keila.Bounces).
+  bounce_host = System.get_env("BOUNCE_IMAP_HOST", "") |> String.trim()
+
+  if bounce_host != "" do
+    bounce_setting = fn name ->
+      case System.get_env(name) do
+        value when value not in [nil, ""] -> value
+        _ -> raise "#{name} is required when BOUNCE_IMAP_HOST is set"
+      end
+    end
+
+    bounce_port =
+      case System.get_env("BOUNCE_IMAP_PORT", "") |> String.trim() do
+        "" ->
+          993
+
+        value ->
+          case Integer.parse(value) do
+            {port, ""} when port in 1..65_535 -> port
+            _ -> raise "BOUNCE_IMAP_PORT must be a port number"
+          end
+      end
+
+    bounce_folder =
+      case System.get_env("BOUNCE_IMAP_FOLDER") do
+        value when value not in [nil, ""] -> value
+        _ -> "INBOX"
+      end
+
+    config :keila, Keila.Bounces,
+      host: bounce_host,
+      port: bounce_port,
+      user: bounce_setting.("BOUNCE_IMAP_USER"),
+      password: bounce_setting.("BOUNCE_IMAP_PASSWORD"),
+      folder: bounce_folder
+  end
+
   # Eventletter: minutes by which all cron jobs run later (0 to 1439).
   config :keila, :cron_offset_minutes, System.get_env("CRON_OFFSET_MINUTES")
 

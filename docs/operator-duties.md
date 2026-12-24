@@ -156,6 +156,37 @@ A text for the record of processing activities; complete and check it:
 > Protection: encrypted fetch, no log of address or content, filter to the
 > times, limited number of fetches.
 
+## AI assistants
+
+With `MCP_ENABLED=true` a project can be connected to an
+[AI assistant](ai-assistants.md). This is off by default. What the assistant
+reads goes to the provider of the assistant.
+
+- **Without personal data** it reads texts, numbers and names of groups. Texts
+  you wrote yourself can still contain names.
+- Every member can connect an assistant to a project with their own role. If
+  nobody should, leave the interface off.
+- **With names and answers** (`MCP_PERSONAL_DATA=true` and switched on in the
+  project) you pass personal data to that provider. Before you switch it on:
+  - Use a business account of your organisation with a data processing
+    agreement (Article 28). A private account makes the provider a controller of
+    its own. An account of a member's employer does not cover your organisation.
+  - Check where the provider processes the data and on which basis
+    (Article 44 and following). The built-in notice names the United States and
+    standard contractual clauses; use it only if that is right for your provider.
+  - Add the provider to your privacy notice and to your record of processing
+    activities.
+- **Special categories** (Article 9). Names cannot be switched on while the
+  purpose of the organisation is unanswered in a project of the instance or a
+  project names a special purpose. Do not switch it on for other projects that
+  hold such data, for example about health.
+- **API keys.** This protection covers the connection of assistants only. Any API
+  key can read contacts through the REST API. Do not give a key to an assistant
+  without the same checks; prefer signing in.
+- If you run an instance for others, allow it only when your agreement with them
+  covers passing data to a service of their choice.
+- A model that runs on your own computer keeps the data with you.
+
 ## Keys of the instance
 
 If you switch on the [instance keys](admin-api.md) for monitoring or

@@ -49,6 +49,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.7.0 | Date polls that everybody with the link can answer without being in the contacts, and a comparison with one's own calendar when answering; events and polls inserted into newsletters, simple placeholders, an overview before sending and a calendar file in the emails of an event; a short text for each reply mode, the event form in sections, check-in on the day of an event; sign-in with a passkey alone, recovery codes as a PDF download, search across events, polls and campaigns, download of the encrypted backup; change history of polls, deleting closed polls and a period after which their answers are deleted; the whole interface in Luxembourgish, except for the visual email editor |
 | 0.8.0 | Installation on Proxmox VE with one command and guides for Synology and QNAP NAS; addresses with a random key for new public pages, a limit for public form submissions, further addresses for the interface, a setting for instances run for somebody else, and Luxembourgish for browsers that ask for it |
 | 0.9.0 | Returned emails (bounces) read from a mailbox through IMAP and marked, off unless configured |
+| 0.10.0 | Read access for AI assistants through MCP, after signing in (OAuth) or with an API key, with the rights of the signed-in person; names and answers only where the operator and the project switch them on; off unless configured |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -66,7 +67,6 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| 0.10.0 | Access for AI assistants through MCP and OAuth, with the rights of the signed-in person |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation; documentation site generated from the `docs` folder |
 
 ## Later

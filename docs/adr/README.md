@@ -46,3 +46,6 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0038](0038-fetching-calendars.md) | Fetching calendars from outside addresses | Accepted |
 | [0039](0039-sign-in-with-a-passkey-alone.md) | Sign-in with a passkey alone | Accepted |
 | [0040](0040-search-in-a-project.md) | Search in a project | Accepted |
+| [0041](0041-interface-for-ai-assistants.md) | Interface for AI assistants (MCP) | Accepted |
+| [0042](0042-sign-in-for-ai-assistants.md) | Sign-in for AI assistants (OAuth) | Accepted |
+| [0043](0043-names-for-ai-assistants.md) | Names and answers for AI assistants | Accepted |

@@ -182,6 +182,18 @@ defmodule Keila.SafeFetchTest do
     assert {"user-agent", "EventLetter"} in headers
   end
 
+  test "follows no redirect and asks for another type if told so", context do
+    url = to("https://cal.example.org/ok")
+    assert {:ok, "content"} = get(url, context)
+    assert {:error, :unreachable} = get(url, context, max_redirects: 0)
+
+    assert {:ok, "content"} =
+             get("https://cal.example.org/ok", context, accept: "application/json")
+
+    assert {_, _, _, headers} = context |> requests() |> List.last()
+    assert {"accept", "application/json"} in headers
+  end
+
   test "hands over each piece and returns only the result", context do
     collector = {0, &{:cont, &2 + byte_size(&1)}, &{:ok, {:bytes, &1}}}
     assert {:ok, {:bytes, 7}} = get("https://cal.example.org/ok", context, collector: collector)

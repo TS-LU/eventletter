@@ -533,6 +533,16 @@ if config_env() == :prod do
     rate_limit_per_minute: admin_number.("ADMIN_API_RATE_LIMIT_PER_MINUTE", 60, 0),
     log_days: admin_number.("ADMIN_API_LOG_DAYS", 180, 1)
 
+  # Interface for AI assistants (ADR 0041)
+  config :keila, Keila.Mcp,
+    enabled: System.get_env("MCP_ENABLED") in ["1", "true", "TRUE"],
+    personal_data: System.get_env("MCP_PERSONAL_DATA") in ["1", "true", "TRUE"],
+    rate_limit_per_minute: admin_number.("MCP_RATE_LIMIT_PER_MINUTE", 60, 0),
+    client_hosts:
+      (System.get_env("MCP_CLIENT_HOSTS") || "claude.ai,chatgpt.com")
+      |> String.downcase()
+      |> String.split([",", " "], trim: true)
+
   # Instance theme (ADR 0004). Projects can override these values.
   theme =
     [

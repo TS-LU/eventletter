@@ -4,6 +4,9 @@ defmodule KeilaWeb.ProjectController do
   import Ecto.Changeset
   require Ecto.Query
 
+  # Eventletter: after the sign-in, back to the connection of an AI assistant
+  plug KeilaWeb.Mcp.SignInReturn when action == :index
+
   @spec index(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def index(conn, _params) do
     projects = Projects.get_user_projects(conn.assigns.current_user.id)

@@ -37,12 +37,12 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: lib/keila_web/templates/form/edit_live.html.heex:816
+#: lib/keila_web/templates/form/edit_live.html.heex:820
 #, elixir-autogen, elixir-format
 msgid "Allow embedding as HTML"
 msgstr ""
 
-#: lib/keila_web/templates/form/edit_live.html.heex:823
+#: lib/keila_web/templates/form/edit_live.html.heex:827
 #, elixir-autogen, elixir-format
 msgid "Form HTML"
 msgstr ""
@@ -223,7 +223,7 @@ msgstr ""
 msgid "Close preview"
 msgstr ""
 
-#: lib/keila_web/templates/form/edit_live.html.heex:907
+#: lib/keila_web/templates/form/edit_live.html.heex:911
 #, elixir-autogen, elixir-format
 msgid "Code copied to clipboard."
 msgstr ""
@@ -265,7 +265,7 @@ msgstr ""
 
 #: lib/keila_web/templates/campaign/share.html.heex:55
 #: lib/keila_web/templates/form/edit_live.html.heex:807
-#: lib/keila_web/templates/form/edit_live.html.heex:831
+#: lib/keila_web/templates/form/edit_live.html.heex:835
 #, elixir-autogen, elixir-format
 msgid "Copy"
 msgstr ""
@@ -362,7 +362,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: lib/keila_web/controllers/project_controller.ex:174
+#: lib/keila_web/controllers/project_controller.ex:177
 #, elixir-autogen, elixir-format
 msgid "Delete %{project_name}"
 msgstr ""
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: lib/keila_web/controllers/project_controller.ex:139
+#: lib/keila_web/controllers/project_controller.ex:142
 #, elixir-autogen, elixir-format
 msgid "Edit %{project_name}"
 msgstr ""
@@ -820,7 +820,7 @@ msgstr ""
 msgid "New Password"
 msgstr ""
 
-#: lib/keila_web/controllers/project_controller.ex:116
+#: lib/keila_web/controllers/project_controller.ex:119
 #: lib/keila_web/templates/project/new.html.heex:4
 #, elixir-autogen, elixir-format
 msgid "New Project"
@@ -1230,7 +1230,7 @@ msgstr ""
 msgid "Unschedule"
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:246
+#: lib/keila_web/controllers/public_form_controller.ex:250
 #: lib/keila_web/templates/public_form/confirm_unsubscribe.html.heex:11
 #, elixir-autogen, elixir-format
 msgid "Unsubscribe"
@@ -1904,17 +1904,17 @@ msgstr ""
 msgid "Sender"
 msgstr ""
 
-#: lib/keila_web/templates/account/edit.html.heex:139
+#: lib/keila_web/templates/account/edit.html.heex:156
 #, elixir-autogen, elixir-format
 msgid "Change Language"
 msgstr ""
 
-#: lib/keila_web/templates/account/edit.html.heex:145
+#: lib/keila_web/templates/account/edit.html.heex:162
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr ""
 
-#: lib/keila_web/templates/account/edit.html.heex:152
+#: lib/keila_web/templates/account/edit.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "Update language settings"
 msgstr ""
@@ -1929,7 +1929,7 @@ msgstr ""
 msgid "Border style"
 msgstr ""
 
-#: lib/keila_web/templates/account/edit.html.heex:142
+#: lib/keila_web/templates/account/edit.html.heex:159
 #, elixir-autogen, elixir-format
 msgid "Here you can change the language for the Keila interface."
 msgstr ""
@@ -2918,7 +2918,7 @@ msgstr ""
 msgid "duplicate entry"
 msgstr ""
 
-#: lib/keila_web/templates/campaign/share.html.heex:82
+#: lib/keila_web/templates/campaign/share.html.heex:86
 #, elixir-autogen, elixir-format
 msgid "Address copied to clipboard."
 msgstr ""
@@ -2929,14 +2929,14 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-#: lib/keila_web/templates/campaign/share.html.heex:62
+#: lib/keila_web/templates/campaign/share.html.heex:66
 #, elixir-autogen, elixir-format
 msgid "Disable public link"
 msgstr ""
 
 #: lib/keila_web/templates/campaign/_settings_dialog.html.heex:173
 #: lib/keila_web/templates/campaign/new.html.heex:300
-#: lib/keila_web/templates/campaign/share.html.heex:71
+#: lib/keila_web/templates/campaign/share.html.heex:75
 #, elixir-autogen, elixir-format
 msgid "Enable public link"
 msgstr ""
@@ -2973,7 +2973,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: lib/keila_web/templates/campaign/share.html.heex:65
+#: lib/keila_web/templates/campaign/share.html.heex:69
 #, elixir-autogen, elixir-format
 msgid "You can enable a public link to share your campaign with others. Your campaign will be accessible to anyone who has the link.\n\nYou can disable the public link later if you want.\n"
 msgstr ""
@@ -3103,7 +3103,7 @@ msgstr ""
 msgid "Any campaign"
 msgstr ""
 
-#: lib/keila_web/templates/public_form/double_opt_in_failure.html.heex:18
+#: lib/keila_web/templates/public_form/double_opt_in_failure.html.heex:22
 #, elixir-autogen, elixir-format
 msgid "Back to form"
 msgstr ""
@@ -3274,7 +3274,7 @@ msgid "This will allow anyone who has the public link to access your campaign af
 msgstr ""
 
 #: lib/keila_web/templates/form/edit_live.html.heex:91
-#: lib/keila_web/templates/form/edit_live.html.heex:915
+#: lib/keila_web/templates/form/edit_live.html.heex:919
 #, elixir-autogen, elixir-format
 msgid "Welcome Email"
 msgstr ""
@@ -3304,18 +3304,18 @@ msgstr ""
 msgid "Custom message that is shown when a user submits the form and double opt-in\nis required.\n"
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:205
+#: lib/keila_web/controllers/public_form_controller.ex:208
 #, elixir-autogen, elixir-format
 msgid "Cancel Subscription"
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:93
+#: lib/keila_web/controllers/public_form_controller.ex:96
 #, elixir-autogen, elixir-format
 msgid "Confirm Subscription"
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:91
 #: lib/keila_web/controllers/public_form_controller.ex:94
+#: lib/keila_web/controllers/public_form_controller.ex:97
 #, elixir-autogen, elixir-format
 msgid "Confirming ..."
 msgstr ""
@@ -3325,20 +3325,20 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:203
+#: lib/keila_web/controllers/public_form_controller.ex:206
 #: lib/keila_web/templates/public_form/confirm_unsubscribe.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "Please confirm that you want to unsubscribe."
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:92
+#: lib/keila_web/controllers/public_form_controller.ex:95
 #, elixir-autogen, elixir-format
 msgid "Please confirm your subscription."
 msgstr ""
 
-#: lib/keila_web/controllers/public_form_controller.ex:200
-#: lib/keila_web/controllers/public_form_controller.ex:206
-#: lib/keila_web/controllers/public_form_controller.ex:264
+#: lib/keila_web/controllers/public_form_controller.ex:203
+#: lib/keila_web/controllers/public_form_controller.ex:209
+#: lib/keila_web/controllers/public_form_controller.ex:268
 #, elixir-autogen, elixir-format
 msgid "Unsubscribing ..."
 msgstr ""
@@ -3392,7 +3392,7 @@ msgstr ""
 msgid "emails failed"
 msgstr ""
 
-#: lib/keila_web/templates/form/edit_live.html.heex:946
+#: lib/keila_web/templates/form/edit_live.html.heex:950
 #, elixir-autogen, elixir-format
 msgid "Add a link or button to `{{ double_opt_in_link }}` so that contacts can confirm their subscription.\n"
 msgstr ""
@@ -3428,7 +3428,7 @@ msgstr ""
 msgid "Data key:"
 msgstr ""
 
-#: lib/keila_web/templates/form/edit_live.html.heex:931
+#: lib/keila_web/templates/form/edit_live.html.heex:935
 #, elixir-autogen, elixir-format
 msgid "Double Opt-in Email"
 msgstr ""

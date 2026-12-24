@@ -126,12 +126,12 @@ msgstr ""
 msgid "Login as"
 msgstr ""
 
-#: lib/keila_web/templates/layout/app.html.heex:28
+#: lib/keila_web/templates/layout/app.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "A new version of Keila is available."
 msgstr ""
 
-#: lib/keila_web/templates/layout/app.html.heex:29
+#: lib/keila_web/templates/layout/app.html.heex:31
 #, elixir-autogen, elixir-format
 msgid "Read more"
 msgstr ""

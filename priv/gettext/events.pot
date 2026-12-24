@@ -235,6 +235,7 @@ msgid "Thursday"
 msgstr ""
 
 #: lib/keila_web/templates/public_event/rate_limited.html.heex:2
+#: lib/keila_web/templates/public_form/rate_limited.html.heex:6
 #: lib/keila_web/templates/public_registration/rate_limited.html.heex:2
 #, elixir-autogen, elixir-format
 msgid "Too many requests"
@@ -337,7 +338,7 @@ msgid "All places are taken. You get an email as soon as a place becomes free fo
 msgstr ""
 
 #: lib/keila_web/templates/public_event/show.html.heex:125
-#: lib/keila_web/templates/public_registration/new.html.heex:94
+#: lib/keila_web/templates/public_registration/new.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Guests you bring"
 msgstr ""
@@ -422,23 +423,23 @@ msgid "This link is not valid or has expired, or the registration is closed. You
 msgstr ""
 
 #: lib/keila_web/campaign_event_blocks/content.ex:52
-#: lib/keila_web/templates/public_registration/new.html.heex:47
-#: lib/keila_web/templates/public_registration/new.html.heex:147
+#: lib/keila_web/templates/public_registration/new.html.heex:49
+#: lib/keila_web/templates/public_registration/new.html.heex:155
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/new.html.heex:50
+#: lib/keila_web/templates/public_registration/new.html.heex:52
 #, elixir-autogen, elixir-format
 msgid "First name"
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/new.html.heex:63
+#: lib/keila_web/templates/public_registration/new.html.heex:65
 #, elixir-autogen, elixir-format
 msgid "Last name"
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/new.html.heex:79
+#: lib/keila_web/templates/public_registration/new.html.heex:81
 #, elixir-autogen, elixir-format
 msgid "Email address"
 msgstr ""
@@ -473,7 +474,7 @@ msgstr ""
 msgid "Registration %{title}"
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/privacy.html.heex:84
+#: lib/keila_web/templates/public_registration/privacy.html.heex:92
 #, elixir-autogen, elixir-format
 msgid "Back to the registration"
 msgstr ""
@@ -491,7 +492,7 @@ msgid "Data protection officer: %{contact}."
 msgstr ""
 
 #: lib/keila_web/open_poll_notice/texts.ex:62
-#: lib/keila_web/templates/public_registration/privacy.html.heex:43
+#: lib/keila_web/templates/public_registration/privacy.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "How long we keep your data"
 msgstr ""
@@ -506,12 +507,12 @@ msgstr ""
 msgid "If you withdraw your consent, you are signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/new.html.heex:65
+#: lib/keila_web/templates/public_registration/new.html.heex:67
 #, elixir-autogen, elixir-format
 msgid "optional"
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/new.html.heex:127
+#: lib/keila_web/templates/public_registration/new.html.heex:129
 #: lib/keila_web/views/public_registration_view.ex:74
 #, elixir-autogen, elixir-format
 msgid "Please tick the box to register."
@@ -519,7 +520,7 @@ msgstr ""
 
 #: lib/keila_web/components/open_poll_page.ex:297
 #: lib/keila_web/components/open_poll_page.ex:300
-#: lib/keila_web/templates/public_registration/new.html.heex:133
+#: lib/keila_web/templates/public_registration/new.html.heex:135
 #, elixir-autogen, elixir-format
 msgid "Privacy"
 msgstr ""
@@ -527,14 +528,14 @@ msgstr ""
 #: lib/keila_web/templates/public_open_poll/answer.html.heex:122
 #: lib/keila_web/templates/public_open_poll/email.html.heex:39
 #: lib/keila_web/templates/public_open_poll/privacy.html.heex:2
-#: lib/keila_web/templates/public_registration/new.html.heex:142
+#: lib/keila_web/templates/public_registration/new.html.heex:150
 #: lib/keila_web/templates/public_registration/privacy.html.heex:3
 #, elixir-autogen, elixir-format
 msgid "Privacy notice"
 msgstr ""
 
 #: lib/keila_web/templates/public_open_poll/privacy.html.heex:15
-#: lib/keila_web/templates/public_registration/privacy.html.heex:76
+#: lib/keila_web/templates/public_registration/privacy.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "Privacy policy of the organisation"
 msgstr ""
@@ -549,7 +550,7 @@ msgstr ""
 msgid "Until you confirm"
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/privacy.html.heex:45
+#: lib/keila_web/templates/public_registration/privacy.html.heex:53
 #, elixir-autogen, elixir-format
 msgid "We delete contacts kept solely for registrations %{period} after their last event. Other contacts are kept separately from this deletion process. Participation records including guest counts remain. In the backups, deleted data are overwritten after %{days} days."
 msgstr ""
@@ -593,7 +594,7 @@ msgstr ""
 msgid "Without your confirmation, we delete the details after %{hours} hours, and you are not registered. If this was not you, ignore this message. Responsible: %{controller}."
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/privacy.html.heex:61
+#: lib/keila_web/templates/public_registration/privacy.html.heex:69
 #, elixir-autogen, elixir-format
 msgid "You can complain to the supervisory authority: %{authority}."
 msgstr ""
@@ -603,7 +604,7 @@ msgstr ""
 msgid "You can withdraw your consent at any time. You will be signed out of this event. We delete your contact details if they were kept solely for registrations and you have no other active participation."
 msgstr ""
 
-#: lib/keila_web/templates/public_registration/privacy.html.heex:55
+#: lib/keila_web/templates/public_registration/privacy.html.heex:63
 #, elixir-autogen, elixir-format
 msgid "You have the right of access, rectification, erasure and restriction of processing. To use them, write to the address above."
 msgstr ""
@@ -624,7 +625,7 @@ msgid "Your name, email address and number of guests are used to register you fo
 msgstr ""
 
 #: lib/keila_web/open_poll_notice/texts.ex:64
-#: lib/keila_web/templates/public_registration/privacy.html.heex:53
+#: lib/keila_web/templates/public_registration/privacy.html.heex:61
 #, elixir-autogen, elixir-format
 msgid "Your rights"
 msgstr ""
@@ -693,4 +694,9 @@ msgstr ""
 #: lib/keila/events/emails.ex:579
 #, elixir-autogen, elixir-format
 msgid "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
+msgstr ""
+
+#: lib/keila_web/templates/public_registration/privacy.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "AI assistant: To organise our events we use an AI assistant of %{provider}. It can retrieve your name and your answers. %{provider} processes these data on our behalf, also in the United States, on the basis of the standard contractual clauses of the European Commission (Art. 46(2)(c) GDPR). You can ask us for a copy."
 msgstr ""

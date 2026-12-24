@@ -7,6 +7,7 @@ defmodule KeilaWeb.ProjectSettingsController do
   use KeilaWeb, :controller
 
   alias Keila.Exports
+  alias Keila.Mcp.PersonalData
   alias Keila.ProjectSettings
   alias Keila.Roles
 
@@ -52,6 +53,34 @@ defmodule KeilaWeb.ProjectSettingsController do
 
   def update(conn, %{"tab" => "appointments", "settings" => params}) do
     save(conn, "appointments", Map.take(params, ["time_zone", "appointment_language"]))
+  end
+
+  # Names and answers for AI assistants (ADR 0043)
+  def update(conn, %{"tab" => "privacy", "assistant" => %{"on" => "false"}}) do
+    {:ok, _settings} =
+      PersonalData.switch_off(current_project(conn).id, conn.assigns.current_user)
+
+    assistant_done(conn, :info, dgettext("eventletter", "Settings saved."))
+  end
+
+  def update(conn, %{"tab" => "privacy", "assistant" => params}) when is_map(params) do
+    case PersonalData.switch_on(current_project(conn).id, params, conn.assigns.current_user) do
+      {:ok, _settings} ->
+        assistant_done(conn, :info, dgettext("eventletter", "Settings saved."))
+
+      {:error, :unavailable} ->
+        assistant_done(conn, :error, dgettext("eventletter", "This is not available."))
+
+      {:error, _unconfirmed_or_changeset} ->
+        assistant_done(
+          conn,
+          :error,
+          dgettext(
+            "eventletter",
+            "Not switched on: name the provider and confirm all three points."
+          )
+        )
+    end
   end
 
   # Privacy by default (ADR 0032): who is responsible, the purpose of the
@@ -142,6 +171,11 @@ defmodule KeilaWeb.ProjectSettingsController do
   end
 
   def update(conn, _params), do: index(conn, %{})
+
+  defp assistant_done(conn, kind, message) do
+    path = Routes.project_settings_path(conn, :show, current_project(conn).id, "privacy")
+    conn |> put_flash(kind, message) |> redirect(to: path <> "#assistants")
+  end
 
   # The level and its log entry are written together, with the level read
   # under the lock of the project.
@@ -261,6 +295,10 @@ defmodule KeilaWeb.ProjectSettingsController do
     |> assign(
       :privacy_log,
       if(tab == "privacy", do: Keila.Privacy.list_log(project.id), else: [])
+    )
+    |> assign(
+      :retrievals,
+      if(tab == "privacy", do: PersonalData.list_retrievals(project.id), else: [])
     )
     |> assign(:members, if(tab == "members", do: Roles.members(project), else: []))
     |> assign(:changeset, changeset)

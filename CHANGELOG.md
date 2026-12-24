@@ -10,6 +10,16 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-24
+
+AI assistants can read a project, after a member signed in or with an API key. The access is off unless configured. The update adds two tables and two columns and needs no new setting; see [the upgrade notes](docs/upgrading.md#0100). Based on Keila 0.40.2.
+
+### Added
+
+- AI assistants can read events, email campaigns, contact groups and polls of a project through the Model Context Protocol (MCP) at `/mcp`. They get numbers, no lists of people, and cannot change or send anything. Off unless `MCP_ENABLED=true` ([AI assistants](docs/ai-assistants.md)).
+- A member of a project connects an assistant by signing in (OAuth). The assistant then reads one project with the role of that person. Connections are listed under **My account** and, for responsible members, under **API Keys**, where they can be ended. A project API key works as well. `MCP_CLIENT_HOSTS` names the providers whose assistants may ask ([which assistants](docs/ai-assistants.md#which-assistants-may-ask)).
+- A project can share the names, replies and poll answers of people with a connected assistant. The operator has to allow it (`MCP_PERSONAL_DATA=true`), and a responsible member switches it on in the project settings under **Privacy** after confirming three points. It is not available while a project of the instance names a special purpose or has not answered the question about it. Each retrieval is logged without names ([names and answers](docs/ai-assistants.md#names-and-answers)).
+
 ## [0.9.0] - 2026-12-24
 
 Returned emails can be read from a mailbox through IMAP. The update adds one table and needs no new setting; see [the upgrade notes](docs/upgrading.md#090). Based on Keila 0.40.2.
@@ -1685,7 +1695,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.9.0...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.10.0...main
+[0.10.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.10.0
 [0.9.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.9.0
 [0.8.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.8.0
 [0.7.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.7.0

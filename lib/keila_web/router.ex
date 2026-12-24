@@ -113,6 +113,10 @@ defmodule KeilaWeb.Router do
     get "/admin/notice", NoticeController, :install
     post "/admin/notice", NoticeController, :acknowledge
 
+    # Eventletter: AI assistants the person connected (ADR 0042)
+    get "/account/assistants", McpConnectionController, :index
+    post "/account/assistants/:id/delete", McpConnectionController, :delete
+
     # Eventletter: two-factor sign-in in the account settings (ADR 0013)
     get "/account/two-factor", TwoFactorController, :show
     post "/account/two-factor/setup", TwoFactorController, :post_setup
@@ -545,6 +549,11 @@ defmodule KeilaWeb.Router do
     resources "/projects/:project_id/api_keys", ApiKeyController,
       only: [:index, :create, :new, :delete]
 
+    # Eventletter: AI assistants that members connected (ADR 0042)
+    post "/projects/:project_id/assistants/:id/delete",
+         McpConnectionController,
+         :delete_from_project
+
     get "/projects/:project_id/theme", ThemeController, :edit
     put "/projects/:project_id/theme", ThemeController, :update
     delete "/projects/:project_id/theme/logo", ThemeController, :delete_logo
@@ -742,6 +751,29 @@ defmodule KeilaWeb.Router do
 
     post "/messages", ApiMessageController, :create
     post "/messages/actions/render", ApiMessageController, :render
+  end
+
+  # Eventletter: interface for AI assistants (ADR 0041)
+  scope "/mcp", KeilaWeb.Mcp do
+    post "/", Controller, :handle
+    get "/", Controller, :not_allowed
+    delete "/", Controller, :not_allowed
+  end
+
+  # Eventletter: sign-in of AI assistants (ADR 0042). The address of the
+  # interface may follow the well-known path (RFC 9728).
+  scope "/", KeilaWeb.Mcp do
+    get "/.well-known/oauth-protected-resource", OauthController, :resource
+    get "/.well-known/oauth-protected-resource/mcp", OauthController, :resource
+    get "/.well-known/oauth-authorization-server", OauthController, :server
+    post "/oauth/token", OauthController, :token
+  end
+
+  scope "/oauth/authorize", KeilaWeb do
+    pipe_through [:browser, KeilaWeb.Mcp.SignInReturn, KeilaWeb.AuthSession.RequireAuthPlug]
+
+    get "/", McpConnectionController, :new
+    post "/", McpConnectionController, :create
   end
 
   # Webhooks

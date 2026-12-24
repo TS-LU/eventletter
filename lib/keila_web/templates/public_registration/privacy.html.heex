@@ -40,6 +40,14 @@
     )}
   </p>
 
+  <p :if={Keila.Mcp.PersonalData.switched_on?(@privacy)}>
+    {dgettext(
+      "events",
+      "AI assistant: To organise our events we use an AI assistant of %{provider}. It can retrieve your name and your answers. %{provider} processes these data on our behalf, also in the United States, on the basis of the standard contractual clauses of the European Commission (Art. 46(2)(c) GDPR). You can ask us for a copy.",
+      provider: @privacy.assistant_provider
+    )}
+  </p>
+
   <h2 class="text-xl font-semibold">{dgettext("events", "How long we keep your data")}</h2>
   <p>
     {dgettext(

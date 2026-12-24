@@ -34,6 +34,8 @@ waiting list, and to deleting files of a campaign template.
 
 - Exports of lists with names follow the settings of
   [exports](exports.md) on top of the role.
+- An [AI assistant](ai-assistants.md) that a member connected reads what the
+  role of that member allows, and follows a change of the role at once.
 - API keys work only for responsible members. A key of a member who gets
   another role stops working until the role is changed back.
 - The file library of the email editor belongs to the project. Members who

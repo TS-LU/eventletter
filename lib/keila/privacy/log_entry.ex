@@ -1,7 +1,8 @@
 defmodule Keila.Privacy.LogEntry do
   @moduledoc """
   One line of the privacy log (ADR 0032): who changed the purpose of the
-  organisation or the retention period of a project, and when. It holds no
+  organisation, the retention period or the access of AI assistants to names
+  (ADR 0043) of a project, and when. It holds no
   personal data of participants.
   """
   use Keila.Schema

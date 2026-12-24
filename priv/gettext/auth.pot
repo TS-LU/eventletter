@@ -87,7 +87,7 @@ msgstr ""
 
 #: lib/keila_web/controllers/auth_controller.ex:76
 #: lib/keila_web/controllers/auth_controller.ex:181
-#: lib/keila_web/controllers/public_form_controller.ex:69
+#: lib/keila_web/controllers/public_form_controller.ex:72
 #, elixir-autogen, elixir-format
 msgid "Please complete the captcha."
 msgstr ""

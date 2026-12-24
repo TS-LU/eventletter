@@ -37,6 +37,7 @@ One guide per reader, in English, [Deutsch](manuals/de/installationshandbuch.md)
 - [PDF attachments for campaigns](campaign-attachments.md)
 - [Theming](theming.md): logo, colours and fonts per project
 - [REST API](api.md): event types and events through the project API key
+- [AI assistants](ai-assistants.md): let an assistant read events and numbers of a project
 - [Two-factor sign-in and passkeys](two-factor.md): protect your account with a second step, or sign in with a passkey alone
 - [What's new window](whats-new.md): the notes shown once after an update
 - [Trash](trash.md): restore deleted contacts, campaigns, drafts and polls within 30 days

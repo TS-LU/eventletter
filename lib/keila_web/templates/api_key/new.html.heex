@@ -52,6 +52,16 @@
         )}
       </p>
       <p class="text-sm">{dgettext("eventletter", "The key expires after 90 days.")}</p>
+      <p
+        :if={Keila.Mcp.PersonalData.switched_on?(@current_project.id)}
+        class="p-3 my-2 bg-yellow-100 text-yellow-900 rounded"
+        role="note"
+      >
+        {dgettext(
+          "eventletter",
+          "This project shares names and answers with AI assistants. An assistant with this key gets them too. Use the key only with the business account of your organisation."
+        )}
+      </p>
     </fieldset>
 
     <%!-- Eventletter: password and code again --%>

@@ -51,6 +51,11 @@ defmodule Keila.ProjectSettings.Settings do
     field(:retention_reason, :string)
     field(:last_name_optional, :boolean, default: false)
 
+    # Names and answers for AI assistants (ADR 0043), changed only by
+    # Keila.Mcp.PersonalData. Off while the time is empty.
+    field(:assistant_provider, :string)
+    field(:assistant_personal_since, :utc_datetime)
+
     timestamps()
   end
 
@@ -116,6 +121,20 @@ defmodule Keila.ProjectSettings.Settings do
     )
     |> validate_length(:signature, max: 1000)
     |> validate_length(:footer_text, max: 200)
+  end
+
+  @doc "Switches names and answers for AI assistants on, or off without a time."
+  @spec assistant_changeset(t(), String.t() | nil, DateTime.t() | nil) :: Ecto.Changeset.t(t())
+  def assistant_changeset(struct, _provider, nil),
+    do: change(struct, assistant_provider: nil, assistant_personal_since: nil)
+
+  def assistant_changeset(struct, provider, since) do
+    struct
+    |> cast(%{assistant_provider: provider}, [:assistant_provider])
+    |> update_change(:assistant_provider, &blank_to_nil/1)
+    |> validate_required([:assistant_provider])
+    |> validate_length(:assistant_provider, max: 100)
+    |> put_change(:assistant_personal_since, since)
   end
 
   # Only the shape is checked here; whether the open registration may be

@@ -20,6 +20,15 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.10.0
+
+The update adds two tables and two columns. No setting has to be changed, and
+going back to 0.9.0 needs no database rollback. To let AI assistants read a
+project, copy the lines `MCP_…` from `deploy/compose.yaml` into your own Compose
+file and set `MCP_ENABLED=true` in `.env` ([AI assistants](ai-assistants.md)).
+Read [what you have to do first](ai-assistants.md#names-and-answers) before you
+also allow names with `MCP_PERSONAL_DATA=true`.
+
 ### 0.9.0
 
 The update adds one table. No setting has to be changed, and going back to

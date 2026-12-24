@@ -2187,6 +2187,7 @@ msgid "The form was open for too long. Please send it again. Nothing was saved."
 msgstr ""
 
 #: lib/keila_web/components/open_poll_page.ex:602
+#: lib/keila_web/templates/public_form/rate_limited.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "There are a lot of requests at the moment. Please try again in a few minutes. Nothing was saved."
 msgstr ""

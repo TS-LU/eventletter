@@ -469,3 +469,6 @@ msgstr "Dans la mesure où nous traitons des données sur la base d’intérêts
 #, elixir-autogen, elixir-format
 msgid "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
 msgstr "Vous pouvez retirer votre consentement à tout moment. Vous êtes alors désinscrit de cet événement et vos données sont supprimées."
+
+msgid "AI assistant: To organise our events we use an AI assistant of %{provider}. It can retrieve your name and your answers. %{provider} processes these data on our behalf, also in the United States, on the basis of the standard contractual clauses of the European Commission (Art. 46(2)(c) GDPR). You can ask us for a copy."
+msgstr "Assistant IA : pour organiser nos événements, nous utilisons un assistant IA de %{provider}. Il peut consulter votre nom et vos réponses. %{provider} traite ces données pour notre compte, également aux États-Unis, sur la base des clauses contractuelles types de la Commission européenne (art. 46, paragraphe 2, point c), du RGPD). Vous pouvez nous en demander une copie."

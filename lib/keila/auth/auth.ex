@@ -499,6 +499,8 @@ defmodule Keila.Auth do
     with {:ok, user} <- Repo.update(changeset) do
       # Eventletter: the instance keys of the person end with the password
       Keila.InstanceKeys.revoke_owned(user.id)
+      # Eventletter: and so do the AI assistants the person connected (ADR 0042)
+      Keila.Mcp.Connections.revoke_all(user.id)
 
       Token.by_user_and_scopes_query(user.id, Token.scopes() -- ["api", "instance_api"])
       |> Repo.delete_all()

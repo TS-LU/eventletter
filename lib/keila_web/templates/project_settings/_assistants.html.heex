@@ -1,0 +1,135 @@
+<%!-- Names and answers for AI assistants (ADR 0043). It can be switched off even
+when the operator has switched the interface off. --%>
+<% on? = Keila.Mcp.PersonalData.switched_on?(@changeset.data) %>
+<% locked? = Keila.Mcp.PersonalData.locked?() %>
+<section
+  :if={Keila.Mcp.enabled?() or on? or @retrievals != []}
+  id="assistants"
+  class="flex flex-col gap-4"
+  aria-labelledby="assistants-title"
+>
+  <h2 id="assistants-title" class="text-xl text-gray-100">
+    {dgettext("eventletter", "AI assistants")}
+  </h2>
+  <p class="text-gray-300">
+    {dgettext(
+      "eventletter",
+      "A connected assistant reads texts of this project, such as emails, events and group names. These texts go to the provider of the assistant and may contain names."
+    )}
+    <span :if={not on?}>
+      {dgettext("eventletter", "It does not get lists of contacts, participants or answers.")}
+    </span>
+  </p>
+
+  <%= cond do %>
+    <% on? -> %>
+      <p class="text-gray-300" role="status">
+        {dgettext(
+          "eventletter",
+          "Switched on for %{provider}: assistants get the names, replies and poll answers of people, as far as the role of the member allows.",
+          provider: @changeset.data.assistant_provider
+        )}
+      </p>
+      <p
+        :if={locked? or not Keila.Mcp.PersonalData.enabled?()}
+        class="p-3 bg-yellow-100 text-yellow-900 rounded"
+        role="status"
+      >
+        {dgettext("eventletter", "At the moment assistants get no names.")}
+        <span :if={locked?}>{assistant_locked_text()}</span>
+      </p>
+      <p class="text-sm text-gray-400">
+        {dgettext(
+          "eventletter",
+          "Assistants that were connected before this was switched on have to be connected again."
+        )}
+      </p>
+      <.form
+        for={%{}}
+        action={Routes.project_settings_path(@conn, :update, @current_project.id, "privacy")}
+        method="put"
+      >
+        <input type="hidden" name="assistant[on]" value="false" />
+        <button class="button button--large bg-gray-700 text-white min-h-[2.75rem]">
+          {dgettext("eventletter", "Stop sharing names and answers")}
+        </button>
+      </.form>
+    <% not Keila.Mcp.PersonalData.enabled?() -> %>
+      <p class="text-sm text-gray-400">
+        {dgettext("eventletter", "The operator of this instance does not allow more.")}
+      </p>
+    <% locked? -> %>
+      <p class="text-gray-300" role="status">
+        <strong>{dgettext("eventletter", "Share names and answers")}</strong>: {assistant_locked_text()}
+      </p>
+    <% true -> %>
+      <.form
+        for={%{}}
+        action={Routes.project_settings_path(@conn, :update, @current_project.id, "privacy")}
+        method="put"
+        class="flex flex-col gap-4"
+      >
+        <h3 class="text-lg text-gray-100">
+          {dgettext("eventletter", "Share names and answers")}
+        </h3>
+        <p class="text-gray-300">
+          {dgettext(
+            "eventletter",
+            "Names and answers go to the provider of your assistant, in most cases also to the United States. Switch this on only if all three apply."
+          )}
+        </p>
+        <label
+          :for={name <- Keila.Mcp.PersonalData.confirmations()}
+          class="flex gap-3 items-start text-gray-300 min-h-[2.75rem]"
+        >
+          <input type="checkbox" name={"assistant[#{name}]"} value="true" class="mt-1" required />
+          <span>{assistant_confirmation(name)}</span>
+        </label>
+        <div class="form-row">
+          <label for="assistant_provider">
+            {dgettext("eventletter", "Name of the provider")}
+          </label>
+          <input
+            type="text"
+            id="assistant_provider"
+            name="assistant[provider]"
+            maxlength="100"
+            required
+            class="text-black min-h-[2.75rem]"
+          />
+          <p class="text-sm text-gray-400">
+            {dgettext(
+              "eventletter",
+              "The privacy notice of the registration of events then names the provider and says that it processes the data on your behalf, also in the United States, under standard contractual clauses. Switch this on only if that is right. People you invite in another way have to be informed by you."
+            )}
+          </p>
+        </div>
+        <div>
+          <button class="button button--cta button--large min-h-[2.75rem]">
+            {dgettext("eventletter", "Switch on")}
+          </button>
+        </div>
+      </.form>
+  <% end %>
+  <p class="text-sm text-gray-400">
+    {dgettext(
+      "eventletter",
+      "This applies to connected assistants. A program with an API key can read all contacts through the REST API in any case."
+    )}
+  </p>
+
+  <details :if={@retrievals != []} class="text-gray-300">
+    <summary class="cursor-pointer min-h-[2.75rem] flex items-center">
+      {dgettext("eventletter", "Latest retrievals of names")}
+    </summary>
+    <ul class="el-rows">
+      <li :for={retrieval <- @retrievals} class="el-row flex-col items-start">
+        <span>{retrieval_text(retrieval)}</span>
+        <span class="text-sm text-gray-400 break-words">
+          {Calendar.strftime(retrieval.inserted_at, "%d.%m.%Y %H:%M")} UTC
+          <span :if={retrieval.user}>· {retrieval.user.email}</span>
+        </span>
+      </li>
+    </ul>
+  </details>
+</section>

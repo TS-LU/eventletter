@@ -1,0 +1,19 @@
+<div class="container py-8 sm:py-11">
+  <h1 class="text-2xl sm:text-3xl text-gray-100">
+    {dgettext("eventletter", "Connected AI assistants")}
+  </h1>
+  <p class="my-4">
+    {dgettext(
+      "eventletter",
+      "These assistants read a project with your rights. They cannot change or send anything. A connection ends after 30 days without use or when you change your password."
+    )}
+  </p>
+  <p :if={@connections == []} data-test="mcp-none">
+    {dgettext("eventletter", "No assistant is connected.")}
+  </p>
+  <.connections
+    connections={@connections}
+    path={&~p"/account/assistants/#{&1}/delete"}
+    show={:project}
+  />
+</div>

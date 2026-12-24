@@ -167,7 +167,9 @@ defmodule Keila.Privacy do
     :ok
   end
 
-  defp log(project_id, user, action, old, new) do
+  @doc "Writes a change into the privacy log."
+  @spec log(Keila.Projects.Project.id(), map() | nil, String.t(), term(), term()) :: LogEntry.t()
+  def log(project_id, user, action, old, new) do
     Repo.insert!(%LogEntry{
       project_id: project_id,
       user_id: user && user.id,

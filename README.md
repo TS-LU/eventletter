@@ -35,7 +35,7 @@ trouve des dates et envoie la newsletter des associations, des entreprises et de
 en français et en luxembourgeois (l’éditeur visuel reste en anglais pour le luxembourgeois). Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.9. The data model can still
+> **Status:** in active use by a club, version 0.10. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
 
@@ -69,6 +69,7 @@ Keila's newsletter features.
 |---|:---:|:---:|
 | Newsletters: campaign editors, email templates, contacts, segments, sign-up forms, senders, scheduling, archive, REST API | ✓ | ✓ |
 | [Interfaces for running your own instance](docs/admin-api.md): monitoring, stop sending, maintenance mode | – | ✓ |
+| [Read access for AI assistants](docs/ai-assistants.md) with the role of the member, off unless switched on | – | ✓ |
 | [Numbers as CSV and XLSX, an archive as PDF](docs/exports.md); lists of people only where the instance and the project allow them | – | ✓ |
 | [Start page built around tasks](#a-start-page-built-around-your-tasks), light or dark | – | ✓ |
 | [Events with replies](#events-with-replies), reminders, entry code and attendance list | – | ✓ |

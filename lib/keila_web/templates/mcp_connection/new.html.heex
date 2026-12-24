@@ -1,0 +1,104 @@
+<div class="container my-8">
+  <.form
+    for={%{}}
+    action={~p"/oauth/authorize"}
+    method="post"
+    class="rounded shadow p-4 sm:p-8 max-w-xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50"
+  >
+    <h1 class="text-3xl font-bold break-words">
+      {dgettext("eventletter", "Connect %{name}?", name: @client_name)}
+    </h1>
+    <p :if={@personal_projects == []} class="text-lg text-gray-200">
+      {dgettext(
+        "eventletter",
+        "The assistant can then read events, emails, groups and polls of one project, as far as your role allows. It gets numbers, no lists of people, and cannot change or send anything."
+      )}
+    </p>
+    <p :if={@personal_projects != []} class="text-lg text-gray-200">
+      {dgettext(
+        "eventletter",
+        "The assistant can then read events, emails, groups and polls of one project, as far as your role allows. It cannot change or send anything."
+      )}
+    </p>
+    <p
+      :if={@personal_projects != []}
+      class="p-3 bg-yellow-100 text-yellow-900 rounded break-words"
+      role="note"
+      data-test="mcp-personal-note"
+    >
+      {dgettext(
+        "eventletter",
+        "These projects also share the names, replies and poll answers of people: %{projects}. Connect them only to the business account of your organisation, not to a private account.",
+        projects: Enum.map_join(@personal_projects, ", ", & &1.name)
+      )}
+    </p>
+    <dl class="text-gray-200 break-words">
+      <dt class="font-bold">{dgettext("eventletter", "Published by")}</dt>
+      <dd data-test="mcp-client-host">{@client_host}</dd>
+      <dt class="font-bold mt-2">{dgettext("eventletter", "Access goes to")}</dt>
+      <dd data-test="mcp-redirect-host">
+        {if @local?,
+          do:
+            dgettext("eventletter", "a program on this computer (%{host})", host: @redirect_host),
+          else: @redirect_host}
+      </dd>
+    </dl>
+    <p :if={@local?} class="text-gray-200" role="note" data-test="mcp-local-warning">
+      {dgettext(
+        "eventletter",
+        "Any program on this computer can give itself this name. Only continue if you have just started the connection yourself."
+      )}
+    </p>
+    <p class="text-gray-200">
+      {dgettext(
+        "eventletter",
+        "What the assistant reads goes to its provider. Texts you wrote can contain names."
+      )}
+    </p>
+    <p class="text-gray-200">
+      {dgettext(
+        "eventletter",
+        "The access lasts until you disconnect the assistant in your account, change your password or do not use it for 30 days."
+      )}
+    </p>
+
+    <input type="hidden" name="request" value={@request} />
+
+    <%= if @projects == [] do %>
+      <p role="alert">{dgettext("eventletter", "You are not a member of any project.")}</p>
+    <% else %>
+      <label class="flex flex-col gap-1">
+        {dgettext("eventletter", "Project")}
+        <select name="project_id" class="text-black min-h-[44px]" required>
+          <option :if={length(@projects) > 1} value="">
+            {dgettext("eventletter", "Please choose")}
+          </option>
+          <option
+            :for={project <- @projects}
+            value={project.id}
+            selected={project.id == assigns[:project_id]}
+          >
+            {project.name}
+          </option>
+        </select>
+      </label>
+      <p :if={assigns[:project_error]} class="text-red-400" role="alert">{@project_error}</p>
+      <KeilaWeb.StepUp.fields user={@current_user} error={assigns[:step_up_error]} />
+      <button
+        name="decision"
+        value="allow"
+        class="button button--cta button--large justify-center min-h-[44px]"
+      >
+        {dgettext("eventletter", "Connect")}
+      </button>
+    <% end %>
+    <button
+      name="decision"
+      value="deny"
+      formnovalidate
+      class="button button--text button--large justify-center min-h-[44px]"
+    >
+      {dgettext("eventletter", "Cancel")}
+    </button>
+  </.form>
+</div>

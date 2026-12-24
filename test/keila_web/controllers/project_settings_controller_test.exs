@@ -330,4 +330,61 @@ defmodule KeilaWeb.ProjectSettingsControllerTest do
     assert period.() == nil
     assert conn |> get(show) |> html_response(200) =~ missing
   end
+
+  describe "names and answers for AI assistants (ADR 0043)" do
+    setup %{conn: conn, project: project} do
+      old = Application.get_env(:keila, Keila.Mcp, [])
+      on_exit(fn -> Application.put_env(:keila, Keila.Mcp, old) end)
+      Application.put_env(:keila, Keila.Mcp, enabled: true, personal_data: true)
+
+      %{
+        show: Routes.project_settings_path(conn, :show, project.id, "privacy"),
+        update: Routes.project_settings_path(conn, :update, project.id, "privacy")
+      }
+    end
+
+    defp answer_purposes(purposes) do
+      for %{id: id} <- Keila.Repo.all(Keila.Projects.Project),
+          do: {:ok, _} = Keila.Privacy.save(id, %{"organisation_purposes" => purposes}, nil)
+    end
+
+    test "can be switched on and off", %{conn: conn, project: project} = context do
+      answer_purposes(["none"])
+      body = conn |> get(context.show) |> html_response(200)
+      assert body =~ "assistant[business_account]"
+
+      put(conn, context.update, %{"assistant" => %{"provider" => "Example AI Ltd"}})
+      refute Keila.Mcp.PersonalData.switched_on?(project.id)
+
+      params = Map.new(Keila.Mcp.PersonalData.confirmations(), &{&1, "true"})
+      params = Map.put(params, "provider", "Example AI Ltd")
+      put(conn, context.update, %{"assistant" => params})
+      assert Keila.Mcp.PersonalData.switched_on?(project.id)
+      body = conn |> get(context.show) |> html_response(200)
+      assert body =~ "Switched on for Example AI Ltd"
+      assert body =~ "switched on for Example AI Ltd, all points confirmed"
+
+      key_page = Routes.api_key_path(conn, :new, project.id)
+      assert conn |> get(key_page) |> html_response(200) =~ "An assistant with this key"
+
+      put(conn, context.update, %{"assistant" => %{"on" => "false"}})
+      refute Keila.Mcp.PersonalData.switched_on?(project.id)
+      refute conn |> get(key_page) |> html_response(200) =~ "An assistant with this key"
+    end
+
+    test "is not offered with an open question or without the operator", context do
+      body = context.conn |> get(context.show) |> html_response(200)
+      assert body =~ "Not available because the question"
+      refute body =~ "assistant[business_account]"
+
+      answer_purposes(["none"])
+      Application.put_env(:keila, Keila.Mcp, enabled: true)
+      body = context.conn |> get(context.show) |> html_response(200)
+      assert body =~ "does not allow more"
+      refute body =~ "assistant[business_account]"
+
+      Application.put_env(:keila, Keila.Mcp, enabled: false)
+      refute context.conn |> get(context.show) |> html_response(200) =~ ~s(id="assistants")
+    end
+  end
 end

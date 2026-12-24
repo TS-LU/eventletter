@@ -64,6 +64,16 @@ defmodule KeilaWeb.Endpoint do
                         )
   plug :parse_instance_api
 
+  # Eventletter: and so do messages of AI assistants (ADR 0041)
+  @mcp_parsers Plug.Parsers.init(
+                 parsers: [:json],
+                 pass: ["*/*"],
+                 length: 65_536,
+                 json_decoder: Jason
+               )
+  @oauth_parsers Plug.Parsers.init(parsers: [:urlencoded], pass: ["*/*"], length: 32_768)
+  plug :parse_mcp
+
   plug Plug.Parsers,
     # Uploaded files may be up to 12 MB together, which allows event attachments
     # of up to 10 MB. Form fields are held in memory and limited to 1 MB, as in
@@ -110,4 +120,11 @@ defmodule KeilaWeb.Endpoint do
     do: Plug.Parsers.call(conn, @instance_api_parsers)
 
   defp parse_instance_api(conn, _), do: conn
+
+  defp parse_mcp(%{path_info: ["mcp" | _]} = conn, _), do: Plug.Parsers.call(conn, @mcp_parsers)
+
+  defp parse_mcp(%{path_info: ["oauth" | _]} = conn, _),
+    do: Plug.Parsers.call(conn, @oauth_parsers)
+
+  defp parse_mcp(conn, _), do: conn
 end

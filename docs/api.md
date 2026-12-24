@@ -35,6 +35,8 @@ curl https://news.example.org/api/v1/events \
 A request without a valid key gets `403`. Ids of another project answer
 `404`, as if they did not exist.
 
+A key can also connect an [AI assistant](ai-assistants.md).
+
 Creating a key asks for your password again, with two-factor sign-in also for a
 code. A key keeps working after a password change; delete keys that you no longer
 trust.

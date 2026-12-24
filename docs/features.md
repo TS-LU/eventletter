@@ -452,6 +452,8 @@ These come unchanged from Keila.
 | Helper lists: tasks or shifts with places, sign-up by personal link | 0.4.0, Available |
 | Automatic export of archive PDFs to Nextcloud | Later, frozen |
 | Reading returned emails (bounces) from a mailbox through IMAP and marking them; off unless configured ([configuration](configuration.md#returned-emails)) | 0.9.0, Available |
+| Read access for AI assistants through MCP: events, campaigns, groups and polls with numbers, without lists of people, after signing in (OAuth) or with an API key; off unless configured ([AI assistants](ai-assistants.md)) | 0.10.0, Available |
+| Names, replies and poll answers for AI assistants, off unless the operator and the project switch it on; locked for organisations with a special purpose; each retrieval is logged ([conditions](ai-assistants.md#names-and-answers)) | 0.10.0, Available |
 | Sign-in with a passkey alone, without email address and password; password and code keep working (ADR 0039) | 0.7.0, Available |
 | Search in a project across titles and places of events, titles of polls and subjects of email campaigns; results link only to pages the role may open, deleted items are not found (ADR 0040) | 0.7.0, Available |
 | Preview, test email and check before sending for event emails | Available |

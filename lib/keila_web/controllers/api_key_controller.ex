@@ -2,6 +2,9 @@ defmodule KeilaWeb.ApiKeyController do
   use KeilaWeb, :controller
   alias Keila.Auth
 
+  # Eventletter: AI assistants that members connected (ADR 0042)
+  plug :put_connections when action in [:index, :create]
+
   def index(conn, _params) do
     tokens = Auth.get_user_project_api_keys(current_user(conn).id, current_project(conn).id)
 
@@ -51,6 +54,10 @@ defmodule KeilaWeb.ApiKeyController do
     conn
     |> redirect(to: Routes.api_key_path(conn, :index, current_project(conn).id))
   end
+
+  defp put_connections(conn, _opts),
+    do:
+      assign(conn, :connections, Keila.Mcp.Connections.list_for_project(current_project(conn).id))
 
   defp current_project(conn), do: conn.assigns.current_project
   defp current_user(conn), do: conn.assigns.current_user

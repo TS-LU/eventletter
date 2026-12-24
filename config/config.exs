@@ -153,7 +153,9 @@ config :keila, Oban,
        # Eventletter: history of instance keys (ADR 0036)
        {"35 3 * * *", Keila.InstanceKeys.PurgeWorker},
        # Eventletter: log of backup downloads (ADR 0024)
-       {"40 3 * * *", Keila.BackupDownload.PurgeWorker}
+       {"40 3 * * *", Keila.BackupDownload.PurgeWorker},
+       # Eventletter: ended connections of AI assistants (ADR 0042)
+       {"50 3 * * *", Keila.Mcp.PurgeWorker}
      ]}
   ]
 

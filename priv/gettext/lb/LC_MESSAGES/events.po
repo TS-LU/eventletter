@@ -469,3 +469,6 @@ msgstr "Souwäit mir Daten op der Basis vu berechtegten Interesse veraarbechten,
 #, elixir-autogen, elixir-format
 msgid "You can withdraw your consent at any time. Then you are signed out of this event and your data are deleted."
 msgstr "Dir kënnt Är Averständnis all Moment zeréckzéien. Da gitt Dir vun dësem Evenement ofgemellt, an Är Date gi geläscht."
+
+msgid "AI assistant: To organise our events we use an AI assistant of %{provider}. It can retrieve your name and your answers. %{provider} processes these data on our behalf, also in the United States, on the basis of the standard contractual clauses of the European Commission (Art. 46(2)(c) GDPR). You can ask us for a copy."
+msgstr "KI-Assistent: Fir eis Evenementer z’organiséieren, benotze mir e KI-Assistent vum Ubidder %{provider}. En kann Ären Numm an Är Äntwerten ofruffen. %{provider} veraarbecht dës Donnéeën an eisem Optrag, och an den USA, op Basis vun de Standardvertragsklausele vun der Europäescher Kommissioun (Art. 46 Abs. 2 Buschtaf c DSGVO). Eng Kopie kritt Dir op Ufro."

@@ -6,7 +6,7 @@ defmodule Keila.SafeFetch do
   - The name is looked up once. All of its addresses have to be public, and the
     connection goes to exactly the addresses that were checked. The name is still
     used for the certificate.
-  - Redirects are followed at most three times and checked in the same way.
+  - Redirects are followed at most three times, or less often, and checked in the same way.
   - Time, size, memory and the number of fetches at once are limited.
   - Environment variables for proxies are not used.
 
@@ -57,6 +57,8 @@ defmodule Keila.SafeFetch do
   - `:timeout` for the whole fetch in milliseconds (10 seconds)
   - `:finish_timeout` for `finish` in milliseconds (5 seconds)
   - `:max_bytes` (5 MB)
+  - `:max_redirects` (3)
+  - `:accept`, the content type to ask for (`text/calendar`)
 
   `:resolver`, `:public?`, `:port` and `:transport_opts` exist for tests only.
   They must never come from a setting: that would open the way into the network
@@ -77,6 +79,8 @@ defmodule Keila.SafeFetch do
       timeout: 10_000,
       finish_timeout: 5_000,
       max_bytes: 5_000_000,
+      max_redirects: @max_redirects,
+      accept: "text/calendar",
       resolver: &resolve/1,
       public?: &PublicAddress.public?/1,
       port: 443,
@@ -145,7 +149,7 @@ defmodule Keila.SafeFetch do
   defp fetch(uri, {acc, step, finish}, opts) do
     deadline = now() + opts[:timeout]
 
-    with {:ok, acc} <- follow(uri, {acc, step}, opts, deadline, @max_redirects) do
+    with {:ok, acc} <- follow(uri, {acc, step}, opts, deadline, opts[:max_redirects]) do
       finish.(acc)
     end
   end
@@ -234,7 +238,7 @@ defmodule Keila.SafeFetch do
 
     headers = [
       {"user-agent", "EventLetter"},
-      {"accept", "text/calendar"},
+      {"accept", opts[:accept]},
       # A small compressed answer could unpack to a huge one.
       {"accept-encoding", "identity"}
     ]

@@ -1,0 +1,11 @@
+<div class="container my-8">
+  <div
+    class="rounded shadow p-4 sm:p-8 max-w-xl mx-auto flex flex-col gap-4 bg-gray-900 text-gray-50"
+    data-test="mcp-error"
+  >
+    <h1 class="text-3xl font-bold">
+      {dgettext("eventletter", "Connect an AI assistant")}
+    </h1>
+    <p class="text-lg text-gray-200" role="alert">{error_text(@reason)}</p>
+  </div>
+</div>

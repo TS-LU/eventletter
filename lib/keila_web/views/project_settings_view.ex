@@ -41,7 +41,63 @@ defmodule KeilaWeb.ProjectSettingsView do
         new: new || dgettext("eventletter", "standard")
       )
 
+  def privacy_log_text(%{action: "assistant", new_value: nil}),
+    do: dgettext("eventletter", "Names and answers for AI assistants: switched off")
+
+  def privacy_log_text(%{action: "assistant", new_value: provider}),
+    do:
+      dgettext(
+        "eventletter",
+        "Names and answers for AI assistants: switched on for %{provider}, all points confirmed",
+        provider: provider
+      )
+
   def privacy_log_text(%{action: action}), do: action
+
+  @doc "Why AI assistants cannot get names and answers."
+  def assistant_locked_text,
+    do:
+      dgettext(
+        "eventletter",
+        "Not available because the question about the purpose of the organisation is open in a project of this instance, or a project names a special purpose."
+      )
+
+  @doc "One retrieval of names by an AI assistant."
+  def retrieval_text(%{tool: "list_participants", people: people}),
+    do:
+      dngettext(
+        "eventletter",
+        "Participants of an event: %{count} person",
+        "Participants of an event: %{count} people",
+        people
+      )
+
+  def retrieval_text(%{people: people}),
+    do:
+      dngettext(
+        "eventletter",
+        "Answers to a poll: %{count} person",
+        "Answers to a poll: %{count} people",
+        people
+      )
+
+  @doc "What has to be confirmed before AI assistants get names and answers (ADR 0043)."
+  def assistant_confirmation("business_account"),
+    do:
+      dgettext(
+        "eventletter",
+        "We use a business account of our organisation with a data processing agreement, not a private account."
+      )
+
+  def assistant_confirmation("privacy_notice"),
+    do: dgettext("eventletter", "Our privacy notice names the provider and the transfer.")
+
+  def assistant_confirmation("no_special_data"),
+    do:
+      dgettext(
+        "eventletter",
+        "This project holds no special categories of data, such as health, religion or political opinion."
+      )
 
   defp purposes_text(nil), do: dgettext("eventletter", "not answered")
   defp purposes_text(""), do: dgettext("eventletter", "none")

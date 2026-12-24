@@ -15,7 +15,7 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 
 | Variable | Description |
 |---|---|
-| `EVENTLETTER_VERSION` | Image tag to run, for example `0.9.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
+| `EVENTLETTER_VERSION` | Image tag to run, for example `0.10.0`. See the [releases](https://github.com/TS-LU/eventletter/releases) |
 | `POSTGRES_PASSWORD` | Password of the database user, used for the database and for `DB_URL` |
 | `HOST_PORT` | Port on `127.0.0.1` of the host for the reverse proxy, default `4000` |
 | `MAILPIT_UI_AUTH` | `user:password` for the Mailpit web interface of a test instance |
@@ -55,6 +55,10 @@ These variables are read by `deploy/compose.yaml`, not by EventLetter itself.
 | `ADMIN_API_ENABLED` | `false` | *EventLetter.* `true` switches on the interfaces for monitoring and operation below `/api/admin/v1`, which need a [key of the instance](admin-api.md) |
 | `ADMIN_API_RATE_LIMIT_PER_MINUTE` | `60` | *EventLetter.* Requests one instance key may make per minute. `0` means no limit |
 | `ADMIN_API_LOG_DAYS` | `180` | *EventLetter.* Days the history of instance keys is kept |
+| `MCP_ENABLED` | `false` | *EventLetter.* `true` lets [AI assistants](ai-assistants.md) read events, campaigns, groups and polls of a project at `/mcp`, after signing in or with a project API key |
+| `MCP_PERSONAL_DATA` | `false` | *EventLetter.* `true` lets a project share the names, replies and poll answers of people with assistants, under [conditions](ai-assistants.md#names-and-answers). Read the [duties of an operator](operator-duties.md#ai-assistants) first |
+| `MCP_RATE_LIMIT_PER_MINUTE` | `60` | *EventLetter.* Requests one connection or key may make at `/mcp` per minute. `0` means no limit |
+| `MCP_CLIENT_HOSTS` | `claude.ai,chatgpt.com` | *EventLetter.* Hosts whose AI assistants may ask a person to be connected, separated by commas. `*` means any host ([details](ai-assistants.md#which-assistants-may-ask)) |
 | `SENDING_START_HELD` | `false` | *EventLetter.* `true`: every start begins with held sending ([admin-api.md](admin-api.md#stop-sending)) |
 | `HEALTH_ENDPOINTS` | `all` | *EventLetter.* Which of `/health/live` and `/health/ready` answer without a key: `all`, `live` or `off` ([admin-api.md](admin-api.md#health)) |
 | `DISABLE_SENDER_CREATION` | `false` | Set to `true` so that users can only use shared senders |

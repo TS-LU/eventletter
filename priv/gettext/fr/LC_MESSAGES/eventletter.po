@@ -4370,3 +4370,169 @@ msgstr "Utiliser une nouvelle adresse"
 #, elixir-autogen, elixir-format
 msgid "Allow the old address again"
 msgstr "Autoriser à nouveau l’ancienne adresse"
+
+msgid "Access goes to"
+msgstr "L’accès est accordé à"
+
+msgid "Any program on this computer can give itself this name. Only continue if you have just started the connection yourself."
+msgstr "N’importe quel programme sur cet ordinateur peut se donner ce nom. Ne continuez que si vous venez de lancer la connexion vous-même."
+
+msgid "Connect"
+msgstr "Connecter"
+
+msgid "Connect %{name}?"
+msgstr "Connecter %{name} ?"
+
+msgid "Connect an AI assistant"
+msgstr "Connecter un assistant IA"
+
+msgid "Connected AI assistants"
+msgstr "Assistants IA connectés"
+
+msgid "Connected on"
+msgstr "Connecté le"
+
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+msgid "No assistant is connected."
+msgstr "Aucun assistant n’est connecté."
+
+msgid "Please choose"
+msgstr "Veuillez choisir"
+
+msgid "Please choose a project."
+msgstr "Veuillez choisir un projet."
+
+msgid "Published by"
+msgstr "Publié par"
+
+msgid "See which assistants read your projects and disconnect them."
+msgstr "Consultez les assistants qui lisent vos projets et déconnectez-les."
+
+msgid "Show assistants"
+msgstr "Afficher les assistants"
+
+msgid "Sign in to connect the assistant."
+msgstr "Connectez-vous pour relier l’assistant."
+
+msgid "The assistant can then read events, emails, groups and polls of one project, as far as your role allows. It gets numbers, no lists of people, and cannot change or send anything."
+msgstr "L’assistant pourra alors lire les événements, e-mails, groupes et sondages d’un projet, dans la limite de votre rôle. Il reçoit des chiffres, pas de listes de personnes, et ne peut rien modifier ni envoyer."
+
+msgid "The assistant is disconnected."
+msgstr "L’assistant est déconnecté."
+
+msgid "The details of the assistant could not be read. Please try again later."
+msgstr "Les informations de l’assistant n’ont pas pu être lues. Veuillez réessayer plus tard."
+
+msgid "The request of the assistant is not valid."
+msgstr "La demande de l’assistant n’est pas valide."
+
+msgid "These assistants read a project with your rights. They cannot change or send anything. A connection ends after 30 days without use or when you change your password."
+msgstr "Ces assistants lisent un projet avec vos droits. Ils ne peuvent rien modifier ni envoyer. Une connexion prend fin après 30 jours sans utilisation ou lorsque vous changez votre mot de passe."
+
+msgid "This assistant is not permitted on this instance. The administrator can permit it."
+msgstr "Cet assistant n’est pas autorisé sur cette instance. L’administrateur peut l’autoriser."
+
+msgid "This page has expired. Start the connection again in the assistant."
+msgstr "Cette page a expiré. Relancez la connexion dans l’assistant."
+
+msgid "The access lasts until you disconnect the assistant in your account, change your password or do not use it for 30 days."
+msgstr "L’accès reste valable jusqu’à ce que vous déconnectiez l’assistant dans votre compte, changiez votre mot de passe ou ne l’utilisiez pas pendant 30 jours."
+
+msgid "What the assistant reads goes to its provider. Texts you wrote can contain names."
+msgstr "Ce que l’assistant lit est transmis à son fournisseur. Les textes que vous avez écrits peuvent contenir des noms."
+
+msgid "You are not a member of any project."
+msgstr "Vous n’êtes membre d’aucun projet."
+
+msgid "a program on this computer (%{host})"
+msgstr "un programme sur cet ordinateur (%{host})"
+
+msgid "AI assistants"
+msgstr "Assistants IA"
+
+msgid "A connected assistant reads texts of this project, such as emails, events and group names. These texts go to the provider of the assistant and may contain names."
+msgstr "Un assistant connecté lit des textes de ce projet, par exemple des e-mails, des événements et des noms de groupes. Ces textes sont transmis au fournisseur de l’assistant et peuvent contenir des noms."
+
+msgid "It does not get lists of contacts, participants or answers."
+msgstr "Il ne reçoit pas de listes de contacts, de participants ou de réponses."
+
+msgid "Switched on for %{provider}: assistants get the names, replies and poll answers of people, as far as the role of the member allows."
+msgstr "Activé pour %{provider} : les assistants reçoivent les noms, les réponses aux invitations et les réponses aux sondages, dans la limite du rôle du membre."
+
+msgid "At the moment assistants get no names."
+msgstr "Pour le moment, les assistants ne reçoivent pas de noms."
+
+msgid "Assistants that were connected before this was switched on have to be connected again."
+msgstr "Les assistants connectés avant l’activation doivent être connectés à nouveau."
+
+msgid "Stop sharing names and answers"
+msgstr "Ne plus partager les noms et les réponses"
+
+msgid "The operator of this instance does not allow more."
+msgstr "L’exploitant de cette instance n’autorise pas davantage."
+
+msgid "Share names and answers"
+msgstr "Partager les noms et les réponses"
+
+msgid "Names and answers go to the provider of your assistant, in most cases also to the United States. Switch this on only if all three apply."
+msgstr "Les noms et les réponses sont transmis au fournisseur de votre assistant, le plus souvent aussi aux États-Unis. N’activez ceci que si les trois points s’appliquent."
+
+msgid "Name of the provider"
+msgstr "Nom du fournisseur"
+
+msgid "The privacy notice of the registration of events then names the provider and says that it processes the data on your behalf, also in the United States, under standard contractual clauses. Switch this on only if that is right. People you invite in another way have to be informed by you."
+msgstr "L’avis de confidentialité de l’inscription aux événements nomme alors le fournisseur et indique qu’il traite les données pour votre compte, également aux États-Unis, sur la base de clauses contractuelles types. N’activez ceci que si cela est exact. Vous devez informer vous-même les personnes invitées par un autre moyen."
+
+msgid "This applies to connected assistants. A program with an API key can read all contacts through the REST API in any case."
+msgstr "Ceci concerne les assistants connectés. Un programme disposant d’une clé API peut dans tous les cas lire tous les contacts via l’API REST."
+
+msgid "Latest retrievals of names"
+msgstr "Dernières consultations de noms"
+
+msgid "This is not available."
+msgstr "Ceci n’est pas disponible."
+
+msgid "Not switched on: name the provider and confirm all three points."
+msgstr "Non activé : indiquez le fournisseur et confirmez les trois points."
+
+msgid "Names and answers for AI assistants: switched off"
+msgstr "Noms et réponses pour les assistants IA : désactivé"
+
+msgid "Names and answers for AI assistants: switched on for %{provider}, all points confirmed"
+msgstr "Noms et réponses pour les assistants IA : activé pour %{provider}, tous les points confirmés"
+
+msgid "Not available because the question about the purpose of the organisation is open in a project of this instance, or a project names a special purpose."
+msgstr "Non disponible, car la question sur le but de l’organisation reste ouverte dans un projet de cette instance ou un projet indique un but particulier."
+
+msgid "We use a business account of our organisation with a data processing agreement, not a private account."
+msgstr "Nous utilisons un compte professionnel de notre organisation avec un contrat de sous-traitance des données, pas un compte privé."
+
+msgid "Our privacy notice names the provider and the transfer."
+msgstr "Notre avis de confidentialité mentionne le fournisseur et le transfert."
+
+msgid "This project holds no special categories of data, such as health, religion or political opinion."
+msgstr "Ce projet ne contient pas de catégories particulières de données, par exemple sur la santé, la religion ou les opinions politiques."
+
+msgid "The assistant can then read events, emails, groups and polls of one project, as far as your role allows. It cannot change or send anything."
+msgstr "L’assistant peut alors lire les événements, les e-mails, les groupes et les sondages d’un projet, dans la limite de votre rôle. Il ne peut rien modifier ni envoyer."
+
+msgid "These projects also share the names, replies and poll answers of people: %{projects}. Connect them only to the business account of your organisation, not to a private account."
+msgstr "Ces projets partagent aussi les noms, les réponses aux invitations et les réponses aux sondages : %{projects}. Ne les connectez qu’au compte professionnel de votre organisation, pas à un compte privé."
+
+msgid "This project now shares names. Please read the note above."
+msgstr "Ce projet partage désormais des noms. Veuillez lire la note ci-dessus."
+
+msgid "Participants of an event: %{count} person"
+msgid_plural "Participants of an event: %{count} people"
+msgstr[0] "Participants d’un événement : %{count} personne"
+msgstr[1] "Participants d’un événement : %{count} personnes"
+
+msgid "Answers to a poll: %{count} person"
+msgid_plural "Answers to a poll: %{count} people"
+msgstr[0] "Réponses à un sondage : %{count} personne"
+msgstr[1] "Réponses à un sondage : %{count} personnes"
+
+msgid "This project shares names and answers with AI assistants. An assistant with this key gets them too. Use the key only with the business account of your organisation."
+msgstr "Ce projet partage les noms et les réponses avec les assistants IA. Un assistant utilisant cette clé les reçoit aussi. N’utilisez la clé qu’avec le compte professionnel de votre organisation."

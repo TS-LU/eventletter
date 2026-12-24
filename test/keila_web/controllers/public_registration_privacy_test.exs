@@ -47,6 +47,19 @@ defmodule KeilaWeb.PublicRegistrationPrivacyTest do
         "registration" => params
       })
 
+  test "the notice names the provider of an AI assistant (ADR 0043)", context do
+    event = open!(context.project, context.event)
+    path = Routes.public_registration_path(build_conn(), :privacy, event.public_key)
+    refute build_conn() |> get(path) |> html_response(200) =~ "AI assistant"
+
+    context.project.id
+    |> ProjectSettings.get_or_new()
+    |> ProjectSettings.Settings.assistant_changeset("Example AI Ltd", DateTime.utc_now(:second))
+    |> Repo.update!()
+
+    assert build_conn() |> get(path) |> html_response(200) =~ "AI assistant of Example AI Ltd"
+  end
+
   # The statement the migration runs once on the data that exists already.
   defp backfill_sql do
     module = Keila.Repo.Migrations.EventsRegistrationMessageBackfill

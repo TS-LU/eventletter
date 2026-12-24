@@ -4422,3 +4422,169 @@ msgstr "Nei Adress benotzen"
 #, elixir-autogen, elixir-format
 msgid "Allow the old address again"
 msgstr "Déi al Adress erëm erlaben"
+
+msgid "Access goes to"
+msgstr "Den Zougang geet un"
+
+msgid "Any program on this computer can give itself this name. Only continue if you have just started the connection yourself."
+msgstr "All Programm op dësem Computer ka sech dësen Numm ginn. Fuert nëmme weider, wann Dir d’Verbindung grad selwer gestart hutt."
+
+msgid "Connect"
+msgstr "Verbannen"
+
+msgid "Connect %{name}?"
+msgstr "%{name} verbannen?"
+
+msgid "Connect an AI assistant"
+msgstr "En KI-Assistent verbannen"
+
+msgid "Connected AI assistants"
+msgstr "Verbonne KI-Assistenten"
+
+msgid "Connected on"
+msgstr "Verbonnen de(n)"
+
+msgid "Disconnect"
+msgstr "Trennen"
+
+msgid "No assistant is connected."
+msgstr "Et ass keen Assistent verbonnen."
+
+msgid "Please choose"
+msgstr "Wielt wgl. eraus"
+
+msgid "Please choose a project."
+msgstr "Wielt wgl. e Projet eraus."
+
+msgid "Published by"
+msgstr "Verëffentlecht vun"
+
+msgid "See which assistants read your projects and disconnect them."
+msgstr "Kuckt, wéi eng Assistenten Är Projete liesen, an trennt se."
+
+msgid "Show assistants"
+msgstr "Assistenten uweisen"
+
+msgid "Sign in to connect the assistant."
+msgstr "Mellt Iech un, fir den Assistent ze verbannen."
+
+msgid "The assistant can then read events, emails, groups and polls of one project, as far as your role allows. It gets numbers, no lists of people, and cannot change or send anything."
+msgstr "Den Assistent kann dann Evenementer, E-Mailen, Gruppen an Ëmfroe vun engem Projet liesen, souwäit Är Roll et erlaabt. Hie kritt Zuelen, keng Persounelëschten, a kann näischt änneren oder verschécken."
+
+msgid "The assistant is disconnected."
+msgstr "Den Assistent ass getrennt."
+
+msgid "The details of the assistant could not be read. Please try again later."
+msgstr "D’Informatioune vum Assistent konnten net geliest ginn. Probéiert et wgl. méi spéit nach eng Kéier."
+
+msgid "The request of the assistant is not valid."
+msgstr "D’Ufro vum Assistent ass net gülteg."
+
+msgid "These assistants read a project with your rights. They cannot change or send anything. A connection ends after 30 days without use or when you change your password."
+msgstr "Dës Assistente liesen e Projet mat Äre Rechter. Si kënnen näischt änneren oder verschécken. Eng Verbindung hält no 30 Deeg ouni Notzung op oder wann Dir Äert Passwuert ännert."
+
+msgid "This assistant is not permitted on this instance. The administrator can permit it."
+msgstr "Dësen Assistent ass op dëser Instanz net zougelooss. Den Administrateur kann en zouloossen."
+
+msgid "This page has expired. Start the connection again in the assistant."
+msgstr "Dës Säit ass ofgelaf. Start d’Verbindung am Assistent nach eng Kéier."
+
+msgid "The access lasts until you disconnect the assistant in your account, change your password or do not use it for 30 days."
+msgstr "Den Zougrëff gëllt, bis Dir den Assistent an Ärem Kont trennt, Äert Passwuert ännert oder en 30 Deeg net benotzt."
+
+msgid "What the assistant reads goes to its provider. Texts you wrote can contain names."
+msgstr "Wat den Assistent liest, geet u säin Ubidder. Texter, déi Dir geschriwwen hutt, kënnen Nimm enthalen."
+
+msgid "You are not a member of any project."
+msgstr "Dir sidd a kengem Projet Member."
+
+msgid "a program on this computer (%{host})"
+msgstr "e Programm op dësem Computer (%{host})"
+
+msgid "AI assistants"
+msgstr "KI-Assistenten"
+
+msgid "A connected assistant reads texts of this project, such as emails, events and group names. These texts go to the provider of the assistant and may contain names."
+msgstr "E verbonnenen Assistent liest Texter aus dësem Projet, zum Beispill Mailen, Evenementer an d’Nimm vu Gruppen. Dës Texter ginn un den Ubidder vum Assistent a kënnen Nimm enthalen."
+
+msgid "It does not get lists of contacts, participants or answers."
+msgstr "Lëschte vu Kontakter, Participanten an Äntwerte kritt en net."
+
+msgid "Switched on for %{provider}: assistants get the names, replies and poll answers of people, as far as the role of the member allows."
+msgstr "Ageschalt fir %{provider}: Assistente kréien Nimm, Zou- an Ofsoen an Äntwerten op Ëmfroen, souwäit d’Roll vum Member dat erlaabt."
+
+msgid "At the moment assistants get no names."
+msgstr "Am Moment kréien Assistente keng Nimm."
+
+msgid "Assistants that were connected before this was switched on have to be connected again."
+msgstr "Assistenten, déi virum Aschalte verbonne goufen, mussen nei verbonne ginn."
+
+msgid "Stop sharing names and answers"
+msgstr "Nimm an Äntwerten net méi fräiginn"
+
+msgid "The operator of this instance does not allow more."
+msgstr "Méi erlaabt de Bedreiwer vun dëser Instanz net."
+
+msgid "Share names and answers"
+msgstr "Nimm an Äntwerte fräiginn"
+
+msgid "Names and answers go to the provider of your assistant, in most cases also to the United States. Switch this on only if all three apply."
+msgstr "Nimm an Äntwerte ginn un den Ubidder vun Ärem Assistent, meeschtens och an d’USA. Schalt dat nëmmen an, wann all dräi Punkten zoutreffen."
+
+msgid "Name of the provider"
+msgstr "Numm vum Ubidder"
+
+msgid "The privacy notice of the registration of events then names the provider and says that it processes the data on your behalf, also in the United States, under standard contractual clauses. Switch this on only if that is right. People you invite in another way have to be informed by you."
+msgstr "Den Dateschutzhiweis vun der Umeldung fir Evenementer nennt dann den Ubidder a seet, datt en d’Donnéeën an Ärem Optrag veraarbecht, och an den USA, op Basis vu Standardvertragsklauselen. Schalt dat nëmmen an, wann dat stëmmt. Leit, déi Dir op en anere Wee invitéiert, musst Dir selwer informéieren."
+
+msgid "This applies to connected assistants. A program with an API key can read all contacts through the REST API in any case."
+msgstr "Dat gëllt fir verbonnen Assistenten. E Programm mat engem API-Schlëssel kann iwwer d’REST-API op jidde Fall all Kontakter liesen."
+
+msgid "Latest retrievals of names"
+msgstr "Lescht Ofruffer vun Nimm"
+
+msgid "This is not available."
+msgstr "Dat ass net disponibel."
+
+msgid "Not switched on: name the provider and confirm all three points."
+msgstr "Net ageschalt: Nennt den Ubidder a confirméiert all dräi Punkten."
+
+msgid "Names and answers for AI assistants: switched off"
+msgstr "Nimm an Äntwerte fir KI-Assistenten: ausgeschalt"
+
+msgid "Names and answers for AI assistants: switched on for %{provider}, all points confirmed"
+msgstr "Nimm an Äntwerte fir KI-Assistenten: ageschalt fir %{provider}, all Punkte confirméiert"
+
+msgid "Not available because the question about the purpose of the organisation is open in a project of this instance, or a project names a special purpose."
+msgstr "Net disponibel, well d’Fro nom Zweck vun der Organisatioun an engem Projet vun dëser Instanz oppen ass oder e Projet e besonneschen Zweck nennt."
+
+msgid "We use a business account of our organisation with a data processing agreement, not a private account."
+msgstr "Mir benotzen e Geschäftskont vun eiser Organisatioun mat engem Vertrag iwwer d’Optragsveraarbechtung, kee private Kont."
+
+msgid "Our privacy notice names the provider and the transfer."
+msgstr "Eisen Dateschutzhiweis nennt den Ubidder an d’Iwwermëttlung."
+
+msgid "This project holds no special categories of data, such as health, religion or political opinion."
+msgstr "Dëse Projet enthält keng besonnesch Donnéeën, zum Beispill iwwer Gesondheet, Relioun oder politesch Meenung."
+
+msgid "The assistant can then read events, emails, groups and polls of one project, as far as your role allows. It cannot change or send anything."
+msgstr "Den Assistent kann dann Evenementer, Mailen, Gruppen an Ëmfroe vun engem Projet liesen, souwäit Är Roll dat erlaabt. E kann näischt änneren oder verschécken."
+
+msgid "These projects also share the names, replies and poll answers of people: %{projects}. Connect them only to the business account of your organisation, not to a private account."
+msgstr "Dës Projete ginn och Nimm, Zou- an Ofsoen an Äntwerten op Ëmfroe fräi: %{projects}. Verbannt se nëmme mam Geschäftskont vun Ärer Organisatioun, net mat engem private Kont."
+
+msgid "This project now shares names. Please read the note above."
+msgstr "Dëse Projet gëtt elo Nimm fräi. Liest w.e.g. den Hiweis uewen."
+
+msgid "Participants of an event: %{count} person"
+msgid_plural "Participants of an event: %{count} people"
+msgstr[0] "Participante vun engem Evenement: %{count} Persoun"
+msgstr[1] "Participante vun engem Evenement: %{count} Persounen"
+
+msgid "Answers to a poll: %{count} person"
+msgid_plural "Answers to a poll: %{count} people"
+msgstr[0] "Äntwerten op eng Ëmfro: %{count} Persoun"
+msgstr[1] "Äntwerten op eng Ëmfro: %{count} Persounen"
+
+msgid "This project shares names and answers with AI assistants. An assistant with this key gets them too. Use the key only with the business account of your organisation."
+msgstr "Dëse Projet gëtt Nimm an Äntwerte fir KI-Assistente fräi. Och en Assistent mat dësem Schlëssel kritt se. Benotzt de Schlëssel nëmme mam Geschäftskont vun Ärer Organisatioun."

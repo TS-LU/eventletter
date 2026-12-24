@@ -313,6 +313,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Public registration page with confirmation by email | 0.4.1 | Available |
 | Privacy by default for the open registration: controller named first, explicit consent for special purposes with withdrawal, deletion after a retention period | 0.4.1 | Available |
 | Meeting point and external organiser of an event | 0.4.1 | Available |
+| Own questions per event and names of guests, health information only with consent | 0.11.0 | In progress |
 | Link to an online meeting on an event, in the emails and the calendar file | 0.6.0 | Available |
 | Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
 | Event block in newsletters: insert an upcoming event as text with a button, with a note before sending when the event has changed | 0.7.0 | Available |

@@ -68,10 +68,12 @@ planned order; each version stays small enough to release on its own.
 | Version | Content |
 |---|---|
 | 0.11.0 | Up to five own questions per event, on the reply page and at the registration, with optional names of the guests; a calendar feed per project to subscribe to on phone and computer, off unless switched on; a calendar file with the shifts of a helper |
-| 0.12.0 | Contact import that recognises the columns of a file in English, German, French and Luxembourgish and shows them before it starts; people who unsubscribed elsewhere stay unsubscribed; a check of the sender domain (SPF, DKIM, DMARC) with hints; unsaved newsletters are kept and can be restored |
-| 0.13.0 | Several people with one email address, each with an own reply to an event; people without an email address, whose replies the organisers enter |
-| 0.14.0 | Helper lists: a note on overlapping shifts, a waiting list per shift, and an email to find a replacement |
-| 0.15.0 | Ready-made newsletter templates in the colours and with the logo of the project; recipients choose the topics they want to receive |
+| 0.12.0 | Twelve ready-made newsletter templates in the colours and with the logo of the project, chosen with pictures by occasion and with a phone preview; a template builder in the browser: choose occasion, colours and logo, put the blocks together by drag and drop and save the result as a template; more blocks in the visual editor (image with text, two columns, programme, quote, contact box, row of images, notice, divider), also in Luxembourgish; own sections to use again, and templates passed on between projects as a file |
+| 0.13.0 | Contact import that recognises the columns of a file in English, German, French and Luxembourgish and shows them before it starts; people who unsubscribed elsewhere stay unsubscribed; a check of the sender domain (SPF, DKIM, DMARC) with hints; unsaved newsletters are kept and can be restored |
+| 0.14.0 | Several people with one email address, each with an own reply to an event; people without an email address, whose replies the organisers enter |
+| 0.15.0 | Helper lists: a note on overlapping shifts, a waiting list per shift, and an email to find a replacement |
+| 0.16.0 | Automatic emails, ready-made to switch on or put together in the browser by drag and drop from a few blocks (start, wait, email, poll, note to the organisers) in one line, each step with an optional condition: a welcome series, a thank-you after an event with an optional poll, a monthly overview of the next events as a draft, birthdays and anniversaries, and dates that run out. Off unless switched on, with a preview of who receives what and when, and never triggered by opens or clicks; recipients choose the topics they want to receive |
+| 0.17.0 | Connections to other programs: signed webhooks for replies, sign-ups and unsubscribes, without names or email addresses, with a list of deliveries and a test button; participants and polls in the API with an own permission; a node for n8n; a list of released events to embed in a website |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation; documentation site generated from the `docs` folder |
 
 The order can change with the feedback of users.

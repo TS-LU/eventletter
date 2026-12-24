@@ -116,7 +116,8 @@ Until the evening itself nobody knows how many chairs are needed.
 click, without an account. You see at once who comes, who does not and who
 has not answered yet. Reminders go out on their own, the entry code of the
 room travels with the invitation, and every email about the event carries a
-calendar file. On the day, the start page leads to the attendance list, to tick
+calendar file. From version 0.11.0, which is not released yet, an event can ask a
+few questions of its own, for example the choice of a meal. On the day, the start page leads to the attendance list, to tick
 on a phone or print.
 
 ![Event page with the replies of the invited members](docs/images/event.png)

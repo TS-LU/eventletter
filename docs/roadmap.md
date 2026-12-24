@@ -67,7 +67,14 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
+| 0.11.0 | Up to five own questions per event, on the reply page and at the registration, with optional names of the guests; a calendar feed per project to subscribe to on phone and computer, off unless switched on; a calendar file with the shifts of a helper |
+| 0.12.0 | Contact import that recognises the columns of a file in English, German, French and Luxembourgish and shows them before it starts; people who unsubscribed elsewhere stay unsubscribed; a check of the sender domain (SPF, DKIM, DMARC) with hints; unsaved newsletters are kept and can be restored |
+| 0.13.0 | Several people with one email address, each with an own reply to an event; people without an email address, whose replies the organisers enter |
+| 0.14.0 | Helper lists: a note on overlapping shifts, a waiting list per shift, and an email to find a replacement |
+| 0.15.0 | Ready-made newsletter templates in the colours and with the logo of the project; recipients choose the topics they want to receive |
 | 1.0.0 | Stable data model and upgrade path, also from an existing Keila installation; documentation site generated from the `docs` folder |
+
+The order can change with the feedback of users.
 
 ## Later
 

@@ -87,6 +87,26 @@ Not planned for a date. Frozen on purpose until the versions above are done.
 | Not scheduled | Nextcloud integration (see the section below), including the automatic export of archive PDFs to Nextcloud (new files only) |
 | Not scheduled | Anonymous installation statistics: once a day an instance sends only its version and a random installation id to a collection point of the project at eventletter.org. IP addresses are not stored. Switched on by default, the operator can switch it off with a setting. The data protection side, including the notice at installation, is reviewed before it is built |
 
+## Administration of an instance (later)
+
+Planned for those who run an instance, with no date and no version yet. The
+order is the planned order; each step stays small enough to release on its own.
+
+1. **Overview page:** version and updates, backup, held sending and
+   maintenance, failed emails, job queues and totals, without personal data.
+2. **Users:** search, filters and a page per user.
+3. **Help with access:** invitation by link, password link, sending the
+   activation email again, signing a user out everywhere.
+4. **Administrators:** give and take away the role in the interface.
+5. **Blocking accounts** and lifting the block.
+6. **Log** of what administrators did.
+7. **All projects:** size, members and amount of email.
+8. **Delivery:** failed emails, trying again, holding sending and switching the
+   maintenance mode from the interface.
+9. **System check:** configuration, test email and storage.
+10. **Settings of the instance:** a notice for all users, registration on or
+    off, two-factor sign-in required.
+
 ## Dependencies and upkeep
 
 - A **Keila day** and a **maintenance day** once a month: read Keila's

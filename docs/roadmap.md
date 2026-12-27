@@ -50,6 +50,7 @@ the released changes are in the [changelog](../CHANGELOG.md).
 | 0.8.0 | Installation on Proxmox VE with one command and guides for Synology and QNAP NAS; addresses with a random key for new public pages, a limit for public form submissions, further addresses for the interface, a setting for instances run for somebody else, and Luxembourgish for browsers that ask for it |
 | 0.9.0 | Returned emails (bounces) read from a mailbox through IMAP and marked, off unless configured |
 | 0.10.0 | Read access for AI assistants through MCP, after signing in (OAuth) or with an API key, with the rights of the signed-in person; names and answers only where the operator and the project switch them on; off unless configured |
+| 0.11.0 | Up to five own questions per event, on the reply page and at the open registration, with optional names of the guests; health questions only with explicit consent; the image also for 64-bit ARM |
 
 Ideas and wishes are welcome as Discussions on GitHub.
 
@@ -67,8 +68,7 @@ planned order; each version stays small enough to release on its own.
 
 | Version | Content |
 |---|---|
-| 0.11.0 | Up to five own questions per event, on the reply page and at the registration, with optional names of the guests; a calendar feed per project to subscribe to on phone and computer, off unless switched on; a calendar file with the shifts of a helper |
-| 0.12.0 | Twelve ready-made newsletter templates in the colours and with the logo of the project, chosen with pictures by occasion and with a phone preview; a template builder in the browser: choose occasion, colours and logo, put the blocks together by drag and drop and save the result as a template; more blocks in the visual editor (image with text, two columns, programme, quote, contact box, row of images, notice, divider), also in Luxembourgish; own sections to use again, and templates passed on between projects as a file |
+| 0.12.0 | A calendar feed per project to subscribe to on phone and computer, off unless switched on; a calendar file with the shifts of a helper; twelve ready-made newsletter templates in the colours and with the logo of the project, chosen with pictures by occasion and with a phone preview; a template builder in the browser: choose occasion, colours and logo, put the blocks together by drag and drop and save the result as a template; more blocks in the visual editor (image with text, two columns, programme, quote, contact box, row of images, notice, divider), also in Luxembourgish; own sections to use again, and templates passed on between projects as a file |
 | 0.13.0 | Contact import that recognises the columns of a file in English, German, French and Luxembourgish and shows them before it starts; people who unsubscribed elsewhere stay unsubscribed; a check of the sender domain (SPF, DKIM, DMARC) with hints; unsaved newsletters are kept and can be restored |
 | 0.14.0 | Several people with one email address, each with an own reply to an event; people without an email address, whose replies the organisers enter |
 | 0.15.0 | Helper lists: a note on overlapping shifts, a waiting list per shift, and an email to find a replacement |

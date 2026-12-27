@@ -17,12 +17,93 @@ jobs:
       contents: read
       pull-requests: read
 
-  release:
-    name: Build image and publish release
+  # One build per processor architecture, each on hardware of that kind. An
+  # image is pushed by its digest only and gets no tag before every
+  # architecture has started with a database.
+  build:
+    name: Build image (${{ matrix.arch }})
     needs: ci
     # Only the public repository builds the image. The development repository
     # runs the checks for a tag and nothing else.
     if: github.repository == 'TS-LU/eventletter'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: meta
+        name: Read the version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "${GITHUB_OUTPUT}"
+      - uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4
+      - uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Refuse to overwrite an existing image version
+        run: |
+          image="ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.version }}"
+          if result="$(docker buildx imagetools inspect "$image" 2>&1)"; then
+            echo "Image ${{ steps.meta.outputs.version }} already exists. A released version is never rebuilt." >&2
+            exit 1
+          fi
+          # Only an explicit missing manifest for this exact tag permits a push.
+          case "$result" in
+            "$image: not found"|"ERROR: $image: not found") ;;
+            *)
+              echo "Cannot confirm that the image version is available for publication." >&2
+              exit 1
+              ;;
+          esac
+      - id: build
+        uses: docker/build-push-action@0a97817b6ade9f46837855d676c4cca3a2471fc9 # v4
+        with:
+          context: .
+          file: ./ops/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            EVENTLETTER_REVISION=${{ github.sha }}
+          sbom: true
+          provenance: true
+          outputs: type=image,name=ghcr.io/ts-lu/eventletter,push-by-digest=true,name-canonical=true,push=true
+          labels: |
+            org.opencontainers.image.title=EventLetter
+            org.opencontainers.image.source=https://github.com/TS-LU/eventletter
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+          # The cache that CI writes on main. A cache written by a tag run
+          # could not be read by the next release.
+          cache-from: type=gha
+      - name: Start the image with a database
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: ops/smoke-test.sh "ghcr.io/ts-lu/eventletter@${DIGEST}"
+      - name: Keep the digest for the release
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir digests
+          touch "digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    name: Tag image and publish release
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -45,6 +126,11 @@ jobs:
             grep -Fxq "EVENTLETTER_VERSION=${VERSION}" "${example}" || exit 1
           done
           grep -Fxq "    image: ghcr.io/ts-lu/eventletter:${VERSION}" deploy/compose.nas.yaml || exit 1
+      - uses: actions/download-artifact@v8
+        with:
+          path: digests
+          pattern: digest-*
+          merge-multiple: true
       - uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4
       - uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4
         with:
@@ -66,25 +152,19 @@ jobs:
               exit 1
               ;;
           esac
-      - uses: docker/build-push-action@0a97817b6ade9f46837855d676c4cca3a2471fc9 # v4
-        with:
-          context: .
-          file: ./ops/Dockerfile
-          push: true
-          build-args: |
-            EVENTLETTER_REVISION=${{ github.sha }}
-          sbom: true
-          provenance: true
-          tags: |
-            ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.version }}
-            ghcr.io/ts-lu/eventletter:${{ steps.meta.outputs.minor }}
-          labels: |
-            org.opencontainers.image.title=EventLetter
-            org.opencontainers.image.source=https://github.com/TS-LU/eventletter
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Join the architectures under the version tags
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          MINOR: ${{ steps.meta.outputs.minor }}
+        run: |
+          image=ghcr.io/ts-lu/eventletter
+          sources=()
+          for file in digests/*; do
+            sources+=("${image}@sha256:${file##*/}")
+          done
+          [ "${#sources[@]}" -eq 2 ] || { echo "Expected one image per architecture" >&2; exit 1; }
+          docker buildx imagetools create -t "${image}:${VERSION}" -t "${image}:${MINOR}" "${sources[@]}"
+          docker buildx imagetools inspect "${image}:${VERSION}"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

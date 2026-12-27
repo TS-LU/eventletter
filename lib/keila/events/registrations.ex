@@ -24,7 +24,8 @@ defmodule Keila.Events.Registrations do
 
   alias Keila.Contacts.Contact
   alias Keila.Events
-  alias Keila.Events.{Emails, EmailMessage, Event, Participant, Registration, RegistrationSend}
+  alias Keila.Events.{Answers, Emails, EmailMessage, Event, Participant}
+  alias Keila.Events.{Registration, RegistrationSend}
   alias Keila.Mailings.{Message, TransactionalMessage}
   alias Keila.{Privacy, ProjectSettings}
 
@@ -96,10 +97,22 @@ defmodule Keila.Events.Registrations do
 
       true ->
         registration = Ecto.Changeset.apply_changes(changeset)
+        registration = with_answers(registration, event, params)
         now = DateTime.truncate(now, :second)
 
         send_within_limits(event, registration, now)
     end
+  end
+
+  # Answers and guest names wait with the registration (ADR 0044).
+  defp with_answers(registration, event, params) do
+    guests = registration.guest_count |> max(0) |> min(event.max_guests)
+
+    %{
+      registration
+      | answers: Answers.clean(event, params["answers"], params["consents"], params["seen"]),
+        guest_names: Answers.clean_names(event, params["guest_names"], guests)
+    }
   end
 
   # The limits are checked and counted under one lock, so parallel requests
@@ -248,14 +261,17 @@ defmodule Keila.Events.Registrations do
   @spec confirm(String.t()) :: {:ok, Participant.t()} | {:error, atom()}
   def confirm(token) do
     Repo.transaction(fn ->
-      with %Registration{} = registration <- lock_by_token(token),
-           %Event{} = event <- Events.get_event(registration.event_id),
+      # The event first, then the registration: the order in which an edit of
+      # the event locks them, so the two cannot block each other.
+      with event_id when not is_nil(event_id) <- event_id_of(token),
+           %Event{} = event <- Events.get_event(event_id),
            # Open or not is decided on the event as it is under the lock
            event = lock_event(event),
+           %Registration{} = registration <- lock_by_token(token),
            true <- open?(event) || {:error, :closed},
            true <- consent_valid?(event, registration) || {:error, :invalid},
            {:ok, contact} <- find_or_create_contact(registration, event),
-           {:ok, participant} <- register(event, contact, registration.guest_count) do
+           {:ok, participant} <- register(event, contact, registration) do
         participant = store_consent(participant, registration)
         :ok = Events.record_confirmation(event, participant)
         # Eventletter: the confirmation email goes with the sign-up, sent or not
@@ -302,6 +318,11 @@ defmodule Keila.Events.Registrations do
       consent_withdrawn_at: nil
     )
     |> Repo.update!()
+  end
+
+  defp event_id_of(token) do
+    from(r in Registration, where: r.token_hash == ^hash(token), select: r.event_id)
+    |> Repo.one()
   end
 
   defp lock_by_token(token) do
@@ -419,7 +440,7 @@ defmodule Keila.Events.Registrations do
   def registration_only?(%Contact{data: %{@mark => "yes"}}), do: true
   def registration_only?(_contact), do: false
 
-  defp register(event, contact, guests) do
+  defp register(event, contact, registration) do
     participant =
       Repo.get_by(Participant, event_id: event.id, contact_id: contact.id) ||
         Repo.insert!(
@@ -431,7 +452,10 @@ defmodule Keila.Events.Registrations do
           })
         )
 
-    Events.reply(participant, :accept, guests: guests)
+    Events.reply(participant, :accept,
+      guests: registration.guest_count,
+      answers: {:stored, registration.answers, registration.guest_names}
+    )
   end
 
   # Sent at once and not through the outbox: there is no participant yet.
@@ -647,7 +671,8 @@ defmodule Keila.Events.Registrations do
       end)
   end
 
-  defp add_months(%DateTime{} = datetime, months) do
+  @doc false
+  def add_months(%DateTime{} = datetime, months) do
     date = DateTime.to_date(datetime)
     total = date.year * 12 + (date.month - 1) + months
     year = div(total, 12)

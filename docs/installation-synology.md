@@ -8,8 +8,9 @@ device** yet. If something differs on yours, please
 
 ## Requirements
 
-- A NAS with an **Intel or AMD processor**. The EventLetter image is built for
-  `amd64` only and does not run on ARM models.
+- A NAS with an **Intel, AMD or 64-bit ARM processor**. The EventLetter image is
+  built for `amd64` and `arm64`; versions up to 0.10.0 run on Intel and AMD only.
+  It does not run on 32-bit ARM models.
 - The package **Container Manager** from the Package Center (DSM 7.2 or newer). The processor of your model is shown in **Control Panel → Info Center**.
 - At least 2 GB of RAM and 5 GB of free disk space.
 

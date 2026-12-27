@@ -48,6 +48,9 @@ defmodule Keila.Events.Event do
     field(:max_guests, :integer, default: 0)
     field(:waitlist_enabled, :boolean, default: false)
     field(:language, :string)
+    # Questions with the reply and names of guests (ADR 0044)
+    field(:ask_guest_names, :boolean, default: false)
+    embeds_many(:questions, Keila.Events.Question, on_replace: :delete)
 
     field(:state, Ecto.Enum, values: @states, default: :draft)
     field(:version, :integer, default: 1)
@@ -89,8 +92,14 @@ defmodule Keila.Events.Event do
     :max_guests,
     :waitlist_enabled,
     :language,
+    :ask_guest_names,
     :sender_id
   ]
+
+  @max_questions 5
+
+  @doc "How many questions an event can ask."
+  def max_questions, do: @max_questions
 
   # Fields whose change is relevant for participants and bumps `version`.
   @notify_fields [
@@ -113,6 +122,7 @@ defmodule Keila.Events.Event do
   def creation_changeset(struct \\ %__MODULE__{}, params) do
     struct
     |> cast(params, [:project_id, :type_id, :reply_mode | @content_fields])
+    |> cast_questions()
     |> validate_required([:project_id])
     |> validate_common()
     |> validate_assoc_project(:type, Keila.Events.EventType)
@@ -127,9 +137,46 @@ defmodule Keila.Events.Event do
   def update_changeset(%__MODULE__{} = struct, params) do
     struct
     |> cast(params, [:reply_mode | @content_fields])
+    |> cast_questions()
     |> validate_reply_mode_unchanged()
     |> validate_common()
     |> maybe_bump_version()
+  end
+
+  # Rows of the form that were left empty are no questions.
+  defp cast_questions(changeset) do
+    params = changeset.params || %{}
+
+    case Map.fetch(params, "questions") do
+      {:ok, rows} ->
+        rows =
+          rows
+          |> ordered_rows()
+          |> Enum.filter(&is_map/1)
+          |> Enum.reject(&(String.trim(to_string(&1["label"] || &1[:label])) == ""))
+
+        %{changeset | params: Map.put(params, "questions", rows)}
+        |> cast_embed(:questions)
+        |> validate_length(:questions, max: @max_questions)
+
+      :error ->
+        changeset
+    end
+  end
+
+  # The form sends a map with the row numbers as keys.
+  defp ordered_rows(rows) when is_list(rows), do: rows
+
+  defp ordered_rows(rows) when is_map(rows),
+    do: rows |> Enum.sort_by(fn {key, _} -> row_number(key) end) |> Enum.map(&elem(&1, 1))
+
+  defp ordered_rows(_), do: []
+
+  defp row_number(key) do
+    case Integer.parse(to_string(key)) do
+      {number, ""} -> number
+      _ -> 0
+    end
   end
 
   defp validate_reply_mode_unchanged(changeset) do

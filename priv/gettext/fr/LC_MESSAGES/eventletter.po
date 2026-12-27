@@ -4536,3 +4536,93 @@ msgstr[1] "Réponses à un sondage : %{count} personnes"
 
 msgid "This project shares names and answers with AI assistants. An assistant with this key gets them too. Use the key only with the business account of your organisation."
 msgstr "Ce projet partage les noms et les réponses avec les assistants IA. Un assistant utilisant cette clé les reçoit aussi. N’utilisez la clé qu’avec le compte professionnel de votre organisation."
+
+#: lib/keila/events/schemas/question.ex:69
+#, elixir-autogen, elixir-format
+msgid "A choice needs two to ten options of at most 100 characters."
+msgstr "Un choix demande deux à dix options de 100 caractères au maximum."
+
+#: lib/keila_web/templates/event/form.html.heex:413
+#, elixir-autogen, elixir-format
+msgid "Ask for the names of the guests"
+msgstr "Demander les noms des invités"
+
+#: lib/keila_web/components/event_questions_form.ex:112
+#, elixir-autogen, elixir-format
+msgid "Choice of one option"
+msgstr "Choix d’une option"
+
+#: lib/keila_web/templates/event/_tab_participants.html.heex:139
+#, elixir-autogen, elixir-format
+msgid "Guests:"
+msgstr "Invités :"
+
+#: lib/keila_web/components/event_questions_form.ex:71
+#, elixir-autogen, elixir-format
+msgid "Health information"
+msgstr "Donnée de santé"
+
+#: lib/keila_web/components/event_questions_form.ex:63
+#, elixir-autogen, elixir-format
+msgid "Kind of answer"
+msgstr "Type de réponse"
+
+#: lib/keila_web/components/event_questions_form.ex:92
+#, elixir-autogen, elixir-format
+msgid "Options of a choice, one per line"
+msgstr "Options d’un choix, une par ligne"
+
+#: lib/keila_web/components/event_questions_form.ex:53
+#, elixir-autogen, elixir-format
+msgid "Question"
+msgstr "Question"
+
+#: lib/keila_web/components/event_questions_form.ex:44
+#, elixir-autogen, elixir-format
+msgid "Question %{number}"
+msgstr "Question %{number}"
+
+#: lib/keila_web/components/event_questions_form.ex:31
+#, elixir-autogen, elixir-format
+msgid "Questions and guest names appear on the public pages only once the privacy details of the project are complete."
+msgstr "Les questions et les noms des invités n’apparaissent sur les pages publiques que lorsque les informations de protection des données du projet sont complètes."
+
+#: lib/keila_web/components/event_questions_form.ex:23
+#, elixir-autogen, elixir-format
+msgid "Questions with the reply (optional)"
+msgstr "Questions avec la réponse (facultatif)"
+
+#: lib/keila_web/components/event_questions_form.ex:111
+#, elixir-autogen, elixir-format
+msgid "Short text"
+msgstr "Texte court"
+
+#: lib/keila_web/components/event_questions_form.ex:86
+#, elixir-autogen, elixir-format
+msgid "Tell your provider before you collect health information (data processing agreement, section 11)."
+msgstr "Avant de recueillir des données de santé, informez-en votre prestataire (contrat de sous-traitance, point 11)."
+
+#: lib/keila_web/components/event_questions_form.ex:102
+#, elixir-autogen, elixir-format
+msgid "To remove a question, empty its text. Its answers are deleted when you save, also after a change to the text or purpose of a health question."
+msgstr "Pour retirer une question, videz son texte. Ses réponses sont supprimées à l’enregistrement, de même après une modification du texte ou de la finalité d’une question sur la santé."
+
+#: lib/keila_web/components/event_questions_form.ex:25
+#, elixir-autogen, elixir-format
+msgid "Up to five questions for the reply page and the public registration page, for example the choice of a meal. Nobody has to answer. Mark every question about health, such as allergies or access needs. Do not ask about religion, political opinion, origin, trade union membership or sex life, and use neutral options such as \"vegetarian\" or \"no pork\"."
+msgstr "Jusqu’à cinq questions pour la page de réponse et l’inscription publique, par exemple le choix d’un repas. Personne n’est obligé de répondre. Marquez chaque question sur la santé, comme les allergies ou les besoins d’accessibilité. Ne demandez rien sur la religion, les opinions politiques, l’origine, l’appartenance syndicale ou la vie sexuelle, et utilisez des options neutres comme « végétarien » ou « sans porc »."
+
+#: lib/keila_web/components/event_questions_form.ex:113
+#, elixir-autogen, elixir-format
+msgid "Yes or no"
+msgstr "Oui ou non"
+
+#: lib/keila_web/components/event_questions_form.ex:81
+#, elixir-autogen, elixir-format
+msgid "Yes, for access and participation"
+msgstr "Oui, pour l’accès et la participation"
+
+#: lib/keila_web/components/event_questions_form.ex:78
+#, elixir-autogen, elixir-format
+msgid "Yes, for the catering"
+msgstr "Oui, pour la restauration"

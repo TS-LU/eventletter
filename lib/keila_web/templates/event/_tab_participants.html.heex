@@ -87,6 +87,19 @@
     </form>
   <% end %>
 
+  <%!-- Eventletter: numbers per answer (ADR 0044) --%>
+  <% summary = Keila.Events.Answers.summary(@event) %>
+  <dl :if={summary != []} class="mb-4 flex flex-col gap-2 text-sm" data-test="answer-summary">
+    <div :for={{question, counts} <- summary}>
+      <dt class="text-gray-400 [overflow-wrap:anywhere]">{question.label}</dt>
+      <dd class="flex flex-wrap gap-x-4">
+        <span :for={{value, count} <- counts}>
+          {KeilaWeb.EventQuestions.answer_text(question, value)}: {count}
+        </span>
+      </dd>
+    </div>
+  </dl>
+
   <%= if @participants == [] do %>
     <p class="text-gray-400">
       <%= if @counts.total == 0 do %>
@@ -118,6 +131,21 @@
                 <%= if p.contact do %>
                   <span class="block text-sm text-gray-400">{p.contact.email}</span>
                 <% end %>
+                <span
+                  :if={p.guest_names}
+                  class="block text-sm text-gray-400 [overflow-wrap:anywhere]"
+                  data-test="guest-names"
+                >
+                  {dgettext("eventletter", "Guests:")} {Enum.join(p.guest_names, ", ")}
+                </span>
+                <span
+                  :for={{question, value} <- Keila.Events.Answers.list(@event, p)}
+                  class="block text-sm [overflow-wrap:anywhere]"
+                  data-test="answer"
+                >
+                  <span class="text-gray-400">{question.label}</span>
+                  {KeilaWeb.EventQuestions.answer_text(question, value)}
+                </span>
               </td>
               <td class="py-2 pr-4" data-cell="reply">
                 <span class={["el-chip", "el-chip--#{p.state}"]}>{reply_label(p.state)}</span>

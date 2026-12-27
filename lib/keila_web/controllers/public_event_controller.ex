@@ -19,7 +19,9 @@ defmodule KeilaWeb.PublicEventController do
   alias KeilaWeb.PublicLinks
 
   plug :put_privacy_headers
-  plug :rate_limit when action in [:link, :reply, :withdraw, :post_withdraw, :withdraw_own]
+
+  plug :rate_limit
+       when action in [:link, :reply, :withdraw, :post_withdraw, :withdraw_own, :forget_health]
 
   @spec link(Plug.Conn.t(), map()) :: Plug.Conn.t()
   def link(conn, %{"participant_id" => id, "link_version" => version, "hmac" => hmac}) do
@@ -53,7 +55,7 @@ defmodule KeilaWeb.PublicEventController do
              Events.reply(
                participant,
                String.to_existing_atom(action),
-               [actor: :participant] ++ guests(params)
+               [actor: :participant] ++ guests(params) ++ answers(params)
              ) do
         event = Events.get_event(participant.event_id)
         put_event_locale(event)
@@ -122,6 +124,42 @@ defmodule KeilaWeb.PublicEventController do
     end
   end
 
+  # Erases the answers about health, which withdraws the consent to them. The
+  # reply stays, and it works after the deadlines (ADR 0044).
+  @spec forget_health(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def forget_health(conn, %{"event_id" => event_id} = params) do
+    with {:ok, participant} <- session_participant(conn, event_id),
+         {:ok, _} <- PublicLinks.verify_form_token(params["form"], participant),
+         %{} = event <- Events.get_event(participant.event_id) do
+      Keila.Events.Answers.forget_health(event, participant)
+      put_event_locale(event)
+
+      conn
+      |> put_flash(:info, dgettext("events", "The health information has been deleted."))
+      |> render_show(event, Events.get_participant(participant.id), nil)
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
+  # The notice about answers and guest names, also for guests, who have no
+  # personal link.
+  @spec notice(Plug.Conn.t(), map()) :: Plug.Conn.t()
+  def notice(conn, %{"event_id" => segment}) do
+    with id when not is_nil(id) <- Keila.PublicAddress.resolve(Keila.Events.Event, segment),
+         %{} = event <- Events.get_event(id),
+         true <- event.state != :draft and Keila.Events.Answers.asked?(event) do
+      put_event_locale(event)
+
+      render(conn, "notice.html",
+        event: event,
+        privacy: Keila.ProjectSettings.get_or_new(event.project_id)
+      )
+    else
+      _ -> render_invalid(conn)
+    end
+  end
+
   defp withdraw_path(participant) do
     Routes.public_event_path(
       KeilaWeb.Endpoint,
@@ -131,6 +169,16 @@ defmodule KeilaWeb.PublicEventController do
       Keila.PersonalLinks.hmac("event-withdraw", participant.id, participant.link_version)
     )
   end
+
+  # The form sends the marker whenever it showed questions, so that emptied
+  # fields erase what was there.
+  defp answers(%{"reply" => reply} = params) when reply != "decline" do
+    if params["asked"],
+      do: [answers: Map.take(params, ["answers", "consents", "seen", "guest_names"])],
+      else: []
+  end
+
+  defp answers(_params), do: []
 
   defp guests(%{"guests" => guests}) when is_binary(guests) do
     case Integer.parse(guests) do

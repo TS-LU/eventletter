@@ -20,6 +20,16 @@ Each release lists what an operator has to do. Migrations run on start and
 only add tables, columns and indexes, so they do not change existing data,
 unless the notes of a version say otherwise.
 
+### 0.11.0
+
+The update adds columns for the questions of events and their answers and a
+database trigger. No setting has to be changed, and going back to 0.10.0 needs
+no database rollback; 0.10.0 does
+not erase answers or guest names, neither on a decline nor after the retention
+period, so delete them first or go forward again soon. Questions appear only in projects with complete privacy
+details. Before you collect health information, add it to your record of
+processing activities ([your duties](operator-duties.md#questions-of-an-event)).
+
 ### 0.10.0
 
 The update adds two tables and two columns. No setting has to be changed, and

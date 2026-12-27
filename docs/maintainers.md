@@ -30,9 +30,11 @@
    `deploy/demo/.env.example` and the image tag in `deploy/compose.nas.yaml`, and add upgrade notes to `docs/upgrading.md`.
 3. Merge. Releases reach this repository as one commit per version, made from
    the maintainers' development repository, together with the tag `vx.y.z`.
-4. The release workflow checks the tag, builds and publishes
-   `ghcr.io/ts-lu/eventletter:x.y.z` and the GitHub release with the
-   changelog section.
+4. The release workflow checks the tag and builds the image for `amd64` and
+   `arm64`, each on a runner of that architecture. Each image has to start with a
+   database (`ops/smoke-test.sh`). Only then are both published together as
+   `ghcr.io/ts-lu/eventletter:x.y.z`, with the GitHub release and its changelog
+   section.
 5. The image is built only by this workflow in this repository, never from
    another repository. A version that exists is never rebuilt: the workflow
    stops when `ghcr.io/ts-lu/eventletter:x.y.z` already exists. Deploy a

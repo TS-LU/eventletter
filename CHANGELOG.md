@@ -10,6 +10,21 @@ Each release names the Keila version it is based on. Upstream changes are listed
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
+An event can ask questions of its own, and the image is also available for 64-bit ARM. The update adds columns and a database trigger and needs no new setting; see [the upgrade notes](docs/upgrading.md#0110). Based on Keila 0.40.2.
+
+### Added
+
+- An event can ask up to five own questions (short text, a choice, yes or no) and the names of the guests, on the reply page and at the open registration. All are optional. Answers appear in the participant list and its CSV and XLSX files, not in emails ([questions](docs/events.md#questions-with-the-reply)).
+- A question about health, such as allergies or access needs, is marked as such. Its answer needs an explicit consent, can be deleted on the reply page without giving up the place, and is erased seven days after the event. Other answers and guest names are erased after the retention period of the project.
+- The questions and guest names appear only when the privacy details of the project are complete. The reply page links a privacy notice that guests can open without a personal link.
+- The image is also built for 64-bit ARM (`linux/arm64`), for example for NAS models and single-board computers with such a processor. The image of each architecture is built and started with a database before a release is published.
+
+### Fixed
+
+- A null byte in a name on the registration page shows a form error instead of an error page.
+
 ## [0.10.0] - 2026-12-24
 
 AI assistants can read a project, after a member signed in or with an API key. The access is off unless configured. The update adds two tables and two columns and needs no new setting; see [the upgrade notes](docs/upgrading.md#0100). Based on Keila 0.40.2.
@@ -1695,7 +1710,8 @@ Based on Keila 0.40.2.
   global limit instead of per IP address, which behind a reverse proxy was
   the same for every visitor
 
-[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.10.0...main
+[Unreleased]: https://github.com/TS-LU/eventletter/compare/v0.11.0...main
+[0.11.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.11.0
 [0.10.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.10.0
 [0.9.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.9.0
 [0.8.0]: https://github.com/TS-LU/eventletter/releases/tag/v0.8.0

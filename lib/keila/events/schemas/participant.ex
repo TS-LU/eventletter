@@ -30,6 +30,9 @@ defmodule Keila.Events.Participant do
 
     field(:state, Ecto.Enum, values: @states)
     field(:guest_count, :integer, default: 0)
+    # Answers to the questions of the event, see `Keila.Events.Answers`
+    field(:answers, :map)
+    field(:guest_names, {:array, :string})
     field(:waitlisted_at, :utc_datetime_usec)
     field(:replied_at, :utc_datetime)
     field(:replied_by, Ecto.Enum, values: @replied_by)

@@ -104,6 +104,16 @@
           </option>
         </select>
       </label>
+      <%!-- Eventletter: questions of the event and guest names (ADR 0044) --%>
+      <KeilaWeb.EventQuestions.fields
+        event={@event}
+        prefix="registration"
+        values={if is_map(@values["answers"]), do: @values["answers"], else: %{}}
+        consents={
+          Keila.Events.Answers.current_consents(@event, @values["consents"], @values["seen"])
+        }
+        guest_names={@values["guest_names"]}
+      />
       <div class="hidden" aria-hidden="true">
         <input type="text" name="website" tabindex="-1" autocomplete="off" />
       </div>

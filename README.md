@@ -35,7 +35,7 @@ trouve des dates et envoie la newsletter des associations, des entreprises et de
 en français et en luxembourgeois (l’éditeur visuel reste en anglais pour le luxembourgeois). Les guides
 dans [docs](docs/README.md) sont en anglais.
 
-> **Status:** in active use by a club, version 0.10. The data model can still
+> **Status:** in active use by a club, version 0.11. The data model can still
 > change before 1.0; upgrades are migrated automatically. See the
 > [changelog](CHANGELOG.md) and the [roadmap](docs/roadmap.md).
 
@@ -116,7 +116,7 @@ Until the evening itself nobody knows how many chairs are needed.
 click, without an account. You see at once who comes, who does not and who
 has not answered yet. Reminders go out on their own, the entry code of the
 room travels with the invitation, and every email about the event carries a
-calendar file. From version 0.11.0, which is not released yet, an event can ask a
+calendar file. An event can ask a
 few questions of its own, for example the choice of a meal. On the day, the start page leads to the attendance list, to tick
 on a phone or print.
 
@@ -280,8 +280,9 @@ PostgreSQL ([guide and settings](docs/installation-proxmox.md)):
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/TS-LU/eventletter/main/deploy/proxmox/eventletter.sh)"
 ```
 
-On a **Synology** or **QNAP** NAS with an Intel or AMD processor, paste one file
-into Container Manager or Container Station ([Synology](docs/installation-synology.md),
+On a **Synology** or **QNAP** NAS with an Intel, AMD or 64-bit ARM processor
+(versions up to 0.10.0: Intel and AMD only), paste one file into Container Manager
+or Container Station ([Synology](docs/installation-synology.md),
 [QNAP](docs/installation-qnap.md); not tested on a NAS yet).
 
 On any other Linux server:

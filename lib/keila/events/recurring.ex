@@ -43,6 +43,7 @@ defmodule Keila.Events.Recurring do
     :visibility,
     :waitlist_enabled,
     :language,
+    :ask_guest_names,
     :sender_id
   ]
 
@@ -338,7 +339,10 @@ defmodule Keila.Events.Recurring do
       ends_at: source.ends_at && move(source.ends_at, source, date),
       reply_deadline: source.reply_deadline && move(source.reply_deadline, source, date),
       change_deadline: source.change_deadline && move(source.change_deadline, source, date),
-      time_zone: tz
+      time_zone: tz,
+      # The ids stay, so that answers survive "apply to following".
+      questions:
+        Enum.map(source.questions, &Map.take(&1, [:id, :label, :kind, :options, :health_purpose]))
     })
     |> Map.new(fn {key, value} -> {to_string(key), value} end)
   end

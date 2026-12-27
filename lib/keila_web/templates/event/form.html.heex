@@ -267,6 +267,11 @@
         {label(f, :allow_maybe, dgettext("eventletter", "Allow \"maybe\" (explicit reply only)"))}
       </div>
 
+      <KeilaWeb.EventQuestionsForm.fields
+        changeset={@changeset}
+        project_id={@current_project.id}
+      />
+
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="form-row">
           {label(
@@ -401,6 +406,11 @@
             "Empty means three with a public registration page, otherwise none."
           )}
         </p>
+      </div>
+
+      <div class="form-row flex items-center gap-2">
+        {checkbox(f, :ask_guest_names)}
+        {label(f, :ask_guest_names, dgettext("eventletter", "Ask for the names of the guests"))}
       </div>
     </KeilaWeb.EventFormSections.section>
 

@@ -97,8 +97,15 @@ defmodule KeilaWeb.SegmentControllerTest do
 
     insert!(:contact, project_id: project.id, email: "test@example.com")
 
+    # The export lists the newest contact first. Without a time of its own the
+    # order of contacts inserted within the same second is not defined.
     contact =
-      insert!(:contact, project_id: project.id, status: :unreachable, email: "test1@keila.io")
+      insert!(:contact,
+        project_id: project.id,
+        status: :unreachable,
+        email: "test1@keila.io",
+        inserted_at: DateTime.add(DateTime.utc_now(:second), 60)
+      )
 
     insert!(:contact, project_id: project.id, email: "test2@keila.io")
     insert!(:contact, project_id: project.id, email: "test3@keila.io")

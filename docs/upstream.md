@@ -138,6 +138,7 @@ git diff --name-status upstream main | awk '$1=="M"{print $2}'
 | `lib/keila/auth/emails.ex` | EventLetter name in system emails |
 | `lib/keila/auth/token.ex` | Token scopes `auth.two_factor` for the code step at sign-in (ADR 0013) and `auth.passkey_challenge` for a passkey challenge (ADR 0014) |
 | `lib/keila_web/router.ex` | Three public routes to sign in with a passkey alone and to remove passkeys after a password reset (`KeilaWeb.PasskeySignInController`, ADR 0039) |
+| `lib/keila_web/router.ex`, `config/config.exs` | Two public routes for the questions of an event (notice and deleting health information); answers, guest names, consents and questions are filtered from the log (ADR 0044) |
 | `lib/keila_web/controllers/auth_controller.ex`, `lib/keila_web/templates/auth/reset_change_password_success.html.heex` | After a password reset, the passkeys that still sign in without the password, each with a button to remove it (ADR 0039) |
 | `lib/keila/contacts/contacts.ex` | Copy into the trash before contacts are deleted (ADR 0015, one call in each delete function) |
 | `lib/keila/templates/default_template.ex`, `hybrid_template.ex`, `priv/email_templates/` | No "Powered by Keila" line in the signatures; the starting texts show neutral examples with pictures of this repository |

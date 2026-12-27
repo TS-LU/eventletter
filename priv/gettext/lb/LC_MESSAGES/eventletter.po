@@ -4588,3 +4588,93 @@ msgstr[1] "Äntwerten op eng Ëmfro: %{count} Persounen"
 
 msgid "This project shares names and answers with AI assistants. An assistant with this key gets them too. Use the key only with the business account of your organisation."
 msgstr "Dëse Projet gëtt Nimm an Äntwerte fir KI-Assistente fräi. Och en Assistent mat dësem Schlëssel kritt se. Benotzt de Schlëssel nëmme mam Geschäftskont vun Ärer Organisatioun."
+
+#: lib/keila/events/schemas/question.ex:69
+#, elixir-autogen, elixir-format
+msgid "A choice needs two to ten options of at most 100 characters."
+msgstr "Eng Auswiel brauch zwou bis zéng Méiglechkeete mat héchstens 100 Zeechen."
+
+#: lib/keila_web/templates/event/form.html.heex:413
+#, elixir-autogen, elixir-format
+msgid "Ask for the names of the guests"
+msgstr "No de Nimm vun de Gäscht froen"
+
+#: lib/keila_web/components/event_questions_form.ex:112
+#, elixir-autogen, elixir-format
+msgid "Choice of one option"
+msgstr "Auswiel vun enger Méiglechkeet"
+
+#: lib/keila_web/templates/event/_tab_participants.html.heex:139
+#, elixir-autogen, elixir-format
+msgid "Guests:"
+msgstr "Gäscht:"
+
+#: lib/keila_web/components/event_questions_form.ex:71
+#, elixir-autogen, elixir-format
+msgid "Health information"
+msgstr "Informatioun iwwer d’Gesondheet"
+
+#: lib/keila_web/components/event_questions_form.ex:63
+#, elixir-autogen, elixir-format
+msgid "Kind of answer"
+msgstr "Aart vun der Äntwert"
+
+#: lib/keila_web/components/event_questions_form.ex:92
+#, elixir-autogen, elixir-format
+msgid "Options of a choice, one per line"
+msgstr "Méiglechkeete vun enger Auswiel, eng pro Zeil"
+
+#: lib/keila_web/components/event_questions_form.ex:53
+#, elixir-autogen, elixir-format
+msgid "Question"
+msgstr "Fro"
+
+#: lib/keila_web/components/event_questions_form.ex:44
+#, elixir-autogen, elixir-format
+msgid "Question %{number}"
+msgstr "Fro %{number}"
+
+#: lib/keila_web/components/event_questions_form.ex:31
+#, elixir-autogen, elixir-format
+msgid "Questions and guest names appear on the public pages only once the privacy details of the project are complete."
+msgstr "Froen an Nimm vun de Gäscht stinn eréischt op den ëffentleche Säiten, wann d’Dateschutzangabe vum Projet komplett sinn."
+
+#: lib/keila_web/components/event_questions_form.ex:23
+#, elixir-autogen, elixir-format
+msgid "Questions with the reply (optional)"
+msgstr "Froe bei der Äntwert (fakultativ)"
+
+#: lib/keila_web/components/event_questions_form.ex:111
+#, elixir-autogen, elixir-format
+msgid "Short text"
+msgstr "Kuerzen Text"
+
+#: lib/keila_web/components/event_questions_form.ex:86
+#, elixir-autogen, elixir-format
+msgid "Tell your provider before you collect health information (data processing agreement, section 11)."
+msgstr "Sot Ärem Ubidder am Viraus, datt Dir Informatiounen iwwer d’Gesondheet sammelt (Vertrag iwwer d’Veraarbechtung vun Daten, Punkt 11)."
+
+#: lib/keila_web/components/event_questions_form.ex:102
+#, elixir-autogen, elixir-format
+msgid "To remove a question, empty its text. Its answers are deleted when you save, also after a change to the text or purpose of a health question."
+msgstr "Fir eng Fro ewechzehuelen, maacht hiren Text eidel. Hir Äntwerte ginn beim Späichere geläscht, och no enger Ännerung vum Text oder Zweck vun enger Gesondheetsfro."
+
+#: lib/keila_web/components/event_questions_form.ex:25
+#, elixir-autogen, elixir-format
+msgid "Up to five questions for the reply page and the public registration page, for example the choice of a meal. Nobody has to answer. Mark every question about health, such as allergies or access needs. Do not ask about religion, political opinion, origin, trade union membership or sex life, and use neutral options such as \"vegetarian\" or \"no pork\"."
+msgstr "Bis zu fënnef Froe fir d’Äntwertsäit an déi ëffentlech Umeldung, zum Beispill d’Auswiel vun engem Iessen. Keen muss äntweren. Markéiert all Fro iwwer d’Gesondheet, wéi Allergien oder Barrièrëfräiheet. Frot net no der Relioun, der politescher Meenung, der Hierkonft, der Gewerkschaft oder dem Sexualliewen, a benotzt neutral Méiglechkeete wéi „vegetaresch“ oder „ouni Schwéngefleesch“."
+
+#: lib/keila_web/components/event_questions_form.ex:113
+#, elixir-autogen, elixir-format
+msgid "Yes or no"
+msgstr "Jo oder Nee"
+
+#: lib/keila_web/components/event_questions_form.ex:81
+#, elixir-autogen, elixir-format
+msgid "Yes, for access and participation"
+msgstr "Jo, fir den Accès an d’Participatioun"
+
+#: lib/keila_web/components/event_questions_form.ex:78
+#, elixir-autogen, elixir-format
+msgid "Yes, for the catering"
+msgstr "Jo, fir d’Verfleegung"

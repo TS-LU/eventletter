@@ -107,10 +107,12 @@ config :logger, :console,
 config :phoenix, :json_library, Jason
 
 # Eventletter: keep sign-in codes, recovery codes, access codes and link
-# tokens out of the request log ("[FILTERED]"). Keys are matched by substring.
+# tokens, and what people answer about an event, out of the request log
+# ("[FILTERED]"). Keys are matched by substring.
 config :phoenix,
        :filter_parameters,
-       ~w(password code secret token recovery hmac api_key access_key calendar_url)
+       ~w(password code secret token recovery hmac api_key access_key calendar_url
+         answers guest_names consents questions)
 
 config :keila, Oban,
   queues: [

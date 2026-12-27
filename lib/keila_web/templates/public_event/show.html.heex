@@ -134,6 +134,13 @@
           </option>
         </select>
       </div>
+      <%!-- Eventletter: questions of the event and guest names (ADR 0044) --%>
+      <input :if={Keila.Events.Answers.asked?(@event)} type="hidden" name="asked" value="1" />
+      <KeilaWeb.EventQuestions.fields
+        event={@event}
+        stored={@participant.answers}
+        guest_names={@participant.guest_names}
+      />
       <button type="submit" name="reply" value="accept" class="button button--cta">
         {dgettext("events", "I will attend")}
       </button>
@@ -147,6 +154,29 @@
       </button>
     </form>
   <% end %>
+
+  <%!-- Eventletter: withdraw the consent to health information (ADR 0044) --%>
+  <form
+    :if={
+      Enum.any?(Keila.Events.Answers.list(@event, @participant), fn {q, _} -> q.health_purpose end)
+    }
+    method="post"
+    action={Routes.public_event_path(@conn, :forget_health, @event.id)}
+    class="flex flex-col gap-2"
+    id="forget-health-form"
+  >
+    <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+    <input type="hidden" name="form" value={@form_token} />
+    <p class="text-sm text-gray-600">
+      {dgettext(
+        "events",
+        "You can withdraw your consent to the health information at any time. Your reply stays."
+      )}
+    </p>
+    <button type="submit" class="button">
+      {dgettext("events", "Delete health information")}
+    </button>
+  </form>
 
   <%= if @event.state != :cancelled and @participant.state != :cancelled_by_organiser do %>
     <p>

@@ -472,3 +472,88 @@ msgstr "Sie können Ihre Einwilligung jederzeit widerrufen. Dann werden Sie von 
 
 msgid "AI assistant: To organise our events we use an AI assistant of %{provider}. It can retrieve your name and your answers. %{provider} processes these data on our behalf, also in the United States, on the basis of the standard contractual clauses of the European Commission (Art. 46(2)(c) GDPR). You can ask us for a copy."
 msgstr "KI-Assistent: Zur Organisation nutzen wir einen KI-Assistenten von %{provider}. Er kann Ihren Namen und Ihre Antworten abrufen. %{provider} verarbeitet diese Daten in unserem Auftrag, auch in den USA. Grundlage dafür sind die Standardvertragsklauseln der Europäischen Kommission (Art. 46 Abs. 2 Buchst. c DSGVO). Eine Kopie erhalten Sie auf Anfrage."
+
+#: lib/keila_web/components/event_questions.ex:26
+#, elixir-autogen, elixir-format
+msgid "%{controller} uses your answers and the names of your guests to organise this event. All questions are optional."
+msgstr "%{controller} nutzt Ihre Antworten und die Namen Ihrer Gäste, um diese Veranstaltung zu organisieren. Alle Fragen sind freiwillig."
+
+#: lib/keila_web/templates/public_event/show.html.heex:177
+#, elixir-autogen, elixir-format
+msgid "Delete health information"
+msgstr "Angaben zur Gesundheit löschen"
+
+#: lib/keila_web/components/event_questions.ex:197
+#, elixir-autogen, elixir-format
+msgid "I explicitly consent to %{controller} using this health information to plan access and participation. I can withdraw this at any time by deleting the entry on my reply page. My participation stays."
+msgstr "Ich willige ausdrücklich ein, dass %{controller} diese Angabe zur Gesundheit nutzt, um Zugang und Teilnahme zu planen. Ich kann das jederzeit widerrufen, indem ich die Angabe auf meiner Antwortseite lösche. Meine Teilnahme bleibt bestehen."
+
+#: lib/keila_web/components/event_questions.ex:189
+#, elixir-autogen, elixir-format
+msgid "I explicitly consent to %{controller} using this health information to plan the catering. I can withdraw this at any time by deleting the entry on my reply page. My participation stays."
+msgstr "Ich willige ausdrücklich ein, dass %{controller} diese Angabe zur Gesundheit nutzt, um die Verpflegung zu planen. Ich kann das jederzeit widerrufen, indem ich die Angabe auf meiner Antwortseite lösche. Meine Teilnahme bleibt bestehen."
+
+#: lib/keila_web/components/event_questions.ex:137
+#, elixir-autogen, elixir-format
+msgid "If someone names you as a guest, we get your name from that person. We use it to organise the event (Art. 6(1)(f) GDPR) and delete it %{period} after the event. You have the rights named below and may object."
+msgstr "Nennt eine Person Sie als Gast, erhalten wir Ihren Namen von ihr. Wir nutzen ihn, um die Veranstaltung zu organisieren (Art. 6 Abs. 1 Buchst. f DSGVO), und löschen ihn %{period} nach der Veranstaltung. Sie haben die unten genannten Rechte und können widersprechen."
+
+#: lib/keila_web/components/event_questions.ex:121
+#, elixir-autogen, elixir-format
+msgid "If you answer questions of the organisers or name guests, we use these details to organise the event (Art. 6(1)(f) GDPR, for a registration also (b)). The people who organise this event can see them. We delete answers and guest names %{period} after the event. If you decline, we delete them at once."
+msgstr "Beantworten Sie Fragen der Veranstalter oder nennen Sie Namen von Gästen, nutzen wir diese Angaben, um die Veranstaltung zu organisieren (Art. 6 Abs. 1 Buchst. f DSGVO, bei einer Anmeldung auch Buchst. b). Sehen können die Angaben die Personen, die die Veranstaltung organisieren. Wir löschen Antworten und Gästenamen %{period} nach der Veranstaltung. Wenn Sie absagen, löschen wir sie sofort."
+
+#: lib/keila_web/components/event_questions.ex:135
+#, elixir-autogen, elixir-format
+msgid "If you are named as a guest"
+msgstr "Wenn Sie als Gast genannt werden"
+
+#: lib/keila_web/components/event_questions.ex:35
+#, elixir-autogen, elixir-format
+msgid "Names of your guests (optional, one per line)"
+msgstr "Namen Ihrer Gäste (optional, einer pro Zeile)"
+
+#: lib/keila_web/components/event_questions.ex:171
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr "Nein"
+
+#: lib/keila_web/components/event_questions.ex:96
+#, elixir-autogen, elixir-format
+msgid "Please do not enter details about health, religion or political opinion."
+msgstr "Bitte keine Angaben zu Gesundheit, Religion oder politischer Meinung."
+
+#: lib/keila_web/components/event_questions.ex:44
+#, elixir-autogen, elixir-format
+msgid "Please tell your guests that you give their names."
+msgstr "Bitte sagen Sie Ihren Gästen, dass Sie ihre Namen angeben."
+
+#: lib/keila_web/controllers/public_event_controller.ex:138
+#, elixir-autogen, elixir-format
+msgid "The health information has been deleted."
+msgstr "Die Angaben zur Gesundheit wurden gelöscht."
+
+#: lib/keila_web/components/event_questions.ex:128
+#, elixir-autogen, elixir-format
+msgid "We use health information only with your explicit consent (Art. 9(2)(a) GDPR) and delete it %{count} days after the event."
+msgstr "Angaben zur Gesundheit nutzen wir nur mit Ihrer ausdrücklichen Einwilligung (Art. 9 Abs. 2 Buchst. a DSGVO) und löschen sie %{count} Tage nach der Veranstaltung."
+
+#: lib/keila_web/components/event_questions.ex:89
+#, elixir-autogen, elixir-format
+msgid "Without the tick, the entry is not saved. Only give details about other people if they agree; for children, if you have parental responsibility."
+msgstr "Ohne Häkchen wird die Angabe nicht gespeichert. Angaben zu anderen Personen nur, wenn diese einverstanden sind; bei Kindern, wenn Sie sorgeberechtigt sind."
+
+#: lib/keila_web/components/event_questions.ex:170
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr "Ja"
+
+#: lib/keila_web/templates/public_event/show.html.heex:171
+#, elixir-autogen, elixir-format
+msgid "You can withdraw your consent to the health information at any time. Your reply stays."
+msgstr "Sie können Ihre Einwilligung zu den Angaben zur Gesundheit jederzeit widerrufen. Ihre Antwort bleibt bestehen."
+
+#: lib/keila_web/components/event_questions.ex:119
+#, elixir-autogen, elixir-format
+msgid "Your details about the event"
+msgstr "Ihre Angaben zur Veranstaltung"

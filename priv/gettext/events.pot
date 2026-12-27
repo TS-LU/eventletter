@@ -700,3 +700,88 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "AI assistant: To organise our events we use an AI assistant of %{provider}. It can retrieve your name and your answers. %{provider} processes these data on our behalf, also in the United States, on the basis of the standard contractual clauses of the European Commission (Art. 46(2)(c) GDPR). You can ask us for a copy."
 msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:26
+#, elixir-autogen, elixir-format
+msgid "%{controller} uses your answers and the names of your guests to organise this event. All questions are optional."
+msgstr ""
+
+#: lib/keila_web/templates/public_event/show.html.heex:177
+#, elixir-autogen, elixir-format
+msgid "Delete health information"
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:197
+#, elixir-autogen, elixir-format
+msgid "I explicitly consent to %{controller} using this health information to plan access and participation. I can withdraw this at any time by deleting the entry on my reply page. My participation stays."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:189
+#, elixir-autogen, elixir-format
+msgid "I explicitly consent to %{controller} using this health information to plan the catering. I can withdraw this at any time by deleting the entry on my reply page. My participation stays."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:137
+#, elixir-autogen, elixir-format
+msgid "If someone names you as a guest, we get your name from that person. We use it to organise the event (Art. 6(1)(f) GDPR) and delete it %{period} after the event. You have the rights named below and may object."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:121
+#, elixir-autogen, elixir-format
+msgid "If you answer questions of the organisers or name guests, we use these details to organise the event (Art. 6(1)(f) GDPR, for a registration also (b)). The people who organise this event can see them. We delete answers and guest names %{period} after the event. If you decline, we delete them at once."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:135
+#, elixir-autogen, elixir-format
+msgid "If you are named as a guest"
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:35
+#, elixir-autogen, elixir-format
+msgid "Names of your guests (optional, one per line)"
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:171
+#, elixir-autogen, elixir-format
+msgid "No"
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:96
+#, elixir-autogen, elixir-format
+msgid "Please do not enter details about health, religion or political opinion."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:44
+#, elixir-autogen, elixir-format
+msgid "Please tell your guests that you give their names."
+msgstr ""
+
+#: lib/keila_web/controllers/public_event_controller.ex:138
+#, elixir-autogen, elixir-format
+msgid "The health information has been deleted."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:128
+#, elixir-autogen, elixir-format
+msgid "We use health information only with your explicit consent (Art. 9(2)(a) GDPR) and delete it %{count} days after the event."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:89
+#, elixir-autogen, elixir-format
+msgid "Without the tick, the entry is not saved. Only give details about other people if they agree; for children, if you have parental responsibility."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:170
+#, elixir-autogen, elixir-format
+msgid "Yes"
+msgstr ""
+
+#: lib/keila_web/templates/public_event/show.html.heex:171
+#, elixir-autogen, elixir-format
+msgid "You can withdraw your consent to the health information at any time. Your reply stays."
+msgstr ""
+
+#: lib/keila_web/components/event_questions.ex:119
+#, elixir-autogen, elixir-format
+msgid "Your details about the event"
+msgstr ""

@@ -16,6 +16,8 @@ defmodule Keila.Events.Registration do
     field(:first_name, :string)
     field(:last_name, :string)
     field(:guest_count, :integer, default: 0)
+    field(:answers, :map)
+    field(:guest_names, {:array, :string})
     field(:token_hash, :binary)
     field(:expires_at, :utc_datetime)
     # Explicit consent to special categories of data (Art. 9 GDPR, ADR 0032).
@@ -48,8 +50,8 @@ defmodule Keila.Events.Registration do
     |> validate_length(:first_name, max: 50)
     |> validate_length(:last_name, max: 50)
     # Names go into emails, so they cannot carry links or markup.
-    |> validate_format(:first_name, ~r{\A[^\r\n<>/:@]*\z})
-    |> validate_format(:last_name, ~r{\A[^\r\n<>/:@]*\z})
+    |> validate_format(:first_name, ~r{\A[^\r\n\0<>/:@]*\z})
+    |> validate_format(:last_name, ~r{\A[^\r\n\0<>/:@]*\z})
     |> Keila.EmailAddress.validate_email(:email)
   end
 

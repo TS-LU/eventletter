@@ -124,8 +124,8 @@ does not open the link and does not check where it leads.
 - **Maximum number of participants** limits the places. Without it, the event
   takes everyone.
 - **Guests each person may bring** (0 to 20) lets people say on their reply
-  page how many come with them. Guests take places. They are not contacts and
-  have no names.
+  page how many come with them. Guests take places. They are not contacts. The
+  event can ask for their names ([questions](#questions-with-the-reply)).
 - **Keep a waiting list.** A reply that finds no place goes on the waiting
   list. Places that become free go to the people waiting, in the order in
   which they joined, until the event starts, and they get an email. Who does
@@ -135,6 +135,31 @@ does not open the link and does not check where it leads.
   way, people who have a place keep it.
 
 Design: [ADR 0030](adr/0030-places-guests-and-waiting-list.md).
+
+## Questions with the reply
+
+In the section **Replies** of the event form you can add up to five questions: a
+short text, a choice of one of two to ten options, or yes/no. With **Guests
+each person may bring** you can also ask for the names of the guests. Nobody has
+to answer. Questions appear on the reply page and on the public registration
+page, once the project has complete privacy details (see
+[open registration](#open-registration)).
+
+**Health information.** Mark every question about health, for example
+allergies (purpose *catering*) or a wheelchair (purpose *access*). The person
+then ticks an explicit consent; without the tick nothing is saved. On the reply
+page the entry can be deleted at any time, also after the deadlines, and the
+reply stays. Do not ask about religion, political opinion, origin, trade union
+membership or sex life, and offer neutral choices such as "vegetarian" or "no
+pork".
+
+The participant list shows the answers below each name, with numbers per answer
+for choices and yes/no questions. CSV and XLSX hold one column per question.
+Answers are not sent by email and are not available to AI assistants or the
+REST API. A decline, a removed participant or a deleted contact erases them, and
+so does removing the question, or changing the text or purpose of a health
+question. Switching off the guest names erases them. Health information is erased 7 days after the
+event, everything else after the retention period of the project.
 
 ## Personal reply links
 

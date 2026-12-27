@@ -639,6 +639,10 @@ defmodule KeilaWeb.Router do
     post "/withdraw/:participant_id/:link_version/:hmac", PublicEventController, :post_withdraw,
       log: false
 
+    # Eventletter: answers about health and the notice on answers (ADR 0044)
+    post "/r/:event_id/forget-health", PublicEventController, :forget_health
+    get "/notice/:event_id", PublicEventController, :notice
+
     # Eventletter: open registration (ADR 0031)
     get "/register/:event_id", PublicRegistrationController, :new
     get "/register/:event_id/privacy", PublicRegistrationController, :privacy

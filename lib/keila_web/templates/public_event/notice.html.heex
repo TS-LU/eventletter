@@ -1,0 +1,38 @@
+<%!-- Eventletter: the notice about answers and guest names (ADR 0044) --%>
+<div class="bg-white rounded p-6 md:p-8 flex flex-col gap-4">
+  <h1 class="text-2xl font-bold">{dgettext("events", "Privacy notice")}</h1>
+  <p class="text-sm text-gray-600">{@event.title}</p>
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Who is responsible")}</h2>
+  <p>{Keila.Privacy.controller_line(@privacy)}</p>
+  <p :if={@privacy.dpo_appointed}>
+    {dgettext("events", "Data protection officer: %{contact}.", contact: @privacy.dpo_contact)}
+  </p>
+
+  <KeilaWeb.EventQuestions.notice event={@event} privacy={@privacy} />
+
+  <h2 class="text-xl font-semibold">{dgettext("events", "Your rights")}</h2>
+  <p>
+    {dgettext(
+      "events",
+      "You have the right of access, rectification, erasure and restriction of processing. To use them, write to the address above."
+    )}
+  </p>
+  <p>
+    {dgettext(
+      "events",
+      "You can complain to the supervisory authority: %{authority}.",
+      authority: @privacy.supervisory_authority
+    )}
+  </p>
+  <p :if={@privacy.privacy_url}>
+    <a
+      href={@privacy.privacy_url}
+      class="underline inline-flex items-center min-h-[2.75rem]"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {dgettext("events", "Privacy policy of the organisation")}
+    </a>
+  </p>
+</div>

@@ -49,3 +49,4 @@ Records are not deleted. A replaced decision gets the status *Superseded by ADR 
 | [0041](0041-interface-for-ai-assistants.md) | Interface for AI assistants (MCP) | Accepted |
 | [0042](0042-sign-in-for-ai-assistants.md) | Sign-in for AI assistants (OAuth) | Accepted |
 | [0043](0043-names-for-ai-assistants.md) | Names and answers for AI assistants | Accepted |
+| [0044](0044-event-questions-and-calendar-feed.md) | Questions of an event, calendar feed and shift calendar file | Accepted |

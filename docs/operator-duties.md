@@ -187,6 +187,13 @@ reads goes to the provider of the assistant.
   covers passing data to a service of their choice.
 - A model that runs on your own computer keeps the data with you.
 
+## Questions of an event
+
+Ask only what you need. Health information needs the question to be marked as
+such, so that the person consents; do not ask about religion or political
+opinion. Lists you download are outside EventLetter: protect them and delete
+them yourself. Add the questions to your record of processing activities.
+
 ## Keys of the instance
 
 If you switch on the [instance keys](admin-api.md) for monitoring or

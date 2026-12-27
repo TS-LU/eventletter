@@ -62,8 +62,8 @@ jobs:
             echo "build=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          build_files='^(ops/Dockerfile$|\.dockerignore$|mix\.exs$|mix\.lock$|rel/|assets/package(-lock)?\.json$|config/(config|prod|runtime)\.exs$|\.github/workflows/ci\.yml$)'
-          image_files='^(ops/Dockerfile$|config/(config|prod|runtime)\.exs$|assets/|rel/|mix\.exs$|mix\.lock$|\.dockerignore$|\.github/workflows/ci\.yml$)'
+          build_files='^(ops/(Dockerfile|entrypoint\.sh|smoke-test\.sh)$|\.dockerignore$|mix\.exs$|mix\.lock$|rel/|assets/package(-lock)?\.json$|config/(config|prod|runtime)\.exs$|\.github/workflows/ci\.yml$)'
+          image_files='^(ops/(Dockerfile|entrypoint\.sh|smoke-test\.sh)$|config/(config|prod|runtime)\.exs$|assets/|rel/|mix\.exs$|mix\.lock$|\.dockerignore$|\.github/workflows/ci\.yml$)'
           case "${EVENT}" in
             pull_request)
               files="$(gh api "repos/${REPO}/pulls/${PR}/files" --paginate --jq '.[].filename')"
@@ -100,9 +100,17 @@ jobs:
           context: .
           file: ./ops/Dockerfile
           push: false
+          load: true
           tags: eventletter:ci
           cache-from: type=gha
           cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
+      - if: steps.affected.outputs.build == 'true'
+        name: Start the image with a database
+        # The image is removed afterwards: a runner of your own would keep
+        # the image of every build.
+        run: |
+          ops/smoke-test.sh eventletter:ci
+          docker image rm eventletter:ci
 
   test:
     name: Test

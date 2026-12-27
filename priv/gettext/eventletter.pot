@@ -7134,3 +7134,93 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "This project shares names and answers with AI assistants. An assistant with this key gets them too. Use the key only with the business account of your organisation."
 msgstr ""
+
+#: lib/keila/events/schemas/question.ex:69
+#, elixir-autogen, elixir-format
+msgid "A choice needs two to ten options of at most 100 characters."
+msgstr ""
+
+#: lib/keila_web/templates/event/form.html.heex:413
+#, elixir-autogen, elixir-format
+msgid "Ask for the names of the guests"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:112
+#, elixir-autogen, elixir-format
+msgid "Choice of one option"
+msgstr ""
+
+#: lib/keila_web/templates/event/_tab_participants.html.heex:139
+#, elixir-autogen, elixir-format
+msgid "Guests:"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:71
+#, elixir-autogen, elixir-format
+msgid "Health information"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:63
+#, elixir-autogen, elixir-format
+msgid "Kind of answer"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:92
+#, elixir-autogen, elixir-format
+msgid "Options of a choice, one per line"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:53
+#, elixir-autogen, elixir-format
+msgid "Question"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:44
+#, elixir-autogen, elixir-format
+msgid "Question %{number}"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:31
+#, elixir-autogen, elixir-format
+msgid "Questions and guest names appear on the public pages only once the privacy details of the project are complete."
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:23
+#, elixir-autogen, elixir-format
+msgid "Questions with the reply (optional)"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:111
+#, elixir-autogen, elixir-format
+msgid "Short text"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:86
+#, elixir-autogen, elixir-format
+msgid "Tell your provider before you collect health information (data processing agreement, section 11)."
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:102
+#, elixir-autogen, elixir-format
+msgid "To remove a question, empty its text. Its answers are deleted when you save, also after a change to the text or purpose of a health question."
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:25
+#, elixir-autogen, elixir-format
+msgid "Up to five questions for the reply page and the public registration page, for example the choice of a meal. Nobody has to answer. Mark every question about health, such as allergies or access needs. Do not ask about religion, political opinion, origin, trade union membership or sex life, and use neutral options such as \"vegetarian\" or \"no pork\"."
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:113
+#, elixir-autogen, elixir-format
+msgid "Yes or no"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:81
+#, elixir-autogen, elixir-format
+msgid "Yes, for access and participation"
+msgstr ""
+
+#: lib/keila_web/components/event_questions_form.ex:78
+#, elixir-autogen, elixir-format
+msgid "Yes, for the catering"
+msgstr ""

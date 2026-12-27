@@ -10,6 +10,7 @@ defmodule Keila.Events do
   use Keila.Repo
   import Ecto.Query
 
+  alias Keila.Events.Answers
   alias Keila.Contacts.Contact
   alias Keila.Mailings.MessageAttachment
   alias Keila.Events.{Attachment, AuditEntry, Event, EventType, Notification, Participant}
@@ -385,6 +386,10 @@ defmodule Keila.Events do
 
       with {:ok, updated} <- Repo.update(changeset) do
         sync_initial_states(event, updated)
+        Answers.forget(updated, dropped_questions(event, updated))
+
+        if Answers.guest_names?(event) and not Answers.guest_names?(updated),
+          do: Answers.forget_guest_names(updated)
 
         cond do
           updated.version != event.version ->
@@ -404,6 +409,17 @@ defmodule Keila.Events do
         {:error, changeset} -> Repo.rollback(changeset)
       end
     end)
+  end
+
+  # Answers to a removed question, or to one of another kind, are erased.
+  # A removed question, another kind, and for health also another wording or
+  # purpose: the consent was given for what the person read.
+  defp dropped_questions(previous, event) do
+    kept = MapSet.new(event.questions, &{&1.id, &1.kind, Answers.fingerprint(&1)})
+
+    for q <- previous.questions,
+        not MapSet.member?(kept, {q.id, q.kind, Answers.fingerprint(q)}),
+        do: q.id
   end
 
   # Eventletter: people without a reply follow a changed reply mode
@@ -455,6 +471,7 @@ defmodule Keila.Events do
         :visibility,
         :waitlist_enabled,
         :language,
+        :ask_guest_names,
         :sender_id
       ])
       |> Map.new(fn {k, v} -> {to_string(k), v} end)
@@ -464,6 +481,7 @@ defmodule Keila.Events do
       params
       |> Map.put("project_id", event.project_id)
       |> Event.creation_changeset()
+      |> Ecto.Changeset.put_embed(:questions, event.questions)
       |> Repo.insert()
       |> case do
         {:ok, copy} ->
@@ -709,6 +727,9 @@ defmodule Keila.Events do
     Repo.transaction(fn ->
       event = lock_event!(event)
 
+      # Read again under the lock: a reply may have arrived in between.
+      participant = Repo.get(Participant, participant.id) || Repo.rollback(:not_found)
+
       result =
         if event.state == :draft and is_nil(event.invitations_sent_at),
           do: Repo.delete(participant),
@@ -868,7 +889,7 @@ defmodule Keila.Events do
             Repo.get!(Participant, updated.id)
           end
 
-        result
+        store_answers(result, event, opts)
       else
         {:error, reason} -> Repo.rollback(reason)
       end
@@ -881,6 +902,42 @@ defmodule Keila.Events do
       participant -> reply(participant, action, opts)
     end
   end
+
+  # Only a reply that brings answers changes them; a reply of an organiser
+  # leaves them as they are. Signing out erases them in `do_set_state/5`.
+  defp store_answers(%{state: state} = participant, event, opts)
+       when state in [:accepted, :maybe, :waitlisted] do
+    changes =
+      case Keyword.fetch(opts, :answers) do
+        {:ok, {:stored, answers, names}} ->
+          [
+            answers: Answers.revalidate(event, answers),
+            guest_names: Answers.clean_names(event, names, participant.guest_count)
+          ]
+
+        {:ok, %{} = form} ->
+          [
+            answers:
+              Answers.clean(
+                event,
+                form["answers"],
+                form["consents"],
+                form["seen"],
+                participant.answers
+              ),
+            guest_names: Answers.clean_names(event, form["guest_names"], participant.guest_count)
+          ]
+
+        :error ->
+          []
+      end
+
+    if changes == [],
+      do: participant,
+      else: participant |> Ecto.Changeset.change(changes) |> Repo.update!()
+  end
+
+  defp store_answers(participant, _event, _opts), do: participant
 
   # Guests only come with someone who attends, at most as many as the event
   # allows.
@@ -1099,6 +1156,7 @@ defmodule Keila.Events do
       participant
       |> Participant.reply_changeset(state, replied_by)
       |> Ecto.Changeset.change(guest_count: guests, waitlisted_at: waitlisted_at)
+      |> drop_answers(state, guests)
       |> Repo.update!()
 
     audit!(
@@ -1111,6 +1169,21 @@ defmodule Keila.Events do
     )
 
     updated
+  end
+
+  defp drop_answers(changeset, state, _guests)
+       when state in [:declined, :cancelled_by_organiser],
+       do: Ecto.Changeset.change(changeset, answers: nil, guest_names: nil)
+
+  defp drop_answers(changeset, _state, guests) do
+    case changeset.data.guest_names do
+      names when is_list(names) and length(names) > guests ->
+        names = Enum.take(names, guests)
+        Ecto.Changeset.change(changeset, guest_names: if(names != [], do: names))
+
+      _ ->
+        changeset
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -1517,6 +1590,10 @@ defmodule Keila.Events do
       "attendance"
     ]
 
+    guests = if event.max_guests > 0, do: ["guests"], else: []
+    names = if Answers.guest_names?(event), do: ["guest_names"], else: []
+    header = header ++ guests ++ names ++ Enum.map(event.questions, & &1.label)
+
     rows =
       event
       |> get_event_participants()
@@ -1530,7 +1607,10 @@ defmodule Keila.Events do
           p.replied_at && DateTime.to_iso8601(p.replied_at),
           p.replied_by && to_string(p.replied_by),
           p.attendance && to_string(p.attendance)
-        ]
+        ] ++
+          if(guests == [], do: [], else: [p.guest_count]) ++
+          if(names == [], do: [], else: [p.guest_names && Enum.join(p.guest_names, "; ")]) ++
+          Enum.map(event.questions, &Answers.value(p.answers, &1))
       end)
 
     [header | rows]

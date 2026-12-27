@@ -313,7 +313,7 @@ Set in the instance configuration (`THEME_*` variables) or per project. See [the
 | Public registration page with confirmation by email | 0.4.1 | Available |
 | Privacy by default for the open registration: controller named first, explicit consent for special purposes with withdrawal, deletion after a retention period | 0.4.1 | Available |
 | Meeting point and external organiser of an event | 0.4.1 | Available |
-| Own questions per event and names of guests, health information only with consent | 0.11.0 | In progress |
+| Own questions per event and names of guests, health information only with consent | 0.11.0 | Available |
 | Link to an online meeting on an event, in the emails and the calendar file | 0.6.0 | Available |
 | Important notes before the start for the first administrator (read to the end, acknowledged once, no terms of use) and optional terms of use of the operator at the registration of an account | 0.4.1 | Available |
 | Event block in newsletters: insert an upcoming event as text with a button, with a note before sending when the event has changed | 0.7.0 | Available |
@@ -478,7 +478,7 @@ These come unchanged from Keila.
 |---|---|
 | Docker image `ghcr.io/ts-lu/eventletter` with SBOM and provenance, built on release tags | Available |
 | Installation on Proxmox VE with one command (LXC with Docker Compose) | 0.8.0, Available |
-| Compose file and guides for a Synology or QNAP NAS (Intel or AMD; not tested on a device) | 0.8.0, Available |
+| Compose file and guides for a Synology or QNAP NAS (Intel, AMD or 64-bit ARM; not tested on a device) | 0.8.0, Available; ARM after 0.10.0 |
 | EventLetter name and mark, source code link on every page, one page "Licence and notices" under "Account and info" with the copyright notices | Available |
 | Compose example with PostgreSQL, Mailpit override for test instances | Available |
 | Set up the first project, its responsible person and an SMTP sender from the command line | Available |
